@@ -1804,8 +1804,9 @@
 
             <div class="captcha-row">
               <div
+                id="gsmRecaptchaContainer"
                 class="g-recaptcha"
-                data-sitekey="6Len5zYuAAAAAE2MJPLkYSnGGqsHndURb5t4u1H8"
+                data-sitekey="6LcMLjcuAAAAABU-SJm2EDRdqe5T6xVn2Fhv2dMP"
                 data-theme="dark"
                 data-callback="onGsmCaptchaSuccess"
                 data-expired-callback="onGsmCaptchaExpired"
@@ -2171,6 +2172,7 @@
     } catch (_) {}
 
     const WHATSAPP_PHONE = "213657241710";
+    const RECAPTCHA_SITE_KEY = "6LcMLjcuAAAAABU-SJm2EDRdqe5T6xVn2Fhv2dMP";
     let latestCaptchaToken = "";
 
     window.onGsmCaptchaSuccess = (token) => {
@@ -2194,6 +2196,11 @@
       }
       if (token) latestCaptchaToken = token;
       return token;
+    }
+
+    const captchaEl = document.getElementById("gsmRecaptchaContainer");
+    if (captchaEl) {
+      captchaEl.setAttribute("data-sitekey", RECAPTCHA_SITE_KEY);
     }
 
     const texts = {
@@ -2551,11 +2558,31 @@
       }, 3200);
     }
 
+    function syncCaptchaTheme(isDark) {
+      if (!captchaEl) return;
+      const desiredTheme = isDark ? "dark" : "light";
+      if (captchaEl.getAttribute("data-theme") === desiredTheme) return;
+      captchaEl.setAttribute("data-theme", desiredTheme);
+      latestCaptchaToken = "";
+      if (typeof window.grecaptcha !== "undefined" && typeof window.grecaptcha.render === "function") {
+        try {
+          captchaEl.innerHTML = "";
+          window.grecaptcha.render(captchaEl, {
+            sitekey: RECAPTCHA_SITE_KEY,
+            theme: desiredTheme,
+            callback: window.onGsmCaptchaSuccess,
+            "expired-callback": window.onGsmCaptchaExpired
+          });
+        } catch (_) {}
+      }
+    }
+
     function updateThemeLabel() {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       const t = texts[currentLang] || texts.ar;
       themeIcon.textContent = isDark ? "🌙" : "☀️";
       themeText.textContent = isDark ? t.themeDark : t.themeLight;
+      syncCaptchaTheme(isDark);
     }
 
     function updateImeiHint() {
@@ -2810,7 +2837,7 @@
 
       try {
         await Promise.race([
-          checkFreeImei(cleanImei, reportData.tac, reportData.device || "iPhone"),
+          checkFreeImei(cleanImei, reportData.tac, reportData.device || "iPhone", captchaToken),
           new Promise((resolve) => setTimeout(resolve, 2500))
         ]);
       } catch (_) {
@@ -2914,6 +2941,8 @@
     }
     applyLang(currentLang);
   </script>
+
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
   <script>
   (function () {
@@ -4076,4 +4105,32 @@
       });
 
       aiToggleBtn.addEventListener("click", () => {
-   
+        useAiWorker = !useAiWorker;
+        saveState();
+        renderUi();
+      });
+
+      quickBar.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-q]");
+        if (!chip) return;
+        const idx = Number(chip.dataset.q);
+        const item = (KB[chatLang] || KB.ar).quick[idx];
+        if (item) onAsk(item.q);
+      });
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = chatInput.value;
+        chatInput.value = "";
+        onAsk(val);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!translateMenu.contains(e.target) && !translateBtn.contains(e.target)) {
+          translateMenu.classList.remove("open");
+        }
+      });
+    })();
+  </script>
+</body>
+  </html>
