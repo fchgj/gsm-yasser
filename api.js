@@ -1,201 +1,185 @@
-export const API_BASE = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
-export const DEFAULT_TIMEOUT_MS = 12000;
-export const ADMIN_WHATSAPP_NUMBER = "213657241710";
+const ALLOWED_ORIGINS = new Set([
+  "https://fchgj.github.io",
+  "http://localhost:3000",
+  "http://127.0.0.1:5500"
+]);
 
-export function normalizeImei(imei) {
-  return String(imei || "").replace(/\D/g, "").trim();
+const RATE_LIMIT_WINDOW_MS = 60_000; // دقيقة واحدة
+const RATE_LIMIT_MAX_REQ = 25;     // أقصى عدد طلبات في الدقيقة لكل IP
+const rateStore = new Map();
+
+function getCorsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://fchgj.github.io";
+  return {
+    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
 }
 
-export function isValidImei(imei) {
-  const clean = normalizeImei(imei);
-  if (!/^\d{15}$/.test(clean)) return false;
+function jsonResponse(request, data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...getCorsHeaders(request)
+    }
+  });
+}
 
+function isRateLimited(ip) {
+  const now = Date.now();
+  const entry = rateStore.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_LIMIT_MAX_REQ;
+}
+
+function isValidLuhn15(imei) {
+  if (!/^\d{15}$/.test(imei)) return false;
   let sum = 0;
   for (let i = 0; i < 15; i++) {
-    let digit = Number(clean[i]);
+    let d = Number(imei[i]);
     if (i % 2 === 1) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
+      d *= 2;
+      if (d > 9) d -= 9;
     }
-    sum += digit;
+    sum += d;
   }
   return sum % 10 === 0;
 }
 
-export function generateOrderRef(prefix = "GY") {
-  const safePrefix = String(prefix || "GY").replace(/[^A-Za-z0-9]/g, "").toUpperCase() || "GY";
-  const timePart = Date.now().toString(36).toUpperCase().slice(-5);
-  const randPart = Math.floor(100 + Math.random() * 900);
-  return `${safePrefix}-${timePart}${randPart}`;
+function clampString(val, maxLen = 120) {
+  if (typeof val !== "string") return "";
+  return val.trim().slice(0, maxLen);
 }
 
-async function postJson(path, payload, timeoutMs = DEFAULT_TIMEOUT_MS, extraOptions = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
 
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-      ...extraOptions,
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || data.message || `HTTP ${res.status}`);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: getCorsHeaders(request) });
     }
-    return data;
-  } catch (err) {
-    if (err && err.name === "AbortError") {
-      throw new Error("انتهت مهلة الاتصال بالخادم، يرجى المحاولة مرة أخرى.");
+
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+      return jsonResponse(request, { ok: false, error: "Origin not allowed" }, 403);
     }
-    throw err;
-  } finally {
-    clearTimeout(timer);
+
+    const clientIp =
+      request.headers.get("CF-Connecting-IP") ||
+      request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+      "unknown";
+
+    if (isRateLimited(clientIp)) {
+      return jsonResponse(request, { ok: false, error: "Too many requests. Please try again shortly." }, 429);
+    }
+
+    // 1) فحص IMEI المجاني (/api/imei-check)
+    if (url.pathname === "/api/imei-check" && request.method === "POST") {
+      let body = {};
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse(request, { ok: false, error: "صيغة الطلب غير صالحة." }, 400);
+      }
+
+      const imei = clampString(body.imei, 20).replace(/\D/g, "");
+      const captchaToken = clampString(
+        body.captchaToken || body["g-recaptcha-response"] || "",
+        2500
+      );
+
+      if (!captchaToken) {
+        return jsonResponse(request, { ok: false, error: "يرجى إتمام التحقق من reCAPTCHA أولاً." }, 400);
+      }
+
+      if (!isValidLuhn15(imei)) {
+        return jsonResponse(request, { ok: false, error: "رقم IMEI غير صحيح (يجب أن يتكون من 15 رقماً)." }, 400);
+      }
+
+      const tac = clampString(body.tac, 10).replace(/\D/g, "") || imei.slice(0, 8);
+      const device = clampString(body.device, 80) || "iPhone";
+
+      if (env.DB) {
+        try {
+          await env.DB.prepare(
+            "INSERT INTO imei_checks (imei, tac, device, created_at) VALUES (?, ?, ?, ?)"
+          ).bind(imei, tac, device, new Date().toISOString()).run();
+        } catch (_) {}
+      }
+
+      return jsonResponse(request, {
+        ok: true,
+        imei,
+        tac,
+        device,
+        status: "Luhn Valid",
+        summary: `${device} — TAC: ${tac} (فحص مختصر مجاني)`
+      });
+    }
+
+    // 2) تسجيل طلب خدمة مدفوعة (/api/service-order)
+    if (url.pathname === "/api/service-order" && request.method === "POST") {
+      let body = {};
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse(request, { ok: false, error: "صيغة الطلب غير صالحة." }, 400);
+      }
+
+      const imei = clampString(body.imei, 20).replace(/\D/g, "");
+      const serviceName = clampString(body.service_name || body.serviceName, 120);
+      const refId = clampString(body.ref_id || body.refId, 40) || "GY-MANUAL";
+      const price = clampString(body.price, 40);
+      const currency = clampString(body.currency, 10);
+      const lang = clampString(body.lang, 10) || "ar";
+      const customerContact = clampString(body.customer_contact, 120);
+      const notes = clampString(body.notes, 300);
+
+      if (!isValidLuhn15(imei) || !serviceName) {
+        return jsonResponse(
+          request,
+          { ok: false, error: "يرجى إدخال رقم IMEI صحيح واختيار نوع الخدمة." },
+          400
+        );
+      }
+
+      if (env.DB) {
+        try {
+          await env.DB.prepare(
+            "INSERT INTO service_orders (ref_id, imei, service_name, price, currency, lang, customer_contact, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+          ).bind(refId, imei, serviceName, price, currency, lang, customerContact, notes, new Date().toISOString()).run();
+        } catch (_) {}
+      }
+
+      return jsonResponse(request, {
+        ok: true,
+        ref_id: refId
+      });
+    }
+
+    // 3) مسار أخبار آيفون الاحتياطي
+    if (url.pathname === "/api/iphone-news" && request.method === "GET") {
+      return jsonResponse(request, {
+        ok: true,
+        items: [
+          {
+            title: "أخبار وتحديثات iPhone — GSM Yasser Server",
+            link: "https://www.apple.com/newsroom/topics/iphone/",
+            pubDate: new Date().toISOString()
+          }
+        ]
+      });
+    }
+
+    return jsonResponse(request, { ok: false, error: "Not found" }, 404);
   }
-}
-
-export function checkFreeImei(imei, tac = "", device = "iPhone", captchaToken = "") {
-  const cleanImei = normalizeImei(imei);
-  if (!isValidImei(cleanImei)) {
-    return Promise.reject(new Error("رقم IMEI غير صحيح (يجب أن يتكون من 15 رقماً)."));
-  }
-
-  const cleanTac = String(tac || "").replace(/\D/g, "").trim() || cleanImei.slice(0, 8);
-  const token = String(captchaToken || "").trim();
-
-  if (!token) {
-    return Promise.reject(new Error("يرجى إتمام التحقق من reCAPTCHA أولاً."));
-  }
-
-  return postJson("/api/imei-check", {
-    imei: cleanImei,
-    tac: cleanTac,
-    device: String(device || "iPhone").trim(),
-    captchaToken: token,
-    "g-recaptcha-response": token,
-  });
-}
-
-export function createServiceOrder({
-  imei,
-  serviceName,
-  customerContact = "",
-  notes = "",
-  price = "",
-  currency = "",
-  lang = "ar",
-  refId = "",
-  keepalive = false,
-}) {
-  const cleanImei = normalizeImei(imei);
-  const cleanService = String(serviceName || "").trim();
-
-  if (!isValidImei(cleanImei)) {
-    return Promise.reject(new Error("رقم IMEI غير صحيح (يجب أن يتكون من 15 رقماً)."));
-  }
-  if (!cleanService) {
-    return Promise.reject(new Error("يرجى اختيار نوع الخدمة."));
-  }
-
-  const cleanRefId = String(refId || "").trim() || generateOrderRef("GY");
-  const cleanCurrency = String(currency || "").trim().toUpperCase();
-  const rawPrice = String(price || "").trim();
-  const formattedPrice = rawPrice && cleanCurrency && !rawPrice.toUpperCase().includes(cleanCurrency)
-    ? `${rawPrice} ${cleanCurrency}`
-    : rawPrice;
-
-  return postJson(
-    "/api/service-order",
-    {
-      ref_id: cleanRefId,
-      imei: cleanImei,
-      service_name: cleanService,
-      price: formattedPrice,
-      currency: cleanCurrency,
-      lang: String(lang || "ar").trim().toLowerCase(),
-      customer_contact: String(customerContact || "").trim(),
-      notes: String(notes || "").trim(),
-    },
-    DEFAULT_TIMEOUT_MS,
-    keepalive ? { keepalive: true } : {}
-  ).then((res) => ({
-    ...res,
-    ref_id: res.ref_id || cleanRefId,
-  }));
-}
-
-export function buildOrderWhatsAppUrl({
-  imei,
-  serviceName,
-  refId = "",
-  price = "",
-  currency = "",
-  customerContact = "",
-  notes = "",
-  checkSummary = "",
-  lang = "ar",
-  phone = ADMIN_WHATSAPP_NUMBER,
-}) {
-  const cleanImei = normalizeImei(imei);
-  const cleanRef = String(refId || "").trim() || generateOrderRef("GY");
-  const cleanCurrency = String(currency || "").trim().toUpperCase();
-  const rawPrice = String(price || "").trim();
-  const formattedPrice = rawPrice && cleanCurrency && !rawPrice.toUpperCase().includes(cleanCurrency)
-    ? `${rawPrice} ${cleanCurrency}`
-    : rawPrice;
-
-  const locale = ["ar", "fr", "en"].includes(String(lang).toLowerCase())
-    ? String(lang).toLowerCase()
-    : "ar";
-
-  const labels = {
-    ar: {
-      header: "*طلب خدمة جديد - GSM Yasser Server*",
-      ref: "رقم المرجع",
-      imei: "IMEI",
-      service: "الخدمة",
-      price: "التسعيرة",
-      check: "ملخص الفحص",
-      contact: "تواصل العميل",
-      notes: "ملاحظات",
-    },
-    fr: {
-      header: "*Nouvelle Commande - GSM Yasser Server*",
-      ref: "Référence",
-      imei: "IMEI",
-      service: "Service",
-      price: "Tarif",
-      check: "Résumé check",
-      contact: "Contact client",
-      notes: "Notes",
-    },
-    en: {
-      header: "*New Service Order - GSM Yasser Server*",
-      ref: "Reference",
-      imei: "IMEI",
-      service: "Service",
-      price: "Price",
-      check: "Check summary",
-      contact: "Customer contact",
-      notes: "Notes",
-    },
-  }[locale];
-
-  const lines = [
-    labels.header,
-    `${labels.ref}: ${cleanRef}`,
-    `${labels.service}: ${String(serviceName || "").trim()}`,
-  ];
-
-  if (cleanImei) lines.push(`${labels.imei}: ${cleanImei}`);
-  if (formattedPrice) lines.push(`${labels.price}: ${formattedPrice}`);
-  if (checkSummary) lines.push(`${labels.check}: ${String(checkSummary).trim()}`);
-  if (customerContact) lines.push(`${labels.contact}: ${String(customerContact).trim()}`);
-  if (notes) lines.push(`${labels.notes}: ${String(notes).trim()}`);
-
-  const cleanPhone = String(phone || ADMIN_WHATSAPP_NUMBER).replace(/\D/g, "");
-  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(lines.join("\n"))}`;
-}
+};
