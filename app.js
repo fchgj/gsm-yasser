@@ -1,4 +1,22 @@
-const WORKER_CHECK_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/check";
+const WORKER_CHECK_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+
+function hideResultBox() {
+  const resultBox = document.getElementById("checkResult");
+  if (resultBox) {
+    resultBox.textContent = "";
+    resultBox.hidden = true;
+    resultBox.style.display = "none";
+  }
+}
+
+function showResultBox(text) {
+  const resultBox = document.getElementById("checkResult");
+  if (resultBox) {
+    resultBox.textContent = text;
+    resultBox.hidden = false;
+    resultBox.style.display = "block";
+  }
+}
 
 async function submitImeiCheck(imei, captchaToken) {
   const response = await fetch(WORKER_CHECK_URL, {
@@ -19,6 +37,8 @@ async function handleFreeCheckSubmit(event) {
   if (event && typeof event.preventDefault === "function") {
     event.preventDefault();
   }
+
+  hideResultBox();
 
   const imeiInput = document.getElementById("imeiInput");
   const rawImei = imeiInput ? imeiInput.value : "";
@@ -48,17 +68,15 @@ async function handleFreeCheckSubmit(event) {
     const result = await submitImeiCheck(imei, captchaToken);
     console.log("نتيجة الفحص المعتمدة من الخادم:", result);
 
-    // هنا اعرض النتيجة في عنصر النتيجة الخاص بالصفحة بعد نجاح الخادم
-    const resultBox = document.getElementById("checkResult");
-    if (resultBox) {
-      resultBox.textContent = `IMEI: ${result.imei} | TAC: ${result.tac}`;
-    }
+    const tac = result.tac || imei.slice(0, 8);
+    showResultBox(`IMEI: ${result.imei || imei} | TAC: ${tac}`);
 
     if (typeof grecaptcha !== "undefined" && typeof grecaptcha.reset === "function") {
       grecaptcha.reset();
     }
   } catch (err) {
     console.error(err);
+    hideResultBox();
     alert(err.message || "تعذر إتمام الفحص");
     if (typeof grecaptcha !== "undefined" && typeof grecaptcha.reset === "function") {
       grecaptcha.reset();
@@ -71,6 +89,13 @@ async function handleFreeCheckSubmit(event) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  hideResultBox();
+
+  const imeiInput = document.getElementById("imeiInput");
+  if (imeiInput) {
+    imeiInput.addEventListener("input", hideResultBox);
+  }
+
   const form = document.getElementById("freeCheckForm");
   const btn = document.getElementById("freeCheckBtn");
 
