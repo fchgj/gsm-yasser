@@ -57,17 +57,25 @@ async function postJson(path, payload, timeoutMs = DEFAULT_TIMEOUT_MS, extraOpti
   }
 }
 
-export function checkFreeImei(imei, tac = "", device = "iPhone") {
+export function checkFreeImei(imei, tac = "", device = "iPhone", captchaToken = "") {
   const cleanImei = normalizeImei(imei);
   if (!isValidImei(cleanImei)) {
     return Promise.reject(new Error("رقم IMEI غير صحيح (يجب أن يتكون من 15 رقماً)."));
   }
 
   const cleanTac = String(tac || "").replace(/\D/g, "").trim() || cleanImei.slice(0, 8);
+  const token = String(captchaToken || "").trim();
+
+  if (!token) {
+    return Promise.reject(new Error("يرجى إتمام التحقق من reCAPTCHA أولاً."));
+  }
+
   return postJson("/api/imei-check", {
     imei: cleanImei,
     tac: cleanTac,
     device: String(device || "iPhone").trim(),
+    captchaToken: token,
+    "g-recaptcha-response": token,
   });
 }
 
