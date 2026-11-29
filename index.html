@@ -2825,29 +2825,46 @@
         ? window.GSMGenerator.buildReport(cleanImei)
         : { imei: cleanImei, tac: cleanImei.slice(0, 8), device: "iPhone" };
 
-      localStorage.setItem("gsm_yasser_last_imei", cleanImei);
-      localStorage.setItem("gsm_yasser_report_data", JSON.stringify(reportData));
-      lastValidImei = cleanImei;
-      saveToHistory(cleanImei);
-      updateAccountModal();
-
       freeCheckBtn.disabled = true;
       freeCheckBtn.classList.add("loading");
       freeCheckBtnText.textContent = t.checkingBtn;
+      resultPanel.classList.remove("visible");
 
       try {
-        await Promise.race([
-          checkFreeImei(cleanImei, reportData.tac, reportData.device || "iPhone", captchaToken),
-          new Promise((resolve) => setTimeout(resolve, 2500))
-        ]);
-      } catch (_) {
-      } finally {
-        statusMsg.textContent = `${t.okImei} ${cleanImei}`;
+        const res = await checkFreeImei(
+          cleanImei,
+          reportData.tac,
+          reportData.device || "iPhone",
+          captchaToken
+        );
+
+        if (!res || res.ok === false) {
+          throw new Error((res && res.error) || "فشل التحقق من الطلب عبر الخادم.");
+        }
+
+        const confirmedImei = (res.imei || cleanImei).replace(/\D/g, "") || cleanImei;
+        const confirmedTac = res.tac || reportData.tac || confirmedImei.slice(0, 8);
+        const confirmedDevice = res.device || reportData.device || "iPhone";
+
+        localStorage.setItem("gsm_yasser_last_imei", confirmedImei);
+        localStorage.setItem(
+          "gsm_yasser_report_data",
+          JSON.stringify({ ...reportData, imei: confirmedImei, tac: confirmedTac, device: confirmedDevice })
+        );
+        lastValidImei = confirmedImei;
+        saveToHistory(confirmedImei);
+        updateAccountModal();
+
+        statusMsg.textContent = `${t.okImei} ${confirmedImei}`;
         statusMsg.className = "msg ok";
-        resultSummary.textContent = `IMEI: ${reportData.imei} | TAC: ${reportData.tac} | iPhone`;
+        resultSummary.textContent = `IMEI: ${confirmedImei} | TAC: ${confirmedTac} | ${confirmedDevice}`;
         resultPanel.classList.add("visible");
         resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
+      } catch (err) {
+        resultPanel.classList.remove("visible");
+        statusMsg.textContent = (err && err.message) || t.errImei;
+        statusMsg.className = "msg err";
+      } finally {
         freeCheckBtn.disabled = false;
         freeCheckBtn.classList.remove("loading");
         freeCheckBtnText.textContent = t.freeCheckBtn;
@@ -4084,7 +4101,7 @@
             const tr = getEntryById(m.entryId, chatLang);
             if (tr) {
               m.text = tr;
-              m.lang = chatLang;
+              m.lang = targetLang;
             }
           }
         });
