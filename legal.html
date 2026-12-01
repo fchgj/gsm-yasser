@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المعلومات القانونية — GSM Yasser Server</title>
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+  />
+  <title>المعلومات القانونية والشروط — GSM Yasser Server</title>
   <style>
     :root {
       --bg: #070d1a;
@@ -13,8 +18,10 @@
       --muted: #cbd5e1;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --gold: #eab308;
       --border: #24324a;
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --mono: "SF Mono", "Consolas", "Menlo", monospace;
     }
 
     [data-theme="light"] {
@@ -25,6 +32,7 @@
       --muted: #334155;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --gold: #b45309;
       --border: #cbd5e1;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
@@ -40,449 +48,347 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.75;
-      padding: 24px 16px 44px;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
       transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .container {
-      max-width: 880px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .brand {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--accent);
-    }
-
-    .btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: var(--shadow);
-    }
-
-    .meta {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 6px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin: 20px 0;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 900;
-    }
-
-    h2 {
-      font-size: 1.15rem;
-      margin: 18px 0 8px;
-      color: var(--text);
-    }
-
-    p {
-      margin-bottom: 10px;
-      color: var(--muted);
-    }
-
-    p strong, li strong {
-      color: var(--text);
-    }
-
-    ul {
-      padding-inline-start: 20px;
-      margin-bottom: 12px;
-      color: var(--muted);
-    }
-
-    li {
-      margin-bottom: 6px;
-    }
-
-    .contact-link {
-      color: #60a5fa;
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    [data-theme="light"] .contact-link {
-      color: var(--accent);
-    }
-
-    .contact-link:hover {
-      text-decoration: underline;
     }
 
     .ltr-num {
       direction: ltr;
       unicode-bidi: isolate;
       display: inline-block;
+      font-family: var(--mono);
     }
 
-    footer {
-      text-align: center;
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 1.12rem;
+    }
+
+    .brand-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(234, 179, 8, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      min-height: 42px;
+      padding: 8px 13px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .chip-btn:hover { border-color: var(--accent); }
+    .chip-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      scroll-margin-top: 20px;
+    }
+
+    .card h1,
+    .card h2 {
+      font-size: 1.32rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .card p {
       color: var(--muted);
-      font-size: 0.88rem;
-      margin-top: 22px;
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+    }
+
+    .card ul {
+      padding-inline-start: 20px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card li {
+      margin-bottom: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <a href="index.html" class="brand">GSM Yasser Server</a>
-      <div class="top-actions">
-        <button type="button" class="btn" data-lang="en">EN</button>
-        <button type="button" class="btn" data-lang="fr">FR</button>
-        <button type="button" class="btn active" data-lang="ar">العربية</button>
-        <button type="button" class="btn" id="themeToggle">الوضع النهاري / الليلي</button>
-        <a href="index.html" class="btn" id="backHomeBtn">العودة للرئيسية</a>
-      </div>
-    </header>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="index.html" class="brand-link">
+        <span>GSM Yasser Server</span>
+        <span class="brand-tag" id="brandTag">منصة استعلام مستقلة</span>
+      </a>
 
-    <main class="card">
-      <h1 id="pageTitle">الوثائق القانونية وسياسات المنصة</h1>
-      <div class="meta" id="pageMeta">آخر تحديث: نوفمبر 2026 — أداة استعلام بيانات ومعلومات أجهزة iPhone عبر رقم IMEI</div>
-
-      <div class="tabs" role="tablist" aria-label="أقسام الوثائق القانونية">
-        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="privacy" data-tab="privacy" id="tabPrivacy">سياسة الخصوصية</button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="terms" data-tab="terms" id="tabTerms">شروط الاستخدام</button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="disclaimer" data-tab="disclaimer" id="tabDisclaimer">إخلاء المسؤولية</button>
+      <div class="top-group">
+        <button type="button" class="chip-btn" id="themeBtn">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">داكن</span>
+        </button>
+        <a href="index.html" class="chip-btn" id="homeBtn">← الرئيسية</a>
+        <a href="steps.html" class="chip-btn" id="stepsBtn">خطوات الاستخدام</a>
       </div>
 
-      <section id="privacy" class="panel active" role="tabpanel"></section>
-      <section id="terms" class="panel" role="tabpanel"></section>
-      <section id="disclaimer" class="panel" role="tabpanel"></section>
-    </main>
+      <div class="top-group">
+        <button type="button" class="chip-btn" data-lang="en">EN</button>
+        <button type="button" class="chip-btn" data-lang="fr">FR</button>
+        <button type="button" class="chip-btn active" data-lang="ar">العربية</button>
+      </div>
+    </div>
 
-    <footer id="footerText">© <span class="ltr-num">2026</span> GSM Yasser Server — جميع الحقوق محفوظة</footer>
+    <div class="nav-tabs">
+      <a href="#privacy" class="chip-btn active" id="tabPrivacy">سياسة الخصوصية</a>
+      <a href="#terms" class="chip-btn" id="tabTerms">شروط الاستخدام</a>
+      <a href="#disclaimer" class="chip-btn" id="tabDisclaimer">إخلاء المسؤولية</a>
+    </div>
+
+    <section class="card" id="privacy">
+      <h1 id="privacyTitle">سياسة الخصوصية</h1>
+      <p id="privacyIntro">تحترم منصة GSM Yasser Server خصوصية المستخدمين وتتعامل مع أرقام IMEI المدخلة لأغراض الاستعلام والخدمة المطلوبة فقط.</p>
+      <ul id="privacyList">
+        <li>يُستخدم رقم IMEI المدخل لإجراء الفحص الأولي أو إعداد تفاصيل طلب الفحص المدفوع بناءً على رغبة المستخدم.</li>
+        <li>يتم حفظ آخر أرقام مفحوصة أو تفضيلات العرض (اللغة والسمة) محلياً على متصفح المستخدم لتسهيل الرجوع إليها.</li>
+        <li>لا يتم بيع بيانات المستخدمين لأطراف إعلانية خارجية.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="terms">
+      <h2 id="termsTitle">شروط الاستخدام</h2>
+      <p id="termsIntro">باستخدامك للمنصة فإنك توافق على الشروط التالية المتعلقة بالفحص الأولي والخدمات المدفوعة:</p>
+      <ul id="termsList">
+        <li>يجب على المستخدم إدخال رقم IMEI صحيح مكوّن من 15 رقماً يخص جهازاً يملك حق الاستعلام عنه أو فحصه.</li>
+        <li>الفحص المجاني على الموقع مبدئي ومختصر، بينما تُنفذ الفحوصات المدفوعة عبر واتساب (<span class="ltr-num">+213657241710</span>) مع إرسال تقرير PDF إلى العميل بعد تأكيد الدفع.</li>
+        <li>يُرجى التحقق من صحة رقم IMEI وتفاصيل الخدمة المطلوبة قبل تأكيد الطلب.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="disclaimer">
+      <h2 id="disclaimerTitle">إخلاء المسؤولية</h2>
+      <p id="disclaimerIntro">تعمل المنصة كمنصة استعلام مستقلة وتقدم معلومات وتقارير بناءً على البيانات المتاحة وقت الفحص.</p>
+      <ul id="disclaimerList">
+        <li>قد تتغير حالة الجهاز أو قفل الشبكة أو البيانات المرتبطة به بمرور الوقت بعد وقت صدور التقرير.</li>
+        <li>نتيجة Clean في فحص Blacklist لا تضمن بالضرورة عدم وجود قيود لدى جميع المشغلين في مختلف المناطق.</li>
+        <li>تُستخدم خدمات الفحص لأغراض التحقق والمعاينة المشروعة فقط، ويتحمل المستخدم مسؤولية الاستخدام السليم للمعلومات.</li>
+      </ul>
+    </section>
   </div>
 
   <script>
-    const THEME_STORAGE_KEY = "gsm_yasser_theme";
-    const LANG_STORAGE_KEY = "gsm_yasser_lang";
-
     const LEGAL_I18N = {
       ar: {
         dir: "rtl",
-        docTitle: "المعلومات القانونية — GSM Yasser Server",
-        pageTitle: "الوثائق القانونية وسياسات المنصة",
-        pageMeta: "آخر تحديث: نوفمبر 2026 — أداة استعلام بيانات ومعلومات أجهزة iPhone عبر رقم IMEI",
+        brandTag: "منصة استعلام مستقلة",
+        themeDark: "داكن",
+        themeLight: "نهاري",
+        homeBtn: "← الرئيسية",
+        stepsBtn: "خطوات الاستخدام",
         tabPrivacy: "سياسة الخصوصية",
         tabTerms: "شروط الاستخدام",
         tabDisclaimer: "إخلاء المسؤولية",
-        backHome: "العودة للرئيسية",
-        footer: '© <span class="ltr-num">2026</span> GSM Yasser Server — جميع الحقوق محفوظة',
-        privacyHtml: `
-          <h2>1. البيانات التي يتم التعامل معها</h2>
-          <p>تتعامل منصة <strong>GSM Yasser Server</strong> مع البيانات الضرورية فقط لتشغيل أداة الاستعلام عن بيانات ومعلومات أجهزة iPhone عبر رقم IMEI:</p>
-          <ul>
-            <li><strong>رقم IMEI:</strong> يُستخدم لتنفيذ عملية الفحص وعرض معلومات الجهاز وتوليد التقرير.</li>
-            <li><strong>بيانات التواصل:</strong> في حال اختار المستخدم التواصل معنا عبر قنوات التواصل المباشرة أو واتساب، فإن ما يشاركه يتم بناءً على مبادرته الشخصية.</li>
-            <li><strong>بيانات تقنية محدودة:</strong> قد تُسجَّل مؤشرات تقنية أساسية (مثل توقيت الطلب أو تفضيلات المتصفح) لأغراض الأداء ومنع الإساءة.</li>
-          </ul>
-          <h2>2. عدم تخزين بيانات بطاقات الدفع</h2>
-          <p>لا يطلب الموقع أو يخزّن أي بيانات بطاقات بنكية أو أرقام حسابات مالية مباشرة داخل المتصفح.</p>
-          <h2>3. مشاركة البيانات وتخزين المتصفح</h2>
-          <ul>
-            <li>قد يُرسل رقم IMEI إلى مزودي خدمة الفحص أو واجهة البرمجة المعتمدة لجلب بيانات الجهاز المطلوبة.</li>
-            <li>يستخدم المتصفح التخزين المحلي (<code>localStorage</code>) لحفظ تفضيلات العرض مثل اللغة أو المظهر أو آخر فحص.</li>
-          </ul>
-          <h2>4. التواصل والاستفسارات</h2>
-          <p>
-            للاستفسار حول الخصوصية أو البيانات، يمكن التواصل عبر البريد:
-            <a class="contact-link" href="mailto:support@yasserserver.com">support@yasserserver.com</a>
-            أو عبر واتساب:
-            <a class="contact-link ltr-num" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer">+213657241710</a>.
-          </p>
-        `,
-        termsHtml: `
-          <h2>1. طبيعة الخدمة ونطاقها</h2>
-          <p>تُعد <strong>GSM Yasser Server</strong> أداة مخصصة للاستعلام عن بيانات ومعلومات أجهزة iPhone عبر رقم IMEI.</p>
-          <h2>2. قواعد الاستخدام</h2>
-          <ul>
-            <li>يلتزم المستخدم باستخدام الأداة لأغراض مشروعة وقانونية فقط، مثل التحقق من معلومات جهاز قبل الشراء أو المعاينة.</li>
-            <li>يُمنع استخدام أي أدوات آلية أو سكربتات لإغراق الموقع بالطلبات أو محاولة تعطيل الخدمة أو الالتفاف على آليات التحقق.</li>
-            <li>يتحمل المستخدم مسؤولية صحة رقم IMEI الذي يقوم بإدخاله.</li>
-          </ul>
-          <h2>3. تحديث الخدمة والشروط</h2>
-          <p>تحتفظ المنصة بحق تطوير أو تعديل واجهات الأداة وخصائصها أو تحديث هذه الشروط في أي وقت بما يتوافق مع طبيعة تشغيل الخدمة.</p>
-        `,
-        disclaimerHtml: `
-          <h2>1. دقة المعلومات</h2>
-          <p>تُعرض بيانات الفحص والتقارير استناداً إلى مصادر ومزودي بيانات خارجيين لأغراض معلوماتية واسترشادية فقط، دون ضمان مطلق لعدم حدوث تأخير أو اختلاف لاحق في حالة الجهاز.</p>
-          <h2>2. الاستقلالية عن شركة Apple</h2>
-          <p>منصة <strong>GSM Yasser Server</strong> منصة مستقلة وغير تابعة لشركة Apple Inc. ولا تحظى برعايتها أو اعتمادها، وجميع الأسماء والعلامات التجارية المذكورة تعود لأصحابها.</p>
-          <h2>3. حدود المسؤولية</h2>
-          <p>لا تتحمل المنصة مسؤولية القرارات التجارية أو الشرائية المتخذة بناءً على المعلومات المعروضة، ولا تقدم أي خدمات تتعارض مع القوانين المعمول بها.</p>
-        `
+        privacyTitle: "سياسة الخصوصية",
+        privacyIntro: "تحترم منصة GSM Yasser Server خصوصية المستخدمين وتتعامل مع أرقام IMEI المدخلة لأغراض الاستعلام والخدمة المطلوبة فقط.",
+        privacyList: [
+          "يُستخدم رقم IMEI المدخل لإجراء الفحص الأولي أو إعداد تفاصيل طلب الفحص المدفوع بناءً على رغبة المستخدم.",
+          "يتم حفظ آخر أرقام مفحوصة أو تفضيلات العرض (اللغة والسمة) محلياً على متصفح المستخدم لتسهيل الرجوع إليها.",
+          "لا يتم بيع بيانات المستخدمين لأطراف إعلانية خارجية."
+        ],
+        termsTitle: "شروط الاستخدام",
+        termsIntro: "باستخدامك للمنصة فإنك توافق على الشروط التالية المتعلقة بالفحص الأولي والخدمات المدفوعة:",
+        termsList: [
+          "يجب على المستخدم إدخال رقم IMEI صحيح مكوّن من 15 رقماً يخص جهازاً يملك حق الاستعلام عنه أو فحصه.",
+          'الفحص المجاني على الموقع مبدئي ومختصر، بينما تُنفذ الفحوصات المدفوعة عبر واتساب (<span class="ltr-num">+213657241710</span>) مع إرسال تقرير PDF إلى العميل بعد تأكيد الدفع.',
+          "يُرجى التحقق من صحة رقم IMEI وتفاصيل الخدمة المطلوبة قبل تأكيد الطلب."
+        ],
+        disclaimerTitle: "إخلاء المسؤولية",
+        disclaimerIntro: "تعمل المنصة كمنصة استعلام مستقلة وتقدم معلومات وتقارير بناءً على البيانات المتاحة وقت الفحص.",
+        disclaimerList: [
+          "قد تتغير حالة الجهاز أو قفل الشبكة أو البيانات المرتبطة به بمرور الوقت بعد وقت صدور التقرير.",
+          "نتيجة Clean في فحص Blacklist لا تضمن بالضرورة عدم وجود قيود لدى جميع المشغلين في مختلف المناطق.",
+          "تُستخدم خدمات الفحص لأغراض التحقق والمعاينة المشروعة فقط، ويتحمل المستخدم مسؤولية الاستخدام السليم للمعلومات."
+        ]
       },
       fr: {
         dir: "ltr",
-        docTitle: "Informations Légales — GSM Yasser Server",
-        pageTitle: "Mentions Légales et Politiques",
-        pageMeta: "Dernière mise à jour : Novembre 2026 — Outil de consultation d'informations iPhone par IMEI",
-        tabPrivacy: "Politique de confidentialité",
-        tabTerms: "Conditions d'utilisation",
-        tabDisclaimer: "Avertissement",
-        backHome: "Retour à l'accueil",
-        footer: '© <span class="ltr-num">2026</span> GSM Yasser Server — Tous droits réservés',
-        privacyHtml: `
-          <h2>1. Données traitées</h2>
-          <p><strong>GSM Yasser Server</strong> traite uniquement les données nécessaires au fonctionnement de l'outil de vérification iPhone par IMEI :</p>
-          <ul>
-            <li><strong>Numéro IMEI :</strong> utilisé pour effectuer la vérification, afficher les informations et préparer le rapport.</li>
-            <li><strong>Données de contact :</strong> si vous nous contactez via WhatsApp ou e-mail, les informations partagées relèvent de votre démarche.</li>
-            <li><strong>Données techniques limitées :</strong> des indicateurs techniques de base peuvent être enregistrés pour la sécurité et la performance.</li>
-          </ul>
-          <h2>2. Aucune donnée bancaire stockée</h2>
-          <p>Le site ne collecte ni ne stocke de numéros de cartes bancaires directement dans le navigateur.</p>
-          <h2>3. Partage et stockage local</h2>
-          <ul>
-            <li>L'IMEI peut être transmis aux services de vérification configurés pour obtenir les informations demandées.</li>
-            <li>Le navigateur utilise <code>localStorage</code> pour mémoriser la langue, le thème ou le dernier IMEI.</li>
-          </ul>
-          <h2>4. Contact</h2>
-          <p>
-            E-mail : <a class="contact-link" href="mailto:support@yasserserver.com">support@yasserserver.com</a> ·
-            WhatsApp : <a class="contact-link ltr-num" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer">+213657241710</a>.
-          </p>
-        `,
-        termsHtml: `
-          <h2>1. Objet du service</h2>
-          <p><strong>GSM Yasser Server</strong> est un outil dédié à la consultation des données et informations iPhone via l'IMEI.</p>
-          <h2>2. Règles d'utilisation</h2>
-          <ul>
-            <li>L'utilisation doit rester légale et légitime (vérification avant achat ou diagnostic).</li>
-            <li>Les requêtes automatisées abusives ou tentatives d'altération du service sont interdites.</li>
-            <li>L'utilisateur est responsable de l'exactitude de l'IMEI saisi.</li>
-          </ul>
-          <h2>3. Mises à jour</h2>
-          <p>La plateforme peut faire évoluer ses fonctionnalités et mettre à jour ces conditions à tout moment.</p>
-        `,
-        disclaimerHtml: `
-          <h2>1. Exactitude des informations</h2>
-          <p>Les résultats et rapports sont fournis à titre indicatif selon les sources disponibles, sans garantie absolue d'exhaustivité ou d'absence de changement ultérieur.</p>
-          <h2>2. Indépendance vis-à-vis d'Apple</h2>
-          <p><strong>GSM Yasser Server</strong> est une plateforme indépendante, non affiliée à Apple Inc. Toutes les marques citées appartiennent à leurs propriétaires respectifs.</p>
-          <h2>3. Limitation de responsabilité</h2>
-          <p>La plateforme décline toute responsabilité quant aux décisions prises sur la base des résultats affichés.</p>
-        `
-      },
-      en: {
-        dir: "ltr",
-        docTitle: "Legal Information — GSM Yasser Server",
-        pageTitle: "Legal Documents & Policies",
-        pageMeta: "Last updated: November 2026 — iPhone IMEI lookup & diagnostic tool",
+        brandTag: "Plateforme de requête indépendante",
+        themeDark: "Sombre",
+        themeLight: "Clair",
+        homeBtn: "← Accueil",
+        stepsBtn: "Étapes d'utilisation",
         tabPrivacy: "Privacy Policy",
         tabTerms: "Terms of Use",
         tabDisclaimer: "Disclaimer",
-        backHome: "Back to Home",
-        footer: '© <span class="ltr-num">2026</span> GSM Yasser Server — All Rights Reserved.',
-        privacyHtml: `
-          <h2>1. Data Handled</h2>
-          <p><strong>GSM Yasser Server</strong> handles data required to run iPhone IMEI checks and reports:</p>
-          <ul>
-            <li><strong>IMEI Number:</strong> used to validate and check device information and prepare the report.</li>
-            <li><strong>Contact Info:</strong> any details you share via WhatsApp or email are provided voluntarily.</li>
-            <li><strong>Limited Technical Data:</strong> basic operational metrics may be logged for reliability and abuse prevention.</li>
-          </ul>
-          <h2>2. No Card Data Stored</h2>
-          <p>This website does not collect or store payment card numbers in the browser.</p>
-          <h2>3. Sharing & Browser Storage</h2>
-          <ul>
-            <li>The IMEI may be sent to configured lookup endpoints to retrieve device details.</li>
-            <li>Browser <code>localStorage</code> is used for UI preferences such as language, theme, and last checked IMEI.</li>
-          </ul>
-          <h2>4. Contact</h2>
-          <p>
-            Email: <a class="contact-link" href="mailto:support@yasserserver.com">support@yasserserver.com</a> ·
-            WhatsApp: <a class="contact-link ltr-num" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer">+213657241710</a>.
-          </p>
-        `,
-        termsHtml: `
-          <h2>1. Scope of Service</h2>
-          <p><strong>GSM Yasser Server</strong> is a tool focused on iPhone IMEI data and information lookup.</p>
-          <h2>2. Acceptable Use</h2>
-          <ul>
-            <li>Use the service only for lawful purposes such as pre-purchase checks or device verification.</li>
-            <li>Automated abuse, flooding, or attempts to disrupt the service are prohibited.</li>
-            <li>You are responsible for the accuracy of the IMEI number entered.</li>
-          </ul>
-          <h2>3. Changes</h2>
-          <p>We may update features, interfaces, and these terms as the platform evolves.</p>
-        `,
-        disclaimerHtml: `
-          <h2>1. Information Accuracy</h2>
-          <p>Lookup results and reports are provided for informational purposes based on available sources and do not guarantee against subsequent status changes.</p>
-          <h2>2. No Affiliation with Apple</h2>
-          <p><strong>GSM Yasser Server</strong> is an independent platform and is not affiliated with or endorsed by Apple Inc. All trademarks belong to their respective owners.</p>
-          <h2>3. Liability Limits</h2>
-          <p>We are not liable for decisions made based on displayed lookup data.</p>
-        `
+        privacyTitle: "Politique de confidentialité",
+        privacyIntro: "GSM Yasser Server traite les numéros IMEI saisis uniquement pour la consultation et la prestation demandée.",
+        privacyList: [
+          "L'IMEI saisi sert à la vérification initiale ou à la préparation d'une demande payante selon votre choix.",
+          "Les préférences d'affichage (langue, thème) et l'historique local sont enregistrés dans le navigateur.",
+          "Les données utilisateurs ne sont pas vendues à des régies publicitaires tierces."
+        ],
+        termsTitle: "Conditions d'utilisation",
+        termsIntro: "En utilisant la plateforme, vous acceptez les conditions suivantes :",
+        termsList: [
+          "Saisissez un IMEI valide à 15 chiffres pour un appareil que vous êtes autorisé à vérifier.",
+          'La consultation gratuite est initiale ; les vérifications payantes se font via WhatsApp (<span class="ltr-num">+213657241710</span>) avec envoi d\'un rapport PDF après confirmation du paiement.',
+          "Vérifiez l'IMEI et le service choisi avant de valider votre demande."
+        ],
+        disclaimerTitle: "Avis de non-responsabilité",
+        disclaimerIntro: "La plateforme agit comme une plateforme de requête indépendante selon les données disponibles au moment du contrôle.",
+        disclaimerList: [
+          "Le statut d'un appareil ou d'un verrouillage réseau peut évoluer après la génération du rapport.",
+          "Un statut Clean sur Blacklist ne garantit pas l'absence de restriction chez tous les opérateurs.",
+          "Les services sont destinés à un usage légitime de vérification et d'inspection."
+        ]
+      },
+      en: {
+        dir: "ltr",
+        brandTag: "Independent Query Platform",
+        themeDark: "Dark",
+        themeLight: "Light",
+        homeBtn: "← Home",
+        stepsBtn: "Usage Steps",
+        tabPrivacy: "Privacy Policy",
+        tabTerms: "Terms of Use",
+        tabDisclaimer: "Disclaimer",
+        privacyTitle: "Privacy Policy",
+        privacyIntro: "GSM Yasser Server handles submitted IMEI numbers solely for lookup and requested verification services.",
+        privacyList: [
+          "Entered IMEI numbers are used for initial lookup or preparing paid check requests upon your action.",
+          "Display preferences (language, theme) and local history are stored in your browser.",
+          "User data is not sold to third-party ad brokers."
+        ],
+        termsTitle: "Terms of Use",
+        termsIntro: "By using the platform, you agree to the following terms:",
+        termsList: [
+          "Provide a valid 15-digit IMEI for a device you are authorized to check.",
+          'Website free lookup is initial; paid checks are handled via WhatsApp (<span class="ltr-num">+213657241710</span>) with a PDF report sent after payment confirmation.',
+          "Verify the IMEI and requested service before confirming your order."
+        ],
+        disclaimerTitle: "Disclaimer",
+        disclaimerIntro: "The platform operates as an independent query platform based on information available at the time of check.",
+        disclaimerList: [
+          "Device or carrier lock status may change over time after a report is issued.",
+          "A Clean Blacklist result does not guarantee freedom from restrictions across every carrier worldwide.",
+          "Services are intended strictly for lawful verification and inspection purposes."
+        ]
       }
     };
 
-    const tabButtons = document.querySelectorAll(".tab-btn");
-    const panels = document.querySelectorAll(".panel");
-    const langButtons = document.querySelectorAll("[data-lang]");
-    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || "ar";
+    let lang = localStorage.getItem("gsm_yasser_lang") || "ar";
 
-    function activateTab(tabName) {
-      tabButtons.forEach((btn) => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.classList.toggle("active", isActive);
-        btn.setAttribute("aria-selected", String(isActive));
-      });
-      panels.forEach((panel) => {
-        panel.classList.toggle("active", panel.id === tabName);
+    function renderLegal() {
+      const t = LEGAL_I18N[lang] || LEGAL_I18N.ar;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.getElementById("brandTag").textContent = t.brandTag;
+      document.getElementById("homeBtn").textContent = t.homeBtn;
+      document.getElementById("stepsBtn").textContent = t.stepsBtn;
+      document.getElementById("tabPrivacy").textContent = t.tabPrivacy;
+      document.getElementById("tabTerms").textContent = t.tabTerms;
+      document.getElementById("tabDisclaimer").textContent = t.tabDisclaimer;
+
+      document.getElementById("privacyTitle").textContent = t.privacyTitle;
+      document.getElementById("privacyIntro").textContent = t.privacyIntro;
+      document.getElementById("privacyList").innerHTML = t.privacyList.map((x) => `<li>${x}</li>`).join("");
+
+      document.getElementById("termsTitle").textContent = t.termsTitle;
+      document.getElementById("termsIntro").textContent = t.termsIntro;
+      document.getElementById("termsList").innerHTML = t.termsList.map((x) => `<li>${x}</li>`).join("");
+
+      document.getElementById("disclaimerTitle").textContent = t.disclaimerTitle;
+      document.getElementById("disclaimerIntro").textContent = t.disclaimerIntro;
+      document.getElementById("disclaimerList").innerHTML = t.disclaimerList.map((x) => `<li>${x}</li>`).join("");
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.getElementById("themeIcon").textContent = isDark ? "🌙" : "☀️";
+      document.getElementById("themeLabel").textContent = isDark ? t.themeDark : t.themeLight;
+
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
       });
     }
 
-    function applyLang(lang) {
-      currentLang = LEGAL_I18N[lang] ? lang : "ar";
-      const pack = LEGAL_I18N[currentLang];
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = pack.dir;
-      document.title = pack.docTitle;
-
-      document.getElementById("pageTitle").textContent = pack.pageTitle;
-      document.getElementById("pageMeta").textContent = pack.pageMeta;
-      document.getElementById("tabPrivacy").textContent = pack.tabPrivacy;
-      document.getElementById("tabTerms").textContent = pack.tabTerms;
-      document.getElementById("tabDisclaimer").textContent = pack.tabDisclaimer;
-      document.getElementById("backHomeBtn").textContent = pack.backHome;
-      document.getElementById("footerText").innerHTML = pack.footer;
-
-      document.getElementById("privacy").innerHTML = pack.privacyHtml;
-      document.getElementById("terms").innerHTML = pack.termsHtml;
-      document.getElementById("disclaimer").innerHTML = pack.disclaimerHtml;
-
-      langButtons.forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === currentLang);
-      });
-
-      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
-    }
-
-    tabButtons.forEach((btn) => {
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        activateTab(target);
-        history.replaceState(null, "", "#" + target);
+        lang = btn.dataset.lang;
+        localStorage.setItem("gsm_yasser_lang", lang);
+        renderLegal();
       });
     });
 
-    langButtons.forEach((btn) => {
-      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("gsm_yasser_theme", next);
+      renderLegal();
     });
 
-    function syncFromHash() {
-      const hash = window.location.hash.replace("#", "");
-      if (["privacy", "terms", "disclaimer"].includes(hash)) {
-        activateTab(hash);
-      }
-    }
-
-    window.addEventListener("hashchange", syncFromHash);
-
-    const themeToggle = document.getElementById("themeToggle");
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    const savedTheme = localStorage.getItem("gsm_yasser_theme");
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", savedTheme);
     }
-
-    themeToggle.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      const next = current === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    });
-
-    applyLang(currentLang);
-    syncFromHash();
+    renderLegal();
   </script>
 </body>
-          </html>
+  </html>
