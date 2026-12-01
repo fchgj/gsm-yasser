@@ -923,6 +923,28 @@
       word-break: break-word;
     }
 
+    .model-num-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-inline-start: 6px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .model-num-toggle:hover {
+      border-color: var(--accent);
+      background: rgba(37, 99, 235, 0.24);
+    }
+
     .report-box {
       display: none;
       background: var(--surface-2);
@@ -2371,9 +2393,17 @@
 
     let modelsCatalog = [...BUILTIN_MODELS];
 
+    function getCleanModelNumbers(val) {
+      if (Array.isArray(val)) {
+        return val.map((x) => String(x || "").trim()).filter(Boolean);
+      }
+      const single = String(val || "").trim();
+      return single ? [single] : [];
+    }
+
     function formatModelNumberValue(val) {
-      if (Array.isArray(val)) return val.map((x) => String(x || "").trim()).filter(Boolean).join(" / ") || "—";
-      return String(val || "").trim() || "—";
+      const list = getCleanModelNumbers(val);
+      return list.length ? list.join(" / ") : "—";
     }
 
     async function loadLocalModelsJson() {
@@ -2405,6 +2435,12 @@
       }
 
       if (hintLower && hintLower !== "iphone") {
+        const byModelNum = modelsCatalog.find((item) => {
+          const nums = getCleanModelNumbers(item.model_number);
+          return nums.some((n) => n.toLowerCase() === hintLower);
+        });
+        if (byModelNum) return byModelNum;
+
         const byName = modelsCatalog.find((item) => {
           const m = String(item.model || "").toLowerCase();
           const mn = formatModelNumberValue(item.model_number).toLowerCase();
@@ -2762,6 +2798,32 @@
       }[m]));
     }
 
+    function renderModelNumbersHtml(val, lang = currentLang) {
+      const list = getCleanModelNumbers(val);
+      if (!list.length) return "—";
+      if (list.length <= 2) {
+        return `<span class="ltr-num">${escSpec(list.join(" / "))}</span>`;
+      }
+
+      const primary = escSpec(list.slice(0, 2).join(" / "));
+      const rest = escSpec(list.slice(2).join(" / "));
+      const extraCount = list.length - 2;
+      const hideText = lang === "fr" ? "Masquer" : lang === "en" ? "Hide" : "إخفاء";
+
+      return `
+        <span class="ltr-num">${primary}</span>
+        <span class="ltr-num extra-model-nums" style="display:none;"> / ${rest}</span>
+        <button
+          type="button"
+          class="model-num-toggle"
+          data-expanded="false"
+          data-more="+${extraCount}"
+          data-less="${escSpec(hideText)}"
+          aria-expanded="false"
+        >+${extraCount}</button>
+      `;
+    }
+
     function renderResultSpecs(spec, imeiDigits, tacDigits, deviceName) {
       const t = texts[currentLang] || texts.ar;
       resultSummary.textContent = `IMEI: ${imeiDigits} | TAC: ${tacDigits} | ${deviceName}`;
@@ -2778,22 +2840,37 @@
       notFoundNotice.textContent = "";
 
       const rows = [
-        { label: t.specModel, val: spec.model || deviceName || "—" },
-        { label: t.specModelNum, val: formatModelNumberValue(spec.model_number) },
-        { label: t.specYear, val: spec.release_year || "—" },
-        { label: t.specOs, val: spec.os || "—" },
-        { label: t.specChip, val: spec.chip || "—" },
-        { label: t.specBasic, val: spec.basic_info || "—" }
+        { label: t.specModel, html: escSpec(spec.model || deviceName || "—") },
+        { label: t.specModelNum, html: renderModelNumbersHtml(spec.model_number, currentLang) },
+        { label: t.specYear, html: escSpec(spec.release_year || "—") },
+        { label: t.specOs, html: escSpec(spec.os || "—") },
+        { label: t.specChip, html: escSpec(spec.chip || "—") },
+        { label: t.specBasic, html: escSpec(spec.basic_info || "—") }
       ];
 
       sixSpecsCard.innerHTML = rows.map((r) => `
         <div class="six-spec-item">
           <span class="six-spec-label">${escSpec(r.label)}</span>
-          <span class="six-spec-val">${escSpec(r.val)}</span>
+          <span class="six-spec-val">${r.html}</span>
         </div>
       `).join("");
       sixSpecsCard.style.display = "grid";
     }
+
+    sixSpecsCard.addEventListener("click", (e) => {
+      const btn = e.target.closest(".model-num-toggle");
+      if (!btn) return;
+      const wrap = btn.parentElement;
+      const extraSpan = wrap ? wrap.querySelector(".extra-model-nums") : null;
+      if (!extraSpan) return;
+
+      const isExpanded = btn.getAttribute("data-expanded") === "true";
+      const nextState = !isExpanded;
+      extraSpan.style.display = nextState ? "inline-block" : "none";
+      btn.setAttribute("data-expanded", String(nextState));
+      btn.setAttribute("aria-expanded", String(nextState));
+      btn.textContent = nextState ? btn.dataset.less : btn.dataset.more;
+    });
 
     function renderReportBox() {
       const t = texts[currentLang] || texts.ar;
@@ -3249,7 +3326,7 @@
         lastSpecMatch = matchedSpec;
         currentMatch = matchedSpec;
         currentQuery = confirmedImei;
-        const resolvedDeviceName = (matchedSpec && matchedSpec.model) || confirmedDevice || "iPhone (Free Basic Lookup)";
+        const resolvedDeviceName = (matchedSpec && matchedSpec.model) || confirmedDevice || "iPhone";
         const resolvedModelNumber = matchedSpec ? formatModelNumberValue(matchedSpec.model_number) : "Not Available";
 
         const syncedReportPayload = {
