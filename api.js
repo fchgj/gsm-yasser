@@ -1,89 +1,118 @@
-// api.js — طبقة جلب بيانات الفحص المختصر المجاني
+const WORKER_BASE_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+const DEFAULT_TIMEOUT_MS = 9000;
 
-const FREE_CHECK_API_CONFIG = {
-  // ضع هنا رابط Cloudflare Worker الخاص بك (مثلاً https://your-worker.workers.dev/api/imei-check)
-  endpointUrl: "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check",
-  timeoutMs: 10000
-};
-
-function resolveCaptchaToken(explicitToken) {
-  if (explicitToken) return String(explicitToken).trim();
-  if (typeof window !== "undefined") {
-    if (window.grecaptcha && typeof window.grecaptcha.getResponse === "function") {
-      const token = window.grecaptcha.getResponse();
-      if (token) return token.trim();
-    }
-    const inputEl = document.querySelector('[name="g-recaptcha-response"]');
-    if (inputEl && inputEl.value) return inputEl.value.trim();
-  }
-  return "";
+export function generateOrderRef(prefix = "GY") {
+  const cleanPrefix = String(prefix || "GY")
+    .replace(/[^A-Za-z0-9]/g, "")
+    .toUpperCase()
+    .slice(0, 6) || "GY";
+  const randomPart = Math.random().toString(36).toUpperCase().slice(2, 6);
+  const timePart = Date.now().toString(36).toUpperCase().slice(-4);
+  return `${cleanPrefix}-${timePart}${randomPart}`;
 }
 
-/**
- * يستدعي خدمة الفحص المختصر ويعيد كائناً موحداً للحقول الأساسية فقط
- * @param {string} identifier - رقم IMEI أو الرقم التسلسلي
- * @param {string} [captchaToken] - رمز التحقق إن وُجد
- * @returns {Promise<{brand: string, model: string, imei: string, codeName: string, releaseYear: string, os: string, chipset: string}>}
- */
-async function fetchFreeBasicInfo(identifier, captchaToken = "") {
-  const cleanId = String(identifier || "").trim();
-  if (!cleanId) {
-    throw new Error("يرجى إدخال رقم صحيح للفحص.");
-  }
-
-  const token = resolveCaptchaToken(captchaToken);
+async function postJson(path, payload, timeoutMs = DEFAULT_TIMEOUT_MS, keepalive = false) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FREE_CHECK_API_CONFIG.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetch(FREE_CHECK_API_CONFIG.endpointUrl, {
+    const response = await fetch(`${WORKER_BASE_URL}${path}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json"
       },
-      body: JSON.stringify({
-        imei: cleanId,
-        captchaToken: token
-      }),
-      signal: controller.signal
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+      keepalive: Boolean(keepalive)
     });
 
-    let payload = {};
+    let data = null;
     try {
-      payload = await response.json();
-    } catch {
-      payload = {};
+      data = await response.json();
+    } catch (_) {
+      data = null;
     }
 
-    if (!response.ok || payload.ok === false) {
-      throw new Error(payload.error || `تعذر إتمام الفحص (رمز الحالة: ${response.status})`);
+    if (!response.ok) {
+      const serverMsg =
+        (data && (data.error || data.message)) ||
+        `تعذر إتمام الطلب عبر الخادم (رمز الحالة: ${response.status}).`;
+      return { ok: false, error: serverMsg, data };
     }
 
-    const digitsOnly = cleanId.replace(/\D/g, "");
-    const fallbackTac = digitsOnly.length >= 8 ? digitsOnly.slice(0, 8) : "";
+    if (data && data.ok === false) {
+      return {
+        ok: false,
+        error: data.error || data.message || "تم رفض الطلب من الخادم.",
+        data
+      };
+    }
 
-    // توحيد الحقول لتتطابق مع البطاقة المختصرة
+    return { ok: true, ...(data && typeof data === "object" ? data : {}), data };
+  } catch (err) {
+    const isAbort = err && err.name === "AbortError";
     return {
-      brand: payload.brand || payload.make || "APPLE",
-      model: payload.model || payload.device || "iPhone",
-      imei: payload.imei || cleanId,
-      codeName: payload.codeName || payload.modelCode || payload.tac || fallbackTac || "-",
-      releaseYear: payload.releaseYear || payload.year || "-",
-      os: payload.os || payload.operatingSystem || "iOS",
-      chipset: payload.chipset || payload.processor || "-"
+      ok: false,
+      error: isAbort
+        ? "انتهت مهلة الاتصال بالخادم، يرجى المحاولة مرة أخرى."
+        : "تعذر الاتصال بالخادم حالياً، تحقق من اتصالك بالإنترنت."
     };
-  } catch (error) {
-    if (error.name === "AbortError") {
-      throw new Error("انتهت مهلة الاتصال بالخادم، حاول مرة أخرى.");
-    }
-    throw error;
   } finally {
     clearTimeout(timer);
   }
 }
 
-// إتاحة الدالة للاستخدام العام في app.js
-window.FreeCheckAPI = {
-  fetchFreeBasicInfo
-};
+export async function checkFreeImei(imei, tac, device, captchaToken) {
+  const cleanImei = String(imei || "").replace(/\D/g, "").slice(0, 15);
+  const cleanTac = String(tac || cleanImei.slice(0, 8) || "").replace(/\D/g, "");
+  const cleanDevice = String(device || "iPhone").trim() || "iPhone";
+  const token = String(captchaToken || "").trim();
+
+  if (cleanImei.length !== 15) {
+    return { ok: false, error: "يرجى إدخال رقم IMEI صحيح مكوّن من 15 رقماً." };
+  }
+
+  if (!token) {
+    return { ok: false, error: "يرجى إتمام التحقق من الكابتشا أولاً." };
+  }
+
+  const res = await postJson("/api/check-free", {
+    imei: cleanImei,
+    tac: cleanTac,
+    device: cleanDevice,
+    captchaToken: token
+  });
+
+  if (!res.ok) {
+    return res;
+  }
+
+  return {
+    ok: true,
+    imei: String((res.imei || (res.data && res.data.imei) || cleanImei)).replace(/\D/g, "").slice(0, 15) || cleanImei,
+    tac: res.tac || (res.data && res.data.tac) || cleanTac,
+    device: res.device || (res.data && res.data.device) || cleanDevice,
+    raw: res.data || res
+  };
+}
+
+export async function createServiceOrder({ imei, serviceName, refId, notes = "", keepalive = false } = {}) {
+  const cleanImei = String(imei || "").replace(/\D/g, "").slice(0, 15);
+  const ref = String(refId || "").trim() || generateOrderRef("GY");
+  const service = String(serviceName || "Paid IMEI Check").trim();
+
+  return postJson(
+    "/api/service-order",
+    {
+      refId: ref,
+      imei: cleanImei,
+      serviceName: service,
+      deliveryMethod: "WhatsApp PDF after payment",
+      notes: String(notes || "").trim(),
+      createdAt: new Date().toISOString()
+    },
+    DEFAULT_TIMEOUT_MS,
+    keepalive
+  );
+}
