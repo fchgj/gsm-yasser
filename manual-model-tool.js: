@@ -1,0 +1,272 @@
+(function (global) {
+  "use strict";
+
+  const CUSTOM_MODELS_KEY = "gsm_yasser_custom_models_v1";
+
+  function uniqueStrings(arr) {
+    const out = [];
+    const seen = new Set();
+    (Array.isArray(arr) ? arr : []).forEach((item) => {
+      const val = String(item || "").trim();
+      if (!val) return;
+      const key = val.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(val);
+      }
+    });
+    return out;
+  }
+
+  function parseList(input) {
+    if (Array.isArray(input)) {
+      return uniqueStrings(input);
+    }
+    return uniqueStrings(
+      String(input || "")
+        .split(/[,/،\s]+/)
+        .map((x) => x.trim())
+        .filter(Boolean)
+    );
+  }
+
+  function parseTacList(input) {
+    return uniqueStrings(
+      parseList(input)
+        .map((x) => x.replace(/\D/g, "").slice(0, 8))
+        .filter((x) => x.length >= 6)
+    );
+  }
+
+  function parseOsAndChip(osAndChip) {
+    const raw = String(osAndChip || "").trim();
+    let os = "—";
+    let chip = "—";
+
+    if (!raw) {
+      return { os, chip };
+    }
+
+    if (raw.includes("|")) {
+      const parts = raw.split("|");
+      os = (parts[0] || "").trim() || "—";
+      chip = (parts.slice(1).join("|") || "").trim() || "—";
+    } else if (raw.includes("/")) {
+      const parts = raw.split("/");
+      os = (parts[0] || "").trim() || "—";
+      chip = (parts.slice(1).join("/") || "").trim() || "—";
+    } else if (/ios/i.test(raw) && /a\d+/i.test(raw)) {
+      const chipMatch = raw.match(/(?:apple\s*)?a\d+\s*(?:pro|max|bionic)?/i);
+      if (chipMatch) {
+        chip = chipMatch[0].trim();
+        os = raw.replace(chipMatch[0], "").replace(/[-–—،,]+$/g, "").trim() || "—";
+      } else {
+        os = raw;
+      }
+    } else if (/a\d+/i.test(raw)) {
+      chip = raw;
+    } else {
+      os = raw;
+    }
+
+    return { os, chip };
+  }
+
+  /**
+   * بناء موديل من 6 معلومات أساسية:
+   * 1. model: اسم الموديل
+   * 2. modelNumber: أرقام الطراز (مثل "A3256, A3522")
+   * 3. tacPrefixes: بادئات TAC (مثل "35914616, 35914716")
+   * 4. releaseYear: سنة الإصدار (مثل "2025")
+   * 5. osAndChip: النظام والمعالج (مثل "iOS 26 | Apple A19 Pro")
+   * 6. basicInfo: معلومات أساسية مختصرة للجهاز
+   */
+  function createModelFromSixFields(input = {}) {
+    const cleanModel = String(input.model || "").trim();
+    if (!cleanModel) {
+      throw new Error("اسم الموديل مطلوب");
+    }
+
+    const { os, chip } = parseOsAndChip(input.osAndChip);
+    const cleanYear = String(input.releaseYear || "").replace(/\D/g, "").slice(0, 4) || "—";
+
+    return {
+      model: cleanModel,
+      model_number: parseList(input.modelNumber ?? input.model_number),
+      tac_prefixes: parseTacList(input.tacPrefixes ?? input.tac_prefixes),
+      release_year: cleanYear,
+      os: os,
+      chip: chip,
+      basic_info:
+        String(input.basicInfo ?? input.basic_info ?? "").trim() ||
+        "معلومات أساسية مبدئية؛ لبيانات الفحص التفصيلي يُطلب تقرير PDF عبر واتساب بعد تأكيد الدفع."
+    };
+  }
+
+  function loadCustomModels() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_MODELS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveCustomModelsList(list) {
+    try {
+      localStorage.setItem(CUSTOM_MODELS_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+    } catch (_) {}
+  }
+
+  function mergeCatalogs(baseList, customList) {
+    const map = new Map();
+
+    const addItem = (item, isCustom = false) => {
+      if (!item || !item.model) return;
+      const key = String(item.model).trim().toLowerCase();
+      if (!key) return;
+
+      const normalized = {
+        model: String(item.model).trim(),
+        model_number: parseList(item.model_number ?? item.modelNumber),
+        tac_prefixes: parseTacList(item.tac_prefixes ?? item.tacPrefixes ?? item.tac),
+        release_year: String(item.release_year ?? item.releaseYear ?? "—").trim() || "—",
+        os: String(item.os ?? "—").trim() || "—",
+        chip: String(item.chip ?? "—").trim() || "—",
+        basic_info:
+          String(item.basic_info ?? item.basicInfo ?? "").trim() ||
+          "معلومات أساسية مبدئية؛ لبيانات الفحص التفصيلي يُطلب تقرير PDF عبر واتساب بعد تأكيد الدفع."
+      };
+
+      if (!map.has(key)) {
+        map.set(key, normalized);
+        return;
+      }
+
+      const prev = map.get(key);
+      map.set(key, {
+        model: isCustom ? normalized.model : prev.model,
+        model_number: uniqueStrings([...prev.model_number, ...normalized.model_number]),
+        tac_prefixes: uniqueStrings([...prev.tac_prefixes, ...normalized.tac_prefixes]),
+        release_year:
+          isCustom && normalized.release_year !== "—"
+            ? normalized.release_year
+            : (prev.release_year !== "—" ? prev.release_year : normalized.release_year),
+        os: isCustom && normalized.os !== "—" ? normalized.os : (prev.os !== "—" ? prev.os : normalized.os),
+        chip: isCustom && normalized.chip !== "—" ? normalized.chip : (prev.chip !== "—" ? prev.chip : normalized.chip),
+        basic_info:
+          isCustom && normalized.basic_info
+            ? normalized.basic_info
+            : (prev.basic_info || normalized.basic_info)
+      });
+    };
+
+    (Array.isArray(baseList) ? baseList : []).forEach((item) => addItem(item, false));
+    (Array.isArray(customList) ? customList : []).forEach((item) => addItem(item, true));
+
+    return Array.from(map.values());
+  }
+
+  let latestBaseCatalog = [];
+
+  async function syncCatalog() {
+    const gen = global.GSMGenerator;
+    if (!gen) return [];
+
+    if (typeof gen.loadModelsFromJson === "function") {
+      try {
+        const loaded = await gen.loadModelsFromJson();
+        if (Array.isArray(loaded) && loaded.length > 0) {
+          latestBaseCatalog = loaded;
+        }
+      } catch (_) {}
+    }
+
+    const custom = loadCustomModels();
+    const merged = mergeCatalogs(latestBaseCatalog, custom);
+
+    if (merged.length > 0 && typeof gen.setModelsCatalog === "function") {
+      gen.setModelsCatalog(merged);
+    }
+
+    return merged;
+  }
+
+  function saveCustomModel(sixFieldsInput) {
+    const newEntry = createModelFromSixFields(sixFieldsInput);
+    const currentCustom = loadCustomModels();
+
+    const idx = currentCustom.findIndex(
+      (item) => String(item.model || "").trim().toLowerCase() === newEntry.model.toLowerCase()
+    );
+
+    if (idx >= 0) {
+      const existing = currentCustom[idx];
+      currentCustom[idx] = {
+        ...existing,
+        ...newEntry,
+        model_number: uniqueStrings([...(existing.model_number || []), ...newEntry.model_number]),
+        tac_prefixes: uniqueStrings([...(existing.tac_prefixes || []), ...newEntry.tac_prefixes])
+      };
+    } else {
+      currentCustom.push(newEntry);
+    }
+
+    saveCustomModelsList(currentCustom);
+
+    const gen = global.GSMGenerator;
+    if (gen && typeof gen.setModelsCatalog === "function") {
+      gen.setModelsCatalog(mergeCatalogs(latestBaseCatalog, currentCustom));
+    }
+
+    return newEntry;
+  }
+
+  function removeCustomModel(modelName) {
+    const target = String(modelName || "").trim().toLowerCase();
+    const filtered = loadCustomModels().filter(
+      (item) => String(item.model || "").trim().toLowerCase() !== target
+    );
+    saveCustomModelsList(filtered);
+
+    const gen = global.GSMGenerator;
+    if (gen && typeof gen.setModelsCatalog === "function") {
+      gen.setModelsCatalog(mergeCatalogs(latestBaseCatalog, filtered));
+    }
+    return filtered;
+  }
+
+  function clearCustomModels() {
+    saveCustomModelsList([]);
+    const gen = global.GSMGenerator;
+    if (gen && typeof gen.setModelsCatalog === "function" && latestBaseCatalog.length > 0) {
+      gen.setModelsCatalog(latestBaseCatalog.slice());
+    }
+  }
+
+  function exportMergedJson(baseCatalog) {
+    const base = Array.isArray(baseCatalog) && baseCatalog.length > 0 ? baseCatalog : latestBaseCatalog;
+    const custom = loadCustomModels();
+    return JSON.stringify(mergeCatalogs(base, custom), null, 2);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      syncCatalog();
+    });
+  } else {
+    syncCatalog();
+  }
+
+  global.GSMManualModelTool = {
+    createModelFromSixFields,
+    loadCustomModels,
+    saveCustomModel,
+    removeCustomModel,
+    clearCustomModels,
+    mergeCatalogs,
+    syncCatalog,
+    exportMergedJson
+  };
+})(window);
