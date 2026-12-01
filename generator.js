@@ -21,6 +21,24 @@
       basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، منفذ Lightning، كاميرا خلفية 12MP، سعات 64GB - 256GB"
     },
     {
+      model: "iPhone XS",
+      model_number: ["A1920", "A2097", "A2098", "A2100"],
+      tac_prefixes: ["35723309", "35723409", "35723509"],
+      release_year: "2018",
+      os: "iOS 12",
+      chip: "Apple A12 Bionic",
+      basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة، منفذ Lightning، كاميرا خلفية مزدوجة 12MP"
+    },
+    {
+      model: "iPhone XS Max",
+      model_number: ["A1921", "A2101", "A2102", "A2104"],
+      tac_prefixes: ["35723609", "35723709", "35723809"],
+      release_year: "2018",
+      os: "iOS 12",
+      chip: "Apple A12 Bionic",
+      basic_info: "شاشة Super Retina OLED مقاس 6.5 بوصة، منفذ Lightning، سعات 64GB - 512GB"
+    },
+    {
       model: "iPhone 11",
       model_number: ["A2111", "A2221", "A2223"],
       tac_prefixes: ["35391510", "35391610", "35391710"],
@@ -28,6 +46,42 @@
       os: "iOS 13",
       chip: "Apple A13 Bionic",
       basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، منفذ Lightning، كاميرا مزدوجة 12MP، سعات 64GB - 256GB"
+    },
+    {
+      model: "iPhone 11 Pro",
+      model_number: ["A2160", "A2215", "A2217"],
+      tac_prefixes: ["35391810", "35391910", "35392010"],
+      release_year: "2019",
+      os: "iOS 13",
+      chip: "Apple A13 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 5.8 بوصة، ثلاث كاميرات 12MP، منفذ Lightning"
+    },
+    {
+      model: "iPhone 11 Pro Max",
+      model_number: ["A2161", "A2218", "A2220"],
+      tac_prefixes: ["35392110", "35392210", "35392310"],
+      release_year: "2019",
+      os: "iOS 13",
+      chip: "Apple A13 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 6.5 بوصة، ثلاث كاميرات 12MP، سعات 64GB - 512GB"
+    },
+    {
+      model: "iPhone SE (2nd generation)",
+      model_number: ["A2275", "A2296", "A2298"],
+      tac_prefixes: ["35649011", "35649111"],
+      release_year: "2020",
+      os: "iOS 13.4",
+      chip: "Apple A13 Bionic",
+      basic_info: "شاشة Retina HD مقاس 4.7 بوصة مع Touch ID، منفذ Lightning، معالج A13 Bionic"
+    },
+    {
+      model: "iPhone 12 mini",
+      model_number: ["A2176", "A2398", "A2399", "A2400"],
+      tac_prefixes: ["35304511", "35304611", "35304711"],
+      release_year: "2020",
+      os: "iOS 14.1",
+      chip: "Apple A14 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 5.4 بوصة، دعم 5G وMagSafe، منفذ Lightning"
     },
     {
       model: "iPhone 12",
@@ -39,6 +93,33 @@
       basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G وMagSafe، منفذ Lightning"
     },
     {
+      model: "iPhone 12 Pro",
+      model_number: ["A2341", "A2406", "A2407", "A2408"],
+      tac_prefixes: ["35305111", "35305211", "35305311"],
+      release_year: "2020",
+      os: "iOS 14.1",
+      chip: "Apple A14 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، مستشعر LiDAR، دعم 5G، سعات 128GB - 512GB"
+    },
+    {
+      model: "iPhone 12 Pro Max",
+      model_number: ["A2342", "A2410", "A2411", "A2412"],
+      tac_prefixes: ["35305411", "35305511", "35305611"],
+      release_year: "2020",
+      os: "iOS 14.1",
+      chip: "Apple A14 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 6.7 بوصة، مستشعر LiDAR، دعم 5G، سعات 128GB - 512GB"
+    },
+    {
+      model: "iPhone 13 mini",
+      model_number: ["A2481", "A2626", "A2628", "A2629", "A2630"],
+      tac_prefixes: ["35688011", "35688111", "35688211"],
+      release_year: "2021",
+      os: "iOS 15",
+      chip: "Apple A15 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 5.4 بوصة، دعم 5G، منفذ Lightning، سعات 128GB - 512GB"
+    },
+    {
       model: "iPhone 13",
       model_number: ["A2482", "A2631", "A2633", "A2634", "A2635"],
       tac_prefixes: ["35688311", "35688411", "35688511"],
@@ -46,6 +127,33 @@
       os: "iOS 15",
       chip: "Apple A15 Bionic",
       basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G، منفذ Lightning، سعات 128GB - 512GB"
+    },
+    {
+      model: "iPhone 13 Pro",
+      model_number: ["A2483", "A2636", "A2638", "A2639", "A2640"],
+      tac_prefixes: ["35688611", "35688711", "35688811"],
+      release_year: "2021",
+      os: "iOS 15",
+      chip: "Apple A15 Bionic",
+      basic_info: "شاشة ProMotion 120Hz مقاس 6.1 بوصة، كاميرات Pro مع LiDAR، سعات حتى 1TB"
+    },
+    {
+      model: "iPhone 13 Pro Max",
+      model_number: ["A2484", "A2641", "A2643", "A2644", "A2645"],
+      tac_prefixes: ["35688911", "35689011", "35689111", "35912011"],
+      release_year: "2021",
+      os: "iOS 15",
+      chip: "Apple A15 Bionic",
+      basic_info: "شاشة ProMotion 120Hz مقاس 6.7 بوصة، بطارية كبيرة، كاميرات Pro، سعات حتى 1TB"
+    },
+    {
+      model: "iPhone SE (3rd generation)",
+      model_number: ["A2595", "A2782", "A2783", "A2784", "A2785"],
+      tac_prefixes: ["35944512", "35944612", "35944712"],
+      release_year: "2022",
+      os: "iOS 15.4",
+      chip: "Apple A15 Bionic",
+      basic_info: "شاشة Retina HD مقاس 4.7 بوصة مع Touch ID، دعم 5G، معالج A15 Bionic"
     },
     {
       model: "iPhone 14",
@@ -57,6 +165,15 @@
       basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، منفذ Lightning، سعات 128GB - 512GB"
     },
     {
+      model: "iPhone 14 Plus",
+      model_number: ["A2632", "A2885", "A2886", "A2887", "A2888"],
+      tac_prefixes: ["35945212", "35945312", "35945412"],
+      release_year: "2022",
+      os: "iOS 16",
+      chip: "Apple A15 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 6.7 بوصة، منفذ Lightning، سعات 128GB - 512GB"
+    },
+    {
       model: "iPhone 14 Pro",
       model_number: ["A2650", "A2889", "A2890", "A2891", "A2892"],
       tac_prefixes: ["35526494", "35526594", "35526694"],
@@ -64,6 +181,15 @@
       os: "iOS 16",
       chip: "Apple A16 Bionic",
       basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.1 بوصة، كاميرا 48MP، منفذ Lightning"
+    },
+    {
+      model: "iPhone 14 Pro Max",
+      model_number: ["A2651", "A2893", "A2894", "A2895", "A2896"],
+      tac_prefixes: ["35526794", "35526894", "35526994"],
+      release_year: "2022",
+      os: "iOS 16",
+      chip: "Apple A16 Bionic",
+      basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.7 بوصة، كاميرا 48MP، سعات حتى 1TB"
     },
     {
       model: "iPhone 15",
@@ -75,6 +201,15 @@
       basic_info: "شاشة Super Retina XDR OLED مع Dynamic Island مقاس 6.1 بوصة، منفذ USB-C، كاميرا 48MP"
     },
     {
+      model: "iPhone 15 Plus",
+      model_number: ["A2847", "A3093", "A3094", "A3096"],
+      tac_prefixes: ["35483530", "35483630", "35483730"],
+      release_year: "2023",
+      os: "iOS 17",
+      chip: "Apple A16 Bionic",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 6.7 بوصة، منفذ USB-C، كاميرا 48MP"
+    },
+    {
       model: "iPhone 15 Pro",
       model_number: ["A2848", "A3101", "A3102", "A3104"],
       tac_prefixes: ["35483230", "35483330", "35483430"],
@@ -82,6 +217,15 @@
       os: "iOS 17",
       chip: "Apple A17 Pro",
       basic_info: "هيكل تيتانيوم، منفذ USB-C، زر Action، شاشة ProMotion 120Hz مقاس 6.1 بوصة، سعات حتى 1TB"
+    },
+    {
+      model: "iPhone 15 Pro Max",
+      model_number: ["A2849", "A3105", "A3106", "A3108"],
+      tac_prefixes: ["35483830", "35483930", "35484030", "35691030"],
+      release_year: "2023",
+      os: "iOS 17",
+      chip: "Apple A17 Pro",
+      basic_info: "هيكل تيتانيوم، منفذ USB-C، زر Action، تقريب بصري 5x، شاشة 6.7 بوصة، سعات حتى 1TB"
     },
     {
       model: "iPhone 16",
@@ -93,13 +237,40 @@
       basic_info: "شاشة OLED مقاس 6.1 بوصة، منفذ USB-C، زر Action وCamera Control، كاميرا رئيسية 48MP"
     },
     {
+      model: "iPhone 16 Plus",
+      model_number: ["A3082", "A3289", "A3290", "A3291"],
+      tac_prefixes: ["35721615", "35721715", "35721815"],
+      release_year: "2024",
+      os: "iOS 18",
+      chip: "Apple A18",
+      basic_info: "شاشة OLED مقاس 6.7 بوصة، منفذ USB-C، زر Action وCamera Control، كاميرا رئيسية 48MP"
+    },
+    {
       model: "iPhone 16 Pro",
       model_number: ["A3083", "A3292", "A3293", "A3294"],
-      tac_prefixes: ["35721315", "35721415", "35721515"],
+      tac_prefixes: ["35721315", "35721415", "35721515", "35841015"],
       release_year: "2024",
       os: "iOS 18",
       chip: "Apple A18 Pro",
       basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، منفذ USB-C، كاميرا 48MP وعدسة Telephoto 5x"
+    },
+    {
+      model: "iPhone 16 Pro Max",
+      model_number: ["A3084", "A3295", "A3296", "A3297"],
+      tac_prefixes: ["35721915", "35722015", "35722115", "35841115"],
+      release_year: "2024",
+      os: "iOS 18",
+      chip: "Apple A18 Pro",
+      basic_info: "هيكل تيتانيوم، شاشة 6.9 بوصة ProMotion، منفذ USB-C، كاميرا 48MP وتقريب بصري 5x"
+    },
+    {
+      model: "iPhone 16e",
+      model_number: ["A3212", "A3408", "A3409", "A3410"],
+      tac_prefixes: ["35722215", "35722315"],
+      release_year: "2025",
+      os: "iOS 18.3",
+      chip: "Apple A18",
+      basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، منفذ USB-C، كاميرا 48MP، دعم Apple Intelligence"
     }
   ];
 
