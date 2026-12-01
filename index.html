@@ -2261,7 +2261,9 @@
     </form>
   </section>
 
-  <script src="generator.js" onerror="void(0)"></script>
+  <script src="./generator.js" onerror="void(0)"></script>
+  <script src="./manual-model-tool.js" onerror="void(0)"></script>
+
   <script type="module">
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
@@ -2392,6 +2394,7 @@
     ];
 
     let modelsCatalog = [...BUILTIN_MODELS];
+    let catalogSyncPromise = null;
 
     function getCleanModelNumbers(val) {
       if (Array.isArray(val)) {
@@ -2406,16 +2409,71 @@
       return list.length ? list.join(" / ") : "—";
     }
 
-    async function loadLocalModelsJson() {
-      try {
-        const res = await fetch(`./iphone-models.json?v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : (Array.isArray(data?.models) ? data.models : []);
-        if (list.length > 0) {
-          modelsCatalog = list;
+    function populateModelSelectFromCatalog(models) {
+      const selectEl = document.getElementById("modelSelect") || document.querySelector("select[data-model-select]");
+      if (!selectEl || !Array.isArray(models) || models.length === 0) return;
+
+      const currentVal = selectEl.value;
+      const firstOption = selectEl.querySelector('option[value=""]') || selectEl.querySelector("option");
+      const placeholderHtml = firstOption ? firstOption.outerHTML : '<option value="">اختر الموديل (اختياري)</option>';
+
+      const uniqueModels = [];
+      const seen = new Set();
+      models.forEach((m) => {
+        const name = String(m && m.model ? m.model : "").trim();
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueModels.push(name);
         }
-      } catch (_) {}
+      });
+
+      selectEl.innerHTML =
+        placeholderHtml +
+        uniqueModels.map((name) => `<option value="${name.replace(/"/g, "&quot;")}">${name}</option>`).join("");
+
+      if (currentVal && Array.from(selectEl.options).some((opt) => opt.value === currentVal)) {
+        selectEl.value = currentVal;
+      }
+    }
+
+    function prepareHomeCatalog() {
+      if (catalogSyncPromise) return catalogSyncPromise;
+
+      catalogSyncPromise = (async () => {
+        try {
+          if (window.GSMManualModelTool && typeof window.GSMManualModelTool.syncCatalog === "function") {
+            const synced = await window.GSMManualModelTool.syncCatalog();
+            if (Array.isArray(synced) && synced.length > 0) {
+              modelsCatalog = synced;
+              return modelsCatalog;
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const res = await fetch(`./iphone-models.json?v=${Date.now()}`, { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : (Array.isArray(data?.models) ? data.models : []);
+            if (list.length > 0) {
+              const customList = (window.GSMManualModelTool && typeof window.GSMManualModelTool.loadCustomModels === "function")
+                ? window.GSMManualModelTool.loadCustomModels()
+                : [];
+              modelsCatalog = (window.GSMManualModelTool && typeof window.GSMManualModelTool.mergeCatalogs === "function")
+                ? window.GSMManualModelTool.mergeCatalogs(list, customList)
+                : list;
+              return modelsCatalog;
+            }
+          }
+        } catch (_) {}
+
+        modelsCatalog = [...BUILTIN_MODELS];
+        return modelsCatalog;
+      })();
+
+      return catalogSyncPromise;
     }
 
     function findModelSpec(imei, tac, deviceHint) {
@@ -3289,6 +3347,8 @@
         return;
       }
 
+      await prepareHomeCatalog();
+
       const reportData = window.GSMGenerator && typeof window.GSMGenerator.buildReport === "function"
         ? window.GSMGenerator.buildReport(cleanImei)
         : { imei: cleanImei, tac: cleanImei.slice(0, 8), device: "iPhone" };
@@ -3452,8 +3512,14 @@
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", savedTheme);
     }
-    loadLocalModelsJson();
     applyLang(currentLang);
+
+    prepareHomeCatalog().then((catalog) => {
+      populateModelSelectFromCatalog(catalog);
+      if (typeof window.onCatalogReady === "function") {
+        window.onCatalogReady(catalog);
+      }
+    });
   </script>
 
   <script src="https://www.google.com/recaptcha/api.js" async defer></script>
