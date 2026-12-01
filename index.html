@@ -888,6 +888,52 @@
       word-break: break-all;
     }
 
+    .six-specs-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .six-spec-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .six-spec-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .six-spec-val {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .not-found-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
     .result-actions {
       display: flex;
       gap: 10px;
@@ -1828,6 +1874,8 @@
 
           <div id="resultPanel" class="result-panel" role="region" aria-label="نتيجة الفحص">
             <div id="resultSummary" class="result-summary"></div>
+            <div id="notFoundNotice" class="not-found-box" style="display:none;"></div>
+            <div id="sixSpecsCard" class="six-specs-card" style="display:none;"></div>
             <div class="result-actions">
               <button type="button" class="copy-btn" id="copyImeiBtn">📋 <span id="copyText">نسخ IMEI</span></button>
               <a href="report.html" class="chip-btn active" id="viewReportBtn">عرض التقرير</a>
@@ -2165,7 +2213,7 @@
 
   <script src="generator.js" onerror="void(0)"></script>
   <script type="module">
-    let checkFreeImei = async () => ({ ok: true });
+    let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
@@ -2179,6 +2227,147 @@
     const WHATSAPP_PHONE = "213657241710";
     const RECAPTCHA_SITE_KEY = "6LcMLjcuAAAAABU-SJm2EDRdqe5T6xVn2Fhv2dMP";
     let latestCaptchaToken = "";
+
+    const BUILTIN_MODELS = [
+      {
+        model: "iPhone X",
+        model_number: "A1865",
+        tac_prefixes: ["35673608", "35673708", "35673808"],
+        release_year: "2017",
+        os: "iOS 11.1.1",
+        chip: "Apple A11 Bionic",
+        basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة، منفذ Lightning، Face ID، سعات 64GB و256GB"
+      },
+      {
+        model: "iPhone XR",
+        model_number: "A1984",
+        tac_prefixes: ["35299509", "35299609", "35299709"],
+        release_year: "2018",
+        os: "iOS 12",
+        chip: "Apple A12 Bionic",
+        basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، منفذ Lightning، كاميرا خلفية 12MP، سعات 64GB - 256GB"
+      },
+      {
+        model: "iPhone 11",
+        model_number: "A2111",
+        tac_prefixes: ["35391510", "35391610", "35391710"],
+        release_year: "2019",
+        os: "iOS 13",
+        chip: "Apple A13 Bionic",
+        basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، منفذ Lightning، كاميرا مزدوجة 12MP، سعات 64GB - 256GB"
+      },
+      {
+        model: "iPhone 12",
+        model_number: "A2172",
+        tac_prefixes: ["35304811", "35304911", "35305011"],
+        release_year: "2020",
+        os: "iOS 14.1",
+        chip: "Apple A14 Bionic",
+        basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G وMagSafe، منفذ Lightning"
+      },
+      {
+        model: "iPhone 13",
+        model_number: "A2482",
+        tac_prefixes: ["35688311", "35688411", "35688511"],
+        release_year: "2021",
+        os: "iOS 15",
+        chip: "Apple A15 Bionic",
+        basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G، منفذ Lightning، سعات 128GB - 512GB"
+      },
+      {
+        model: "iPhone 14",
+        model_number: "A2649",
+        tac_prefixes: ["35944912", "35945012", "35945112"],
+        release_year: "2022",
+        os: "iOS 16",
+        chip: "Apple A15 Bionic",
+        basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، منفذ Lightning، سعات 128GB - 512GB"
+      },
+      {
+        model: "iPhone 14 Pro",
+        model_number: "A2890",
+        tac_prefixes: ["35526494", "35526594", "35526694"],
+        release_year: "2022",
+        os: "iOS 16",
+        chip: "Apple A16 Bionic",
+        basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.1 بوصة، كاميرا 48MP، منفذ Lightning"
+      },
+      {
+        model: "iPhone 15",
+        model_number: "A2846",
+        tac_prefixes: ["35482930", "35483030", "35483130"],
+        release_year: "2023",
+        os: "iOS 17",
+        chip: "Apple A16 Bionic",
+        basic_info: "شاشة Super Retina XDR OLED مع Dynamic Island مقاس 6.1 بوصة، منفذ USB-C، كاميرا 48MP"
+      },
+      {
+        model: "iPhone 15 Pro",
+        model_number: "A2848",
+        tac_prefixes: ["35483230", "35483330", "35483430"],
+        release_year: "2023",
+        os: "iOS 17",
+        chip: "Apple A17 Pro",
+        basic_info: "هيكل تيتانيوم، منفذ USB-C، زر Action، شاشة ProMotion 120Hz مقاس 6.1 بوصة، سعات حتى 1TB"
+      },
+      {
+        model: "iPhone 16",
+        model_number: "A3287",
+        tac_prefixes: ["35721015", "35721115", "35721215"],
+        release_year: "2024",
+        os: "iOS 18",
+        chip: "Apple A18",
+        basic_info: "شاشة OLED مقاس 6.1 بوصة، منفذ USB-C، زر Action وCamera Control، كاميرا رئيسية 48MP"
+      },
+      {
+        model: "iPhone 16 Pro",
+        model_number: "A3293",
+        tac_prefixes: ["35721315", "35721415", "35721515"],
+        release_year: "2024",
+        os: "iOS 18",
+        chip: "Apple A18 Pro",
+        basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، منفذ USB-C، كاميرا 48MP وعدسة Telephoto 5x"
+      }
+    ];
+
+    let modelsCatalog = [...BUILTIN_MODELS];
+
+    async function loadLocalModelsJson() {
+      try {
+        const res = await fetch("./iphone-models.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.models) ? data.models : []);
+        if (list.length > 0) {
+          modelsCatalog = list;
+        }
+      } catch (_) {}
+    }
+
+    function findModelSpec(imei, tac, deviceHint) {
+      const cleanImei = String(imei || "").replace(/\D/g, "");
+      const cleanTac = String(tac || cleanImei.slice(0, 8) || "").replace(/\D/g, "");
+      const hintLower = String(deviceHint || "").trim().toLowerCase();
+
+      if (cleanTac) {
+        const byTac = modelsCatalog.find((item) => {
+          const prefixes = Array.isArray(item.tac_prefixes) ? item.tac_prefixes : (Array.isArray(item.tac) ? item.tac : []);
+          return prefixes.some((p) => cleanTac.startsWith(String(p).replace(/\D/g, "")) || String(p).replace(/\D/g, "").startsWith(cleanTac));
+        });
+        if (byTac) return byTac;
+      }
+
+      if (hintLower && hintLower !== "iphone") {
+        const byName = modelsCatalog.find((item) => {
+          const m = String(item.model || "").toLowerCase();
+          const mn = String(item.model_number || "").toLowerCase();
+          return m.includes(hintLower) || hintLower.includes(m) || (mn && hintLower.includes(mn));
+        });
+        if (byName) return byName;
+      }
+
+      return null;
+    }
 
     window.onGsmCaptchaSuccess = (token) => {
       latestCaptchaToken = typeof token === "string" ? token : "";
@@ -2282,7 +2471,14 @@
         socialFb: "فيسبوك",
         socialTt: "تيك توك",
         socialTg: "تيليغرام",
-        socialGm: "Gmail"
+        socialGm: "Gmail",
+        specModel: "اسم موديل iPhone",
+        specModelNum: "رقم الطراز Axxxx",
+        specYear: "سنة الإصدار",
+        specOs: "نظام التشغيل",
+        specChip: "نوع المعالج",
+        specBasic: "معلومات الجهاز الأساسية",
+        notFoundMsg: "لم يتم العثور على بيانات مطابقة لهذا الطراز/الرقم في قاعدة البيانات المجانية الحالية. يمكنك طلب فحص تفصيلي عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع."
       },
       fr: {
         dir: "ltr",
@@ -2357,7 +2553,14 @@
         socialFb: "Facebook",
         socialTt: "TikTok",
         socialTg: "Telegram",
-        socialGm: "Gmail"
+        socialGm: "Gmail",
+        specModel: "Modèle iPhone",
+        specModelNum: "Numéro de modèle Axxxx",
+        specYear: "Année de sortie",
+        specOs: "Système d'exploitation",
+        specChip: "Processeur",
+        specBasic: "Informations de base",
+        notFoundMsg: "Aucune donnée correspondante trouvée dans la base gratuite actuelle. Vous pouvez demander une vérification complète sur WhatsApp avec rapport PDF après paiement."
       },
       en: {
         dir: "ltr",
@@ -2432,7 +2635,14 @@
         socialFb: "Facebook",
         socialTt: "TikTok",
         socialTg: "Telegram",
-        socialGm: "Gmail"
+        socialGm: "Gmail",
+        specModel: "iPhone Model",
+        specModelNum: "Model Number Axxxx",
+        specYear: "Release Year",
+        specOs: "Operating System",
+        specChip: "Processor",
+        specBasic: "Basic Device Info",
+        notFoundMsg: "No matching model data found in the current free database. You can request a detailed check on WhatsApp with PDF report delivery after payment confirmation."
       }
     };
 
@@ -2448,6 +2658,8 @@
     const statusMsg = document.getElementById("statusMsg");
     const resultPanel = document.getElementById("resultPanel");
     const resultSummary = document.getElementById("resultSummary");
+    const notFoundNotice = document.getElementById("notFoundNotice");
+    const sixSpecsCard = document.getElementById("sixSpecsCard");
     const copyImeiBtn = document.getElementById("copyImeiBtn");
     const copyText = document.getElementById("copyText");
     const toastContainer = document.getElementById("toastContainer");
@@ -2474,9 +2686,49 @@
 
     let currentLang = localStorage.getItem("gsm_yasser_lang") || "ar";
     let lastValidImei = localStorage.getItem("gsm_yasser_last_imei") || "";
+    let lastSpecMatch = null;
 
     const HISTORY_KEY = "gsm_yasser_history";
     const HISTORY_MAX = 5;
+
+    function escSpec(str = "") {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderResultSpecs(spec, imeiDigits, tacDigits, deviceName) {
+      const t = texts[currentLang] || texts.ar;
+      resultSummary.textContent = `IMEI: ${imeiDigits} | TAC: ${tacDigits} | ${deviceName}`;
+
+      if (!spec) {
+        notFoundNotice.textContent = t.notFoundMsg;
+        notFoundNotice.style.display = "block";
+        sixSpecsCard.style.display = "none";
+        sixSpecsCard.innerHTML = "";
+        return;
+      }
+
+      notFoundNotice.style.display = "none";
+      notFoundNotice.textContent = "";
+
+      const rows = [
+        { label: t.specModel, val: spec.model || deviceName || "—" },
+        { label: t.specModelNum, val: spec.model_number || "—" },
+        { label: t.specYear, val: spec.release_year || "—" },
+        { label: t.specOs, val: spec.os || "—" },
+        { label: t.specChip, val: spec.chip || "—" },
+        { label: t.specBasic, val: spec.basic_info || "—" }
+      ];
+
+      sixSpecsCard.innerHTML = rows.map((r) => `
+        <div class="six-spec-item">
+          <span class="six-spec-label">${escSpec(r.label)}</span>
+          <span class="six-spec-val">${escSpec(r.val)}</span>
+        </div>
+      `).join("");
+      sixSpecsCard.style.display = "grid";
+    }
 
     function getActiveImeiDigits() {
       const typed = imeiInput ? imeiInput.value.replace(/\D/g, "") : "";
@@ -2704,6 +2956,15 @@
       clearHistoryBtn.textContent = t.clearHistory;
       closeHistoryBtn.textContent = t.close;
 
+      if (resultPanel.classList.contains("visible") && lastValidImei) {
+        renderResultSpecs(
+          lastSpecMatch,
+          lastValidImei,
+          lastValidImei.slice(0, 8),
+          (lastSpecMatch && lastSpecMatch.model) || "iPhone"
+        );
+      }
+
       langBtns.forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === currentLang);
       });
@@ -2836,25 +3097,41 @@
       resultPanel.classList.remove("visible");
 
       try {
-        const res = await checkFreeImei(
-          cleanImei,
-          reportData.tac,
-          reportData.device || "iPhone",
-          captchaToken
-        );
+        let confirmedImei = cleanImei;
+        let confirmedTac = reportData.tac || cleanImei.slice(0, 8);
+        let confirmedDevice = reportData.device || "iPhone";
 
-        if (!res || res.ok === false) {
-          throw new Error((res && res.error) || "فشل التحقق من الطلب عبر الخادم.");
+        if (typeof checkFreeImei === "function") {
+          const res = await checkFreeImei(
+            cleanImei,
+            confirmedTac,
+            confirmedDevice,
+            captchaToken
+          );
+          if (res && res.ok === false) {
+            throw new Error(res.error || "فشل التحقق من الطلب عبر الخادم.");
+          }
+          if (res) {
+            confirmedImei = (res.imei || confirmedImei).replace(/\D/g, "") || confirmedImei;
+            confirmedTac = res.tac || confirmedTac;
+            confirmedDevice = res.device || confirmedDevice;
+          }
         }
 
-        const confirmedImei = (res.imei || cleanImei).replace(/\D/g, "") || cleanImei;
-        const confirmedTac = res.tac || reportData.tac || confirmedImei.slice(0, 8);
-        const confirmedDevice = res.device || reportData.device || "iPhone";
+        const matchedSpec = findModelSpec(confirmedImei, confirmedTac, confirmedDevice);
+        lastSpecMatch = matchedSpec;
+        const resolvedDeviceName = (matchedSpec && matchedSpec.model) || confirmedDevice || "iPhone";
 
         localStorage.setItem("gsm_yasser_last_imei", confirmedImei);
         localStorage.setItem(
           "gsm_yasser_report_data",
-          JSON.stringify({ ...reportData, imei: confirmedImei, tac: confirmedTac, device: confirmedDevice })
+          JSON.stringify({
+            ...reportData,
+            imei: confirmedImei,
+            tac: confirmedTac,
+            device: resolvedDeviceName,
+            spec: matchedSpec || null
+          })
         );
         lastValidImei = confirmedImei;
         saveToHistory(confirmedImei);
@@ -2862,7 +3139,7 @@
 
         statusMsg.textContent = `${t.okImei} ${confirmedImei}`;
         statusMsg.className = "msg ok";
-        resultSummary.textContent = `IMEI: ${confirmedImei} | TAC: ${confirmedTac} | ${confirmedDevice}`;
+        renderResultSpecs(matchedSpec, confirmedImei, confirmedTac, resolvedDeviceName);
         resultPanel.classList.add("visible");
         resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (err) {
@@ -2961,6 +3238,7 @@
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", savedTheme);
     }
+    loadLocalModelsJson();
     applyLang(currentLang);
   </script>
 
@@ -4106,7 +4384,7 @@
             const tr = getEntryById(m.entryId, chatLang);
             if (tr) {
               m.text = tr;
-              m.lang = chatLang;
+              m.lang = targetLang;
             }
           }
         });
