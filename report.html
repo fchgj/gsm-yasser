@@ -1,602 +1,794 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1420">
-<title>GSM YASSER SERVER - iPhone Report</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+  />
+  <title>تقرير فحص IMEI — GSM Yasser Server</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --gold: #eab308;
+      --border: #24324a;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --mono: "SF Mono", "Consolas", "Menlo", monospace;
+    }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #334155;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --gold: #b45309;
+      --border: #cbd5e1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
 
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #0b1420;
-  color: #ffffff;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
 
-.container {
-  max-width: 850px;
-  margin: auto;
-}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
 
-.header {
-  text-align: center;
-  padding: 25px;
-  background: #142235;
-  border-radius: 14px;
-  margin-bottom: 20px;
-}
+    .ltr-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: var(--mono);
+    }
 
-.header h1 {
-  color: #38bdf8;
-  margin: 0 0 8px;
-  font-size: 26px;
-}
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
 
-.header p {
-  color: #aabbd0;
-  margin: 0;
-}
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
 
-.card {
-  background: #142235;
-  padding: 22px;
-  border-radius: 14px;
-  margin-bottom: 20px;
-}
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 1.12rem;
+    }
 
-h2 {
-  font-size: 19px;
-  color: #38bdf8;
-  margin-top: 0;
-}
+    .brand-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(234, 179, 8, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
 
-label {
-  display: block;
-  margin-bottom: 8px;
-  color: #dbeafe;
-  font-weight: bold;
-}
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-input {
-  width: 100%;
-  padding: 14px;
-  border-radius: 8px;
-  border: 1px solid #334b66;
-  background: #0c1827;
-  color: white;
-  font-size: 16px;
-  margin-bottom: 15px;
-}
+    .chip-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      min-height: 42px;
+      padding: 8px 13px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
 
-button {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #075985;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 4px;
-  transition: background 0.15s ease, opacity 0.15s ease;
-}
+    .chip-btn:hover { border-color: var(--accent); }
+    .chip-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
 
-button:hover:not(:disabled) {
-  background: #0284c7;
-}
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
 
-.secondary {
-  background: #263b52;
-}
+    .report-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
 
-.report {
-  background: #ffffff;
-  color: #172033;
-  padding: 25px;
-  border-radius: 12px;
-}
+    .report-sub {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
 
-.report-header {
-  text-align: center;
-  border-bottom: 2px solid #0c4a6e;
-  padding-bottom: 15px;
-  margin-bottom: 20px;
-}
+    .imei-banner {
+      background: var(--surface-2);
+      border: 1.5px solid rgba(37, 99, 235, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-.report-header h2 {
-  color: #075985;
-  font-size: 24px;
-}
+    .imei-code-lg {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      direction: ltr;
+      letter-spacing: 1.5px;
+    }
 
-.report-header p {
-  color: #64748b;
-  margin: 4px 0 0;
-}
+    .status-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--ok);
+    }
 
-.report-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 5px;
-  border-bottom: 1px solid #e2e8f0;
-}
+    .status-pill.warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--warn);
+    }
 
-.report-row strong {
-  color: #334155;
-}
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
 
-.report-row span {
-  text-align: right;
-  overflow-wrap: anywhere;
-}
+    .spec-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+    }
 
-.report-footer {
-  text-align: center;
-  margin-top: 25px;
-  padding-top: 15px;
-  border-top: 1px solid #cbd5e1;
-  color: #64748b;
-  font-size: 12px;
-}
+    .spec-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
 
-.notice {
-  color: #fbbf24;
-  font-size: 13px;
-  margin-top: 10px;
-}
+    .spec-val {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
 
-.notice.ok {
-  color: #4ade80;
-}
+    .model-num-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-inline-start: 6px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
 
-.notice.err {
-  color: #f87171;
-}
+    .model-num-toggle:hover {
+      border-color: var(--accent);
+      background: rgba(37, 99, 235, 0.24);
+    }
 
-@media print {
-  body {
-    background: white;
-    padding: 0;
-    color: black;
-  }
+    .paid-notice {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
 
-  .header,
-  .form-card,
-  .actions {
-    display: none !important;
-  }
+    .paid-notice strong {
+      color: var(--text);
+    }
 
-  .container,
-  .card {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    background: white;
-    border: none;
-  }
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  .report {
-    border-radius: 0;
-    padding: 15px;
-  }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 11px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
 
-  @page {
-    size: A4;
-    margin: 15mm;
-  }
-}
+    .btn-primary:hover { background: var(--accent-hover); }
 
-@media(max-width: 500px) {
-  body {
-    padding: 10px;
-  }
+    .btn-wa {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 11px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
 
-  .report {
-    padding: 15px;
-  }
+    .btn-wa:hover { background: #15803d; }
 
-  .report-row {
-    font-size: 13px;
-  }
-}
-</style>
+    .btn-sec {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 11px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.2s ease;
+    }
+
+    .btn-sec:hover { border-color: var(--accent); }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-end: 20px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--ok);
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      display: none;
+    }
+
+    @media print {
+      .topbar, .actions-row, .toast-box { display: none !important; }
+      body { background: #ffffff; color: #000000; padding: 0; }
+      .card { border: 1px solid #cbd5e1; box-shadow: none; }
+      .model-num-toggle { display: none !important; }
+      .extra-model-nums { display: inline-block !important; }
+    }
+  </style>
 </head>
-
 <body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="index.html" class="brand-link">
+        <span>GSM Yasser Server</span>
+        <span class="brand-tag" id="brandTag">منصة استعلام مستقلة</span>
+      </a>
 
-<div class="container">
+      <div class="top-group">
+        <button type="button" class="chip-btn" id="themeBtn">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">داكن</span>
+        </button>
+        <a href="index.html" class="chip-btn" id="backHomeBtn">← الرئيسية</a>
+        <a href="steps.html" class="chip-btn" id="stepsLinkBtn">خطوات الاستخدام</a>
+      </div>
 
-  <header class="header">
-    <h1>GSM YASSER SERVER</h1>
-    <p>Professional iPhone Information Report</p>
-  </header>
-
-  <section class="card form-card">
-    <h2>IMEI Information</h2>
-
-    <label for="imeiInput">Enter IMEI Number</label>
-
-    <input
-      type="text"
-      id="imeiInput"
-      placeholder="Enter 15-digit IMEI"
-      maxlength="15"
-      inputmode="numeric"
-      autocomplete="off"
-    >
-
-    <div class="actions">
-      <button type="button" id="updatePreviewBtn">
-        Update Report Preview
-      </button>
-
-      <button type="button" class="secondary" id="clearBtn">
-        Clear
-      </button>
-
-      <button type="button" class="secondary" id="pdfBtn">
-        Download PDF
-      </button>
-
-      <button type="button" class="secondary" id="printBtn">
-        Print / Save PDF
-      </button>
+      <div class="top-group">
+        <button type="button" class="chip-btn" data-lang="en">EN</button>
+        <button type="button" class="chip-btn" data-lang="fr">FR</button>
+        <button type="button" class="chip-btn active" data-lang="ar">العربية</button>
+      </div>
     </div>
 
-    <p class="notice" id="message">
-      Enter a valid 15-digit IMEI to generate the report preview.
-    </p>
-  </section>
-
-  <section class="card">
-    <h2>Report Preview</h2>
-
-    <div class="report" id="reportPreview">
-
-      <div class="report-header">
-        <h2>iPhone Device Report</h2>
-        <p>GSM YASSER SERVER • yasserserver.com</p>
+    <main class="card">
+      <div class="report-head">
+        <div>
+          <h1 class="report-title" id="reportTitle">تقرير استعلام IMEI الأولي</h1>
+          <p class="report-sub" id="reportSub">ملخص المواصفات الأولية المستخرجة مع إمكانية طلب الفحوصات المدفوعة عبر واتساب</p>
+        </div>
+        <span class="status-pill" id="reportBadge">تقرير أولي</span>
       </div>
 
-      <div class="report-row">
-        <strong>IMEI</strong>
-        <span id="reportIMEI">Not Provided</span>
+      <div class="imei-banner">
+        <div>
+          <div style="font-size:0.84rem;color:var(--muted);font-weight:700;" id="imeiLbl">رقم IMEI المفحوص</div>
+          <div class="imei-code-lg" id="imeiDisplay">—</div>
+        </div>
+        <div style="text-align:end;">
+          <div style="font-size:0.84rem;color:var(--muted);font-weight:700;" id="refLbl">مرجع الجلسة</div>
+          <div class="ltr-num" style="font-weight:800;" id="refDisplay">—</div>
+        </div>
       </div>
 
-      <div class="report-row">
-        <strong>Model Name</strong>
-        <span id="modelName">Not Available</span>
+      <div class="specs-grid" id="specsGrid"></div>
+
+      <div class="paid-notice" id="paidNotice">
+        <strong>ملاحظة حول الفحوصات المدفوعة:</strong> الفحص المعروض هنا مبدئي ومجاني؛ لطلبات فحص الشبكة أو iCloud / FMI أو Blacklist GSMA PRO أو GSX + Sold By + Repairs يتم التواصل عبر واتساب (<span class="ltr-num">+213657241710</span>) وإرسال تقرير PDF إلى العميل بعد تأكيد الدفع.
       </div>
 
-      <div class="report-row">
-        <strong>FMI Status</strong>
-        <span id="fmiStatus">Not Available</span>
+      <div class="actions-row">
+        <button type="button" class="btn-sec" id="copyReportBtn">📋 <span id="copyBtnText">نسخ ملخص التقرير</span></button>
+        <button type="button" class="btn-primary" id="printPdfBtn">🖨️ <span id="printBtnText">حفظ / طباعة PDF</span></button>
+        <a href="https://wa.me/213657241710" target="_blank" rel="noopener" class="btn-wa" id="orderPaidWaBtn">
+          💬 <span id="waOrderText">طلب فحص مدفوع عبر واتساب (تقرير PDF بعد الدفع)</span>
+        </a>
       </div>
+    </main>
+  </div>
 
-      <div class="report-row">
-        <strong>iCloud Status</strong>
-        <span id="icloudStatus">Not Available</span>
-      </div>
+  <div class="toast-box" id="toastBox"></div>
 
-      <div class="report-row">
-        <strong>SIM Lock / Carrier</strong>
-        <span id="simLockStatus">Not Available</span>
-      </div>
+  <script src="generator.js" onerror="void(0)"></script>
+  <script type="module">
+    let createServiceOrder = async () => ({ ok: true });
+    let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
-      <div class="report-row">
-        <strong>Release Year</strong>
-        <span id="releaseYear">Not Available</span>
-      </div>
-
-      <div class="report-row">
-        <strong>Operating System</strong>
-        <span id="operatingSystem">Not Available</span>
-      </div>
-
-      <div class="report-row">
-        <strong>Processor</strong>
-        <span id="processor">Not Available</span>
-      </div>
-
-      <div class="report-row">
-        <strong>Network</strong>
-        <span id="network">Not Available</span>
-      </div>
-
-      <div class="report-footer">
-        <p>Generated by GSM YASSER SERVER</p>
-        <p id="reportDate">Device information report</p>
-      </div>
-
-    </div>
-  </section>
-
-</div>
-
-<script src="generator.js" onerror="void(0)"></script>
-<script type="module">
-"use strict";
-
-const fallbackNormalizeImei = (val = "") => String(val).replace(/\D/g, "");
-const fallbackIsValidImei = (digits = "") => {
-  if (!/^\d{15}$/.test(digits)) return false;
-  let sum = 0;
-  for (let i = 0; i < digits.length; i++) {
-    let d = parseInt(digits[i], 10);
-    if (i % 2 === 1) {
-      d *= 2;
-      if (d > 9) d -= 9;
-    }
-    sum += d;
-  }
-  return sum % 10 === 0;
-};
-
-let normalizeImei = fallbackNormalizeImei;
-let isValidImei = fallbackIsValidImei;
-let checkFreeImei = null;
-
-try {
-  const apiMod = await import("./api.js");
-  if (typeof apiMod.normalizeImei === "function") normalizeImei = apiMod.normalizeImei;
-  if (typeof apiMod.isValidImei === "function") isValidImei = apiMod.isValidImei;
-  if (typeof apiMod.checkFreeImei === "function") checkFreeImei = apiMod.checkFreeImei;
-} catch (_) {}
-
-const $ = (id) => document.getElementById(id);
-
-const STORAGE_LAST_IMEI = "gsm_yasser_last_imei";
-const STORAGE_REPORT_DATA = "gsm_yasser_report_data";
-
-const DEFAULT_FIELDS = {
-  modelName: "Not Available",
-  fmiStatus: "Not Available",
-  icloudStatus: "Not Available",
-  simLockStatus: "Not Available",
-  releaseYear: "Not Available",
-  operatingSystem: "Not Available",
-  processor: "Not Available",
-  network: "Not Available"
-};
-
-let currentReportState = {
-  imei: "",
-  ...DEFAULT_FIELDS
-};
-
-function setMessage(message, type = "") {
-  const el = $("message");
-  if (!el) return;
-  el.textContent = message;
-  el.className = type ? `notice ${type}` : "notice";
-}
-
-function extractFields(rawObj, cleanImei) {
-  const root = rawObj && typeof rawObj === "object" ? rawObj : {};
-  const nested =
-    (root.spec && typeof root.spec === "object" && root.spec) ||
-    (root.data && typeof root.data === "object" && root.data) ||
-    (root.result && typeof root.result === "object" && root.result) ||
-    {};
-
-  const pick = (...keys) => {
-    for (const k of keys) {
-      const v = nested[k] ?? root[k];
-      if (v !== undefined && v !== null && String(v).trim() !== "") {
-        return String(v).trim();
-      }
-    }
-    return "";
-  };
-
-  const networkVal = pick("network", "carrier") || DEFAULT_FIELDS.network;
-  const simLockVal = pick("simLockStatus", "simLock", "sim_lock", "carrier") || DEFAULT_FIELDS.simLockStatus;
-
-  return {
-    imei: cleanImei,
-    modelName: pick("modelName", "model", "device_model", "device") || "iPhone (IMEI Verified)",
-    fmiStatus: pick("fmiStatus", "fmi") || DEFAULT_FIELDS.fmiStatus,
-    icloudStatus: pick("icloudStatus", "icloud") || DEFAULT_FIELDS.icloudStatus,
-    simLockStatus: simLockVal,
-    releaseYear: pick("releaseYear", "year", "release_year") || DEFAULT_FIELDS.releaseYear,
-    operatingSystem: pick("operatingSystem", "os", "ios_version") || DEFAULT_FIELDS.operatingSystem,
-    processor: pick("processor", "chip", "soc") || DEFAULT_FIELDS.processor,
-    network: networkVal
-  };
-}
-
-function setReportDetails(details = {}) {
-  const merged = {
-    ...DEFAULT_FIELDS,
-    ...details
-  };
-
-  currentReportState = {
-    ...currentReportState,
-    ...merged
-  };
-
-  $("modelName").textContent = merged.modelName;
-  $("fmiStatus").textContent = merged.fmiStatus;
-  $("icloudStatus").textContent = merged.icloudStatus;
-  $("simLockStatus").textContent = merged.simLockStatus;
-  $("releaseYear").textContent = merged.releaseYear;
-  $("operatingSystem").textContent = merged.operatingSystem;
-  $("processor").textContent = merged.processor;
-  $("network").textContent = merged.network;
-  $("reportDate").textContent = `Generated on ${new Date().toLocaleDateString("en-GB")} • WhatsApp: +213657241710`;
-}
-
-function saveReportToStorage(state) {
-  try {
-    if (state.imei) {
-      localStorage.setItem(STORAGE_LAST_IMEI, state.imei);
-      localStorage.setItem(STORAGE_REPORT_DATA, JSON.stringify(state));
-    }
-  } catch (_) {}
-}
-
-function readStoredReport() {
-  try {
-    const raw = localStorage.getItem(STORAGE_REPORT_DATA);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : null;
-  } catch (_) {
-    return null;
-  }
-}
-
-async function updateReportPreview(providedDetails = null, fetchRemote = true) {
-  const cleanImei = normalizeImei($("imeiInput").value).slice(0, 15);
-  $("imeiInput").value = cleanImei;
-  $("reportIMEI").textContent = cleanImei || "Not Provided";
-  currentReportState.imei = cleanImei;
-
-  if (!isValidImei(cleanImei)) {
-    setReportDetails(DEFAULT_FIELDS);
-    setMessage("Please enter a valid 15-digit IMEI.", "err");
-    return false;
-  }
-
-  let baseFields = extractFields(providedDetails, cleanImei);
-
-  if (window.GSMGenerator && typeof window.GSMGenerator.buildReport === "function") {
     try {
-      const built = window.GSMGenerator.buildReport(cleanImei, baseFields);
-      baseFields = {
-        ...baseFields,
-        ...extractFields(built, cleanImei)
-      };
+      const apiMod = await import("./api.js");
+      if (typeof apiMod.createServiceOrder === "function") createServiceOrder = apiMod.createServiceOrder;
+      if (typeof apiMod.generateOrderRef === "function") generateOrderRef = apiMod.generateOrderRef;
     } catch (_) {}
-  }
 
-  setReportDetails(baseFields);
-  saveReportToStorage(currentReportState);
-
-  if (!fetchRemote || typeof checkFreeImei !== "function") {
-    setMessage("Report preview loaded.", "ok");
-    return true;
-  }
-
-  const btn = $("updatePreviewBtn");
-  if (btn) btn.disabled = true;
-  setMessage("Fetching IMEI details from server...", "");
-
-  try {
-    const apiRes = await checkFreeImei(cleanImei, cleanImei.slice(0, 8), "iPhone");
-    const finalFields = extractFields(
-      {
-        ...baseFields,
-        ...apiRes
+    const WA_PHONE = "213657241710";
+    const UI = {
+      ar: {
+        dir: "rtl",
+        brandTag: "منصة استعلام مستقلة",
+        themeDark: "داكن",
+        themeLight: "نهاري",
+        backHome: "← الرئيسية",
+        stepsLink: "خطوات الاستخدام",
+        reportTitle: "تقرير استعلام IMEI الأولي",
+        reportSub: "ملخص المواصفات الأولية المستخرجة مع إمكانية طلب الفحوصات المدفوعة عبر واتساب",
+        reportBadge: "تقرير أولي",
+        missingBadge: "لا يوجد IMEI محفوظ",
+        imeiLbl: "رقم IMEI المفحوص",
+        refLbl: "مرجع التقرير",
+        copyBtnText: "نسخ ملخص التقرير",
+        copiedToast: "تم نسخ ملخص التقرير",
+        printBtnText: "حفظ / طباعة PDF",
+        waOrderText: "طلب فحص مدفوع عبر واتساب (تقرير PDF بعد الدفع)",
+        paidNotice: "<strong>ملاحظة حول الفحوصات المدفوعة:</strong> الفحص المعروض هنا مبدئي ومجاني؛ لطلبات فحص الشبكة أو iCloud / FMI أو Blacklist GSMA PRO أو GSX + Sold By + Repairs يتم التواصل عبر واتساب (<span class=\"ltr-num\">+213657241710</span>) وإرسال تقرير PDF إلى العميل بعد تأكيد الدفع.",
+        noDataNotice: "لم يتم العثور على رقم IMEI محفوظ. ارجع إلى <a href=\"index.html\" style=\"color:#60a5fa;font-weight:800;\">الصفحة الرئيسية</a> لإجراء فحص مجاني أولاً.",
+        lblModel: "اسم موديل iPhone",
+        lblModelNum: "رقم الطراز Axxxx",
+        lblTac: "بادئة TAC",
+        lblYear: "سنة الإصدار",
+        lblOs: "نظام التشغيل",
+        lblChip: "المعالج",
+        lblBasic: "معلومات الجهاز الأساسية",
+        lblPaidNote: "حالة الفحوصات المتقدمة"
       },
-      cleanImei
-    );
-    setReportDetails(finalFields);
-    saveReportToStorage(currentReportState);
-    setMessage("Report preview updated with server data.", "ok");
-    return true;
-  } catch (err) {
-    setReportDetails(baseFields);
-    saveReportToStorage(currentReportState);
-    setMessage(
-      err?.message
-        ? `Preview shown (${err.message}).`
-        : "Valid IMEI preview shown.",
-      "ok"
-    );
-    return true;
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-function initializeReportPage() {
-  const params = new URLSearchParams(window.location.search);
-  const queryImei = normalizeImei(params.get("imei") || "").slice(0, 15);
-  const storedReport = readStoredReport();
-  const storedImei = normalizeImei(
-    storedReport?.imei || localStorage.getItem(STORAGE_LAST_IMEI) || ""
-  ).slice(0, 15);
-
-  const activeImei = queryImei || storedImei;
-  if (!activeImei) return;
-
-  $("imeiInput").value = activeImei;
-  $("reportIMEI").textContent = activeImei;
-
-  const matchingDetails =
-    storedReport && normalizeImei(storedReport.imei) === activeImei
-      ? storedReport
-      : { imei: activeImei };
-
-  updateReportPreview(matchingDetails, Boolean(queryImei));
-}
-
-$("updatePreviewBtn").addEventListener("click", () => {
-  updateReportPreview(null, true);
-});
-
-$("imeiInput").addEventListener("input", () => {
-  $("imeiInput").value = normalizeImei($("imeiInput").value).slice(0, 15);
-});
-
-$("clearBtn").addEventListener("click", () => {
-  $("imeiInput").value = "";
-  $("reportIMEI").textContent = "Not Provided";
-  currentReportState = { imei: "", ...DEFAULT_FIELDS };
-  setReportDetails(DEFAULT_FIELDS);
-  try {
-    localStorage.removeItem(STORAGE_REPORT_DATA);
-  } catch (_) {}
-  setMessage("IMEI field and report preview cleared.");
-});
-
-$("pdfBtn").addEventListener("click", () => {
-  const cleanImei = normalizeImei($("imeiInput").value).slice(0, 15);
-  if (!isValidImei(cleanImei)) {
-    setMessage("Enter a valid 15-digit IMEI before exporting PDF.", "err");
-    return;
-  }
-
-  if (window.GSMGenerator && typeof window.GSMGenerator.generateImeiReportPDF === "function") {
-    setMessage("Generating PDF report...", "");
-    window.GSMGenerator.generateImeiReportPDF(
-      {
-        imei: cleanImei,
-        model: currentReportState.modelName,
-        fmi: currentReportState.fmiStatus,
-        icloud: currentReportState.icloudStatus,
-        carrier: currentReportState.simLockStatus !== "Not Available"
-          ? currentReportState.simLockStatus
-          : currentReportState.network
+      fr: {
+        dir: "ltr",
+        brandTag: "Plateforme de requête indépendante",
+        themeDark: "Sombre",
+        themeLight: "Clair",
+        backHome: "← Accueil",
+        stepsLink: "Étapes d'utilisation",
+        reportTitle: "Rapport de requête IMEI initial",
+        reportSub: "Résumé des spécifications initiales avec commande des vérifications payantes via WhatsApp",
+        reportBadge: "Rapport initial",
+        missingBadge: "Aucun IMEI enregistré",
+        imeiLbl: "Numéro IMEI vérifié",
+        refLbl: "Référence rapport",
+        copyBtnText: "Copier le résumé",
+        copiedToast: "Résumé copié",
+        printBtnText: "Enregistrer / Imprimer PDF",
+        waOrderText: "Commander un check payant sur WhatsApp (PDF après paiement)",
+        paidNotice: "<strong>Vérifications payantes :</strong> cette consultation est gratuite et initiale. Pour Carrier, iCloud/FMI, Blacklist GSMA PRO ou GSX + Sold By + Repairs, contactez WhatsApp (<span class=\"ltr-num\">+213657241710</span>) avec envoi du rapport PDF après paiement.",
+        noDataNotice: "Aucun IMEI trouvé. Retournez à la <a href=\"index.html\" style=\"color:#60a5fa;font-weight:800;\">page d'accueil</a> pour lancer une vérification gratuite.",
+        lblModel: "Modèle iPhone",
+        lblModelNum: "Numéro de modèle Axxxx",
+        lblTac: "Préfixe TAC",
+        lblYear: "Année de sortie",
+        lblOs: "Système d'exploitation",
+        lblChip: "Processeur",
+        lblBasic: "Informations de base",
+        lblPaidNote: "Checks avancés"
       },
-      () => {
-        setMessage("PDF generation failed; falling back to print dialog.", "err");
-        window.print();
+      en: {
+        dir: "ltr",
+        brandTag: "Independent Query Platform",
+        themeDark: "Dark",
+        themeLight: "Light",
+        backHome: "← Home",
+        stepsLink: "Usage Steps",
+        reportTitle: "Initial IMEI Query Report",
+        reportSub: "Summary of initial device details with paid verification orders via WhatsApp",
+        reportBadge: "Initial Report",
+        missingBadge: "No Saved IMEI",
+        imeiLbl: "Checked IMEI Number",
+        refLbl: "Report Reference",
+        copyBtnText: "Copy Report Summary",
+        copiedToast: "Report summary copied",
+        printBtnText: "Save / Print PDF",
+        waOrderText: "Order Paid Check on WhatsApp (PDF After Payment)",
+        paidNotice: "<strong>Paid Checks Note:</strong> this view is a free initial check. For Carrier, iCloud/FMI, Blacklist GSMA PRO, or GSX + Sold By + Repairs, order via WhatsApp (<span class=\"ltr-num\">+213657241710</span>) with PDF delivery after payment.",
+        noDataNotice: "No saved IMEI found. Return to the <a href=\"index.html\" style=\"color:#60a5fa;font-weight:800;\">home page</a> to run a free check first.",
+        lblModel: "iPhone Model",
+        lblModelNum: "Model Number Axxxx",
+        lblTac: "TAC Prefix",
+        lblYear: "Release Year",
+        lblOs: "Operating System",
+        lblChip: "Processor",
+        lblBasic: "Basic Device Info",
+        lblPaidNote: "Paid Checks"
       }
-    );
-  } else {
-    window.print();
-  }
-});
+    };
 
-$("printBtn").addEventListener("click", () => {
-  window.print();
-});
+    let lang = localStorage.getItem("gsm_yasser_lang") || "ar";
+    let reportState = null;
+    let modelsList = [];
 
-initializeReportPage();
-</script>
+    const specsGrid = document.getElementById("specsGrid");
+    const imeiDisplay = document.getElementById("imeiDisplay");
+    const refDisplay = document.getElementById("refDisplay");
+    const reportBadge = document.getElementById("reportBadge");
+    const paidNotice = document.getElementById("paidNotice");
+    const orderPaidWaBtn = document.getElementById("orderPaidWaBtn");
+    const toastBox = document.getElementById("toastBox");
 
+    function esc(str = "") {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toastBox.style.display = "none"; }, 2600);
+    }
+
+    function normalizeModelNumbers(val) {
+      if (Array.isArray(val)) return val.map((x) => String(x || "").trim()).filter(Boolean);
+      if (typeof val === "string" && val.trim()) {
+        return val.split("/").map((x) => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function renderModelNumHtml(val, activeLang = lang) {
+      const nums = normalizeModelNumbers(val);
+      if (!nums.length) return "—";
+      if (nums.length <= 2) return `<span class="ltr-num">${esc(nums.join(" / "))}</span>`;
+      const firstTwo = esc(nums.slice(0, 2).join(" / "));
+      const rest = esc(nums.slice(2).join(" / "));
+      const extra = nums.length - 2;
+      const hideLbl = activeLang === "fr" ? "Masquer" : activeLang === "en" ? "Hide" : "إخفاء";
+      return `
+        <span class="ltr-num">${firstTwo}</span>
+        <span class="ltr-num extra-model-nums" style="display:none;"> / ${rest}</span>
+        <button type="button" class="model-num-toggle" data-expanded="false" data-more="+${extra}" data-less="${esc(hideLbl)}" aria-expanded="false">+${extra}</button>
+      `;
+    }
+
+    async function loadModelsCatalog() {
+      try {
+        const res = await fetch(`./iphone-models.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        modelsList = Array.isArray(json) ? json : (Array.isArray(json?.models) ? json.models : []);
+      } catch (_) {}
+    }
+
+    function matchCatalog(imei, tac, modelName) {
+      const cleanTac = String(tac || imei.slice(0, 8) || "").replace(/\D/g, "");
+      const nameLow = String(modelName || "").trim().toLowerCase();
+      if (cleanTac) {
+        const byTac = modelsList.find((m) => {
+          const prefs = Array.isArray(m.tac_prefixes) ? m.tac_prefixes : [];
+          return prefs.some((p) => {
+            const cp = String(p || "").replace(/\D/g, "");
+            return cp && (cleanTac.startsWith(cp) || cp.startsWith(cleanTac));
+          });
+        });
+        if (byTac) return byTac;
+      }
+      if (nameLow && nameLow !== "iphone") {
+        const byName = modelsList.find((m) => String(m.model || "").toLowerCase().includes(nameLow) || nameLow.includes(String(m.model || "").toLowerCase()));
+        if (byName) return byName;
+      }
+      return null;
+    }
+
+    function buildInitialState() {
+      const params = new URLSearchParams(window.location.search);
+      const qImei = (params.get("imei") || "").replace(/\D/g, "").slice(0, 15);
+
+      let stored = null;
+      try { stored = JSON.parse(localStorage.getItem("gsm_yasser_report_data") || "null"); } catch (_) {}
+
+      const savedImei = (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D/g, "").slice(0, 15);
+      const activeImei = qImei || (stored && stored.imei ? String(stored.imei).replace(/\D/g, "").slice(0, 15) : "") || savedImei;
+
+      if (!activeImei || activeImei.length !== 15) {
+        return null;
+      }
+
+      const generated = window.GSMGenerator && typeof window.GSMGenerator.buildReport === "function"
+        ? window.GSMGenerator.buildReport(activeImei)
+        : { imei: activeImei, tac: activeImei.slice(0, 8), device: "iPhone", ref: generateOrderRef("RPT") };
+
+      const base = { ...generated, ...(stored && stored.imei === activeImei ? stored : {}) };
+      base.imei = activeImei;
+      base.tac = base.tac || activeImei.slice(0, 8);
+      base.ref = base.ref || generateOrderRef("RPT");
+
+      const cat = base.spec || matchCatalog(activeImei, base.tac, base.modelName || base.device);
+      if (cat) {
+        base.modelName = cat.model || base.modelName || base.device || "iPhone";
+        base.modelNumber = cat.model_number || base.modelNumber || "—";
+        base.releaseYear = cat.release_year || base.releaseYear || "—";
+        base.operatingSystem = cat.os || base.operatingSystem || "—";
+        base.processor = cat.chip || base.processor || "—";
+        base.basicInfo = cat.basic_info || base.basicInfo || "—";
+      } else {
+        base.modelName = base.modelName || base.device || "iPhone";
+        base.modelNumber = base.modelNumber || "—";
+        base.releaseYear = base.releaseYear || "—";
+        base.operatingSystem = base.operatingSystem || "—";
+        base.processor = base.processor || "—";
+        base.basicInfo = base.basicInfo || "—";
+      }
+
+      return base;
+    }
+
+    function renderPage() {
+      const t = UI[lang] || UI.ar;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.getElementById("brandTag").textContent = t.brandTag;
+      document.getElementById("backHomeBtn").textContent = t.backHome;
+      document.getElementById("stepsLinkBtn").textContent = t.stepsLink;
+      document.getElementById("reportTitle").textContent = t.reportTitle;
+      document.getElementById("reportSub").textContent = t.reportSub;
+      document.getElementById("imeiLbl").textContent = t.imeiLbl;
+      document.getElementById("refLbl").textContent = t.refLbl;
+      document.getElementById("copyBtnText").textContent = t.copyBtnText;
+      document.getElementById("printBtnText").textContent = t.printBtnText;
+      document.getElementById("waOrderText").textContent = t.waOrderText;
+      paidNotice.innerHTML = t.paidNotice;
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.getElementById("themeIcon").textContent = isDark ? "🌙" : "☀️";
+      document.getElementById("themeLabel").textContent = isDark ? t.themeDark : t.themeLight;
+
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      if (!reportState) {
+        reportBadge.textContent = t.missingBadge;
+        reportBadge.className = "status-pill warn";
+        imeiDisplay.textContent = "—";
+        refDisplay.textContent = "—";
+        specsGrid.innerHTML = `<div class="spec-box" style="grid-column:1/-1;"><span class="spec-val">${t.noDataNotice}</span></div>`;
+        orderPaidWaBtn.href = `https://wa.me/${WA_PHONE}`;
+        return;
+      }
+
+      reportBadge.textContent = t.reportBadge;
+      reportBadge.className = "status-pill";
+      imeiDisplay.textContent = reportState.imei;
+      refDisplay.textContent = reportState.ref;
+
+      const paidStatusLabel = lang === "fr"
+        ? "Sur commande WhatsApp (PDF après paiement)"
+        : lang === "en"
+        ? "Via WhatsApp Order (PDF after payment)"
+        : "عبر طلب واتساب (تقرير PDF بعد الدفع)";
+
+      const items = [
+        { label: t.lblModel, val: esc(reportState.modelName) },
+        { label: t.lblModelNum, val: renderModelNumHtml(reportState.modelNumber, lang) },
+        { label: t.lblTac, val: `<span class="ltr-num">${esc(reportState.tac)}</span>` },
+        { label: t.lblYear, val: esc(reportState.releaseYear) },
+        { label: t.lblOs, val: esc(reportState.operatingSystem) },
+        { label: t.lblChip, val: esc(reportState.processor) },
+        { label: t.lblBasic, val: esc(reportState.basicInfo) },
+        { label: t.lblPaidNote, val: esc(paidStatusLabel) }
+      ];
+
+      specsGrid.innerHTML = items.map((it) => `
+        <div class="spec-box">
+          <span class="spec-label">${esc(it.label)}</span>
+          <span class="spec-val">${it.val}</span>
+        </div>
+      `).join("");
+
+      const flatModelNums = normalizeModelNumbers(reportState.modelNumber).join(" / ") || "-";
+      const waMsg = [
+        "*طلب فحص مدفوع (تقرير PDF بعد الدفع) - GSM Yasser Server*",
+        `Ref: ${reportState.ref}`,
+        `IMEI: ${reportState.imei}`,
+        `Model: ${reportState.modelName} (${flatModelNums})`
+      ].join("\n");
+      orderPaidWaBtn.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(waMsg)}`;
+    }
+
+    specsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".model-num-toggle");
+      if (!btn) return;
+      const extra = btn.parentElement ? btn.parentElement.querySelector(".extra-model-nums") : null;
+      if (!extra) return;
+      const expanded = btn.getAttribute("data-expanded") === "true";
+      const next = !expanded;
+      extra.style.display = next ? "inline-block" : "none";
+      btn.setAttribute("data-expanded", String(next));
+      btn.setAttribute("aria-expanded", String(next));
+      btn.textContent = next ? btn.dataset.less : btn.dataset.more;
+    });
+
+    document.getElementById("copyReportBtn").addEventListener("click", async () => {
+      if (!reportState) return;
+      const t = UI[lang] || UI.ar;
+      const nums = normalizeModelNumbers(reportState.modelNumber).join(" / ") || "-";
+      const summaryText = [
+        `Ref: ${reportState.ref}`,
+        `IMEI: ${reportState.imei}`,
+        `Model: ${reportState.modelName}`,
+        `Model Number: ${nums}`,
+        `TAC: ${reportState.tac}`,
+        `Year: ${reportState.releaseYear}`,
+        `OS: ${reportState.operatingSystem}`,
+        `Chip: ${reportState.processor}`,
+        `Info: ${reportState.basicInfo}`
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(summaryText);
+        showToast(t.copiedToast);
+      } catch (_) {}
+    });
+
+    document.getElementById("printPdfBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    orderPaidWaBtn.addEventListener("click", () => {
+      if (!reportState || !reportState.imei) return;
+      createServiceOrder({
+        imei: reportState.imei,
+        serviceName: "Paid Check via Report Page (PDF after payment)",
+        refId: reportState.ref,
+        notes: "Requested from report.html",
+        keepalive: true
+      }).catch(() => {});
+    });
+
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lang = btn.dataset.lang;
+        localStorage.setItem("gsm_yasser_lang", lang);
+        renderPage();
+      });
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("gsm_yasser_theme", next);
+      renderPage();
+    });
+
+    const savedTheme = localStorage.getItem("gsm_yasser_theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+
+    (async () => {
+      await loadModelsCatalog();
+      reportState = buildInitialState();
+      renderPage();
+    })();
+  </script>
 </body>
   </html>
