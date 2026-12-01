@@ -1862,7 +1862,7 @@
             <h2 class="card-title" id="freeTitle">فحص مجاني</h2>
             <span class="free-pill" id="freeBadgeText">مجاني 100%</span>
           </div>
-          <p class="card-sub" id="freeSub">فحص مجاني لمعلومات مختصرة عبر الموقع لجذب العملاء أو التحقق الرياضي</p>
+          <p class="card-sub" id="freeSub">أدخل رقم IMEI وحل الكابتشا ثم اضغط على فحص مجاني لعرض المعلومات الأولية</p>
 
           <form id="imeiForm" novalidate>
             <label for="imeiInput" class="sr-only">رقم IMEI</label>
@@ -2469,7 +2469,7 @@
         mainSub: "منصة استعلام مستقلة لفحص رقم IMEI وطلب الفحوصات المدفوعة عبر واتساب",
         freeTitle: "فحص مجاني",
         freeBadge: "مجاني 100%",
-        freeSub: "فحص مجاني لمعلومات مختصرة عبر الموقع لجذب العملاء أو التحقق الرياضي",
+        freeSub: "أدخل رقم IMEI وحل الكابتشا ثم اضغط على فحص مجاني لعرض المعلومات الأولية",
         imeiPlaceholder: "أدخل رقم IMEI المكوّن من 15 رقماً",
         freeCheckBtn: "فحص مجاني",
         checkingBtn: "جاري الفحص...",
@@ -2491,9 +2491,9 @@
         srv3Desc: "<strong>شرح مختصر:</strong> فحص سجل الفقدان أو السرقة أو الحظر الدولي.<br><strong>الخصائص:</strong> يفحص قاعدة GSMA؛ نتيجة Clean لا تضمن عدم وجود حظر لدى جميع المشغلين.",
         srv4Name: "GSX + Sold By + Repairs",
         srv4Desc: "<strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات GSX، مصدر البيع، وسجل الإصلاحات.<br><strong>الخصائص:</strong> يوضح GSX، الضمان والتغطية (#6)، Sold By حسب مصدر الفحص، وسجل الصيانة.",
-        errCaptcha: "يرجى إتمام التحقق من reCAPTCHA أولاً.",
+        errCaptcha: "يرجى إتمام التحقق من الكابتشا أولاً.",
         errImei: "يرجى إدخال رقم IMEI صحيح مكوّن من 15 رقماً.",
-        okImei: "تم التحقق الرياضي من رقم IMEI بنجاح:",
+        okImei: "تم التحقق من رقم IMEI بنجاح:",
         hintIncomplete: "أدخل 15 رقماً (المدخل حالياً: {n})",
         hintInvalid: "رقم IMEI غير صالح (فشل التحقق Luhn)",
         hintValid: "✓ رقم IMEI صالح حسابياً (Luhn)",
@@ -2555,7 +2555,7 @@
         mainSub: "Plateforme de requête indépendante pour la vérification IMEI et les services via WhatsApp",
         freeTitle: "Vérification gratuite",
         freeBadge: "100% Gratuit",
-        freeSub: "Aperçu gratuit rapide sur le site ou validation mathématique IMEI",
+        freeSub: "Saisissez l'IMEI, validez le captcha puis cliquez sur vérification gratuite",
         imeiPlaceholder: "Entrez l'IMEI à 15 chiffres",
         freeCheckBtn: "Vérification gratuite",
         checkingBtn: "Vérification...",
@@ -2577,9 +2577,9 @@
         srv3Desc: "<strong>Aperçu :</strong> statut perdu, volé ou bloqué GSMA.<br><strong>Caractéristiques :</strong> Clean ne garantit pas tous les opérateurs.",
         srv4Name: "GSX + Sold By + Repairs",
         srv4Desc: "<strong>Aperçu :</strong> rapport détaillé GSX, Sold By et réparations.<br><strong>Caractéristiques :</strong> GSX, couverture (#6), Sold By et historique.",
-        errCaptcha: "Veuillez valider le reCAPTCHA avant de continuer.",
+        errCaptcha: "Veuillez valider le captcha avant de continuer.",
         errImei: "Veuillez saisir un IMEI valide à 15 chiffres.",
-        okImei: "IMEI validé mathématiquement :",
+        okImei: "IMEI validé :",
         hintIncomplete: "Entrez 15 chiffres (actuellement : {n})",
         hintInvalid: "IMEI invalide (échec Luhn)",
         hintValid: "✓ IMEI valide (Luhn)",
@@ -2641,7 +2641,7 @@
         mainSub: "Independent query platform for IMEI lookup and WhatsApp verification services",
         freeTitle: "Free Check",
         freeBadge: "100% Free",
-        freeSub: "Quick free summary check on the site or mathematical IMEI validation",
+        freeSub: "Enter IMEI, solve the captcha, then click Free Check to view initial details",
         imeiPlaceholder: "Enter 15-digit IMEI number",
         freeCheckBtn: "Free Check",
         checkingBtn: "Checking...",
@@ -2663,9 +2663,9 @@
         srv3Desc: "<strong>Summary:</strong> lost, stolen, or barred GSMA status.<br><strong>Features:</strong> GSMA check; Clean does not guarantee all carriers.",
         srv4Name: "GSX + Sold By + Repairs",
         srv4Desc: "<strong>Summary:</strong> detailed GSX, Sold By, and repair history report.<br><strong>Features:</strong> GSX, coverage (#6), Sold By, and repairs.",
-        errCaptcha: "Please complete the reCAPTCHA check first.",
+        errCaptcha: "Please complete the captcha check first.",
         errImei: "Please enter a valid 15-digit IMEI number.",
-        okImei: "IMEI mathematically validated:",
+        okImei: "IMEI verified:",
         hintIncomplete: "Enter 15 digits (currently: {n})",
         hintInvalid: "Invalid IMEI (Luhn check failed)",
         hintValid: "✓ Mathematically valid IMEI (Luhn)",
@@ -2751,6 +2751,7 @@
     let lastSpecMatch = null;
     let currentMatch = null;
     let currentQuery = "";
+    let isSubmittingCheck = false;
 
     const HISTORY_KEY = "gsm_yasser_history";
     const HISTORY_MAX = 5;
@@ -2869,6 +2870,7 @@
     }
 
     function isValidLuhn(imei) {
+      if (!/^\d{15}$/.test(imei)) return false;
       let sum = 0;
       for (let i = 0; i < imei.length; i++) {
         let d = parseInt(imei[i], 10);
@@ -3016,7 +3018,7 @@
       document.getElementById("freeBadgeText").textContent = t.freeBadge;
       document.getElementById("freeSub").textContent = t.freeSub;
       imeiInput.placeholder = t.imeiPlaceholder;
-      freeCheckBtnText.textContent = t.freeCheckBtn;
+      freeCheckBtnText.textContent = isSubmittingCheck ? t.checkingBtn : t.freeCheckBtn;
       document.getElementById("promoTitle").textContent = t.promoTitle;
       document.getElementById("promoSub").textContent = t.promoSub;
       document.getElementById("imeiHelpText").textContent = t.imeiHelpText;
@@ -3190,8 +3192,10 @@
 
     async function handleFreeCheckSubmit(e) {
       if (e && typeof e.preventDefault === "function") e.preventDefault();
+      if (isSubmittingCheck) return;
+
       const t = texts[currentLang] || texts.ar;
-      const cleanImei = imeiInput.value.replace(/\D/g, "");
+      const cleanImei = imeiInput.value.replace(/\D/g, "").slice(0, 15);
       const captchaToken = readCaptchaToken();
 
       if (!captchaToken) {
@@ -3212,6 +3216,7 @@
         ? window.GSMGenerator.buildReport(cleanImei)
         : { imei: cleanImei, tac: cleanImei.slice(0, 8), device: "iPhone" };
 
+      isSubmittingCheck = true;
       freeCheckBtn.disabled = true;
       freeCheckBtn.classList.add("loading");
       freeCheckBtnText.textContent = t.checkingBtn;
@@ -3234,7 +3239,7 @@
             throw new Error(res.error || "فشل التحقق من الطلب عبر الخادم.");
           }
           if (res) {
-            confirmedImei = (res.imei || confirmedImei).replace(/\D/g, "") || confirmedImei;
+            confirmedImei = (res.imei || confirmedImei).replace(/\D/g, "").slice(0, 15) || confirmedImei;
             confirmedTac = res.tac || confirmedTac;
             confirmedDevice = res.device || confirmedDevice;
           }
@@ -3244,19 +3249,32 @@
         lastSpecMatch = matchedSpec;
         currentMatch = matchedSpec;
         currentQuery = confirmedImei;
-        const resolvedDeviceName = (matchedSpec && matchedSpec.model) || confirmedDevice || "iPhone";
+        const resolvedDeviceName = (matchedSpec && matchedSpec.model) || confirmedDevice || "iPhone (Free Basic Lookup)";
+        const resolvedModelNumber = matchedSpec ? formatModelNumberValue(matchedSpec.model_number) : "Not Available";
+
+        const syncedReportPayload = {
+          ...reportData,
+          imei: confirmedImei,
+          tac: confirmedTac,
+          device: resolvedDeviceName,
+          modelName: resolvedDeviceName,
+          modelNumber: resolvedModelNumber,
+          releaseYear: (matchedSpec && matchedSpec.release_year) || "Not Available",
+          operatingSystem: (matchedSpec && matchedSpec.os) || "Not Available",
+          processor: (matchedSpec && matchedSpec.chip) || "Not Available",
+          network: `GSM / LTE / 5G (TAC: ${confirmedTac})`,
+          fmiStatus: "Paid Check (WhatsApp)",
+          icloudStatus: "Paid Check (WhatsApp)",
+          simLockStatus: "Paid Check (WhatsApp)",
+          spec: matchedSpec || null
+        };
 
         localStorage.setItem("gsm_yasser_last_imei", confirmedImei);
-        localStorage.setItem(
-          "gsm_yasser_report_data",
-          JSON.stringify({
-            ...reportData,
-            imei: confirmedImei,
-            tac: confirmedTac,
-            device: resolvedDeviceName,
-            spec: matchedSpec || null
-          })
-        );
+        localStorage.setItem("gsm_yasser_report_data", JSON.stringify(syncedReportPayload));
+        if (openReportPageBtn) {
+          openReportPageBtn.href = `report.html?imei=${encodeURIComponent(confirmedImei)}`;
+        }
+
         lastValidImei = confirmedImei;
         saveToHistory(confirmedImei);
         updateAccountModal();
@@ -3271,9 +3289,10 @@
         statusMsg.textContent = (err && err.message) || t.errImei;
         statusMsg.className = "msg err";
       } finally {
+        isSubmittingCheck = false;
         freeCheckBtn.disabled = false;
         freeCheckBtn.classList.remove("loading");
-        freeCheckBtnText.textContent = t.freeCheckBtn;
+        freeCheckBtnText.textContent = (texts[currentLang] || texts.ar).freeCheckBtn;
         latestCaptchaToken = "";
         if (typeof window.grecaptcha !== "undefined" && typeof window.grecaptcha.reset === "function") {
           try { window.grecaptcha.reset(); } catch (_) {}
@@ -3282,12 +3301,6 @@
     }
 
     imeiForm.addEventListener("submit", handleFreeCheckSubmit);
-    freeCheckBtn.addEventListener("click", (e) => {
-      if (imeiForm.getAttribute("data-direct-trigger") === "1") return;
-      imeiForm.setAttribute("data-direct-trigger", "1");
-      setTimeout(() => imeiForm.removeAttribute("data-direct-trigger"), 0);
-      handleFreeCheckSubmit(e);
-    });
 
     copyImeiBtn.addEventListener("click", async () => {
       if (!lastValidImei) return;
