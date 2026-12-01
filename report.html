@@ -323,11 +323,35 @@ button:disabled {
 
 </div>
 
-<script src="generator.js"></script>
+<script src="generator.js" onerror="void(0)"></script>
 <script type="module">
 "use strict";
 
-import { normalizeImei, isValidImei, checkFreeImei } from "./api.js";
+const fallbackNormalizeImei = (val = "") => String(val).replace(/\D/g, "");
+const fallbackIsValidImei = (digits = "") => {
+  if (!/^\d{15}$/.test(digits)) return false;
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let d = parseInt(digits[i], 10);
+    if (i % 2 === 1) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+  }
+  return sum % 10 === 0;
+};
+
+let normalizeImei = fallbackNormalizeImei;
+let isValidImei = fallbackIsValidImei;
+let checkFreeImei = null;
+
+try {
+  const apiMod = await import("./api.js");
+  if (typeof apiMod.normalizeImei === "function") normalizeImei = apiMod.normalizeImei;
+  if (typeof apiMod.isValidImei === "function") isValidImei = apiMod.isValidImei;
+  if (typeof apiMod.checkFreeImei === "function") checkFreeImei = apiMod.checkFreeImei;
+} catch (_) {}
 
 const $ = (id) => document.getElementById(id);
 
@@ -359,55 +383,34 @@ function setMessage(message, type = "") {
 
 function extractFields(rawObj, cleanImei) {
   const root = rawObj && typeof rawObj === "object" ? rawObj : {};
-  const src =
+  const nested =
+    (root.spec && typeof root.spec === "object" && root.spec) ||
     (root.data && typeof root.data === "object" && root.data) ||
     (root.result && typeof root.result === "object" && root.result) ||
-    root;
+    {};
 
-  const networkVal =
-    src.network ||
-    src.carrier ||
-    DEFAULT_FIELDS.network;
+  const pick = (...keys) => {
+    for (const k of keys) {
+      const v = nested[k] ?? root[k];
+      if (v !== undefined && v !== null && String(v).trim() !== "") {
+        return String(v).trim();
+      }
+    }
+    return "";
+  };
 
-  const simLockVal =
-    src.simLockStatus ||
-    src.simLock ||
-    src.sim_lock ||
-    src.carrier ||
-    DEFAULT_FIELDS.simLockStatus;
+  const networkVal = pick("network", "carrier") || DEFAULT_FIELDS.network;
+  const simLockVal = pick("simLockStatus", "simLock", "sim_lock", "carrier") || DEFAULT_FIELDS.simLockStatus;
 
   return {
     imei: cleanImei,
-    modelName:
-      src.modelName ||
-      src.model ||
-      src.device_model ||
-      src.device ||
-      "iPhone (IMEI Verified)",
-    fmiStatus:
-      src.fmiStatus ||
-      src.fmi ||
-      DEFAULT_FIELDS.fmiStatus,
-    icloudStatus:
-      src.icloudStatus ||
-      src.icloud ||
-      DEFAULT_FIELDS.icloudStatus,
+    modelName: pick("modelName", "model", "device_model", "device") || "iPhone (IMEI Verified)",
+    fmiStatus: pick("fmiStatus", "fmi") || DEFAULT_FIELDS.fmiStatus,
+    icloudStatus: pick("icloudStatus", "icloud") || DEFAULT_FIELDS.icloudStatus,
     simLockStatus: simLockVal,
-    releaseYear:
-      src.releaseYear ||
-      src.year ||
-      src.release_year ||
-      DEFAULT_FIELDS.releaseYear,
-    operatingSystem:
-      src.operatingSystem ||
-      src.os ||
-      src.ios_version ||
-      DEFAULT_FIELDS.operatingSystem,
-    processor:
-      src.processor ||
-      src.chip ||
-      src.soc ||
-      DEFAULT_FIELDS.processor,
+    releaseYear: pick("releaseYear", "year", "release_year") || DEFAULT_FIELDS.releaseYear,
+    operatingSystem: pick("operatingSystem", "os", "ios_version") || DEFAULT_FIELDS.operatingSystem,
+    processor: pick("processor", "chip", "soc") || DEFAULT_FIELDS.processor,
     network: networkVal
   };
 }
@@ -481,7 +484,7 @@ async function updateReportPreview(providedDetails = null, fetchRemote = true) {
   setReportDetails(baseFields);
   saveReportToStorage(currentReportState);
 
-  if (!fetchRemote) {
+  if (!fetchRemote || typeof checkFreeImei !== "function") {
     setMessage("Report preview loaded.", "ok");
     return true;
   }
@@ -596,4 +599,4 @@ initializeReportPage();
 </script>
 
 </body>
-          </html>
+  </html>
