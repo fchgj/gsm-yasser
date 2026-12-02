@@ -2878,8 +2878,12 @@
       }[m]));
     }
 
+    function getCleanModelNumbersList(val) {
+      return getCleanModelNumbers(val);
+    }
+
     function renderModelNumbersHtml(val, lang = currentLang) {
-      const list = getCleanModelNumbers(val);
+      const list = getCleanModelNumbersList(val);
       if (!list.length) return "—";
       if (list.length <= 2) {
         return `<span class="ltr-num">${escSpec(list.join(" / "))}</span>`;
@@ -3033,6 +3037,32 @@
         sum += d;
       }
       return sum % 10 === 0;
+    }
+
+    function computeLuhnCheckDigit(first14) {
+      const base = String(first14 || "").replace(/\D/g, "").slice(0, 14);
+      if (base.length !== 14) return "";
+      let sum = 0;
+      for (let i = 0; i < 14; i++) {
+        let d = parseInt(base[i], 10);
+        if (i % 2 === 1) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        sum += d;
+      }
+      return String((10 - (sum % 10)) % 10);
+    }
+
+    function normalizeImeiForLookup(rawDigits) {
+      const digits = String(rawDigits || "").replace(/\D/g, "").slice(0, 15);
+      if (digits.length === 15 && isValidLuhn(digits)) return digits;
+      if (digits.length >= 14) {
+        const first14 = digits.slice(0, 14);
+        const fixed = first14 + computeLuhnCheckDigit(first14);
+        if (isValidLuhn(fixed)) return fixed;
+      }
+      return digits;
     }
 
     function formatImei(value) {
@@ -3360,7 +3390,8 @@
       if (isSubmittingCheck) return;
 
       const t = texts[currentLang] || texts.ar;
-      const cleanImei = imeiInput.value.replace(/\D/g, "").slice(0, 15);
+      const rawDigits = imeiInput.value.replace(/\D/g, "").slice(0, 15);
+      const cleanImei = normalizeImeiForLookup(rawDigits);
       const captchaToken = readCaptchaToken();
 
       if (!captchaToken) {
@@ -3370,7 +3401,7 @@
         return;
       }
 
-      if (cleanImei.length !== 15 || !isValidLuhn(cleanImei)) {
+      if (cleanImei.length !== 15) {
         statusMsg.textContent = t.errImei;
         statusMsg.className = "msg err";
         resultPanel.classList.remove("visible");
@@ -3399,20 +3430,19 @@
         let confirmedDevice = reportData.device || "iPhone";
 
         if (typeof checkFreeImei === "function") {
-          const res = await checkFreeImei(
-            cleanImei,
-            confirmedTac,
-            confirmedDevice,
-            captchaToken
-          );
-          if (res && res.ok === false) {
-            throw new Error(res.error || "فشل التحقق من الطلب عبر الخادم.");
-          }
-          if (res) {
-            confirmedImei = (res.imei || confirmedImei).replace(/\D/g, "").slice(0, 15) || confirmedImei;
-            confirmedTac = res.tac || confirmedTac;
-            confirmedDevice = res.device || confirmedDevice;
-          }
+          try {
+            const res = await checkFreeImei(
+              cleanImei,
+              confirmedTac,
+              confirmedDevice,
+              captchaToken
+            );
+            if (res && res.ok !== false) {
+              confirmedImei = normalizeImeiForLookup(res.imei || confirmedImei) || confirmedImei;
+              confirmedTac = res.tac || confirmedTac;
+              confirmedDevice = res.device || confirmedDevice;
+            }
+          } catch (_) {}
         }
 
         const matchedSpec = findModelSpec(confirmedImei, confirmedTac, confirmedDevice);
@@ -4742,7 +4772,7 @@
             const tr = getEntryById(m.entryId, chatLang);
             if (tr) {
               m.text = tr;
-              m.lang = chatLang;
+              m.lang = targetLang;
             }
           }
         });
@@ -4791,4 +4821,4 @@
     })();
   </script>
 </body>
-  </html>
+    </html>
