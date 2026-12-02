@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta http-equiv="X-Frame-Options" content="DENY" />
   <meta
     http-equiv="Content-Security-Policy"
@@ -29,7 +30,7 @@
       --err: #ef4444;
       --warn: #f59e0b;
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
-      --mono: "SF Mono", "Consolas", "Menlo", monospace;
+      --mono: "Consolas", "Courier New", monospace;
     }
 
     [data-theme="light"] {
@@ -50,7 +51,7 @@
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -59,17 +60,17 @@
 
     html {
       scroll-behavior: smooth;
-      font-size: 17px;
-      overflow-x: clip;
+      font-size: 16px;
+      overflow-x: hidden;
       max-width: 100%;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      line-height: 1.72;
+      line-height: 1.7;
       min-height: 100vh;
-      overflow-x: clip;
+      overflow-x: hidden;
       max-width: 100%;
       transition: background 0.2s ease, color 0.2s ease;
     }
@@ -83,14 +84,15 @@
 
     .wrap {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 16px 14px 48px;
+      padding: 18px 16px 52px;
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
 
+    /* شعار المنصة العلوي */
     .top-logo-banner {
       order: 0;
       display: flex;
@@ -100,7 +102,7 @@
       background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
       border: 1.5px solid rgba(234, 179, 8, 0.42);
       border-radius: 18px;
-      padding: 14px 20px;
+      padding: 14px 22px;
       margin-bottom: 16px;
       box-shadow: var(--shadow);
       text-decoration: none;
@@ -142,27 +144,21 @@
     }
 
     .top-logo-title {
-      font-size: 1.38rem;
+      font-size: 1.4rem;
       font-weight: 900;
       letter-spacing: 0.4px;
       line-height: 1.25;
-      background: linear-gradient(90deg, var(--text) 20%, #fbbf24 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    [data-theme="light"] .top-logo-title {
-      background: none;
-      -webkit-text-fill-color: var(--text);
+      color: var(--text);
     }
 
     .top-logo-badge {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--gold);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
+    /* الشريط العلوي */
     .topbar {
       order: 1;
       background: var(--surface);
@@ -172,7 +168,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
       margin-bottom: 24px;
       box-shadow: var(--shadow);
@@ -193,9 +189,9 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      min-height: 44px;
-      padding: 9px 14px;
-      font-size: 0.96rem;
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
@@ -215,10 +211,14 @@
       border-color: var(--accent);
     }
 
+    /* القائمة الجانبية */
     .drawer-backdrop {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background: rgba(0, 0, 0, 0.68);
       z-index: 960;
     }
@@ -228,17 +228,26 @@
     .drawer-panel {
       position: fixed;
       top: 0;
-      inset-inline-start: 0;
-      width: min(340px, 88vw);
-      height: 100vh;
+      bottom: 0;
+      width: 320px;
+      max-width: 88vw;
       background: var(--surface);
-      border-inline-end: 1px solid var(--border);
       padding: 20px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       overflow-y: auto;
       box-shadow: var(--shadow);
+    }
+
+    [dir="rtl"] .drawer-panel {
+      right: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    [dir="ltr"] .drawer-panel {
+      left: 0;
+      border-right: 1px solid var(--border);
     }
 
     .drawer-head {
@@ -263,9 +272,9 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      min-height: 50px;
-      padding: 12px 15px;
-      font-size: 1rem;
+      min-height: 48px;
+      padding: 11px 15px;
+      font-size: 0.98rem;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -281,28 +290,29 @@
       background: rgba(37, 99, 235, 0.1);
     }
 
+    /* الترويسة الرئيسية */
     .hero {
       order: 2;
       text-align: center;
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto 26px;
-      padding: 0 6px;
+      padding: 0 8px;
       min-width: 0;
     }
 
     .hero h1 {
-      font-size: 1.85rem;
+      font-size: 1.9rem;
       font-weight: 900;
       margin-bottom: 10px;
-      letter-spacing: -0.2px;
-      line-height: 1.38;
+      line-height: 1.35;
     }
 
     .hero p {
       color: var(--muted);
-      font-size: 1.06rem;
+      font-size: 1.05rem;
     }
 
+    /* التخطيط الرئيسي */
     .main-layout {
       order: 3;
       display: grid;
@@ -318,7 +328,7 @@
       order: 1;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       width: 100%;
       min-width: 0;
     }
@@ -327,7 +337,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px 20px;
+      padding: 22px 20px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
@@ -338,7 +348,6 @@
 
     #imeiCheckSection {
       border-color: rgba(37, 99, 235, 0.42);
-      justify-content: flex-start;
     }
 
     #paidServicesSection {
@@ -355,14 +364,14 @@
     }
 
     .card-title {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       font-weight: 800;
     }
 
     .free-pill {
       background: rgba(34, 197, 94, 0.16);
       color: var(--ok);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 800;
       padding: 5px 12px;
       border-radius: 999px;
@@ -371,14 +380,13 @@
 
     .card-sub {
       color: var(--muted);
-      font-size: 1rem;
-      margin-bottom: 18px;
+      font-size: 0.98rem;
+      margin-bottom: 16px;
     }
 
     #imeiForm {
       display: flex;
       flex-direction: column;
-      flex: 0 0 auto;
       width: 100%;
       min-width: 0;
     }
@@ -386,13 +394,13 @@
     .field {
       width: 100%;
       max-width: 100%;
-      min-height: 56px;
+      min-height: 54px;
       background: var(--surface-2);
       color: var(--text);
       border: 1.5px solid var(--border);
       border-radius: 13px;
-      padding: 14px 16px;
-      font-size: 1.12rem;
+      padding: 13px 16px;
+      font-size: 1.08rem;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -404,8 +412,8 @@
 
     #imeiInput {
       font-family: var(--mono);
-      letter-spacing: 1.8px;
-      font-size: 1.2rem;
+      letter-spacing: 1.6px;
+      font-size: 1.15rem;
       font-weight: 800;
       direction: ltr;
       text-align: left;
@@ -414,7 +422,7 @@
     #imeiInput::placeholder {
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       letter-spacing: 0;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 500;
       text-align: start;
     }
@@ -423,12 +431,11 @@
     #imeiInput.invalid { border-color: var(--err); }
 
     .imei-hint {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       margin-top: 8px;
       min-height: 1.3em;
       color: var(--muted);
-      transition: color 0.2s ease;
     }
 
     .imei-hint.ok  { color: var(--ok); }
@@ -443,25 +450,24 @@
       flex-wrap: wrap;
       max-width: 100%;
       min-width: 0;
-      overflow-x: auto;
     }
 
     .primary-btn {
       width: 100%;
       max-width: 100%;
-      min-height: 54px;
-      margin-top: 18px;
+      min-height: 52px;
+      margin-top: 16px;
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 13px;
-      padding: 14px 20px;
-      font-size: 1.1rem;
+      padding: 13px 20px;
+      font-size: 1.06rem;
       font-weight: 800;
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.32);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
       transition: background 0.2s ease, transform 0.08s ease;
     }
 
@@ -471,7 +477,10 @@
 
     .primary-btn .progress {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background: rgba(255, 255, 255, 0.18);
       transform-origin: left;
       transform: scaleX(0);
@@ -484,7 +493,7 @@
 
     .iphone-promo-banner {
       margin-top: 14px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       border-radius: 14px;
       background: linear-gradient(135deg, var(--surface-2) 0%, rgba(37, 99, 235, 0.14) 100%);
       border: 1px solid rgba(234, 179, 8, 0.35);
@@ -494,7 +503,6 @@
       gap: 12px;
       max-width: 100%;
       min-width: 0;
-      overflow: hidden;
       text-decoration: none;
       color: var(--text);
       transition: border-color 0.2s ease, transform 0.15s ease;
@@ -529,7 +537,7 @@
       border: 1px dashed var(--border);
       border-radius: 13px;
       padding: 14px 16px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       color: var(--muted);
       max-width: 100%;
       min-width: 0;
@@ -542,7 +550,7 @@
     .help-line {
       text-align: center;
       margin-top: 14px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--muted);
       max-width: 100%;
     }
@@ -553,35 +561,20 @@
       font-weight: 700;
     }
 
-    [data-theme="light"] .help-line a {
-      color: var(--accent);
-    }
-
+    [data-theme="light"] .help-line a { color: var(--accent); }
     .help-line a:hover { text-decoration: underline; }
 
+    /* قسم الأخبار والإعلان المصور */
     .iphone-news-section {
       background: var(--surface);
       color: var(--text);
-      padding: 16px;
+      padding: 18px;
       border-radius: 18px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
       width: 100%;
       max-width: 100%;
       min-width: 0;
-    }
-
-    .iphone-news-section:lang(ar),
-    [dir="rtl"] .iphone-news-section {
-      direction: rtl;
-      text-align: right;
-    }
-
-    .iphone-news-section:lang(fr),
-    .iphone-news-section:lang(en),
-    [dir="ltr"] .iphone-news-section {
-      direction: ltr;
-      text-align: left;
     }
 
     .iphone-news-header {
@@ -629,7 +622,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       cursor: pointer;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
     .iphone-refresh-btn:hover:not(:disabled) {
@@ -711,7 +704,6 @@
     .news-card a:hover {
       color: var(--accent);
       text-decoration: underline;
-      text-underline-offset: 3px;
     }
 
     .news-card time {
@@ -776,13 +768,11 @@
       color: var(--muted);
     }
 
-    .phone-ad-source {
-      color: var(--gold);
-    }
+    .phone-ad-source { color: var(--gold); }
 
     .phone-ad-visual {
       width: 100%;
-      aspect-ratio: 16 / 9;
+      height: 150px;
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface-3);
@@ -827,13 +817,8 @@
       text-decoration: none;
     }
 
-    [data-theme="light"] .phone-ad-link {
-      color: var(--accent);
-    }
-
-    .phone-ad-link:hover {
-      text-decoration: underline;
-    }
+    [data-theme="light"] .phone-ad-link { color: var(--accent); }
+    .phone-ad-link:hover { text-decoration: underline; }
 
     .phone-ad-dl-btn {
       background: transparent;
@@ -844,7 +829,6 @@
       font-size: 0.75rem;
       font-weight: 800;
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
     .phone-ad-dl-btn:hover {
@@ -852,9 +836,10 @@
       background: var(--gold-soft);
     }
 
+    /* النتائج */
     .msg {
       margin-top: 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
     }
 
@@ -881,8 +866,8 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 13px;
-      padding: 14px 16px;
-      font-size: 1.02rem;
+      padding: 13px 15px;
+      font-size: 0.98rem;
       margin-bottom: 12px;
       font-family: var(--mono);
       word-break: break-all;
@@ -937,7 +922,6 @@
       border-radius: 999px;
       cursor: pointer;
       vertical-align: middle;
-      transition: background 0.18s ease, border-color 0.18s ease;
     }
 
     .model-num-toggle:hover {
@@ -963,13 +947,8 @@
       color: #60a5fa;
     }
 
-    [data-theme="light"] .report-box h3 {
-      color: var(--accent);
-    }
-
-    .report-box p {
-      margin-bottom: 6px;
-    }
+    [data-theme="light"] .report-box h3 { color: var(--accent); }
+    .report-box p { margin-bottom: 6px; }
 
     .not-found-box {
       background: rgba(245, 158, 11, 0.12);
@@ -991,7 +970,7 @@
     .result-actions > * {
       flex: 1;
       min-width: 120px;
-      min-height: 46px;
+      min-height: 44px;
       justify-content: center;
     }
 
@@ -1001,22 +980,21 @@
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 10px 14px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: border-color 0.2s ease;
     }
 
     .copy-btn:hover { border-color: var(--accent); }
 
+    /* الخدمات المدفوعة */
     .services-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
-      flex: 1;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -1033,7 +1011,6 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      overflow: hidden;
       transition: border-color 0.2s ease, transform 0.15s ease;
     }
 
@@ -1059,11 +1036,10 @@
     }
 
     .service-name {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       line-height: 1.4;
       min-width: 0;
-      max-width: 100%;
     }
 
     .badges-wrap {
@@ -1072,15 +1048,13 @@
       justify-content: flex-end;
       align-items: center;
       gap: 6px;
-      max-width: 100%;
-      min-width: 0;
       flex-shrink: 0;
     }
 
     .badge {
       background: var(--badge-bg);
       color: var(--badge-text);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 800;
       padding: 4px 11px;
       border-radius: 999px;
@@ -1097,27 +1071,25 @@
       white-space: nowrap;
     }
 
-    [data-theme="light"] .badge-pro {
-      color: var(--accent);
-    }
+    [data-theme="light"] .badge-pro { color: var(--accent); }
 
     .service-desc {
       color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.68;
+      font-size: 0.98rem;
+      line-height: 1.65;
       margin-bottom: 18px;
       min-width: 0;
     }
 
     .wa-btn {
       width: 100%;
-      min-height: 50px;
+      min-height: 48px;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 1.02rem;
+      padding: 11px 16px;
+      font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
@@ -1144,15 +1116,16 @@
       border-color: var(--accent-hover);
     }
 
+    /* التذييل */
     .footer-box {
       order: 4;
       text-align: center;
-      margin-top: 26px;
-      padding: 24px 20px 18px;
+      margin-top: 28px;
+      padding: 24px 22px 18px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       color: var(--muted);
       box-shadow: var(--shadow);
       display: flex;
@@ -1173,7 +1146,7 @@
     }
 
     .social-icons-only {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
@@ -1185,8 +1158,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -1201,37 +1174,6 @@
       border-color: transparent;
     }
 
-    .sc-icon:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .sc-icon::after {
-      content: attr(data-label);
-      position: absolute;
-      bottom: calc(100% + 7px);
-      left: 50%;
-      transform: translateX(-50%) translateY(4px);
-      background: var(--surface-3);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1;
-      padding: 6px 10px;
-      border-radius: 6px;
-      white-space: nowrap;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-
-    .sc-icon:hover::after,
-    .sc-icon:focus-visible::after {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
     .sc-wa:hover { background-color: #25d366; }
     .sc-fb:hover { background-color: #1877f2; }
     .sc-tt:hover { background-color: #111827; border-color: #334155; }
@@ -1239,7 +1181,7 @@
     .sc-gm:hover { background-color: #ea4335; }
 
     .footer-pills {
-      display: inline-flex;
+      display: flex;
       justify-content: center;
       align-items: center;
       gap: 8px;
@@ -1254,8 +1196,8 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      min-height: 46px;
-      padding: 9px 16px;
+      min-height: 44px;
+      padding: 8px 16px;
       font-weight: 700;
       color: var(--text);
       text-decoration: none;
@@ -1289,24 +1231,24 @@
     .legal-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 600;
       white-space: nowrap;
-      transition: color 0.15s ease;
     }
 
     .legal-links a:hover { color: var(--text); text-decoration: underline; }
     .legal-sep { color: var(--border); }
 
     .copyright-line {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--muted);
     }
 
+    /* التنبيهات والنوافذ */
     .toast-container {
       position: fixed;
       bottom: 20px;
-      inset-inline-end: 20px;
+      right: 20px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1314,41 +1256,34 @@
       max-width: calc(100vw - 40px);
     }
 
+    [dir="rtl"] .toast-container {
+      right: auto;
+      left: 20px;
+    }
+
     .toast {
       background: var(--surface-3);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 13px 18px;
-      font-size: 0.96rem;
+      padding: 12px 16px;
+      font-size: 0.94rem;
       font-weight: 700;
       box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 230px;
-      animation: slideIn 0.3s ease;
+      min-width: 220px;
     }
 
-    .toast.ok   { border-inline-start: 4px solid var(--ok); }
-    .toast.err  { border-inline-start: 4px solid var(--err); }
-    .toast.warn { border-inline-start: 4px solid var(--warn); }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(20px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-
-    [dir="rtl"] .toast { animation-name: slideInRtl; }
-    @keyframes slideInRtl {
-      from { opacity: 0; transform: translateX(-20px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
+    .toast.ok   { border-left: 4px solid var(--ok); }
+    .toast.err  { border-left: 4px solid var(--err); }
+    .toast.warn { border-left: 4px solid var(--warn); }
 
     .modal-overlay {
       display: none;
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background: rgba(0, 0, 0, 0.65);
       z-index: 980;
       align-items: center;
@@ -1378,7 +1313,7 @@
       margin-bottom: 16px;
     }
 
-    .modal h3 { font-size: 1.2rem; }
+    .modal h3 { font-size: 1.18rem; }
 
     .clear-btn {
       background: transparent;
@@ -1386,7 +1321,7 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 7px 13px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1397,7 +1332,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--muted);
     }
 
@@ -1420,46 +1355,51 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 13px;
+      padding: 12px 14px;
       margin-bottom: 10px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      transition: border-color 0.2s ease;
     }
 
     .history-item:hover { border-color: var(--accent); }
-    .history-imei { font-family: var(--mono); font-size: 0.98rem; direction: ltr; font-weight: 700; }
-    .history-time { color: var(--muted); font-size: 0.84rem; }
+    .history-imei { font-family: var(--mono); font-size: 0.96rem; direction: ltr; font-weight: 700; }
+    .history-time { color: var(--muted); font-size: 0.82rem; }
 
     .empty-history {
       color: var(--muted);
       text-align: center;
       padding: 22px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
 
+    /* المساعد الذكي */
     .gsm-fab-btn {
       position: fixed;
       bottom: 20px;
-      inset-inline-start: 20px;
-      width: 60px;
-      height: 60px;
+      left: 20px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent) 0%, #1d4ed8 100%);
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       z-index: 940;
       transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    [dir="rtl"] .gsm-fab-btn {
+      left: auto;
+      right: 20px;
     }
 
     .gsm-fab-btn:hover {
@@ -1470,10 +1410,11 @@
     .gsm-chat-popup {
       display: none;
       position: fixed;
-      bottom: 90px;
-      inset-inline-start: 20px;
-      width: min(440px, calc(100vw - 24px));
-      max-height: min(600px, calc(100vh - 110px));
+      bottom: 88px;
+      left: 20px;
+      width: 430px;
+      max-width: calc(100vw - 24px);
+      max-height: 580px;
       background: var(--surface);
       color: var(--text);
       border: 1.5px solid var(--border);
@@ -1482,11 +1423,16 @@
       z-index: 945;
       flex-direction: column;
       overflow: hidden;
-      --chat-scale: 1.1;
+      font-size: 1rem;
+    }
+
+    [dir="rtl"] .gsm-chat-popup {
+      left: auto;
+      right: 20px;
     }
 
     .gsm-chat-popup.font-xl {
-      --chat-scale: 1.24;
+      font-size: 1.15rem;
     }
 
     .gsm-chat-popup.open {
@@ -1518,11 +1464,11 @@
 
     .gsm-chat-title {
       font-weight: 900;
-      font-size: 1.04rem;
+      font-size: 1.02rem;
     }
 
     .gsm-mode-pill {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       padding: 3px 9px;
       border-radius: 999px;
@@ -1530,9 +1476,7 @@
       color: #60a5fa;
     }
 
-    [data-theme="light"] .gsm-mode-pill {
-      color: var(--accent);
-    }
+    [data-theme="light"] .gsm-mode-pill { color: var(--accent); }
 
     .gsm-head-actions {
       display: flex;
@@ -1548,19 +1492,15 @@
       border-radius: 9px;
       min-height: 36px;
       padding: 5px 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .gsm-mini-btn:hover {
-      border-color: var(--accent);
-    }
-
+    .gsm-mini-btn:hover { border-color: var(--accent); }
     .gsm-mini-btn.active {
       background: var(--accent);
       color: #ffffff;
@@ -1571,7 +1511,7 @@
       display: none;
       position: absolute;
       top: calc(100% + 6px);
-      inset-inline-end: 0;
+      right: 0;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -1583,9 +1523,12 @@
       gap: 4px;
     }
 
-    .gsm-translate-menu.open {
-      display: flex;
+    [dir="rtl"] .gsm-translate-menu {
+      right: auto;
+      left: 0;
     }
+
+    .gsm-translate-menu.open { display: flex; }
 
     .gsm-tr-opt {
       background: transparent;
@@ -1593,7 +1536,7 @@
       border: 1px solid transparent;
       border-radius: 8px;
       padding: 8px 11px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-align: start;
       cursor: pointer;
@@ -1602,19 +1545,14 @@
       justify-content: space-between;
     }
 
-    .gsm-tr-opt:hover {
-      background: var(--surface-3);
-    }
-
+    .gsm-tr-opt:hover { background: var(--surface-3); }
     .gsm-tr-opt.active {
       background: rgba(37, 99, 235, 0.22);
       border-color: var(--accent);
       color: #60a5fa;
     }
 
-    [data-theme="light"] .gsm-tr-opt.active {
-      color: var(--accent);
-    }
+    [data-theme="light"] .gsm-tr-opt.active { color: var(--accent); }
 
     .gsm-chat-quick {
       display: flex;
@@ -1631,15 +1569,12 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 12px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.2s ease;
     }
 
-    .gsm-q-chip:hover {
-      border-color: var(--accent);
-    }
+    .gsm-q-chip:hover { border-color: var(--accent); }
 
     .gsm-chat-body {
       padding: 14px;
@@ -1653,10 +1588,10 @@
 
     .gsm-bubble {
       max-width: 94%;
-      padding: 12px 15px;
+      padding: 11px 14px;
       border-radius: 14px;
-      font-size: calc(1rem * var(--chat-scale));
-      line-height: 1.72;
+      font-size: 1em;
+      line-height: 1.68;
       word-break: break-word;
     }
 
@@ -1692,7 +1627,6 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.2s ease, color 0.2s ease;
     }
 
     .gsm-bubble-tr-btn:hover,
@@ -1711,29 +1645,27 @@
 
     .gsm-chat-input {
       flex: 1;
-      min-height: 46px;
+      min-height: 44px;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 10px 13px;
-      font-size: 1rem;
+      padding: 9px 13px;
+      font-size: 0.98rem;
       outline: none;
     }
 
-    .gsm-chat-input:focus {
-      border-color: var(--accent);
-    }
+    .gsm-chat-input:focus { border-color: var(--accent); }
 
     .gsm-chat-send {
-      min-height: 46px;
+      min-height: 44px;
       padding: 0 16px;
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 11px;
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       cursor: pointer;
     }
 
@@ -1749,62 +1681,78 @@
       border: 0;
     }
 
+    /* الهواتف */
     @media (max-width: 767px) {
-      html { font-size: 16.5px; }
-      .wrap { padding: 12px 10px 42px; }
+      .wrap { padding: 12px 10px 44px; }
       .top-logo-banner { padding: 11px 14px; margin-bottom: 12px; }
-      .top-logo-emblem { width: 50px; height: 50px; }
-      .top-logo-title { font-size: 1.2rem; }
+      .top-logo-emblem { width: 48px; height: 48px; }
+      .top-logo-title { font-size: 1.18rem; }
       .topbar { padding: 10px 12px; margin-bottom: 18px; }
-      .hero h1 { font-size: 1.56rem; }
-      .card-title, .iphone-news-title { font-size: 1.2rem; }
-      .main-layout { align-items: start; gap: 16px; }
-      #imeiCheckSection { border-radius: 15px; padding: 18px 15px; justify-content: flex-start; }
-      #imeiForm { flex: 0 0 auto; }
-      .iphone-promo-banner { padding: 10px 12px; gap: 10px; }
-      .iphone-promo-copy strong { font-size: 0.92rem; }
-      .iphone-promo-copy span { font-size: 0.82rem; }
-      .tips-box { margin-top: 14px; }
-      .help-line { margin-top: 12px; }
+      .hero h1 { font-size: 1.52rem; }
+      .card-title, .iphone-news-title { font-size: 1.18rem; }
+      .main-layout { gap: 16px; }
+      .card { padding: 18px 15px; border-radius: 15px; }
       .service-item, .iphone-news-section { padding: 15px; }
       .badge, .badge-pro { font-size: 0.78rem; padding: 3px 9px; }
-      .chip-btn { min-height: 44px; padding: 8px 11px; font-size: 0.9rem; }
+      .chip-btn { min-height: 42px; padding: 8px 11px; font-size: 0.88rem; }
       .footer-box { padding: 20px 14px 16px; gap: 14px; }
-      .gsm-fab-btn { bottom: 14px; inset-inline-start: 14px; width: 56px; height: 56px; }
-      .gsm-chat-popup { bottom: 78px; inset-inline-start: 12px; }
+      .gsm-fab-btn { bottom: 14px; width: 54px; height: 54px; }
+      [dir="rtl"] .gsm-fab-btn { right: 14px; }
+      [dir="ltr"] .gsm-fab-btn { left: 14px; }
+      .gsm-chat-popup { bottom: 76px; }
+      [dir="rtl"] .gsm-chat-popup { right: 12px; }
+      [dir="ltr"] .gsm-chat-popup { left: 12px; }
     }
 
+    /* شاشات الكمبيوتر المتوسطة واللابتوب (Windows 7 / 10) */
     @media (min-width: 768px) and (max-width: 1439px) {
-      .wrap { max-width: 1280px; padding: 22px 22px 48px; }
+      .wrap { max-width: 1320px; padding: 22px 24px 52px; }
       .top-logo-emblem { width: 60px; height: 60px; }
-      .top-logo-title { font-size: 1.42rem; }
-      .hero h1 { font-size: 2.15rem; }
-      .main-layout { grid-template-columns: minmax(420px, 520px) minmax(0, 1fr); gap: 24px; align-items: start; }
-      .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .top-logo-title { font-size: 1.45rem; }
+      .hero h1 { font-size: 2.1rem; }
+      .main-layout {
+        grid-template-columns: minmax(430px, 520px) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
       .card, .iphone-news-section { padding: 22px; }
       .footer-box { padding: 22px 26px 18px; }
-      .footer-top-row, .footer-bottom-row { flex-direction: row; justify-content: space-between; align-items: center; }
+      .footer-top-row, .footer-bottom-row {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
     }
 
+    /* شاشات الكمبيوتر الكبيرة والدقة العالية */
     @media (min-width: 1440px) {
-      .wrap { max-width: 1420px; padding: 28px 32px 54px; }
+      .wrap { max-width: 1460px; padding: 28px 34px 56px; }
       .top-logo-emblem { width: 64px; height: 64px; }
-      .top-logo-title { font-size: 1.5rem; }
-      .hero { max-width: 940px; margin-bottom: 28px; }
-      .hero h1 { font-size: 2.45rem; }
-      .hero p { font-size: 1.1rem; }
-      .main-layout { grid-template-columns: minmax(480px, 590px) minmax(0, 1fr); gap: 28px; align-items: start; }
-      .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .top-logo-title { font-size: 1.54rem; }
+      .hero { max-width: 960px; margin-bottom: 28px; }
+      .hero h1 { font-size: 2.35rem; }
+      .hero p { font-size: 1.08rem; }
+      .main-layout {
+        grid-template-columns: minmax(480px, 590px) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
       .card, .iphone-news-section { padding: 24px; }
       .footer-box { padding: 24px 30px 20px; }
-      .footer-top-row, .footer-bottom-row { flex-direction: row; justify-content: space-between; align-items: center; }
-      .gsm-chat-popup { width: 460px; max-height: 620px; }
-    }
-
-    @media (min-width: 1920px) {
-      .wrap { max-width: 1540px; }
-      .main-layout { grid-template-columns: minmax(520px, 640px) minmax(0, 1fr); gap: 32px; align-items: start; }
-      .card, .iphone-news-section { padding: 26px; }
+      .footer-top-row, .footer-bottom-row {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .gsm-chat-popup { width: 450px; max-height: 610px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2263,6 +2211,7 @@
 
   <script src="./generator.js" onerror="void(0)"></script>
   <script src="./manual-model-tool.js" onerror="void(0)"></script>
+  <script src="./catalog-sync.js" onerror="void(0)"></script>
 
   <script type="module">
     let checkFreeImei = null;
@@ -2396,6 +2345,18 @@
     let modelsCatalog = [...BUILTIN_MODELS];
     let catalogSyncPromise = null;
 
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+
     function getCleanModelNumbers(val) {
       if (Array.isArray(val)) {
         return val.map((x) => String(x || "").trim()).filter(Boolean);
@@ -2438,15 +2399,42 @@
       }
     }
 
+    async function getUnifiedModels(forceRefresh = false) {
+      if (window.GSMCatalogSync && typeof window.GSMCatalogSync.syncUnifiedCatalog === "function") {
+        const synced = await window.GSMCatalogSync.syncUnifiedCatalog({ force: Boolean(forceRefresh) });
+        if (Array.isArray(synced) && synced.length > 0) return synced;
+      }
+      return Array.isArray(window.modelsCatalog) && window.modelsCatalog.length > 0
+        ? window.modelsCatalog
+        : [...BUILTIN_MODELS];
+    }
+
+    function resolveModelMatch(catalog, { imei = "", tac = "", query = "" } = {}) {
+      if (window.GSMCatalogSync && typeof window.GSMCatalogSync.findModelInCatalog === "function") {
+        return window.GSMCatalogSync.findModelInCatalog(catalog, { imei, tac, query });
+      }
+      return null;
+    }
+
     function prepareHomeCatalog() {
       if (catalogSyncPromise) return catalogSyncPromise;
 
       catalogSyncPromise = (async () => {
         try {
+          const unified = await getUnifiedModels(false);
+          if (Array.isArray(unified) && unified.length > 0) {
+            modelsCatalog = unified;
+            window.modelsCatalog = modelsCatalog;
+            return modelsCatalog;
+          }
+        } catch (_) {}
+
+        try {
           if (window.GSMManualModelTool && typeof window.GSMManualModelTool.syncCatalog === "function") {
             const synced = await window.GSMManualModelTool.syncCatalog();
             if (Array.isArray(synced) && synced.length > 0) {
               modelsCatalog = synced;
+              window.modelsCatalog = modelsCatalog;
               return modelsCatalog;
             }
           }
@@ -2456,7 +2444,7 @@
           const res = await fetch(`./iphone-models.json?v=${Date.now()}`, { cache: "no-store" });
           if (res.ok) {
             const data = await res.json();
-            const list = Array.isArray(data) ? data : (Array.isArray(data?.models) ? data.models : []);
+            const list = Array.isArray(data) ? data : (Array.isArray(data && data.models) ? data.models : []);
             if (list.length > 0) {
               const customList = (window.GSMManualModelTool && typeof window.GSMManualModelTool.loadCustomModels === "function")
                 ? window.GSMManualModelTool.loadCustomModels()
@@ -2464,12 +2452,14 @@
               modelsCatalog = (window.GSMManualModelTool && typeof window.GSMManualModelTool.mergeCatalogs === "function")
                 ? window.GSMManualModelTool.mergeCatalogs(list, customList)
                 : list;
+              window.modelsCatalog = modelsCatalog;
               return modelsCatalog;
             }
           }
         } catch (_) {}
 
         modelsCatalog = [...BUILTIN_MODELS];
+        window.modelsCatalog = modelsCatalog;
         return modelsCatalog;
       })();
 
@@ -2477,6 +2467,9 @@
     }
 
     function findModelSpec(imei, tac, deviceHint) {
+      const unifiedHit = resolveModelMatch(modelsCatalog, { imei, tac, query: deviceHint });
+      if (unifiedHit) return unifiedHit;
+
       const cleanImei = String(imei || "").replace(/\D/g, "");
       const cleanTac = String(tac || cleanImei.slice(0, 8) || "").replace(/\D/g, "");
       const hintLower = String(deviceHint || "").trim().toLowerCase();
@@ -2486,7 +2479,7 @@
           const prefixes = Array.isArray(item.tac_prefixes) ? item.tac_prefixes : (Array.isArray(item.tac) ? item.tac : []);
           return prefixes.some((p) => {
             const cleanP = String(p || "").replace(/\D/g, "");
-            return cleanP && (cleanTac.startsWith(cleanP) || cleanP.startsWith(cleanTac));
+            return cleanP && (cleanTac.indexOf(cleanP) === 0 || cleanP.indexOf(cleanTac) === 0);
           });
         });
         if (byTac) return byTac;
@@ -2502,7 +2495,7 @@
         const byName = modelsCatalog.find((item) => {
           const m = String(item.model || "").toLowerCase();
           const mn = formatModelNumberValue(item.model_number).toLowerCase();
-          return m.includes(hintLower) || hintLower.includes(m) || (mn && mn !== "—" && mn.includes(hintLower));
+          return m.indexOf(hintLower) !== -1 || hintLower.indexOf(m) !== -1 || (mn && mn !== "—" && mn.indexOf(hintLower) !== -1);
         });
         if (byName) return byName;
       }
@@ -2840,8 +2833,8 @@
     const closeAccountBtn = document.getElementById("closeAccountBtn");
     const accountOpenHistoryBtn = document.getElementById("accountOpenHistoryBtn");
 
-    let currentLang = localStorage.getItem("gsm_yasser_lang") || "ar";
-    let lastValidImei = localStorage.getItem("gsm_yasser_last_imei") || "";
+    let currentLang = safeStorageGet("gsm_yasser_lang") || "ar";
+    let lastValidImei = safeStorageGet("gsm_yasser_last_imei") || "";
     let lastSpecMatch = null;
     let currentMatch = null;
     let currentQuery = "";
@@ -2850,8 +2843,8 @@
     const HISTORY_KEY = "gsm_yasser_history";
     const HISTORY_MAX = 5;
 
-    function escSpec(str = "") {
-      return String(str).replace(/[&<>"']/g, (m) => ({
+    function escSpec(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
@@ -2916,7 +2909,7 @@
     }
 
     sixSpecsCard.addEventListener("click", (e) => {
-      const btn = e.target.closest(".model-num-toggle");
+      const btn = e.target && e.target.closest ? e.target.closest(".model-num-toggle") : null;
       if (!btn) return;
       const wrap = btn.parentElement;
       const extraSpan = wrap ? wrap.querySelector(".extra-model-nums") : null;
@@ -2972,7 +2965,9 @@
       reportBox.style.display = "block";
       reportBox.style.visibility = "visible";
       reportBox.style.opacity = "1";
-      reportBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (typeof reportBox.scrollIntoView === "function") {
+        reportBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
 
     if (viewReportBtn) {
@@ -2986,7 +2981,7 @@
     function getActiveImeiDigits() {
       const typed = imeiInput ? imeiInput.value.replace(/\D/g, "") : "";
       if (typed.length === 15) return typed;
-      return (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D/g, "");
+      return (safeStorageGet("gsm_yasser_last_imei") || "").replace(/\D/g, "");
     }
 
     window.getGsmActiveImei = getActiveImeiDigits;
@@ -3021,14 +3016,14 @@
     }
 
     function getHistory() {
-      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
-      catch { return []; }
+      try { return JSON.parse(safeStorageGet(HISTORY_KEY) || "[]"); }
+      catch (_) { return []; }
     }
 
     function saveToHistory(imei) {
       const history = getHistory().filter((x) => x.imei !== imei);
       history.unshift({ imei, ts: Date.now() });
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, HISTORY_MAX)));
+      safeStorageSet(HISTORY_KEY, JSON.stringify(history.slice(0, HISTORY_MAX)));
       renderHistory();
     }
 
@@ -3042,19 +3037,24 @@
       }
       historyList.innerHTML = history.map((item) => {
         const date = new Date(item.ts);
-        const timeStr = date.toLocaleString(
-          currentLang === "ar" ? "ar-DZ" : currentLang === "fr" ? "fr-FR" : "en-US",
-          { dateStyle: "short", timeStyle: "short" }
-        );
-        return `<div class="history-item" data-imei="${item.imei}">
-          <span class="history-imei">${item.imei}</span>
-          <span class="history-time ltr-num">${timeStr}</span>
+        let timeStr = "";
+        try {
+          timeStr = date.toLocaleString(
+            currentLang === "ar" ? "ar-DZ" : currentLang === "fr" ? "fr-FR" : "en-US",
+            { dateStyle: "short", timeStyle: "short" }
+          );
+        } catch (_) {
+          timeStr = date.toISOString().slice(0, 16).replace("T", " ");
+        }
+        return `<div class="history-item" data-imei="${escSpec(item.imei)}">
+          <span class="history-imei">${escSpec(item.imei)}</span>
+          <span class="history-time ltr-num">${escSpec(timeStr)}</span>
         </div>`;
       }).join("");
     }
 
     function updateAccountModal() {
-      const saved = localStorage.getItem("gsm_yasser_last_imei") || lastValidImei || "—";
+      const saved = safeStorageGet("gsm_yasser_last_imei") || lastValidImei || "—";
       document.getElementById("accountLastImeiValue").textContent = saved;
     }
 
@@ -3065,7 +3065,9 @@
       toastContainer.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 300);
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 300);
       }, 3200);
     }
 
@@ -3195,7 +3197,8 @@
         socialTg: t.socialTg,
         socialGm: t.socialGm
       };
-      Object.entries(socialMap).forEach(([id, label]) => {
+      Object.keys(socialMap).forEach((id) => {
+        const label = socialMap[id];
         const el = document.getElementById(id);
         if (el) {
           el.setAttribute("data-label", label);
@@ -3231,7 +3234,7 @@
       updateImeiHint();
       renderHistory();
       updateAccountModal();
-      localStorage.setItem("gsm_yasser_lang", currentLang);
+      safeStorageSet("gsm_yasser_lang", currentLang);
     }
 
     drawerOpenBtn.addEventListener("click", () => setDrawer(true));
@@ -3299,13 +3302,13 @@
     themeToggle.addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("gsm_yasser_theme", next);
+      safeStorageSet("gsm_yasser_theme", next);
       updateThemeLabel();
     });
 
     imeiInput.addEventListener("input", (e) => {
       const raw = e.target.value;
-      const pos = e.target.selectionStart;
+      const pos = typeof e.target.selectionStart === "number" ? e.target.selectionStart : raw.length;
       const digitsBefore = raw.slice(0, pos).replace(/\D/g, "").length;
       e.target.value = formatImei(raw);
       let newPos = 0, count = 0;
@@ -3314,7 +3317,9 @@
         if (/\d/.test(e.target.value[i])) count++;
       }
       if (count < digitsBefore) newPos = e.target.value.length;
-      e.target.setSelectionRange(newPos, newPos);
+      if (typeof e.target.setSelectionRange === "function") {
+        try { e.target.setSelectionRange(newPos, newPos); } catch (_) {}
+      }
       updateImeiHint();
     });
 
@@ -3406,8 +3411,8 @@
           spec: matchedSpec || null
         };
 
-        localStorage.setItem("gsm_yasser_last_imei", confirmedImei);
-        localStorage.setItem("gsm_yasser_report_data", JSON.stringify(syncedReportPayload));
+        safeStorageSet("gsm_yasser_last_imei", confirmedImei);
+        safeStorageSet("gsm_yasser_report_data", JSON.stringify(syncedReportPayload));
         if (openReportPageBtn) {
           openReportPageBtn.href = `report.html?imei=${encodeURIComponent(confirmedImei)}`;
         }
@@ -3420,7 +3425,9 @@
         statusMsg.className = "msg ok";
         renderResultSpecs(matchedSpec, confirmedImei, confirmedTac, resolvedDeviceName);
         resultPanel.classList.add("visible");
-        resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (typeof resultPanel.scrollIntoView === "function") {
+          resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       } catch (err) {
         resultPanel.classList.remove("visible");
         statusMsg.textContent = (err && err.message) || t.errImei;
@@ -3442,11 +3449,20 @@
     copyImeiBtn.addEventListener("click", async () => {
       if (!lastValidImei) return;
       try {
-        await navigator.clipboard.writeText(lastValidImei);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(lastValidImei);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = lastValidImei;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
         copyText.textContent = texts[currentLang].copied;
         showToast(texts[currentLang].copied, "ok");
         setTimeout(() => { copyText.textContent = texts[currentLang].copyText; }, 1800);
-      } catch {
+      } catch (_) {
         showToast("Copy failed", "err");
       }
     });
@@ -3457,12 +3473,12 @@
     });
 
     clearHistoryBtn.addEventListener("click", () => {
-      localStorage.removeItem(HISTORY_KEY);
+      safeStorageRemove(HISTORY_KEY);
       renderHistory();
     });
 
     historyList.addEventListener("click", (e) => {
-      const item = e.target.closest(".history-item");
+      const item = e.target && e.target.closest ? e.target.closest(".history-item") : null;
       if (!item) return;
       imeiInput.value = formatImei(item.dataset.imei);
       updateImeiHint();
@@ -3508,7 +3524,7 @@
       });
     });
 
-    const savedTheme = localStorage.getItem("gsm_yasser_theme");
+    const savedTheme = safeStorageGet("gsm_yasser_theme");
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", savedTheme);
     }
@@ -3576,8 +3592,8 @@
     let currentNewsLang = "ar";
     let isFetchingNews = false;
 
-    const escapeHtml = (str = "") =>
-      String(str).replace(/[&<>"']/g, (m) => ({
+    const escapeHtml = (str) =>
+      String(str || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
 
@@ -3586,31 +3602,42 @@
       const label = document.getElementById("iphone-news-refresh-label");
       if (!btn || !label) return;
       btn.disabled = loading;
-      btn.classList.toggle("is-loading", loading);
+      if (btn.classList) btn.classList.toggle("is-loading", loading);
       btn.setAttribute("aria-label", cfg.refreshAria);
       label.textContent = loading ? cfg.refreshing : cfg.refresh;
     };
 
     async function fetchWithTimeout(url, timeoutMs = FETCH_TIMEOUT_MS) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res;
-      } finally {
-        clearTimeout(timer);
+      if (typeof AbortController !== "undefined") {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res;
+        } finally {
+          clearTimeout(timer);
+        }
       }
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res;
     }
 
     function parseRssXml(xmlText) {
+      if (typeof DOMParser === "undefined") return [];
       const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-      const nodes = Array.from(doc.querySelectorAll("item")).slice(0, MAX_NEWS_ITEMS);
-      return nodes.map((item) => ({
-        title: (item.querySelector("title")?.textContent || "").trim(),
-        link: (item.querySelector("link")?.textContent || "#").trim(),
-        pubDate: (item.querySelector("pubDate")?.textContent || "").trim()
-      })).filter((x) => x.title);
+      const nodes = Array.prototype.slice.call(doc.querySelectorAll("item"), 0, MAX_NEWS_ITEMS);
+      return nodes.map((item) => {
+        const titleEl = item.querySelector("title");
+        const linkEl = item.querySelector("link");
+        const dateEl = item.querySelector("pubDate");
+        return {
+          title: (titleEl && titleEl.textContent ? titleEl.textContent : "").trim(),
+          link: (linkEl && linkEl.textContent ? linkEl.textContent : "#").trim(),
+          pubDate: (dateEl && dateEl.textContent ? dateEl.textContent : "").trim()
+        };
+      }).filter((x) => x.title);
     }
 
     function normalizeItems(rawList) {
@@ -3630,18 +3657,19 @@
           const workerUrl = `${WORKER_NEWS_URL}${forceRefresh ? `?t=${Date.now()}` : ""}`;
           const resWorker = await fetchWithTimeout(workerUrl);
           const workerData = await resWorker.json();
-          const list = normalizeItems(workerData?.items || workerData?.articles);
+          const list = normalizeItems((workerData && (workerData.items || workerData.articles)) || []);
           if (list.length > 0) return list.slice(0, MAX_NEWS_ITEMS);
         } catch (_) {}
       }
 
       const feedList = Array.isArray(feeds) ? feeds : [feeds];
-      for (const rssUrl of feedList) {
+      for (let i = 0; i < feedList.length; i++) {
+        const rssUrl = feedList[i];
         try {
           const fallbackUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
           const res2 = await fetchWithTimeout(fallbackUrl);
           const data2 = await res2.json();
-          const list2 = normalizeItems(data2?.items);
+          const list2 = normalizeItems(data2 && data2.items);
           if (data2 && data2.status === "ok" && list2.length > 0) {
             return list2.slice(0, MAX_NEWS_ITEMS);
           }
@@ -3689,9 +3717,13 @@
           if (item.pubDate) {
             const parsedDate = new Date(item.pubDate);
             if (!isNaN(parsedDate.getTime())) {
-              dateText = escapeHtml(parsedDate.toLocaleString(cfg.locale, {
-                dateStyle: "medium", timeStyle: "short"
-              }));
+              try {
+                dateText = escapeHtml(parsedDate.toLocaleString(cfg.locale, {
+                  dateStyle: "medium", timeStyle: "short"
+                }));
+              } catch (_) {
+                dateText = escapeHtml(parsedDate.toISOString().slice(0, 16).replace("T", " "));
+              }
             }
           }
           return `
@@ -3724,7 +3756,9 @@
       try {
         const items = await fetchNewsItems(activeLang, cfg.feeds, forceRefresh);
         const topItems = items.slice(0, MAX_NEWS_ITEMS);
-        localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items: topItems }));
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), items: topItems }));
+        } catch (_) {}
         renderItems(topItems);
       } catch (_) {
         renderItems(FALLBACK_NEWS[activeLang]);
@@ -3735,13 +3769,14 @@
     }
 
     document.addEventListener("click", (event) => {
-      const refreshBtn = event.target.closest("#iphone-news-refresh-btn");
+      const target = event.target;
+      const refreshBtn = target && target.closest ? target.closest("#iphone-news-refresh-btn") : null;
       if (refreshBtn && !isFetchingNews) {
         loadIphoneNews(currentNewsLang, { forceRefresh: true });
         return;
       }
 
-      const langBtn = event.target.closest("[data-lang]");
+      const langBtn = target && target.closest ? target.closest("[data-lang]") : null;
       if (langBtn) {
         const nextLang = (langBtn.getAttribute("data-lang") || "ar").slice(0, 2).toLowerCase();
         setTimeout(() => loadIphoneNews(nextLang, { forceRefresh: false }), 0);
@@ -3756,12 +3791,14 @@
 
     setInterval(() => loadIphoneNews(currentNewsLang, { forceRefresh: true }), ONE_HOUR);
 
-    new MutationObserver(() => {
-      const htmlLang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
-      if (NEWS_I18N[htmlLang] && htmlLang !== currentNewsLang) {
-        loadIphoneNews(htmlLang, { forceRefresh: false });
-      }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(() => {
+        const htmlLang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
+        if (NEWS_I18N[htmlLang] && htmlLang !== currentNewsLang) {
+          loadIphoneNews(htmlLang, { forceRefresh: false });
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    }
 
     const initialLang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
     loadIphoneNews(initialLang, { forceRefresh: false });
@@ -3844,8 +3881,8 @@
       }
     ];
 
-    const esc = (s = "") =>
-      String(s).replace(/[&<>"']/g, (m) => ({
+    const esc = (s) =>
+      String(s || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
 
@@ -3859,7 +3896,11 @@
       const inputEl = document.getElementById("imeiInput");
       const typed = inputEl ? inputEl.value.replace(/\D/g, "") : "";
       if (typed.length === 15) return typed;
-      return (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D/g, "");
+      try {
+        return (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D/g, "");
+      } catch (_) {
+        return "";
+      }
     };
 
     function buildCleanFallbackSvg(ad, lang) {
@@ -3892,13 +3933,10 @@
     async function fetchOfficialGsmaImages() {
       try {
         const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(OFFICIAL_GSMA_URL)}&_=${Date.now()}`;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5500);
-        const res = await fetch(proxyUrl, { signal: controller.signal, cache: "no-store" });
-        clearTimeout(timer);
+        const res = await fetch(proxyUrl, { cache: "no-store" });
         if (!res.ok) return [];
         const payload = await res.json();
-        const html = payload?.contents || "";
+        const html = (payload && payload.contents) || "";
         const matches = html.match(/https?:\/\/fdn2\.gsmarena\.com\/vv\/bigpic\/[^"'\s)]+\.(?:jpg|jpeg|png|webp)/gi) || [];
         return Array.from(new Set(matches)).slice(0, 6);
       } catch (_) {
@@ -3911,7 +3949,7 @@
         const res = await fetch(`${ADS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return [];
         const data = await res.json();
-        return Array.isArray(data?.ads) ? data.ads : [];
+        return Array.isArray(data && data.ads) ? data.ads : [];
       } catch (_) {
         return [];
       }
@@ -3924,7 +3962,7 @@
       const canvas = document.createElement("canvas");
       canvas.width = width * scale;
       canvas.height = height * scale;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext ? canvas.getContext("2d") : null;
       if (!ctx) return;
 
       ctx.scale(scale, scale);
@@ -4013,13 +4051,18 @@
       const ui = UI_STR[lang] || UI_STR.ar;
       const head = panel.querySelector(".phone-ads-head");
 
-      const nowTime = new Date().toLocaleTimeString(lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-US", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+      let nowTime = "";
+      try {
+        nowTime = new Date().toLocaleTimeString(lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-US", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (_) {
+        nowTime = "";
+      }
 
       const source = esc(activeAd.source || "Apple Official");
-      const tag = esc(`${pickLang(activeAd.tag, lang)} • ${nowTime}`);
+      const tag = esc(`${pickLang(activeAd.tag, lang)}${nowTime ? ` • ${nowTime}` : ""}`);
       const title = esc(pickLang(activeAd.title, lang));
       const desc = esc(pickLang(activeAd.desc, lang));
       const cta = esc(pickLang(activeAd.cta, lang));
@@ -4072,10 +4115,12 @@
         }
       } catch (_) {}
 
-      const [officialImgs, jsonAds] = await Promise.all([
+      const results = await Promise.all([
         fetchOfficialGsmaImages(),
         fetchFromLocalJson()
       ]);
+      const officialImgs = results[0];
+      const jsonAds = results[1];
 
       if (jsonAds.length > 0) {
         pool = [...jsonAds, ...BUILTIN_IPHONE_SHOWCASE];
@@ -4103,22 +4148,19 @@
     }
 
     panel.addEventListener("click", (e) => {
-      const dlBtn = e.target.closest("[data-ad-dl]");
+      const target = e.target;
+      const dlBtn = target && target.closest ? target.closest("[data-ad-dl]") : null;
       if (!dlBtn) return;
       const lang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
       downloadAdAsPng(activeAd, lang, getActiveImei());
     });
 
-    new MutationObserver(() => renderSingleVisualAd(activeAd)).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["lang"]
-    });
-
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("#iphone-news-refresh-btn")) {
-        syncSingleOfficialAd(true);
-      }
-    });
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(() => renderSingleVisualAd(activeAd)).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["lang"]
+      });
+    }
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
@@ -4422,7 +4464,11 @@
         const inputEl = document.getElementById("imeiInput");
         const typed = inputEl ? inputEl.value.replace(/\D/g, "") : "";
         if (typed.length === 15) return typed;
-        return (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D/g, "");
+        try {
+          return (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D/g, "");
+        } catch (_) {
+          return "";
+        }
       };
 
       const withImeiAndWa = (html, lang) => {
@@ -4492,8 +4538,9 @@
         const low = q.toLowerCase();
         let best = null;
         let bestScore = -1;
-        for (const item of pack.entries) {
-          const hits = item.keys.reduce((acc, k) => acc + (low.includes(k.toLowerCase()) ? 1 : 0), 0);
+        for (let i = 0; i < pack.entries.length; i++) {
+          const item = pack.entries[i];
+          const hits = item.keys.reduce((acc, k) => acc + (low.indexOf(k.toLowerCase()) !== -1 ? 1 : 0), 0);
           if (hits > 0) {
             const weightedScore = hits * 10 + (item.priority || 1);
             if (weightedScore > bestScore) {
@@ -4528,7 +4575,7 @@
         if (history.length === 0) {
           history = [{ sender: "bot", text: pack.welcome, isHtml: true, entryId: "welcome", lang: chatLang }];
           saveState();
-        } else if (history[0]?.entryId === "welcome") {
+        } else if (history[0] && history[0].entryId === "welcome") {
           history[0].text = pack.welcome;
           history[0].lang = chatLang;
           saveState();
@@ -4564,7 +4611,7 @@
               })
             });
             const data = await res.json();
-            if (data.reply) {
+            if (data && data.reply) {
               msg.text = data.reply;
               msg.lang = targetLang;
               saveState();
@@ -4616,7 +4663,7 @@
             });
             const data = await res.json();
             loader.remove();
-            const replyText = withImeiAndWa(data.reply || pack.workerErr, lang);
+            const replyText = withImeiAndWa((data && data.reply) || pack.workerErr, lang);
             const botMsg = { sender: "bot", text: replyText, isHtml: true, lang };
             history.push(botMsg);
             appendBubble(botMsg, history.length - 1);
@@ -4655,7 +4702,7 @@
       });
 
       translateMenu.addEventListener("click", (e) => {
-        const opt = e.target.closest("[data-chat-lang]");
+        const opt = e.target && e.target.closest ? e.target.closest("[data-chat-lang]") : null;
         if (!opt) return;
         chatLang = opt.dataset.chatLang;
         translateMenu.classList.remove("open");
@@ -4673,7 +4720,7 @@
       });
 
       chatBody.addEventListener("click", (e) => {
-        const btn = e.target.closest(".gsm-bubble-tr-btn");
+        const btn = e.target && e.target.closest ? e.target.closest(".gsm-bubble-tr-btn") : null;
         if (!btn) return;
         translateMessageAt(Number(btn.dataset.msgIdx), btn.dataset.toLang);
       });
@@ -4691,7 +4738,7 @@
       });
 
       quickBar.addEventListener("click", (e) => {
-        const chip = e.target.closest("[data-q]");
+        const chip = e.target && e.target.closest ? e.target.closest("[data-q]") : null;
         if (!chip) return;
         const idx = Number(chip.dataset.q);
         const item = (KB[chatLang] || KB.ar).quick[idx];
