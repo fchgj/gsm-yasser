@@ -215,10 +215,7 @@
     .drawer-backdrop {
       display: none;
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       background: rgba(0, 0, 0, 0.68);
       z-index: 960;
     }
@@ -477,10 +474,7 @@
 
     .primary-btn .progress {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       background: rgba(255, 255, 255, 0.18);
       transform-origin: left;
       transform: scaleX(0);
@@ -1247,8 +1241,8 @@
     /* التنبيهات والنوافذ */
     .toast-container {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 84px;
+      left: 20px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1257,8 +1251,8 @@
     }
 
     [dir="rtl"] .toast-container {
-      right: auto;
-      left: 20px;
+      left: auto;
+      right: 20px;
     }
 
     .toast {
@@ -1273,17 +1267,14 @@
       min-width: 220px;
     }
 
-    .toast.ok   { border-left: 4px solid var(--ok); }
-    .toast.err  { border-left: 4px solid var(--err); }
-    .toast.warn { border-left: 4px solid var(--warn); }
+    .toast.ok   { border-inline-start: 4px solid var(--ok); }
+    .toast.err  { border-inline-start: 4px solid var(--err); }
+    .toast.warn { border-inline-start: 4px solid var(--warn); }
 
     .modal-overlay {
       display: none;
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       background: rgba(0, 0, 0, 0.65);
       z-index: 980;
       align-items: center;
@@ -1696,6 +1687,9 @@
       .badge, .badge-pro { font-size: 0.78rem; padding: 3px 9px; }
       .chip-btn { min-height: 42px; padding: 8px 11px; font-size: 0.88rem; }
       .footer-box { padding: 20px 14px 16px; gap: 14px; }
+      .toast-container { bottom: 76px; }
+      [dir="rtl"] .toast-container { right: 14px; }
+      [dir="ltr"] .toast-container { left: 14px; }
       .gsm-fab-btn { bottom: 14px; width: 54px; height: 54px; }
       [dir="rtl"] .gsm-fab-btn { right: 14px; }
       [dir="ltr"] .gsm-fab-btn { left: 14px; }
@@ -1704,7 +1698,7 @@
       [dir="ltr"] .gsm-chat-popup { left: 12px; }
     }
 
-    /* شاشات الكمبيوتر المتوسطة واللابتوب (Windows 7 / 10) */
+    /* شاشات الكمبيوتر المتوسطة واللابتوب */
     @media (min-width: 768px) and (max-width: 1439px) {
       .wrap { max-width: 1320px; padding: 22px 24px 52px; }
       .top-logo-emblem { width: 60px; height: 60px; }
@@ -2209,30 +2203,31 @@
     </form>
   </section>
 
-  <!-- 1) تحميل الملفات الخارجية الموحدة بدون تكرار -->
+  <!-- 1) تحميل الملفات الخارجية -->
   <script src="./generator.js" onerror="this.dataset.failed='1'"></script>
   <script src="./manual-model-tool.js" onerror="this.dataset.failed='1'"></script>
   <script src="./catalog-sync.js" onerror="this.dataset.failed='1'"></script>
   <script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
 
-  <!-- 2) طبقة موحدة مدمجة للمحلّلات والمطابقة (تعمل تلقائياً كاحتياطي إذا لم يُحمّل ملف خارجي) -->
+  <!-- 2) كود FALLBACK_MODELS والمحلّلات الموحدة -->
   <script>
     (function (global) {
       "use strict";
 
       var FALLBACK_MODELS = [
-        { model: "iPhone X", model_number: ["A1865"], tac_prefixes: ["35673608", "35673708", "35673808"], release_year: "2017", os: "iOS 11.1.1", chip: "Apple A11 Bionic", basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة، منفذ Lightning، Face ID، سعات 64GB و256GB" },
-        { model: "iPhone XR", model_number: ["A1984"], tac_prefixes: ["35299509", "35299609", "35299709"], release_year: "2018", os: "iOS 12", chip: "Apple A12 Bionic", basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، منفذ Lightning، كاميرا خلفية 12MP، سعات 64GB - 256GB" },
-        { model: "iPhone 11", model_number: ["A2111"], tac_prefixes: ["35391510", "35391610", "35391710"], release_year: "2019", os: "iOS 13", chip: "Apple A13 Bionic", basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، منفذ Lightning، كاميرا مزدوجة 12MP، سعات 64GB - 256GB" },
-        { model: "iPhone 12", model_number: ["A2172"], tac_prefixes: ["35304811", "35304911", "35305011"], release_year: "2020", os: "iOS 14.1", chip: "Apple A14 Bionic", basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G وMagSafe، منفذ Lightning" },
-        { model: "iPhone 13", model_number: ["A2482"], tac_prefixes: ["35688311", "35688411", "35688511"], release_year: "2021", os: "iOS 15", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G، منفذ Lightning، سعات 128GB - 512GB" },
-        { model: "iPhone 14", model_number: ["A2649"], tac_prefixes: ["35944912", "35945012", "35945112"], release_year: "2022", os: "iOS 16", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، منفذ Lightning، سعات 128GB - 512GB" },
-        { model: "iPhone 14 Pro", model_number: ["A2890"], tac_prefixes: ["35526494", "35526594", "35526694"], release_year: "2022", os: "iOS 16", chip: "Apple A16 Bionic", basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.1 بوصة، كاميرا 48MP، منفذ Lightning" },
-        { model: "iPhone 15", model_number: ["A2846"], tac_prefixes: ["35482930", "35483030", "35483130"], release_year: "2023", os: "iOS 17", chip: "Apple A16 Bionic", basic_info: "شاشة Super Retina XDR OLED مع Dynamic Island مقاس 6.1 بوصة، منفذ USB-C، كاميرا 48MP" },
-        { model: "iPhone 15 Pro", model_number: ["A2848"], tac_prefixes: ["35483230", "35483330", "35483430"], release_year: "2023", os: "iOS 17", chip: "Apple A17 Pro", basic_info: "هيكل تيتانيوم، منفذ USB-C، زر Action، شاشة ProMotion 120Hz مقاس 6.1 بوصة، سعات حتى 1TB" },
-        { model: "iPhone 16", model_number: ["A3287"], tac_prefixes: ["35721015", "35721115", "35721215"], release_year: "2024", os: "iOS 18", chip: "Apple A18", basic_info: "شاشة OLED مقاس 6.1 بوصة، منفذ USB-C، زر Action وCamera Control، كاميرا رئيسية 48MP" },
-        { model: "iPhone 16 Pro", model_number: ["A3293"], tac_prefixes: ["35721315", "35721415", "35721515"], release_year: "2024", os: "iOS 18", chip: "Apple A18 Pro", basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، منفذ USB-C، كاميرا 48MP وعدسة Telephoto 5x" }
+        { model: "iPhone X", model_number: ["A1865", "A1901"], tac_prefixes: ["35677108", "35673608", "35673708", "35673808"], release_year: "2017", os: "iOS 11.1.1", chip: "Apple A11 Bionic", basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة، Face ID، سعات 64GB و256GB" },
+        { model: "iPhone XR", model_number: ["A1984"], tac_prefixes: ["35299509", "35299609", "35299709"], release_year: "2018", os: "iOS 12", chip: "Apple A12 Bionic", basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، كاميرا خلفية 12MP، سعات 64GB - 256GB" },
+        { model: "iPhone 11", model_number: ["A2111"], tac_prefixes: ["35391510", "35391610", "35391710"], release_year: "2019", os: "iOS 13", chip: "Apple A13 Bionic", basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، كاميرا مزدوجة 12MP، سعات 64GB - 256GB" },
+        { model: "iPhone 12", model_number: ["A2172"], tac_prefixes: ["35304811", "35304911", "35305011"], release_year: "2020", os: "iOS 14.1", chip: "Apple A14 Bionic", basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G وMagSafe" },
+        { model: "iPhone 13", model_number: ["A2482"], tac_prefixes: ["35688311", "35688411", "35688511"], release_year: "2021", os: "iOS 15", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G، سعات 128GB - 512GB" },
+        { model: "iPhone 14", model_number: ["A2649"], tac_prefixes: ["35944912", "35945012", "35945112"], release_year: "2022", os: "iOS 16", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، سعات 128GB - 512GB" },
+        { model: "iPhone 14 Pro", model_number: ["A2890"], tac_prefixes: ["35526494", "35526594", "35526694"], release_year: "2022", os: "iOS 16", chip: "Apple A16 Bionic", basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.1 بوصة، كاميرا 48MP" },
+        { model: "iPhone 15", model_number: ["A2846"], tac_prefixes: ["35482930", "35483030", "35483130"], release_year: "2023", os: "iOS 17", chip: "Apple A16 Bionic", basic_info: "شاشة Super Retina XDR OLED مع Dynamic Island مقاس 6.1 بوصة، منفذ USB-C" },
+        { model: "iPhone 15 Pro", model_number: ["A2848"], tac_prefixes: ["35483230", "35483330", "35483430"], release_year: "2023", os: "iOS 17", chip: "Apple A17 Pro", basic_info: "هيكل تيتانيوم، منفذ USB-C، زر Action، شاشة ProMotion 120Hz مقاس 6.1 بوصة" },
+        { model: "iPhone 16", model_number: ["A3287"], tac_prefixes: ["35721015", "35721115", "35721215"], release_year: "2024", os: "iOS 18", chip: "Apple A18", basic_info: "شاشة OLED مقاس 6.1 بوصة، منفذ USB-C، زر Action وCamera Control" },
+        { model: "iPhone 16 Pro", model_number: ["A3293"], tac_prefixes: ["35721315", "35721415", "35721515"], release_year: "2024", os: "iOS 18", chip: "Apple A18 Pro", basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، منفذ USB-C، كاميرا 48MP" }
       ];
+      global.__GSM_FALLBACK_MODELS__ = FALLBACK_MODELS;
 
       function normText(v) {
         return String(v || "").replace(/^\s+|\s+$/g, "").toLowerCase();
@@ -2245,21 +2240,10 @@
       function toList(v) {
         if (!v) return [];
         if (Array.isArray(v)) {
-          var out = [];
-          for (var i = 0; i < v.length; i++) {
-            var s = String(v[i] || "").replace(/^\s+|\s+$/g, "");
-            if (s) out.push(s);
-          }
-          return out;
+          return v.map((x) => String(x || "").trim()).filter(Boolean);
         }
         if (typeof v === "string") {
-          var parts = v.split(/[\/,|]+/);
-          var res = [];
-          for (var j = 0; j < parts.length; j++) {
-            var p = String(parts[j] || "").replace(/^\s+|\s+$/g, "");
-            if (p) res.push(p);
-          }
-          return res;
+          return v.split(/[\/,|]+/).map((p) => p.trim()).filter(Boolean);
         }
         return [];
       }
@@ -2268,7 +2252,7 @@
         var seen = {};
         var list = [];
         for (var i = 0; i < arr.length; i++) {
-          var val = String(arr[i] || "").replace(/^\s+|\s+$/g, "");
+          var val = String(arr[i] || "").trim();
           if (!val) continue;
           var key = val.toLowerCase();
           if (!seen[key]) {
@@ -2303,14 +2287,10 @@
         for (var i = 0; i < list.length; i++) {
           var item = list[i];
           if (!item || typeof item !== "object") continue;
-          var modelName = String(item.model || item.name || "").replace(/^\s+|\s+$/g, "");
+          var modelName = String(item.model || item.name || "").trim();
           var modelNums = toList(item.model_number || item.modelNumber || item.a_number);
           var rawTacs = toList(item.tac_prefixes || item.tac || item.tacList);
-          var cleanTacs = [];
-          for (var t = 0; t < rawTacs.length; t++) {
-            var d = normDigits(rawTacs[t]);
-            if (d) cleanTacs.push(d);
-          }
+          var cleanTacs = rawTacs.map(normDigits).filter(Boolean);
 
           var key = normText(modelName) || normText(modelNums[0]) || cleanTacs[0] || "";
           if (!key) continue;
@@ -2320,10 +2300,10 @@
               model: modelName || modelNums[0] || "iPhone",
               model_number: uniqueStrings(modelNums),
               tac_prefixes: uniqueStrings(cleanTacs),
-              release_year: String(item.release_year || item.year || "").replace(/^\s+|\s+$/g, ""),
-              os: String(item.os || item.ios || "").replace(/^\s+|\s+$/g, ""),
-              chip: String(item.chip || item.processor || "").replace(/^\s+|\s+$/g, ""),
-              basic_info: String(item.basic_info || item.description || item.info || "").replace(/^\s+|\s+$/g, "")
+              release_year: String(item.release_year || item.year || "").trim(),
+              os: String(item.os || item.ios || "").trim(),
+              chip: String(item.chip || item.processor || "").trim(),
+              basic_info: String(item.basic_info || item.description || item.info || "").trim()
             };
             order.push(key);
           } else {
@@ -2331,18 +2311,14 @@
             if (!ex.model && modelName) ex.model = modelName;
             ex.model_number = uniqueStrings(ex.model_number.concat(modelNums));
             ex.tac_prefixes = uniqueStrings(ex.tac_prefixes.concat(cleanTacs));
-            if (!ex.release_year) ex.release_year = String(item.release_year || item.year || "").replace(/^\s+|\s+$/g, "");
-            if (!ex.os) ex.os = String(item.os || item.ios || "").replace(/^\s+|\s+$/g, "");
-            if (!ex.chip) ex.chip = String(item.chip || item.processor || "").replace(/^\s+|\s+$/g, "");
-            if (!ex.basic_info) ex.basic_info = String(item.basic_info || item.description || item.info || "").replace(/^\s+|\s+$/g, "");
+            if (!ex.release_year) ex.release_year = String(item.release_year || item.year || "").trim();
+            if (!ex.os) ex.os = String(item.os || item.ios || "").trim();
+            if (!ex.chip) ex.chip = String(item.chip || item.processor || "").trim();
+            if (!ex.basic_info) ex.basic_info = String(item.basic_info || item.description || item.info || "").trim();
           }
         }
 
-        var merged = [];
-        for (var k = 0; k < order.length; k++) {
-          merged.push(map[order[k]]);
-        }
-        return merged;
+        return order.map((k) => map[k]);
       }
 
       async function loadUnifiedCatalog(forceRefresh) {
@@ -2437,14 +2413,10 @@
             var mName = normText(list[k].model);
             var mNums = toList(list[k].model_number || list[k].modelNumber);
             var nameHit = mName && (mName.indexOf(q) !== -1 || q.indexOf(mName) !== -1);
-            var numHit = false;
-            for (var x = 0; x < mNums.length; x++) {
-              var nn = normText(mNums[x]);
-              if (nn && (nn.indexOf(q) !== -1 || q.indexOf(nn) !== -1)) {
-                numHit = true;
-                break;
-              }
-            }
+            var numHit = mNums.some((nn) => {
+              var cleanNn = normText(nn);
+              return cleanNn && (cleanNn.indexOf(q) !== -1 || q.indexOf(cleanNn) !== -1);
+            });
             if (nameHit || numHit) return list[k];
           }
         }
@@ -2463,7 +2435,7 @@
     })(typeof window !== "undefined" ? window : this);
   </script>
 
-  <!-- 3) الكود الرئيسي للصفحة (فحص IMEI، التقرير، اللغات، السمة، السجل، والطلبات المدفوعة) -->
+  <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
@@ -2988,8 +2960,6 @@
         reportBox.innerHTML = `<p>${escSpec(t.reportNeedSearch)}</p>`;
         reportBox.hidden = false;
         reportBox.style.display = "block";
-        reportBox.style.visibility = "visible";
-        reportBox.style.opacity = "1";
         return;
       }
 
@@ -3020,8 +2990,6 @@
 
       reportBox.hidden = false;
       reportBox.style.display = "block";
-      reportBox.style.visibility = "visible";
-      reportBox.style.opacity = "1";
       if (typeof reportBox.scrollIntoView === "function") {
         reportBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
@@ -3278,7 +3246,7 @@
           lastValidImei.slice(0, 8),
           (lastSpecMatch && lastSpecMatch.model) || "iPhone"
         );
-        if (reportBox && reportBox.style.display === "block") {
+        if (reportBox && !reportBox.hidden && reportBox.style.display === "block") {
           renderReportBox();
         }
       }
@@ -3420,7 +3388,10 @@
       freeCheckBtn.classList.add("loading");
       freeCheckBtnText.textContent = t.checkingBtn;
       resultPanel.classList.remove("visible");
-      if (reportBox) reportBox.style.display = "none";
+      if (reportBox) {
+        reportBox.style.display = "none";
+        reportBox.hidden = true;
+      }
 
       try {
         let confirmedImei = cleanImei;
@@ -4771,17 +4742,13 @@
             const tr = getEntryById(m.entryId, chatLang);
             if (tr) {
               m.text = tr;
-              m.lang = targetLangFallback(m.entryId, chatLang);
+              m.lang = chatLang;
             }
           }
         });
         saveState();
         renderUi();
       });
-
-      function targetLangFallback(entryId, lang) {
-        return getEntryById(entryId, lang) ? lang : chatLang;
-      }
 
       chatBody.addEventListener("click", (e) => {
         const btn = e.target && e.target.closest ? e.target.closest(".gsm-bubble-tr-btn") : null;
