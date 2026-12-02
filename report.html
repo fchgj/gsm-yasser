@@ -1,80 +1,387 @@
-(function (global) {
-  "use strict";
-
-  if (global.GSMModelResolver && global.GSMModelResolver.__initialized) {
-    return;
-  }
-
-  function dedupeCatalogList(list) {
-    if (!Array.isArray(list)) return [];
-    if (global.GSMCatalogSync && typeof global.GSMCatalogSync.mergeModels === "function") {
-      return global.GSMCatalogSync.mergeModels(list);
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSM Yasser Server — تقرير IMEI</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --gold: #eab308;
+      --border: #24324a;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --mono: "Consolas", "Courier New", monospace;
     }
 
-    const seen = new Set();
-    return list.filter((item) => {
-      if (!item || typeof item !== "object") return false;
-      const key = String(item.model || item.name || "").trim().toLowerCase();
-      if (!key || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
-
-  async function getUnifiedModels(forceRefresh = false) {
-    let rawList = [];
-
-    if (global.GSMCatalogSync && typeof global.GSMCatalogSync.syncUnifiedCatalog === "function") {
-      rawList = await global.GSMCatalogSync.syncUnifiedCatalog({ force: Boolean(forceRefresh) });
-    } else if (Array.isArray(global.modelsCatalog)) {
-      rawList = global.modelsCatalog;
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #334155;
+      --border: #cbd5e1;
     }
 
-    const cleanList = dedupeCatalogList(rawList);
-    global.modelsCatalog = cleanList;
-    return cleanList;
-  }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
 
-  function resolveModelMatch(catalog, { imei = "", tac = "", query = "" } = {}) {
-    const cleanList = Array.isArray(catalog) && catalog.length > 0
-      ? dedupeCatalogList(catalog)
-      : dedupeCatalogList(global.modelsCatalog || []);
-
-    if (global.GSMCatalogSync && typeof global.GSMCatalogSync.findModelInCatalog === "function") {
-      return global.GSMCatalogSync.findModelInCatalog(cleanList, { imei, tac, query });
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
     }
 
-    const cleanImei = String(imei || "").replace(/\D/g, "");
-    const cleanTac = String(tac || cleanImei.slice(0, 8) || "").replace(/\D/g, "");
-    const q = String(query || "").trim().toLowerCase();
+    .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: var(--mono); }
 
-    if (cleanTac) {
-      const byTac = cleanList.find((item) =>
-        (item.tac_prefixes || []).some((p) => {
-          const digits = String(p || "").replace(/\D/g, "");
-          return digits && (cleanTac.startsWith(digits) || digits.startsWith(cleanTac));
-        })
+    .container { max-width: 860px; margin: 0 auto; }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.wa { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tag {
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      font-family: var(--mono);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .label { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .val { font-size: 1rem; font-weight: 800; word-break: break-word; }
+
+    .note {
+      margin-top: 14px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media print {
+      .topbar, .search-bar, .actions { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card, .box { background: #fff; color: #000; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn">← الرئيسية</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="themeBtn">🌙 داكن</button>
+        <button type="button" class="btn" id="langBtn">EN</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="head-row">
+        <div>
+          <h1 id="pageTitle" style="font-size:1.35rem;font-weight:900;">تقرير استعلام iPhone IMEI</h1>
+          <p id="pageSub" style="color:var(--muted);font-size:0.95rem;">منصة استعلام مستقلة — معلومات أولية وطلب تقرير PDF عبر واتساب</p>
+        </div>
+        <span class="tag" id="platformTag">منصة استعلام مستقلة</span>
+      </div>
+
+      <form class="search-bar" id="reportSearchForm">
+        <input type="text" id="reportImeiInput" class="input" maxlength="19" placeholder="أدخل رقم IMEI (15 رقماً) أو موديل مثل iPhone 15" />
+        <button type="submit" class="btn primary" id="refreshReportBtn">تحديث التقرير</button>
+      </form>
+
+      <div id="reportContent"></div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="copyReportBtn">📋 نسخ التقرير</button>
+        <button type="button" class="btn" id="printReportBtn">🖨️ طباعة / حفظ PDF</button>
+        <a id="waOrderLink" href="https://wa.me/213657241710" target="_blank" rel="noopener" class="btn wa">
+          طلب تقرير PDF مفصل عبر واتساب (بعد الدفع)
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ملفات المشروع الخارجية (إذا كانت موجودة) -->
+  <script src="./generator.js" onerror="this.dataset.failed='1'"></script>
+  <script src="./manual-model-tool.js" onerror="this.dataset.failed='1'"></script>
+  <script src="./catalog-sync.js" onerror="this.dataset.failed='1'"></script>
+  <script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
+
+  <script type="module">
+    const WA_PHONE = "213657241710";
+    const FALLBACK_MODELS = window.__GSM_FALLBACK_MODELS__ || [
+      { model: "iPhone X", model_number: ["A1865", "A1901"], tac_prefixes: ["35677108", "35673608", "35673708", "35673808"], release_year: "2017", os: "iOS 11.1.1", chip: "Apple A11 Bionic", basic_info: "شاشة Super Retina OLED 5.8 بوصة، Face ID" },
+      { model: "iPhone 13", model_number: ["A2482"], tac_prefixes: ["35688311", "35688411", "35688511"], release_year: "2021", os: "iOS 15", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED 6.1 بوصة، دعم 5G" },
+      { model: "iPhone 15", model_number: ["A2846"], tac_prefixes: ["35482930", "35483030", "35483130"], release_year: "2023", os: "iOS 17", chip: "Apple A16 Bionic", basic_info: "شاشة Super Retina XDR OLED، Dynamic Island، منفذ USB-C" },
+      { model: "iPhone 16 Pro", model_number: ["A3293"], tac_prefixes: ["35721315", "35721415", "35721515"], release_year: "2024", os: "iOS 18", chip: "Apple A18 Pro", basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، كاميرا 48MP" }
+    ];
+
+    const reportContent = document.getElementById("reportContent");
+    const reportImeiInput = document.getElementById("reportImeiInput");
+    const reportSearchForm = document.getElementById("reportSearchForm");
+    const copyReportBtn = document.getElementById("copyReportBtn");
+    const printReportBtn = document.getElementById("printReportBtn");
+    const waOrderLink = document.getElementById("waOrderLink");
+    const themeBtn = document.getElementById("themeBtn");
+    const langBtn = document.getElementById("langBtn");
+
+    let lang = localStorage.getItem("gsm_yasser_lang") || "ar";
+    let lastPlainReport = "";
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("gsm_yasser_theme", t);
+      themeBtn.textContent = t === "dark" ? "🌙 داكن" : "☀️ نهاري";
+    }
+
+    function applyLang(l) {
+      lang = l === "en" ? "en" : "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      localStorage.setItem("gsm_yasser_lang", lang);
+      langBtn.textContent = lang === "ar" ? "EN" : "العربية";
+      document.getElementById("pageTitle").textContent = lang === "ar" ? "تقرير استعلام iPhone IMEI" : "iPhone IMEI Query Report";
+      document.getElementById("pageSub").textContent = lang === "ar"
+        ? "منصة استعلام مستقلة — معلومات أولية وطلب تقرير PDF عبر واتساب"
+        : "Independent query platform — initial info & PDF report request via WhatsApp";
+      document.getElementById("platformTag").textContent = lang === "ar" ? "منصة استعلام مستقلة" : "Independent Query Platform";
+      document.getElementById("refreshReportBtn").textContent = lang === "ar" ? "تحديث التقرير" : "Update Report";
+      copyReportBtn.textContent = lang === "ar" ? "📋 نسخ التقرير" : "📋 Copy Report";
+      printReportBtn.textContent = lang === "ar" ? "🖨️ طباعة / حفظ PDF" : "🖨️ Print / Save PDF";
+      waOrderLink.textContent = lang === "ar"
+        ? "طلب تقرير PDF مفصل عبر واتساب (بعد الدفع)"
+        : "Request detailed PDF report on WhatsApp (after payment)";
+    }
+
+    async function loadCatalog() {
+      if (typeof window.getUnifiedModels === "function") {
+        try {
+          const list = await window.getUnifiedModels(false);
+          if (Array.isArray(list) && list.length > 0) return list;
+        } catch (_) {}
+      }
+      return FALLBACK_MODELS;
+    }
+
+    function findMatch(catalog, rawInput) {
+      const digits = String(rawInput || "").replace(/\D/g, "");
+      const tac = digits.slice(0, 8);
+      if (typeof window.resolveModelMatch === "function") {
+        const hit = window.resolveModelMatch(catalog, { imei: digits, tac, query: rawInput });
+        if (hit) return hit;
+      }
+      if (tac) {
+        const byTac = catalog.find((m) => (m.tac_prefixes || []).some((p) => tac.startsWith(String(p).replace(/\D/g, ""))));
+        if (byTac) return byTac;
+      }
+      const q = String(rawInput || "").trim().toLowerCase();
+      if (q) {
+        return catalog.find((m) =>
+          String(m.model || "").toLowerCase().includes(q) ||
+          (Array.isArray(m.model_number) && m.model_number.some((n) => String(n).toLowerCase().includes(q)))
+        ) || null;
+      }
+      return null;
+    }
+
+    async function renderReport(rawInput) {
+      const catalog = await loadCatalog();
+      const inputVal = (rawInput || "").trim() || localStorage.getItem("gsm_yasser_last_imei") || "354829301234567";
+      reportImeiInput.value = inputVal;
+
+      const digits = inputVal.replace(/\D/g, "").slice(0, 15);
+      const tac = digits.slice(0, 8) || "—";
+      const match = findMatch(catalog, inputVal);
+
+      const modelName = (match && match.model) || (lang === "ar" ? "غير محدد في القاعدة المجانية" : "Not in free catalog");
+      const modelNum = match && Array.isArray(match.model_number) && match.model_number.length
+        ? match.model_number.join(" / ")
+        : "—";
+      const year = (match && match.release_year) || "—";
+      const os = (match && match.os) || "—";
+      const chip = (match && match.chip) || "—";
+      const basicInfo = (match && match.basic_info) || (lang === "ar"
+        ? "يمكنك طلب فحص تفصيلي عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع."
+        : "Request a detailed check on WhatsApp with PDF report delivery after payment.");
+
+      const labels = lang === "ar"
+        ? { imei: "رقم IMEI / الإدخال", tac: "بادئة TAC", model: "الموديل", num: "رقم الطراز", year: "سنة الإصدار", os: "نظام التشغيل", chip: "المعالج", info: "معلومات أساسية" }
+        : { imei: "IMEI / Input", tac: "TAC Prefix", model: "Model", num: "Model Number", year: "Release Year", os: "OS", chip: "Chip", info: "Basic Info" };
+
+      reportContent.innerHTML = `
+        <div class="grid">
+          <div class="box"><span class="label">${labels.imei}</span><span class="val ltr-num">${esc(digits || inputVal)}</span></div>
+          <div class="box"><span class="label">${labels.tac}</span><span class="val ltr-num">${esc(tac)}</span></div>
+          <div class="box"><span class="label">${labels.model}</span><span class="val">${esc(modelName)}</span></div>
+          <div class="box"><span class="label">${labels.num}</span><span class="val ltr-num">${esc(modelNum)}</span></div>
+          <div class="box"><span class="label">${labels.year}</span><span class="val">${esc(year)}</span></div>
+          <div class="box"><span class="label">${labels.os}</span><span class="val">${esc(os)}</span></div>
+          <div class="box"><span class="label">${labels.chip}</span><span class="val">${esc(chip)}</span></div>
+          <div class="box"><span class="label">${labels.info}</span><span class="val">${esc(basicInfo)}</span></div>
+        </div>
+        <div class="note">
+          ${lang === "ar"
+            ? "ملاحظة: هذه معلومات استعلام أولية. الفحوصات المدفوعة (قفل الشبكة، iCloud/FMI، GSMA، GSX) تُنفذ عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع."
+            : "Note: This is an initial query preview. Paid checks are fulfilled via WhatsApp with PDF report delivery upon payment."}
+        </div>
+      `;
+
+      lastPlainReport = [
+        "GSM Yasser Server — IMEI Report",
+        `${labels.imei}: ${digits || inputVal}`,
+        `${labels.tac}: ${tac}`,
+        `${labels.model}: ${modelName}`,
+        `${labels.num}: ${modelNum}`,
+        `${labels.year}: ${year}`,
+        `${labels.os}: ${os}`,
+        `${labels.chip}: ${chip}`,
+        `${labels.info}: ${basicInfo}`
+      ].join("\n");
+
+      const waText = encodeURIComponent(
+        `مرحباً، أرغب بطلب تقرير PDF مفصل بعد الدفع:\n• IMEI: ${digits || inputVal}\n• Model: ${modelName}\n• Model No: ${modelNum}`
       );
-      if (byTac) return byTac;
+      waOrderLink.href = `https://wa.me/${WA_PHONE}?text=${waText}`;
     }
 
-    if (q) {
-      const byText = cleanList.find((item) => {
-        const name = String(item.model || "").toLowerCase();
-        const nums = (item.model_number || []).map((n) => String(n || "").toLowerCase());
-        return name === q || name.includes(q) || nums.includes(q);
-      });
-      if (byText) return byText;
-    }
+    themeBtn.addEventListener("click", () => {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
 
-    return null;
-  }
+    langBtn.addEventListener("click", () => {
+      applyLang(lang === "ar" ? "en" : "ar");
+      renderReport(reportImeiInput.value);
+    });
 
-  global.getUnifiedModels = global.getUnifiedModels || getUnifiedModels;
-  global.resolveModelMatch = global.resolveModelMatch || resolveModelMatch;
-  global.GSMModelResolver = {
-    __initialized: true,
-    getUnifiedModels: global.getUnifiedModels,
-    resolveModelMatch: global.resolveModelMatch
-  };
-})(window);
+    reportSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderReport(reportImeiInput.value);
+    });
+
+    copyReportBtn.addEventListener("click", async () => {
+      if (!lastPlainReport) return;
+      try {
+        await navigator.clipboard.writeText(lastPlainReport);
+        copyReportBtn.textContent = lang === "ar" ? "✅ تم النسخ" : "✅ Copied";
+        setTimeout(() => applyLang(lang), 1500);
+      } catch (_) {}
+    });
+
+    printReportBtn.addEventListener("click", () => window.print());
+
+    applyTheme(localStorage.getItem("gsm_yasser_theme") || "dark");
+    applyLang(lang);
+
+    const params = new URLSearchParams(location.search);
+    renderReport(params.get("imei") || "");
+  </script>
+</body>
+  </html>
