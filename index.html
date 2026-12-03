@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://api.rss2json.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com https://www.google.com/recaptcha/; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://api.rss2json.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com https://www.google.com/recaptcha/; img-src 'self' data: blob: https: https://images.unsplash.com https://images.pexels.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
   />
   <title>GSM Yasser Server — منصة استعلام مستقلة لـ iPhone IMEI</title>
   <style>
@@ -94,7 +94,6 @@
       min-width: 0;
     }
 
-    /* الشريط العلوي المستوحى من الصورة */
     .topbar {
       order: 0;
       background: linear-gradient(90deg, #030a17 0%, #071b3b 50%, #030a17 100%);
@@ -360,7 +359,6 @@
       background: var(--accent-soft);
     }
 
-    /* بانر البطل المستوحى من الصورة */
     .hero-showcase {
       order: 1;
       position: relative;
@@ -370,12 +368,12 @@
         linear-gradient(135deg, #040d1e 0%, #091d42 52%, #051126 100%);
       border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: 22px;
-      padding: 26px 24px;
+      padding: 24px;
       margin-bottom: 22px;
       box-shadow: var(--shadow);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
+      gap: 22px;
       align-items: center;
       overflow: hidden;
     }
@@ -387,25 +385,66 @@
 
     @media (min-width: 900px) {
       .hero-showcase {
-        grid-template-columns: 290px minmax(0, 1fr);
+        grid-template-columns: 310px minmax(0, 1fr);
         padding: 28px 32px;
       }
     }
 
     .hero-phones-art {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      min-height: 170px;
+      width: 100%;
     }
 
-    .hero-phones-art svg {
+    .hero-phone-photo-wrap {
+      position: relative;
       width: 100%;
-      max-width: 270px;
-      height: auto;
+      max-width: 290px;
+      height: 215px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(0, 196, 255, 0.5);
+      background: #051226;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-phone-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
       display: block;
-      filter: drop-shadow(0 12px 24px rgba(0, 184, 255, 0.24));
+    }
+
+    .hero-photo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-photo-btn {
+      background: rgba(9, 23, 48, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hero-photo-btn:hover {
+      border-color: #00c4ff;
+      background: rgba(0, 184, 255, 0.18);
     }
 
     .hero-content {
@@ -535,7 +574,6 @@
       justify-content: center;
     }
 
-    /* شريط الخدمات المميزة كما في الصورة */
     .featured-strip {
       order: 2;
       margin-bottom: 22px;
@@ -2096,31 +2134,26 @@
     </div>
 
     <header class="hero-showcase">
-      <div class="hero-phones-art" aria-hidden="true">
-        <svg viewBox="0 0 260 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="130" cy="95" rx="96" ry="74" fill="url(#heroGlow)" fill-opacity="0.35"/>
-          <g transform="translate(36, 16) rotate(-6 44 74)">
-            <rect x="0" y="0" width="88" height="152" rx="18" fill="#0f172a" stroke="#60a5fa" stroke-width="2.5"/>
-            <rect x="6" y="6" width="76" height="140" rx="13" fill="#061226"/>
-            <circle cx="24" cy="24" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
-            <circle cx="24" cy="48" r="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
-            <circle cx="24" cy="24" r="4" fill="#38bdf8"/>
-            <circle cx="24" cy="48" r="4" fill="#38bdf8"/>
-          </g>
-          <g transform="translate(116, 10) rotate(5 52 80)">
-            <rect x="0" y="0" width="104" height="160" rx="20" fill="#091326" stroke="#00c4ff" stroke-width="3"/>
-            <rect x="7" y="7" width="90" height="146" rx="14" fill="#041936"/>
-            <rect x="36" y="14" width="32" height="8" rx="4" fill="#020817"/>
-            <circle cx="52" cy="82" r="26" stroke="#00c4ff" stroke-width="2.2" stroke-dasharray="5 4"/>
-            <circle cx="52" cy="82" r="10" fill="#00c4ff" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="1.5"/>
-          </g>
-          <defs>
-            <radialGradient id="heroGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(130 95) scale(96 74)">
-              <stop stop-color="#00c4ff"/>
-              <stop offset="1" stop-color="#040d1e" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-        </svg>
+      <div class="hero-phones-art">
+        <div class="hero-phone-photo-wrap">
+          <img
+            id="heroPhonePhoto"
+            src="./iphone-hero.jpg"
+            alt="صورة هاتف ذكي iPhone"
+            loading="eager"
+          />
+        </div>
+        <div class="hero-photo-controls">
+          <label for="heroPhotoFileInput" class="hero-photo-btn" id="heroUploadPhotoBtn">
+            <span>📷</span>
+            <span id="heroUploadPhotoLabel">اختيار صورة هاتف</span>
+          </label>
+          <button type="button" class="hero-photo-btn" id="heroUrlPhotoBtn">
+            <span>🔗</span>
+            <span id="heroUrlPhotoLabel">رابط صورة</span>
+          </button>
+          <input type="file" id="heroPhotoFileInput" accept="image/*" class="sr-only" />
+        </div>
       </div>
 
       <div class="hero-content">
@@ -2813,14 +2846,93 @@
 
     const WHATSAPP_PHONE = "213657241710";
     const RECAPTCHA_SITE_KEY = "6LcMLjcuAAAAABU-SJm2EDRdqe5T6xVn2Fhv2dMP";
-    let latestCaptchaToken = "";
+    const HERO_PHOTO_STORAGE_KEY = "gsm_yasser_hero_phone_photo";
+    const DEFAULT_HERO_PHONE_SRC = "./iphone-hero.jpg";
 
+    let latestCaptchaToken = "";
     let modelsCatalog = Array.isArray(window.modelsCatalog) ? [...window.modelsCatalog] : [];
     let catalogSyncPromise = null;
 
     function safeStorageGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
     function safeStorageSet(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
     function safeStorageRemove(key) { try { localStorage.removeItem(key); } catch (_) {} }
+
+    function buildPhoneFallbackDataUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="380" viewBox="0 0 520 380">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#05132b"/>
+            <stop offset="100%" stop-color="#0b2959"/>
+          </linearGradient>
+        </defs>
+        <rect width="520" height="380" rx="24" fill="url(#bg)"/>
+        <rect x="175" y="42" width="170" height="296" rx="30" fill="#0f172a" stroke="#00c4ff" stroke-width="4"/>
+        <rect x="187" y="55" width="146" height="270" rx="22" fill="#041024"/>
+        <rect x="234" y="65" width="52" height="10" rx="5" fill="#020817"/>
+        <circle cx="260" cy="190" r="42" stroke="#00c4ff" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <text x="260" y="196" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle">iPhone IMEI</text>
+        <text x="260" y="362" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle">ضع صورة هاتف باسم iphone-hero.jpg أو اختر صورة</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    const heroPhonePhoto = document.getElementById("heroPhonePhoto");
+    const heroPhotoFileInput = document.getElementById("heroPhotoFileInput");
+    const heroUrlPhotoBtn = document.getElementById("heroUrlPhotoBtn");
+
+    function applyHeroPhotoSrc(src) {
+      if (!heroPhonePhoto) return;
+      const fallback = buildPhoneFallbackDataUrl();
+      heroPhonePhoto.onerror = () => {
+        if (heroPhonePhoto.src !== fallback) {
+          heroPhonePhoto.onerror = null;
+          heroPhonePhoto.src = fallback;
+        }
+      };
+      heroPhonePhoto.src = src || DEFAULT_HERO_PHONE_SRC;
+    }
+
+    const savedHeroPhoto = safeStorageGet(HERO_PHOTO_STORAGE_KEY);
+    applyHeroPhotoSrc(savedHeroPhoto || DEFAULT_HERO_PHONE_SRC);
+
+    if (heroPhotoFileInput) {
+      heroPhotoFileInput.addEventListener("change", (e) => {
+        const file = e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = typeof reader.result === "string" ? reader.result : "";
+          if (dataUrl) {
+            safeStorageSet(HERO_PHOTO_STORAGE_KEY, dataUrl);
+            applyHeroPhotoSrc(dataUrl);
+            showToast("تم تحديث صورة الهاتف", "ok");
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (heroUrlPhotoBtn) {
+      heroUrlPhotoBtn.addEventListener("click", () => {
+        const current = safeStorageGet(HERO_PHOTO_STORAGE_KEY) || DEFAULT_HERO_PHONE_SRC;
+        const entered = window.prompt("أدخل رابط صورة الهاتف (أو اتركه فارغاً للعودة إلى ./iphone-hero.jpg):", current.startsWith("data:") ? "" : current);
+        if (entered === null) return;
+        const trimmed = entered.trim();
+        if (!trimmed) {
+          safeStorageRemove(HERO_PHOTO_STORAGE_KEY);
+          applyHeroPhotoSrc(DEFAULT_HERO_PHONE_SRC);
+          showToast("تمت استعادة المسار الافتراضي ./iphone-hero.jpg", "ok");
+          return;
+        }
+        if (/^https?:\/\/|^\.\/|^\/|^data:image\//i.test(trimmed)) {
+          safeStorageSet(HERO_PHOTO_STORAGE_KEY, trimmed);
+          applyHeroPhotoSrc(trimmed);
+          showToast("تم حفظ رابط صورة الهاتف", "ok");
+        } else {
+          showToast("رابط غير صالح", "err");
+        }
+      });
+    }
 
     function getCleanModelNumbers(val) {
       if (Array.isArray(val)) return val.map((x) => String(x || "").trim()).filter(Boolean);
@@ -2900,6 +3012,8 @@
         navSteps: "الخطوات",
         navAds: "الإعلانات",
         heroKicker: "مرحباً بكم في",
+        heroUploadPhoto: "اختيار صورة هاتف",
+        heroUrlPhoto: "رابط صورة",
         heroSearchPlaceholder: "أدخل رقم IMEI هنا (15 رقماً)",
         heroSearchBtn: "بدء الفحص",
         perk1: "فحص سريع وآمن",
@@ -3001,6 +3115,8 @@
         navSteps: "Étapes",
         navAds: "Annonces",
         heroKicker: "Bienvenue sur",
+        heroUploadPhoto: "Choisir photo",
+        heroUrlPhoto: "Lien image",
         heroSearchPlaceholder: "Entrez l'IMEI ici (15 chiffres)",
         heroSearchBtn: "Lancer le test",
         perk1: "Rapide et sécurisé",
@@ -3102,6 +3218,8 @@
         navSteps: "Steps",
         navAds: "Ads",
         heroKicker: "Welcome to",
+        heroUploadPhoto: "Choose Photo",
+        heroUrlPhoto: "Image URL",
         heroSearchPlaceholder: "Enter 15-digit IMEI here",
         heroSearchBtn: "Start Check",
         perk1: "Fast & Secure",
@@ -3560,6 +3678,8 @@
       setById("navAdsLabel", t.navAds);
 
       setById("heroKicker", t.heroKicker);
+      setById("heroUploadPhotoLabel", t.heroUploadPhoto);
+      setById("heroUrlPhotoLabel", t.heroUrlPhoto);
       if (heroImeiInput) heroImeiInput.placeholder = t.heroSearchPlaceholder;
       if (heroSearchBtnText) heroSearchBtnText.textContent = t.heroSearchBtn;
       setById("perk1", t.perk1);
