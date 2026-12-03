@@ -104,7 +104,7 @@
       min-width: 0;
     }
 
-    /* هيدر مدمج منخفض الارتفاع مع قائمة منسدلة واحدة */
+    /* شريط علوي يتضمن اللغة والمظهر وقائمة التنقل */
     .topbar {
       order: 0;
       background: linear-gradient(90deg, #030a17 0%, #071b3b 50%, #030a17 100%);
@@ -115,6 +115,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
       max-width: 100%;
@@ -161,6 +162,81 @@
       color: var(--accent);
     }
 
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lang-pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 5px;
+    }
+
+    .lang-pill-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lang-pill-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .theme-switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      min-height: 34px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .theme-switch-track {
+      width: 32px;
+      height: 17px;
+      border-radius: 999px;
+      background: #0284c7;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+    }
+
+    .theme-switch-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    [data-theme="light"] .theme-switch-thumb {
+      transform: translateX(-15px);
+    }
+
+    [dir="ltr"] [data-theme="light"] .theme-switch-thumb {
+      transform: translateX(15px);
+    }
+
     .nav-dropdown-wrap {
       position: relative;
       flex-shrink: 0;
@@ -197,7 +273,7 @@
       display: none;
       position: absolute;
       top: calc(100% + 8px);
-      width: 315px;
+      width: 300px;
       max-width: calc(100vw - 24px);
       max-height: 78vh;
       overflow-y: auto;
@@ -223,98 +299,6 @@
 
     .header-dropdown-menu.open {
       display: flex;
-    }
-
-    .drawer-prefs-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .drawer-pref-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .drawer-pref-label {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .lang-pill-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 5px;
-    }
-
-    .lang-pill-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .lang-pill-btn.active {
-      background: #0284c7;
-      color: #ffffff;
-    }
-
-    .theme-switch-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 11px;
-      min-height: 34px;
-      cursor: pointer;
-      color: var(--text);
-      font-size: 0.92rem;
-      font-weight: 800;
-    }
-
-    .theme-switch-track {
-      width: 34px;
-      height: 18px;
-      border-radius: 999px;
-      background: #0284c7;
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      padding: 2px;
-    }
-
-    .theme-switch-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #ffffff;
-      transition: transform 0.2s ease;
-    }
-
-    [data-theme="light"] .theme-switch-thumb {
-      transform: translateX(-16px);
-    }
-
-    [dir="ltr"] [data-theme="light"] .theme-switch-thumb {
-      transform: translateX(16px);
     }
 
     .drawer-item {
@@ -646,7 +630,6 @@
       gap: 6px;
     }
 
-    /* إطارات مقلّصة تلتف حول محتواها بدقة دون أي فراغ داخلي */
     .main-layout {
       order: 4;
       display: grid;
@@ -670,7 +653,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
@@ -685,6 +668,7 @@
 
     #paidServicesSection {
       order: 2;
+      justify-content: space-between;
     }
 
     .card-header-row {
@@ -692,12 +676,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       flex-wrap: wrap;
     }
 
     .card-title {
-      font-size: 1.14rem;
+      font-size: 1.16rem;
       font-weight: 900;
     }
 
@@ -787,9 +771,9 @@
 
     .card-sub {
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.45;
-      margin-bottom: 6px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      margin-bottom: 8px;
     }
 
     #imeiForm {
@@ -802,12 +786,12 @@
     .field {
       width: 100%;
       max-width: 100%;
-      min-height: 39px;
+      min-height: 40px;
       background: var(--surface-2);
       color: var(--text);
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 0.98rem;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -843,7 +827,7 @@
     .imei-hint {
       font-size: 0.85rem;
       font-weight: 800;
-      margin-top: 3px;
+      margin-top: 4px;
       color: var(--muted);
     }
 
@@ -859,14 +843,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 8px;
       flex-wrap: wrap;
       max-width: 100%;
       min-width: 0;
     }
 
     .captcha-frame-box {
-      padding: 3px 6px;
+      padding: 4px 7px;
       border-radius: 9px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -890,8 +874,8 @@
     .primary-btn {
       width: 100%;
       max-width: 100%;
-      min-height: 39px;
-      margin-top: 7px;
+      min-height: 40px;
+      margin-top: 8px;
       background: linear-gradient(90deg, #00b8ff 0%, #0284c7 100%);
       color: #ffffff;
       border: none;
@@ -925,8 +909,8 @@
 
     .help-line {
       text-align: center;
-      margin-top: 7px;
-      font-size: 0.86rem;
+      margin-top: 8px;
+      font-size: 0.88rem;
       color: var(--muted);
       max-width: 100%;
     }
@@ -1096,7 +1080,7 @@
     .services-grid {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      flex: 1;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -1106,10 +1090,12 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 14px 15px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      justify-content: space-between;
+      flex: 1;
+      gap: 12px;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -1133,13 +1119,13 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 5px 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       max-width: 100%;
       min-width: 0;
     }
 
     .service-name {
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       font-weight: 900;
       line-height: 1.3;
       color: var(--text);
@@ -1184,8 +1170,8 @@
 
     .service-desc {
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.55;
+      font-size: 0.94rem;
+      line-height: 1.65;
       margin-bottom: 0;
       min-width: 0;
     }
@@ -1196,13 +1182,13 @@
 
     .wa-btn {
       width: 100%;
-      min-height: 38px;
+      min-height: 40px;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 6px 12px;
-      font-size: 0.94rem;
+      padding: 7px 12px;
+      font-size: 0.95rem;
       font-weight: 900;
       cursor: pointer;
       text-decoration: none;
@@ -1842,8 +1828,10 @@
       .card-title { font-size: 1.08rem; }
       .main-layout { gap: 11px; }
       .card, .sample-report-section { padding: 11px 12px; border-radius: 13px; }
-      .service-item { padding: 10px 11px; }
+      .service-item { padding: 11px 12px; }
       .chip-btn { min-height: 36px; padding: 5px 10px; font-size: 0.9rem; }
+      .lang-pill-btn { padding: 4px 7px; font-size: 0.8rem; }
+      .theme-switch-pill { padding: 3px 8px; font-size: 0.82rem; }
       .footer-box { padding: 14px 12px 12px; gap: 10px; }
       .gsm-fab-btn { bottom: 88px; width: 46px; height: 46px; font-size: 1.2rem; }
       [dir="rtl"] .gsm-fab-btn { right: 12px; }
@@ -1853,13 +1841,18 @@
       [dir="ltr"] .gsm-chat-popup { left: 12px; }
     }
 
+    /* تساوي ارتفاع إطار خدمات الفحص المدفوعة مع إطار فحص مجاني على الشاشات الكبيرة */
     @media (min-width: 768px) and (max-width: 1439px) {
       .main-layout {
         grid-template-columns: minmax(370px, 440px) minmax(0, 1fr);
         gap: 14px;
-        align-items: start;
+        align-items: stretch;
       }
-      .card { padding: 12px 14px; }
+      .left-column,
+      .main-layout > .card {
+        height: 100%;
+      }
+      .card { padding: 13px 15px; }
       .sample-report-section { padding: 14px 16px; }
       .footer-box { padding: 16px 20px 14px; }
       .footer-top-row, .footer-bottom-row {
@@ -1874,9 +1867,13 @@
       .main-layout {
         grid-template-columns: minmax(390px, 470px) minmax(0, 1fr);
         gap: 16px;
-        align-items: start;
+        align-items: stretch;
       }
-      .card { padding: 13px 15px; }
+      .left-column,
+      .main-layout > .card {
+        height: 100%;
+      }
+      .card { padding: 14px 16px; }
       .sample-report-section { padding: 15px 18px; }
       .footer-box { padding: 18px 24px 14px; }
       .footer-top-row, .footer-bottom-row {
@@ -1899,7 +1896,7 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- هيدر مدمج بزر قائمة منسدلة واحدة -->
+    <!-- شريط علوي يتضمن اللغة والمظهر وقائمة التنقل -->
     <header class="topbar">
       <a href="index.html" class="brand-mini" aria-label="GSM Yasser Server">
         <span class="brand-mini-icon" aria-hidden="true">
@@ -1911,93 +1908,87 @@
         <span class="brand-mini-title">GSM <span>Yasser</span> Server</span>
       </a>
 
-      <div class="nav-dropdown-wrap">
-        <button type="button" class="chip-btn" id="drawerOpenBtn" aria-label="القائمة" aria-expanded="false" aria-controls="headerDropdownMenu">
-          ☰ <span id="drawerOpenLabel">القائمة</span>
+      <div class="topbar-controls">
+        <div class="lang-pill-box" role="group" aria-label="اللغة">
+          <button type="button" class="lang-pill-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang="fr">FR</button>
+          <button type="button" class="lang-pill-btn active" data-lang="ar">🌐 العربية</button>
+        </div>
+
+        <button type="button" class="theme-switch-pill" id="themeToggle" aria-label="تبديل السمة">
+          <span id="themeIcon">☀️</span>
+          <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+          <span>🌙</span>
+          <span id="themeText">داكن</span>
         </button>
 
-        <nav class="header-dropdown-menu" id="headerDropdownMenu" aria-label="القائمة المنسدلة">
-          <div class="drawer-prefs-box">
-            <div class="drawer-pref-row">
-              <span class="drawer-pref-label" id="drawerLangLabel">اللغة</span>
-              <div class="lang-pill-box" role="group" aria-label="اللغة">
-                <button type="button" class="lang-pill-btn" data-lang="en">EN</button>
-                <button type="button" class="lang-pill-btn" data-lang="fr">FR</button>
-                <button type="button" class="lang-pill-btn active" data-lang="ar">🌐 العربية</button>
-              </div>
-            </div>
-
-            <div class="drawer-pref-row">
-              <span class="drawer-pref-label" id="drawerThemeLabel">المظهر</span>
-              <button type="button" class="theme-switch-pill" id="themeToggle" aria-label="تبديل السمة">
-                <span id="themeIcon">☀️</span>
-                <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-                <span>🌙</span>
-                <span id="themeText">داكن</span>
-              </button>
-            </div>
-          </div>
-
-          <a href="#imeiCheckSection" class="drawer-item" id="menuCheck">
-            <span>🔍 فحص واستعلام IMEI</span>
-            <span>→</span>
-          </a>
-
-          <a href="#paidServicesSection" class="drawer-item" id="menuServices">
-            <span>📱 خدمات iPhone و IMEI</span>
-            <span>→</span>
-          </a>
-
-          <a href="#sampleReportSection" class="drawer-item" id="menuSampleReport">
-            <span>📄 نموذج تقرير</span>
-            <span>→</span>
-          </a>
-
-          <a href="news.html" class="drawer-item" id="menuNews">
-            <span>📰 أخبار آيفون</span>
-            <span>→</span>
-          </a>
-
-          <a href="steps.html" class="drawer-item" id="menuSteps">
-            <span>❓ خطوات الاستخدام</span>
-            <span>→</span>
-          </a>
-
-          <a href="ads.html" class="drawer-item" id="menuAds">
-            <span>📣 الإعلانات</span>
-            <span>→</span>
-          </a>
-
-          <a href="report.html" class="drawer-item" id="menuReportPage">
-            <span>📑 صفحة التقرير</span>
-            <span>→</span>
-          </a>
-
-          <button type="button" class="drawer-item" id="menuFaq">
-            <span>🤖 المساعد الذكي</span>
-            <span>↗</span>
+        <div class="nav-dropdown-wrap">
+          <button type="button" class="chip-btn" id="drawerOpenBtn" aria-label="القائمة" aria-expanded="false" aria-controls="headerDropdownMenu">
+            ☰ <span id="drawerOpenLabel">القائمة</span>
           </button>
 
-          <button type="button" class="drawer-item" id="menuPayment">
-            <span>💳 طرق الدفع والتواصل</span>
-            <span>↗</span>
-          </button>
+          <nav class="header-dropdown-menu" id="headerDropdownMenu" aria-label="القائمة المنسدلة">
+            <a href="#imeiCheckSection" class="drawer-item" id="menuCheck">
+              <span>🔍 فحص واستعلام IMEI</span>
+              <span>→</span>
+            </a>
 
-          <button type="button" class="drawer-item" id="menuAlertsHistory">
-            <span>🔔 التنبيهات / سجل الفحوصات</span>
-            <span class="ltr-num" id="menuHistoryCount">0</span>
-          </button>
+            <a href="#paidServicesSection" class="drawer-item" id="menuServices">
+              <span>📱 خدمات iPhone و IMEI</span>
+              <span>→</span>
+            </a>
 
-          <a href="legal.html#disclaimer" class="drawer-item" id="menuLegal">
-            <span>⚖️ إخلاء المسؤولية والشروط</span>
-            <span>→</span>
-          </a>
+            <a href="#sampleReportSection" class="drawer-item" id="menuSampleReport">
+              <span>📄 نموذج تقرير</span>
+              <span>→</span>
+            </a>
 
-          <button type="button" class="drawer-item" id="menuAccount">
-            <span>👤 حساب</span>
-            <span>↗</span>
-          </button>
-        </nav>
+            <a href="news.html" class="drawer-item" id="menuNews">
+              <span>📰 أخبار آيفون</span>
+              <span>→</span>
+            </a>
+
+            <a href="steps.html" class="drawer-item" id="menuSteps">
+              <span>❓ خطوات الاستخدام</span>
+              <span>→</span>
+            </a>
+
+            <a href="ads.html" class="drawer-item" id="menuAds">
+              <span>📣 الإعلانات</span>
+              <span>→</span>
+            </a>
+
+            <a href="report.html" class="drawer-item" id="menuReportPage">
+              <span>📑 صفحة التقرير</span>
+              <span>→</span>
+            </a>
+
+            <button type="button" class="drawer-item" id="menuFaq">
+              <span>🤖 المساعد الذكي</span>
+              <span>↗</span>
+            </button>
+
+            <button type="button" class="drawer-item" id="menuPayment">
+              <span>💳 طرق الدفع والتواصل</span>
+              <span>↗</span>
+            </button>
+
+            <button type="button" class="drawer-item" id="menuAlertsHistory">
+              <span>🔔 التنبيهات / سجل الفحوصات</span>
+              <span class="ltr-num" id="menuHistoryCount">0</span>
+            </button>
+
+            <a href="legal.html#disclaimer" class="drawer-item" id="menuLegal">
+              <span>⚖️ إخلاء المسؤولية والشروط</span>
+              <span>→</span>
+            </a>
+
+            <button type="button" class="drawer-item" id="menuAccount">
+              <span>👤 حساب</span>
+              <span>↗</span>
+            </button>
+          </nav>
+        </div>
       </div>
     </header>
 
@@ -2186,13 +2177,15 @@
       </div>
 
       <section class="card" id="paidServicesSection">
-        <div class="card-header-row">
-          <h2 class="card-title" id="paidTitle">خدمات الفحص المدفوعة</h2>
+        <div>
+          <div class="card-header-row">
+            <h2 class="card-title" id="paidTitle">خدمات الفحص المدفوعة</h2>
+          </div>
+          <p class="card-sub" id="paidSub">
+            <span>اطلب الفحص المدفوع عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> بعد الدفع</span>
+            <span class="ltr-num">+213657241710</span>
+          </p>
         </div>
-        <p class="card-sub" id="paidSub">
-          <span>اطلب الفحص المدفوع عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> بعد الدفع</span>
-          <span class="ltr-num">+213657241710</span>
-        </p>
 
         <div class="services-grid">
           <div class="service-item featured">
@@ -2599,7 +2592,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.03-v12";
+    const APP_BUILD_VERSION = "2026.12.03-v13";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2747,8 +2740,6 @@
       ar: {
         dir: "rtl",
         drawerOpen: "القائمة",
-        drawerLangLabel: "اللغة",
-        drawerThemeLabel: "المظهر",
         heroKicker: "مرحباً بكم في",
         heroJumpBtn: "انتقل إلى نموذج الفحص",
         heroSampleBtn: "نموذج تقرير",
@@ -2854,8 +2845,6 @@
       fr: {
         dir: "ltr",
         drawerOpen: "Menu",
-        drawerLangLabel: "Langue",
-        drawerThemeLabel: "Thème",
         heroKicker: "Bienvenue sur",
         heroJumpBtn: "Aller au formulaire IMEI",
         heroSampleBtn: "Exemple de rapport",
@@ -2961,8 +2950,6 @@
       en: {
         dir: "ltr",
         drawerOpen: "Menu",
-        drawerLangLabel: "Language",
-        drawerThemeLabel: "Theme",
         heroKicker: "Welcome to",
         heroJumpBtn: "Go to IMEI Check Form",
         heroSampleBtn: "Sample Report",
@@ -3428,8 +3415,6 @@
       document.documentElement.dir = t.dir;
 
       setById("drawerOpenLabel", t.drawerOpen);
-      setById("drawerLangLabel", t.drawerLangLabel);
-      setById("drawerThemeLabel", t.drawerThemeLabel);
 
       setById("heroKicker", t.heroKicker);
       setById("heroJumpBtnText", t.heroJumpBtn);
@@ -3806,7 +3791,7 @@
   <!-- 4) المساعد الذكي -->
   <script>
     (() => {
-      const STORAGE_KEY = "gsm_yasser_hybrid_chat_v12";
+      const STORAGE_KEY = "gsm_yasser_hybrid_chat_v13";
       const WA_NUMBER = "213657241710";
       const WORKER_CHAT_URL = "";
 
