@@ -80,7 +80,7 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* 1) الأرقام وروابط الهاتف: دائماً من اليسار لليمين */
+    /* 1) الأرقام وروابط الهاتف وقيم IMEI: دائماً من اليسار لليمين */
     a[href^="tel:"],
     a[href*="wa.me"],
     .phone,
@@ -100,14 +100,29 @@
       font-family: var(--mono);
     }
 
-    /* 2) أي كلمة إنجليزية داخل نص عربي */
+    /* 2) أي كلمة أو جملة إنجليزية داخل نص عربي */
     .en-term,
-    .bidi-isolate,
     bdi,
     [lang="en"] {
       unicode-bidi: isolate;
       direction: ltr;
-      display: inline-block;
+      display: inline;
+    }
+
+    /* عزل الجمل المختلطة أو النصوص العربية داخل اتجاه LTR */
+    .bidi-isolate {
+      unicode-bidi: isolate;
+      display: inline;
+    }
+
+    .ar-phrase {
+      direction: rtl;
+      unicode-bidi: isolate;
+      display: inline;
+    }
+
+    .mixed-line {
+      unicode-bidi: isolate;
     }
 
     /* 3) الأزرار: ترتيب الأيقونة والنص سليم */
@@ -185,6 +200,8 @@
       font-weight: 900;
       font-size: 1.06rem;
       white-space: nowrap;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
     .brand-mini-title span {
@@ -306,7 +323,7 @@
       display: none;
       position: absolute;
       top: calc(100% + 8px);
-      width: 300px;
+      width: 310px;
       max-width: calc(100vw - 24px);
       max-height: 78vh;
       overflow-y: auto;
@@ -436,6 +453,8 @@
       line-height: 1.22;
       margin-bottom: 8px;
       color: #ffffff;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
     .hero-content h1 span {
@@ -446,7 +465,8 @@
       color: #f1f5f9;
       font-size: 1.02rem;
       margin-bottom: 12px;
-      max-width: 720px;
+      max-width: 740px;
+      unicode-bidi: isolate;
     }
 
     .hero-cta-row {
@@ -605,6 +625,7 @@
       font-size: 0.9rem;
       color: var(--muted);
       line-height: 1.45;
+      unicode-bidi: isolate;
     }
 
     .mini-srv-btn {
@@ -800,6 +821,7 @@
 
     .tips-popover li {
       margin-bottom: 3px;
+      unicode-bidi: isolate;
     }
 
     .card-sub {
@@ -807,6 +829,7 @@
       font-size: 0.93rem;
       line-height: 1.5;
       margin-bottom: 8px;
+      unicode-bidi: isolate;
     }
 
     #imeiForm {
@@ -864,6 +887,7 @@
       font-weight: 800;
       margin-top: 4px;
       color: var(--muted);
+      unicode-bidi: isolate;
     }
 
     .imei-hint:empty {
@@ -948,6 +972,7 @@
       font-size: 0.88rem;
       color: var(--muted);
       max-width: 100%;
+      unicode-bidi: isolate;
     }
 
     .help-line a {
@@ -963,6 +988,7 @@
       margin-top: 6px;
       font-size: 0.92rem;
       font-weight: 800;
+      unicode-bidi: isolate;
     }
 
     .msg:empty {
@@ -998,6 +1024,7 @@
       font-family: var(--mono);
       word-break: break-all;
       direction: ltr;
+      unicode-bidi: isolate;
       text-align: left;
     }
 
@@ -1026,6 +1053,7 @@
       font-weight: 800;
       color: var(--muted);
       margin-bottom: 2px;
+      unicode-bidi: isolate;
     }
 
     .six-spec-val {
@@ -1034,6 +1062,7 @@
       font-weight: 800;
       color: var(--text);
       word-break: break-word;
+      unicode-bidi: isolate;
     }
 
     .model-num-toggle {
@@ -1069,10 +1098,11 @@
       font-size: 1rem;
       margin-bottom: 5px;
       color: #7dd3fc;
+      unicode-bidi: isolate;
     }
 
     [data-theme="light"] .report-box h3 { color: var(--accent); }
-    .report-box p { margin-bottom: 4px; }
+    .report-box p { margin-bottom: 4px; unicode-bidi: isolate; }
 
     .not-found-box {
       background: rgba(251, 191, 36, 0.16);
@@ -1083,6 +1113,7 @@
       color: var(--text);
       font-size: 0.9rem;
       line-height: 1.5;
+      unicode-bidi: isolate;
     }
 
     .result-actions {
@@ -1209,6 +1240,7 @@
       line-height: 1.65;
       margin-bottom: 0;
       min-width: 0;
+      unicode-bidi: isolate;
     }
 
     .service-desc strong {
@@ -1306,6 +1338,7 @@
       font-weight: 800;
       color: var(--muted);
       margin-bottom: 2px;
+      unicode-bidi: isolate;
     }
 
     .sample-field-val {
@@ -1314,6 +1347,7 @@
       font-weight: 800;
       color: var(--text);
       word-break: break-word;
+      unicode-bidi: isolate;
     }
 
     .sample-report-foot {
@@ -1477,6 +1511,7 @@
       font-weight: 800;
       box-shadow: var(--shadow);
       min-width: 200px;
+      unicode-bidi: isolate;
     }
 
     .toast.ok   { border-inline-start: 4px solid var(--ok); }
@@ -1543,6 +1578,7 @@
       border-radius: 11px;
       padding: 11px 13px;
       color: var(--text);
+      unicode-bidi: isolate;
     }
 
     .info-links-row {
@@ -1566,7 +1602,7 @@
       cursor: pointer;
     }
 
-    .history-imei { font-family: var(--mono); font-size: 0.96rem; direction: ltr; font-weight: 800; }
+    .history-imei { font-family: var(--mono); font-size: 0.96rem; direction: ltr; unicode-bidi: isolate; font-weight: 800; }
     .history-time { color: var(--muted); font-size: 0.86rem; }
 
     .empty-history {
@@ -1647,7 +1683,7 @@
       flex-wrap: wrap;
     }
 
-    .gsm-chat-title { font-weight: 900; font-size: 1.02rem; }
+    .gsm-chat-title { font-weight: 900; font-size: 1.02rem; direction: ltr; unicode-bidi: isolate; }
 
     .gsm-mode-pill {
       font-size: 0.84rem;
@@ -1656,6 +1692,7 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: #bae6fd;
+      unicode-bidi: isolate;
     }
 
     [data-theme="light"] .gsm-mode-pill {
@@ -1753,6 +1790,7 @@
       font-size: 0.86rem;
       font-weight: 800;
       cursor: pointer;
+      unicode-bidi: isolate;
     }
 
     .gsm-chat-body {
@@ -1772,6 +1810,7 @@
       font-size: 0.96em;
       line-height: 1.65;
       word-break: break-word;
+      unicode-bidi: isolate;
     }
 
     .gsm-bubble.bot {
@@ -2042,7 +2081,7 @@
       <div class="hero-content">
         <div class="hero-kicker" id="heroKicker">مرحباً بكم في</div>
         <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
-        <p id="mainSub">فحص شامل ومضمون لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> (ادفع بعد استلام التقرير)</p>
+        <p id="mainSub" class="mixed-line">فحص شامل لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> (ادفع بعد استلام التقرير)</p>
 
         <div class="hero-cta-row">
           <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn">
@@ -2200,7 +2239,7 @@
             <div id="notFoundNotice" class="not-found-box" style="display:none;"></div>
             <div id="sixSpecsCard" class="six-specs-card" style="display:none;"></div>
             <div class="result-actions">
-              <button type="button" class="copy-btn" id="copyImeiBtn">📋 <span id="copyText">نسخ رقم IMEI</span></button>
+              <button type="button" class="copy-btn" id="copyImeiBtn">📋 <span id="copyText">نسخ رقم <span class="en-term">IMEI</span></span></button>
               <button type="button" class="chip-btn active" id="viewReportBtn">عرض التقرير</button>
               <a href="report.html" class="chip-btn" id="openReportPageBtn">صفحة التقرير</a>
               <a href="steps.html" class="chip-btn" id="viewStepsBtn">خطوات الاستخدام</a>
@@ -2211,7 +2250,7 @@
           <div class="help-line">
             <span id="imeiHelpText">لا تعرف رقم <span class="en-term">IMEI</span>؟ اطلب</span>
             <code class="ltr-num">*#06#</code> ·
-            <a href="steps.html" id="whereImeiLink">أين أجد رقم IMEI؟</a>
+            <a href="steps.html" id="whereImeiLink">أين أجد رقم <span class="en-term">IMEI</span>؟</a>
           </div>
         </section>
       </div>
@@ -2263,11 +2302,11 @@
           <span class="sample-field-val"><span class="en-term">iPhone 15 Pro</span> (<span class="ltr-num">A2848</span>)</span>
         </div>
         <div class="sample-field-box">
-          <span class="sample-field-label" id="sampleLblImei">رقم IMEI (مثال)</span>
+          <span class="sample-field-label" id="sampleLblImei">رقم <span class="en-term">IMEI</span> (مثال)</span>
           <span class="sample-field-val ltr-num">354829104827163</span>
         </div>
         <div class="sample-field-box">
-          <span class="sample-field-label" id="sampleLblGsx">بيانات GSX والتغطية</span>
+          <span class="sample-field-label" id="sampleLblGsx">بيانات <span class="en-term">GSX</span> والتغطية</span>
           <span class="sample-field-val"><span class="en-term">GSX + Coverage</span> <span class="ltr-num">(#6)</span></span>
         </div>
         <div class="sample-field-box">
@@ -2277,9 +2316,9 @@
       </div>
 
       <div class="sample-report-foot">
-        <span id="sampleReportNote">ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.</span>
+        <span id="sampleReportNote" class="mixed-line">ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.</span>
         <a href="https://wa.me/213657241710" target="_blank" rel="noopener" class="chip-btn active wa-btn" style="width:auto;" data-service="GSX + Sold By + Repairs">
-          <span id="sampleOrderBtnLabel">طلب تقرير PDF</span> 🛒
+          <span id="sampleOrderBtnLabel">طلب تقرير <span class="en-term">PDF</span></span> 🛒
         </a>
       </div>
     </section>
@@ -2639,7 +2678,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.03-v15";
+    const APP_BUILD_VERSION = "2026.12.03-v16";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2673,6 +2712,12 @@
         .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
         .replace(/\D+/g, "")
         .slice(0, 15);
+    }
+
+    function formatImeiDisplay(digits) {
+      const clean = normalizeImeiDigits(digits);
+      if (!clean) return "";
+      return `<span class="imei-value">${clean}</span>`;
     }
 
     function buildIphone18OpenDataUrl() {
@@ -2827,14 +2872,14 @@
         menuLegal: "⚖️ إخلاء المسؤولية والشروط",
         menuAccount: "👤 حساب",
         paymentModalTitle: "طرق الدفع والتواصل",
-        paymentMethodsText: 'يتم إرسال تقرير <span class="en-term">PDF</span> إلى العميل عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير.',
+        paymentMethodsText: 'يتم إرسال تقرير <span class="en-term">PDF</span> إلى العميل عبر <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         accountModalTitle: "حساب",
         accountModeLabel: "وضع الاستخدام:",
         accountModeValue: "منصة استعلام مستقلة",
         accountLastImeiLabel: 'آخر رقم <span class="en-term">IMEI</span> محفوظ:',
         accountOpenHistoryBtn: "🔔 التنبيهات / سجل الفحوصات",
         themeDark: "داكن", themeLight: "نهاري",
-        mainSub: 'فحص شامل ومضمون لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> (ادفع بعد استلام التقرير)',
+        mainSub: 'فحص شامل لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)',
         freeTitle: "فحص مجاني",
         freeBadge: "مجاني 100%",
         freeSub: 'أدخل رقم <span class="en-term">IMEI</span> وحل <span class="en-term">CAPTCHA</span> ثم اضغط على فحص مجاني لعرض المعلومات الأولية',
@@ -2844,19 +2889,19 @@
         imeiHelpText: 'لا تعرف رقم <span class="en-term">IMEI</span>؟ اطلب',
         whereImeiLink: 'أين أجد رقم <span class="en-term">IMEI</span>؟',
         paidTitle: "خدمات الفحص المدفوعة",
-        paidSubHtml: 'اطلب الفحص المدفوع عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span> — ادفع بعد استلام التقرير <span class="ltr-num">+213657241710</span>',
+        paidSubHtml: 'اطلب الفحص المدفوع عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span> <span class="ltr-num">+213657241710</span>',
         badge: "مدفوع",
         badgePro: "الأكثر طلباً",
-        srv4Desc: '<strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">Repairs</span>.<br><strong>الخصائص:</strong> يوضح <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير.',
+        srv4Desc: '<strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">Repairs</span>.<br><strong>الخصائص:</strong> يوضح <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         sampleReportTitle: "📄 نموذج تقرير",
         sampleReportBadge: "مثال توضيحي",
-        sampleReportSub: 'معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل <span class="en-term">GSX + Sold By + Repairs</span> المرسل بصيغة <span class="en-term">PDF</span> — ادفع بعد استلام التقرير.',
+        sampleReportSub: 'معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل <span class="en-term">GSX + Sold By + Repairs</span> المرسل بصيغة <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         sampleLblModel: "الجهاز / الطراز",
         sampleLblImei: 'رقم <span class="en-term">IMEI</span> (مثال)',
         sampleLblGsx: 'بيانات <span class="en-term">GSX</span> والتغطية',
         sampleLblDelivery: "صيغة التسليم",
         sampleValGsx: '<span class="en-term">GSX + Coverage</span> <span class="ltr-num">(#6)</span>',
-        sampleValDelivery: 'تقرير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير',
+        sampleValDelivery: 'تقرير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>',
         sampleReportNote: "ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.",
         sampleOrderBtn: 'طلب تقرير <span class="en-term">PDF</span>',
         errCaptcha: 'يرجى إتمام التحقق من <span class="en-term">CAPTCHA</span> أولاً.',
@@ -2894,35 +2939,35 @@
         specOs: "نظام التشغيل",
         specChip: "نوع المعالج",
         specBasic: "معلومات الجهاز الأساسية",
-        notFoundMsg: 'لم يتم العثور على بيانات مطابقة لهذا الطراز أو رقم <span class="en-term">IMEI</span> في قاعدة البيانات المجانية الحالية. يمكنك طلب فحص تفصيلي عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span> — ادفع بعد استلام التقرير.',
-        reportNeedSearch: "يرجى إجراء فحص ناجح أولاً قبل عرض التقرير.",
-        reportHeading: "تقرير استعلام مبدئي",
-        reportWaCta: 'طلب تقرير <span class="en-term">PDF</span> مفصل عبر <span class="en-term">WhatsApp</span> (ادفع بعد استلام التقرير)'
+        notFoundMsg: 'لم يتم العثور على بيانات مطابقة لهذا الطراز أو رقم <span class="en-term">IMEI</span> في قاعدة البيانات المجانية الحالية. يمكنك طلب فحص تفصيلي عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
+        reportNeedSearch: 'يرجى إجراء فحص ناجح أولاً قبل عرض رقم <span class="en-term">IMEI</span> والتقرير.',
+        reportHeading: 'تقرير استعلام مبدئي لرقم <span class="en-term">IMEI</span>',
+        reportWaCta: 'طلب تقرير <span class="en-term">PDF</span> مفصل عبر <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)'
       },
       fr: {
         dir: "ltr",
         drawerOpen: "Menu",
         heroKicker: "Bienvenue sur",
-        heroJumpBtn: "Aller au formulaire du numéro IMEI",
+        heroJumpBtn: 'Aller au formulaire du numéro <span class="en-term">IMEI</span>',
         heroSampleBtn: "Exemple de rapport",
         perk1: "Rapide et sécurisé",
         perk2: "Résultats précis",
         perk3: "Multi-langues",
         featuredStripTitle: "★ Nos services phares",
-        miniSub1: "État du verrouillage opérateur et de la carte SIM",
-        miniSub2: "Vérification de l'état iCloud et de Find My iPhone",
-        miniSub3: "Vérification de perte, vol ou blocage GSMA",
-        miniSub4: "Données GSX, Sold By et historique des réparations",
+        miniSub1: 'État du verrouillage opérateur <span class="en-term">Carrier</span> et de la carte <span class="en-term">SIM</span>',
+        miniSub2: 'Vérification de l’état <span class="en-term">iCloud</span> et de <span class="en-term">Find My iPhone</span>',
+        miniSub3: 'Vérification de perte, vol ou blocage <span class="en-term">GSMA</span>',
+        miniSub4: 'Données <span class="en-term">GSX</span>, <span class="en-term">Sold By</span> et historique des réparations <span class="en-term">Repairs</span>',
         miniOrderLabel: "Commander",
         trust1: "Exécution rapide",
         trust2: "Données protégées",
         trust3: "Support dédié",
         trust4: "Service pro",
         trustWaLabel: "Contact",
-        menuCheck: "🔍 Vérification et recherche du numéro IMEI",
-        menuServices: "📱 Services iPhone & IMEI",
+        menuCheck: '🔍 Vérification et recherche du numéro <span class="en-term">IMEI</span>',
+        menuServices: '📱 Services <span class="en-term">iPhone</span> &amp; <span class="en-term">IMEI</span>',
         menuSampleReport: "📄 Exemple de rapport",
-        menuNews: "📰 Actualités iPhone",
+        menuNews: '📰 Actualités <span class="en-term">iPhone</span>',
         menuSteps: "❓ Étapes d'utilisation",
         menuAds: "📣 Annonces",
         menuReportPage: "📑 Page rapport",
@@ -2932,102 +2977,102 @@
         menuLegal: "⚖️ Mentions légales et conditions",
         menuAccount: "👤 Compte",
         paymentModalTitle: "Paiement et contact",
-        paymentMethodsText: "Le rapport PDF est envoyé sur WhatsApp — payez après réception du rapport.",
+        paymentMethodsText: 'Le rapport <span class="en-term">PDF</span> est envoyé sur <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         accountModalTitle: "Compte",
         accountModeLabel: "Mode d'utilisation :",
-        accountModeValue: "Plateforme de requête indépendante",
-        accountLastImeiLabel: "Dernier numéro IMEI enregistré :",
+        accountModeValue: '<span class="ar-phrase">منصة استعلام مستقلة</span>',
+        accountLastImeiLabel: 'Dernier numéro <span class="en-term">IMEI</span> enregistré :',
         accountOpenHistoryBtn: "🔔 Alertes / Historique",
         themeDark: "Sombre", themeLight: "Clair",
-        mainSub: "Vérification complète iPhone — plateforme indépendante et rapports PDF via WhatsApp (payez après réception du rapport)",
+        mainSub: 'Recherche complète <span class="en-term">iPhone</span> — plateforme indépendante et rapports <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)',
         freeTitle: "Vérification gratuite",
         freeBadge: "100% Gratuit",
-        freeSub: "Saisissez le numéro IMEI, validez le captcha puis cliquez sur vérification gratuite",
+        freeSub: 'Saisissez le numéro <span class="en-term">IMEI</span>, validez le <span class="en-term">CAPTCHA</span> puis cliquez sur vérification gratuite',
         imeiPlaceholder: "Entrez le numéro IMEI à 15 chiffres",
         freeCheckBtn: "Vérification gratuite",
         checkingBtn: "Vérification...",
-        imeiHelpText: "Numéro IMEI inconnu ? Composez",
-        whereImeiLink: "Où trouver le numéro IMEI ?",
+        imeiHelpText: 'Numéro <span class="en-term">IMEI</span> inconnu ? Composez',
+        whereImeiLink: 'Où trouver le numéro <span class="en-term">IMEI</span> ?',
         paidTitle: "Services de vérification",
-        paidSubHtml: 'Commandez via WhatsApp avec rapport PDF — payez après réception du rapport <span class="ltr-num">+213657241710</span>',
+        paidSubHtml: 'Commandez via <span class="en-term">WhatsApp</span> avec rapport <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span> <span class="ltr-num">+213657241710</span>',
         badge: "Payant",
         badgePro: "Populaire",
-        srv4Desc: "<strong>Aperçu :</strong> rapport détaillé GSX, Sold By et historique des réparations.<br><strong>Caractéristiques :</strong> GSX, couverture (#6), Sold By selon la source et historique des réparations, livré en PDF via WhatsApp — payez après réception du rapport.",
+        srv4Desc: '<strong>Aperçu :</strong> rapport détaillé <span class="en-term">GSX</span>, <span class="en-term">Sold By</span> et historique des réparations <span class="en-term">Repairs</span>.<br><strong>Caractéristiques :</strong> <span class="en-term">GSX</span>, couverture <span class="ltr-num">(#6)</span>, <span class="en-term">Sold By</span> selon la source et historique des réparations, livré en <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         sampleReportTitle: "📄 Exemple de rapport",
         sampleReportBadge: "Aperçu démo",
-        sampleReportSub: "Aperçu des champs couverts par le contrôle initial et le rapport détaillé (GSX + Sold By + Repairs) envoyé en PDF — payez après réception du rapport.",
+        sampleReportSub: 'Aperçu des champs couverts par le contrôle initial et le rapport détaillé (<span class="en-term">GSX + Sold By + Repairs</span>) envoyé en <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         sampleLblModel: "Appareil / Modèle",
-        sampleLblImei: "Numéro IMEI (exemple)",
-        sampleLblGsx: "GSX & Couverture",
+        sampleLblImei: 'Numéro <span class="en-term">IMEI</span> (exemple)',
+        sampleLblGsx: '<span class="en-term">GSX</span> &amp; Couverture',
         sampleLblDelivery: "Format de livraison",
-        sampleValGsx: "GSX + Coverage (#6)",
-        sampleValDelivery: "Rapport PDF sur WhatsApp — payez après réception du rapport",
+        sampleValGsx: '<span class="en-term">GSX + Coverage</span> <span class="ltr-num">(#6)</span>',
+        sampleValDelivery: 'Rapport <span class="en-term">PDF</span> sur <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>',
         sampleReportNote: "Note : les valeurs ci-dessus sont un exemple démonstratif et non un contrôle en direct.",
-        sampleOrderBtn: "Commander rapport PDF",
-        errCaptcha: "Veuillez valider le captcha avant de continuer.",
-        errImei: "Veuillez saisir un numéro IMEI valide à 15 chiffres.",
-        okImei: "Numéro IMEI validé :",
-        hintIncomplete: "Entrez 15 chiffres pour le numéro IMEI (actuellement : {n})",
-        hintInvalid: "Numéro IMEI invalide (échec Luhn)",
-        hintValid: "✓ Numéro IMEI valide (Luhn)",
+        sampleOrderBtn: 'Commander rapport <span class="en-term">PDF</span>',
+        errCaptcha: 'Veuillez valider le <span class="en-term">CAPTCHA</span> avant de continuer.',
+        errImei: 'Veuillez saisir un numéro <span class="en-term">IMEI</span> valide à <span class="ltr-num">15</span> chiffres.',
+        okImei: 'Numéro <span class="en-term">IMEI</span> validé :',
+        hintIncomplete: 'Entrez <span class="ltr-num">15</span> chiffres pour le numéro <span class="en-term">IMEI</span> (actuellement : <span class="ltr-num">{n}</span>)',
+        hintInvalid: 'Numéro <span class="en-term">IMEI</span> invalide (échec <span class="en-term">Luhn</span>)',
+        hintValid: '✓ Numéro <span class="en-term">IMEI</span> valide (<span class="en-term">Luhn</span>)',
         viewReport: "Voir le rapport",
         openReportPage: "Page rapport",
         viewSteps: "Étapes d'utilisation",
-        privacy: "Privacy Policy",
-        terms: "Terms of Use",
-        disclaimer: "Disclaimer",
-        copyText: "Copier numéro IMEI",
+        privacy: '<span class="en-term">Privacy Policy</span>',
+        terms: '<span class="en-term">Terms of Use</span>',
+        disclaimer: '<span class="en-term">Disclaimer</span>',
+        copyText: 'Copier numéro <span class="en-term">IMEI</span>',
         copied: "Copié !",
         tipsTitle: "💡 Astuces rapides",
         tipsHtml: [
-          'Composez <code class="ltr-num">*#06#</code> pour afficher votre numéro IMEI.',
-          "Le numéro IMEI contient exactement 15 chiffres.",
-          "Vérifiez le numéro IMEI avant de commander via WhatsApp."
+          'Composez <code class="ltr-num">*#06#</code> pour afficher votre numéro <span class="en-term">IMEI</span>.',
+          'Le numéro <span class="en-term">IMEI</span> contient exactement <span class="ltr-num">15</span> chiffres.',
+          'Vérifiez le numéro <span class="en-term">IMEI</span> avant de commander via <span class="en-term">WhatsApp</span>.'
         ],
         historyTitle: "Alertes / Historique",
         clearHistory: "Effacer",
         emptyHistory: "Aucun historique.",
         close: "Fermer",
-        socialWa: "WhatsApp",
-        socialFb: "Facebook",
-        socialTt: "TikTok",
-        socialTg: "Telegram",
-        socialGm: "Gmail",
-        specModel: "Modèle iPhone",
-        specModelNum: "Numéro de modèle Axxxx",
+        socialWa: '<span class="en-term">WhatsApp</span>',
+        socialFb: '<span class="en-term">Facebook</span>',
+        socialTt: '<span class="en-term">TikTok</span>',
+        socialTg: '<span class="en-term">Telegram</span>',
+        socialGm: '<span class="en-term">Gmail</span>',
+        specModel: 'Modèle <span class="en-term">iPhone</span>',
+        specModelNum: 'Numéro de modèle <span class="en-term">Axxxx</span>',
         specYear: "Année de sortie",
         specOs: "Système d'exploitation",
         specChip: "Processeur",
         specBasic: "Informations de base",
-        notFoundMsg: "Aucune donnée correspondante trouvée dans la base gratuite actuelle. Vous pouvez demander une vérification complète sur WhatsApp avec rapport PDF — payez après réception du rapport.",
-        reportNeedSearch: "Veuillez effectuer une recherche réussie avant d'afficher le rapport.",
-        reportHeading: "Rapport de requête initial",
-        reportWaCta: "Commander un rapport PDF détaillé sur WhatsApp (payez après réception du rapport)"
+        notFoundMsg: 'Aucune donnée correspondante trouvée dans la base gratuite actuelle pour ce numéro <span class="en-term">IMEI</span>. Vous pouvez demander une vérification complète sur <span class="en-term">WhatsApp</span> avec rapport <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
+        reportNeedSearch: 'Veuillez effectuer une recherche réussie avant d’afficher le numéro <span class="en-term">IMEI</span> et le rapport.',
+        reportHeading: 'Rapport de requête initial du numéro <span class="en-term">IMEI</span>',
+        reportWaCta: 'Commander un rapport <span class="en-term">PDF</span> détaillé sur <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)'
       },
       en: {
         dir: "ltr",
         drawerOpen: "Menu",
         heroKicker: "Welcome to",
-        heroJumpBtn: "Go to IMEI number form",
+        heroJumpBtn: 'Go to <span class="en-term">IMEI</span> number form',
         heroSampleBtn: "Sample Report",
         perk1: "Fast & Secure",
         perk2: "Accurate Results",
         perk3: "Multi-language",
         featuredStripTitle: "★ Featured Services",
-        miniSub1: "Carrier lock and SIM lock status check",
-        miniSub2: "iCloud and Find My iPhone status check",
-        miniSub3: "Lost, stolen, or GSMA blacklist check",
-        miniSub4: "GSX data, Sold By, and repair history",
+        miniSub1: 'Carrier lock and <span class="en-term">SIM</span> lock status check',
+        miniSub2: '<span class="en-term">iCloud</span> and <span class="en-term">Find My iPhone</span> status check',
+        miniSub3: 'Lost, stolen, or <span class="en-term">GSMA</span> blacklist check',
+        miniSub4: '<span class="en-term">GSX</span> data, <span class="en-term">Sold By</span>, and repair history',
         miniOrderLabel: "Order Now",
         trust1: "Fast Delivery",
         trust2: "Data Privacy",
         trust3: "Dedicated Support",
         trust4: "Pro Service",
         trustWaLabel: "Contact Us",
-        menuCheck: "🔍 IMEI number check & lookup",
-        menuServices: "📱 iPhone & IMEI Services",
+        menuCheck: '🔍 <span class="en-term">IMEI</span> number check &amp; lookup',
+        menuServices: '📱 <span class="en-term">iPhone</span> &amp; <span class="en-term">IMEI</span> Services',
         menuSampleReport: "📄 Sample Report",
-        menuNews: "📰 iPhone News",
+        menuNews: '📰 <span class="en-term">iPhone</span> News',
         menuSteps: "❓ Usage Steps",
         menuAds: "📣 Ads",
         menuReportPage: "📑 Report Page",
@@ -3037,77 +3082,77 @@
         menuLegal: "⚖️ Disclaimer & Terms",
         menuAccount: "👤 Account",
         paymentModalTitle: "Payment & Contact",
-        paymentMethodsText: "The PDF report is delivered via WhatsApp — pay after receiving the report.",
+        paymentMethodsText: 'The <span class="en-term">PDF</span> report is delivered via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         accountModalTitle: "Account",
         accountModeLabel: "Usage mode:",
-        accountModeValue: "Independent Query Platform",
-        accountLastImeiLabel: "Last saved IMEI number:",
+        accountModeValue: '<span class="ar-phrase">منصة استعلام مستقلة</span>',
+        accountLastImeiLabel: 'Last saved <span class="en-term">IMEI</span> number:',
         accountOpenHistoryBtn: "🔔 Alerts / Check History",
         themeDark: "Dark", themeLight: "Light",
-        mainSub: "Reliable iPhone IMEI number lookup — independent platform with PDF reports via WhatsApp (pay after receiving the report)",
+        mainSub: '<span class="en-term">iPhone</span> <span class="en-term">IMEI</span> lookup — independent platform with <span class="en-term">PDF</span> reports via <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)',
         freeTitle: "Free Check",
         freeBadge: "100% Free",
-        freeSub: "Enter the IMEI number, solve the captcha, then click Free Check to view initial details",
+        freeSub: 'Enter the <span class="en-term">IMEI</span> number, solve the <span class="en-term">CAPTCHA</span>, then click Free Check to view initial details',
         imeiPlaceholder: "Enter 15-digit IMEI number",
         freeCheckBtn: "Free Check",
         checkingBtn: "Checking...",
-        imeiHelpText: "Don't know the IMEI number? Dial",
-        whereImeiLink: "Where to find the IMEI number?",
+        imeiHelpText: "Don't know the <span class=\"en-term\">IMEI</span> number? Dial",
+        whereImeiLink: 'Where to find the <span class="en-term">IMEI</span> number?',
         paidTitle: "Paid Verification Services",
-        paidSubHtml: 'Order via WhatsApp with PDF report — pay after receiving the report <span class="ltr-num">+213657241710</span>',
+        paidSubHtml: 'Order via <span class="en-term">WhatsApp</span> with <span class="en-term">PDF</span> report — <span class="ar-phrase">ادفع بعد استلام التقرير</span> <span class="ltr-num">+213657241710</span>',
         badge: "Paid",
         badgePro: "Most Popular",
-        srv4Desc: "<strong>Summary:</strong> comprehensive GSX, Sold By, and repair history report.<br><strong>Features:</strong> GSX, coverage (#6), Sold By based on check source, and repair history, sent as a PDF via WhatsApp — pay after receiving the report.",
+        srv4Desc: '<strong>Summary:</strong> comprehensive <span class="en-term">GSX</span>, <span class="en-term">Sold By</span>, and repair history report.<br><strong>Features:</strong> <span class="en-term">GSX</span>, coverage <span class="ltr-num">(#6)</span>, <span class="en-term">Sold By</span> based on check source, and repair history, sent as a <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         sampleReportTitle: "📄 Sample Report",
         sampleReportBadge: "Demo Preview",
-        sampleReportSub: "Preview of fields covered by the initial lookup and detailed report (GSX + Sold By + Repairs) delivered as a PDF — pay after receiving the report.",
+        sampleReportSub: 'Preview of fields covered by the initial lookup and detailed report (<span class="en-term">GSX + Sold By + Repairs</span>) delivered as a <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         sampleLblModel: "Device / Model",
-        sampleLblImei: "IMEI number (sample)",
-        sampleLblGsx: "GSX & Coverage",
+        sampleLblImei: '<span class="en-term">IMEI</span> number (sample)',
+        sampleLblGsx: '<span class="en-term">GSX</span> &amp; Coverage',
         sampleLblDelivery: "Delivery Format",
-        sampleValGsx: "GSX + Coverage (#6)",
-        sampleValDelivery: "PDF Report via WhatsApp — pay after receiving the report",
+        sampleValGsx: '<span class="en-term">GSX + Coverage</span> <span class="ltr-num">(#6)</span>',
+        sampleValDelivery: '<span class="en-term">PDF</span> Report via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>',
         sampleReportNote: "Note: values shown above are a demo preview and not a live lookup for a specific device.",
-        sampleOrderBtn: "Order PDF Report",
-        errCaptcha: "Please complete the captcha check first.",
-        errImei: "Please enter a valid 15-digit IMEI number.",
-        okImei: "IMEI number verified:",
-        hintIncomplete: "Enter 15 digits for the IMEI number (currently: {n})",
-        hintInvalid: "Invalid IMEI number (Luhn check failed)",
-        hintValid: "✓ Valid IMEI number (Luhn)",
+        sampleOrderBtn: 'Order <span class="en-term">PDF</span> Report',
+        errCaptcha: 'Please complete the <span class="en-term">CAPTCHA</span> check first.',
+        errImei: 'Please enter a valid <span class="ltr-num">15</span>-digit <span class="en-term">IMEI</span> number.',
+        okImei: '<span class="en-term">IMEI</span> number verified:',
+        hintIncomplete: 'Enter <span class="ltr-num">15</span> digits for the <span class="en-term">IMEI</span> number (currently: <span class="ltr-num">{n}</span>)',
+        hintInvalid: 'Invalid <span class="en-term">IMEI</span> number (<span class="en-term">Luhn</span> check failed)',
+        hintValid: '✓ Valid <span class="en-term">IMEI</span> number (<span class="en-term">Luhn</span>)',
         viewReport: "View Report",
         openReportPage: "Report Page",
         viewSteps: "Usage Steps",
-        privacy: "Privacy Policy",
-        terms: "Terms of Use",
-        disclaimer: "Disclaimer",
-        copyText: "Copy IMEI number",
+        privacy: '<span class="en-term">Privacy Policy</span>',
+        terms: '<span class="en-term">Terms of Use</span>',
+        disclaimer: '<span class="en-term">Disclaimer</span>',
+        copyText: 'Copy <span class="en-term">IMEI</span> number',
         copied: "Copied!",
         tipsTitle: "💡 Quick tips",
         tipsHtml: [
-          'Dial <code class="ltr-num">*#06#</code> on your phone to display your IMEI number.',
-          "The IMEI number has exactly 15 digits.",
-          "Verify the IMEI number before requesting paid checks via WhatsApp."
+          'Dial <code class="ltr-num">*#06#</code> on your phone to display your <span class="en-term">IMEI</span> number.',
+          'The <span class="en-term">IMEI</span> number has <span class="ltr-num">15</span> digits.',
+          'Verify the <span class="en-term">IMEI</span> number before requesting paid checks via <span class="en-term">WhatsApp</span>.'
         ],
         historyTitle: "Alerts / Check History",
         clearHistory: "Clear",
         emptyHistory: "No history yet.",
         close: "Close",
-        socialWa: "WhatsApp",
-        socialFb: "Facebook",
-        socialTt: "TikTok",
-        socialTg: "Telegram",
-        socialGm: "Gmail",
-        specModel: "iPhone Model",
-        specModelNum: "Model Number Axxxx",
+        socialWa: '<span class="en-term">WhatsApp</span>',
+        socialFb: '<span class="en-term">Facebook</span>',
+        socialTt: '<span class="en-term">TikTok</span>',
+        socialTg: '<span class="en-term">Telegram</span>',
+        socialGm: '<span class="en-term">Gmail</span>',
+        specModel: '<span class="en-term">iPhone</span> Model',
+        specModelNum: 'Model Number <span class="en-term">Axxxx</span>',
         specYear: "Release Year",
         specOs: "Operating System",
         specChip: "Processor",
         specBasic: "Basic Device Info",
-        notFoundMsg: "No matching model data found in the current free database for this IMEI number. You can request a detailed check on WhatsApp with PDF report delivery — pay after receiving the report.",
-        reportNeedSearch: "Please run a successful check first before viewing the report.",
-        reportHeading: "Initial Query Report",
-        reportWaCta: "Request detailed PDF report on WhatsApp (pay after receiving the report)"
+        notFoundMsg: 'No matching model data found in the current free database for this <span class="en-term">IMEI</span> number. You can request a detailed check on <span class="en-term">WhatsApp</span> with <span class="en-term">PDF</span> report delivery — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
+        reportNeedSearch: 'Please run a successful check first before viewing the <span class="en-term">IMEI</span> number and report.',
+        reportHeading: 'Initial Query Report for <span class="en-term">IMEI</span>',
+        reportWaCta: 'Request detailed <span class="en-term">PDF</span> report on <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)'
       }
     };
 
@@ -3217,7 +3262,7 @@
         { label: t.specYear, html: `<span class="ltr-num">${escSpec(spec.release_year || "—")}</span>` },
         { label: t.specOs, html: `<span class="en-term">${escSpec(spec.os || "—")}</span>` },
         { label: t.specChip, html: `<span class="en-term">${escSpec(spec.chip || "—")}</span>` },
-        { label: t.specBasic, html: escSpec(spec.basic_info || "—") }
+        { label: t.specBasic, html: `<span class="bidi-isolate">${escSpec(spec.basic_info || "—")}</span>` }
       ];
       sixSpecsCard.innerHTML = rows.map((r) => `
         <div class="six-spec-item">
@@ -3248,7 +3293,7 @@
       const t = texts[currentLang] || texts.ar;
       if (!reportBox) return;
       if (!currentMatch && !currentQuery) {
-        reportBox.innerHTML = `<p>${escSpec(t.reportNeedSearch)}</p>`;
+        reportBox.innerHTML = `<p>${t.reportNeedSearch}</p>`;
         reportBox.hidden = false;
         reportBox.style.display = "block";
         return;
@@ -3265,13 +3310,13 @@
         `• Model Numbers: ${modelsList}`
       );
       reportBox.innerHTML = `
-        <h3>${escSpec(t.reportHeading)}</h3>
-        <p><strong><span class="en-term">IMEI</span>:</strong> <span class="ltr-num">${escSpec(currentQuery || "-")}</span></p>
+        <h3>${t.reportHeading}</h3>
+        <p><strong><span class="en-term">IMEI</span>:</strong> ${formatImeiDisplay(currentQuery || "-")}</p>
         <p><strong>${t.specModel}:</strong> <span class="en-term">${escSpec(modelTitle)}</span></p>
         <p><strong>${t.specModelNum}:</strong> <span class="ltr-num">${escSpec(modelsList)}</span></p>
         <p><strong><span class="en-term">TAC</span>:</strong> <span class="ltr-num">${escSpec(tacsList)}</span></p>
         <p><strong>${t.specYear} / ${t.specOs} / ${t.specChip}:</strong> <span class="ltr-num">${escSpec((currentMatch && currentMatch.release_year) || "-")}</span> | <span class="en-term">${escSpec((currentMatch && currentMatch.os) || "-")}</span> | <span class="en-term">${escSpec((currentMatch && currentMatch.chip) || "-")}</span></p>
-        <p><strong>${t.specBasic}:</strong> ${escSpec((currentMatch && currentMatch.basic_info) || "—")}</p>
+        <p><strong>${t.specBasic}:</strong> <span class="bidi-isolate">${escSpec((currentMatch && currentMatch.basic_info) || "—")}</span></p>
         <a href="https://wa.me/${WHATSAPP_PHONE}?text=${waMsg}" target="_blank" rel="noopener" class="wa-btn" style="margin-top:8px;">
           ${t.reportWaCta}
         </a>
@@ -3517,7 +3562,7 @@
       setHtmlById("paymentTermsLink", t.terms);
       setById("accountModalTitle", t.accountModalTitle);
       setById("accountModeLabel", t.accountModeLabel);
-      setById("accountModeValue", t.accountModeValue);
+      setHtmlById("accountModeValue", t.accountModeValue);
       setHtmlById("accountLastImeiLabel", t.accountLastImeiLabel);
       if (accountOpenHistoryBtn) accountOpenHistoryBtn.textContent = t.accountOpenHistoryBtn;
 
@@ -3540,10 +3585,10 @@
       setById("sampleReportTitle", t.sampleReportTitle);
       setById("sampleReportBadge", t.sampleReportBadge);
       setHtmlById("sampleReportSub", t.sampleReportSub);
-      setById("sampleLblModel", t.sampleLblModel);
+      setHtmlById("sampleLblModel", t.sampleLblModel);
       setHtmlById("sampleLblImei", t.sampleLblImei);
       setHtmlById("sampleLblGsx", t.sampleLblGsx);
-      setById("sampleLblDelivery", t.sampleLblDelivery);
+      setHtmlById("sampleLblDelivery", t.sampleLblDelivery);
       setHtmlById("sampleValGsx", t.sampleValGsx);
       setHtmlById("sampleValDelivery", t.sampleValDelivery);
       setById("sampleReportNote", t.sampleReportNote);
@@ -3768,14 +3813,14 @@
         saveToHistory(confirmedImei);
         updateAccountModal();
 
-        statusMsg.innerHTML = `${t.okImei} <span class="ltr-num">${escSpec(confirmedImei)}</span>`;
+        statusMsg.innerHTML = `${t.okImei} ${formatImeiDisplay(confirmedImei)}`;
         statusMsg.className = "msg ok";
         renderResultSpecs(matchedSpec, confirmedImei, confirmedTac, resolvedDeviceName);
         resultPanel.classList.add("visible");
         if (typeof resultPanel.scrollIntoView === "function") resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (err) {
         resultPanel.classList.remove("visible");
-        statusMsg.textContent = (err && err.message) || t.errImei.replace(/<[^>]+>/g, "");
+        statusMsg.innerHTML = `<span class="bidi-isolate">${escSpec((err && err.message) || t.errImei.replace(/<[^>]+>/g, ""))}</span>`;
         statusMsg.className = "msg err";
       } finally {
         isSubmittingCheck = false;
@@ -3872,7 +3917,7 @@
   <!-- 4) المساعد الذكي -->
   <script>
     (() => {
-      const STORAGE_KEY = "gsm_yasser_hybrid_chat_v15";
+      const STORAGE_KEY = "gsm_yasser_hybrid_chat_v16";
       const WA_NUMBER = "213657241710";
       const WORKER_CHAT_URL = "";
 
@@ -3882,7 +3927,7 @@
           welcome:
             'مرحباً بك في <span class="en-term">GSM Yasser Server</span>! يسعدنا خدمتك في استعلامات رقم <span class="en-term">IMEI</span> لـ <span class="en-term">iPhone</span> والرد الفوري على استفساراتك:<br>' +
             '• <strong>الفحص المجاني:</strong> استعلام أولي سريع لبيانات الجهاز ورقم <span class="en-term">IMEI</span>.<br>' +
-            '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong>:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">Repairs</span> مع إرسال تقرير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير.<br>' +
+            '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong>:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">Repairs</span> مع إرسال تقرير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.<br>' +
             `للطلب أو الاستفسار المباشر عبر <span class="en-term">WhatsApp</span>: <span class='ltr-num'>+${WA_NUMBER}</span>.`,
           placeholder: "اسأل عن GSX أو PDF أو اكتب رقم IMEI...",
           send: "إرسال",
@@ -3899,60 +3944,60 @@
             { label: "الفحص المجاني", q: "كيف يعمل الفحص المجاني عبر رقم IMEI؟" }
           ],
           entries: [
-            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "صيانة", "إصلاح", "ضمان", "تغطية", "pdf", "مدفوع", "استلام"], ans: 'أهلاً بك؛ خدمة <strong class="en-term">GSX + Sold By + Repairs</strong> توفر تقريراً متقدماً يوضح بيانات <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير.' },
+            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "صيانة", "إصلاح", "ضمان", "تغطية", "pdf", "مدفوع", "استلام"], ans: 'أهلاً بك؛ خدمة <strong class="en-term">GSX + Sold By + Repairs</strong> توفر تقريراً متقدماً يوضح بيانات <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.' },
             { id: "basic", priority: 4, keys: ["مجاني", "فحص", "imei", "استعلام", "مبدئي"], ans: 'مرحباً بك؛ يمكنك إجراء <strong>الفحص المجاني</strong> بإدخال رقم <span class="en-term">IMEI</span> المكوّن من <span class="ltr-num">15</span> رقماً وحل <span class="en-term">CAPTCHA</span> لعرض المعلومات الأولية للجهاز.' }
           ]
         },
         fr: {
           dir: "ltr",
           welcome:
-            "Bonjour et bienvenue sur <strong>GSM Yasser Server</strong> ! Voici nos services pour le <strong>numéro IMEI</strong> iPhone :<br>" +
-            "• <strong>Vérification gratuite :</strong> aperçu initial du numéro IMEI et des informations de base.<br>" +
-            "• <strong>GSX + Sold By + Repairs :</strong> rapport détaillé GSX, Sold By et historique des réparations, envoyé en PDF via WhatsApp — payez après réception du rapport.<br>" +
-            `Contact et commande directe WhatsApp : <span class='ltr-num'>+${WA_NUMBER}</span>.`,
+            'Bonjour et bienvenue sur <strong class="en-term">GSM Yasser Server</strong> ! Voici nos services pour le numéro <strong class="en-term">IMEI</strong> <span class="en-term">iPhone</span> :<br>' +
+            '• <strong>Vérification gratuite :</strong> aperçu initial du numéro <span class="en-term">IMEI</span> et des informations de base.<br>' +
+            '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong> :</strong> rapport détaillé <span class="en-term">GSX</span>, <span class="en-term">Sold By</span> et réparations <span class="en-term">Repairs</span>, envoyé en <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.<br>' +
+            `Contact et commande directe <span class="en-term">WhatsApp</span> : <span class='ltr-num'>+${WA_NUMBER}</span>.`,
           placeholder: "GSX, rapport PDF ou numéro IMEI...",
           send: "Envoyer",
           localBadge: "Local (Gratuit)",
-          aiBadge: "AI Worker",
+          aiBadge: '<span class="en-term">AI Worker</span>',
           thinking: "Traitement en cours...",
           trLabel: "Traduire :",
-          fallback: `Aucune correspondance locale trouvée. Activez le <strong>Mode AI</strong> ou contactez-nous sur WhatsApp <span class='ltr-num'>+${WA_NUMBER}</span>.`,
-          noWorkerUrl: "Le <strong>Mode AI</strong> est activé, mais <code>WORKER_CHAT_URL</code> n'est pas encore configuré.",
-          workerErr: "Connexion impossible au Cloudflare Worker pour le moment.",
+          fallback: `Aucune correspondance locale trouvée. Activez le <strong>Mode <span class="en-term">AI</span></strong> ou contactez-nous sur <span class="en-term">WhatsApp</span> <span class='ltr-num'>+${WA_NUMBER}</span>.`,
+          noWorkerUrl: 'Le <strong>Mode <span class="en-term">AI</span></strong> est activé, mais <code class="en-term">WORKER_CHAT_URL</code> n\'est pas encore configuré.',
+          workerErr: 'Connexion impossible au <span class="en-term">Cloudflare Worker</span> pour le moment.',
           quick: [
             { label: "GSX + Sold By + Repairs", q: "Détails de GSX + Sold By + Repairs" },
             { label: "Rapport PDF", q: "Comment recevoir le rapport PDF et payer après réception ?" },
             { label: "Test gratuit", q: "Comment fonctionne la vérification gratuite du numéro IMEI ?" }
           ],
           entries: [
-            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "réparation", "garantie", "pdf", "payant", "réception"], ans: "Bienvenue ! Le service <strong>GSX + Sold By + Repairs</strong> affiche les détails GSX, la couverture (#6), Sold By selon la source et l'historique des réparations, livré en PDF via WhatsApp — payez après réception du rapport." },
-            { id: "basic", priority: 4, keys: ["gratuit", "free", "imei", "check", "vérification"], ans: "Bienvenue ! Utilisez la <strong>Vérification gratuite</strong> avec un numéro IMEI à 15 chiffres et le captcha pour afficher les informations initiales." }
+            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "réparation", "garantie", "pdf", "payant", "réception"], ans: 'Bienvenue ! Le service <strong class="en-term">GSX + Sold By + Repairs</strong> affiche les détails <span class="en-term">GSX</span>, la couverture <span class="ltr-num">(#6)</span>, <span class="en-term">Sold By</span> selon la source et l\'historique des réparations, livré en <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.' },
+            { id: "basic", priority: 4, keys: ["gratuit", "free", "imei", "check", "vérification"], ans: 'Bienvenue ! Utilisez la <strong>Vérification gratuite</strong> avec un numéro <span class="en-term">IMEI</span> à <span class="ltr-num">15</span> chiffres et le <span class="en-term">CAPTCHA</span> pour afficher les informations initiales.' }
           ]
         },
         en: {
           dir: "ltr",
           welcome:
-            "Welcome to <strong>GSM Yasser Server</strong>! Here is how our <strong>IMEI number</strong> lookup for iPhone works:<br>" +
-            "• <strong>Free Check:</strong> initial IMEI number and device baseline details.<br>" +
-            "• <strong>GSX + Sold By + Repairs:</strong> detailed GSX, Sold By, and repair history report delivered as a PDF via WhatsApp — pay after receiving the report.<br>" +
-            `Direct WhatsApp support & orders: <span class='ltr-num'>+${WA_NUMBER}</span>.`,
+            'Welcome to <strong class="en-term">GSM Yasser Server</strong>! Here is how our <strong class="en-term">IMEI</strong> number lookup for <span class="en-term">iPhone</span> works:<br>' +
+            '• <strong>Free Check:</strong> initial <span class="en-term">IMEI</span> number and device baseline details.<br>' +
+            '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong>:</strong> detailed <span class="en-term">GSX</span>, <span class="en-term">Sold By</span>, and repair history report delivered as a <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.<br>' +
+            `Direct <span class="en-term">WhatsApp</span> support &amp; orders: <span class='ltr-num'>+${WA_NUMBER}</span>.`,
           placeholder: "Ask about GSX, PDF report, or IMEI number...",
           send: "Send",
           localBadge: "Local (Free)",
-          aiBadge: "AI Worker",
+          aiBadge: '<span class="en-term">AI Worker</span>',
           thinking: "Checking...",
           trLabel: "Translate:",
-          fallback: `No direct local match found. Please toggle <strong>AI Mode</strong> or reach us on WhatsApp <span class='ltr-num'>+${WA_NUMBER}</span>.`,
-          noWorkerUrl: "<strong>AI Mode</strong> is enabled, but <code>WORKER_CHAT_URL</code> is not configured yet.",
-          workerErr: "Unable to reach the Cloudflare Worker right now.",
+          fallback: `No direct local match found. Please toggle <strong><span class="en-term">AI</span> Mode</strong> or reach us on <span class="en-term">WhatsApp</span> <span class='ltr-num'>+${WA_NUMBER}</span>.`,
+          noWorkerUrl: '<strong><span class="en-term">AI</span> Mode</strong> is enabled, but <code class="en-term">WORKER_CHAT_URL</code> is not configured yet.',
+          workerErr: 'Unable to reach the <span class="en-term">Cloudflare Worker</span> right now.',
           quick: [
             { label: "GSX + Sold By + Repairs", q: "Details for GSX + Sold By + Repairs" },
             { label: "PDF Report", q: "How is the PDF report delivered and paid after receiving?" },
             { label: "Free Check", q: "How does the free IMEI number check work?" }
           ],
           entries: [
-            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "warranty", "coverage", "pdf", "paid", "receiving"], ans: "Welcome! <strong>GSX + Sold By + Repairs</strong> provides GSX details, coverage (#6), Sold By based on check source, and repair history, sent as a PDF via WhatsApp — pay after receiving the report." },
-            { id: "basic", priority: 4, keys: ["free", "imei", "check", "lookup"], ans: "Welcome! Use the <strong>Free Check</strong> form with a 15-digit IMEI number and captcha to view initial device details." }
+            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "warranty", "coverage", "pdf", "paid", "receiving"], ans: 'Welcome! <strong class="en-term">GSX + Sold By + Repairs</strong> provides <span class="en-term">GSX</span> details, coverage <span class="ltr-num">(#6)</span>, <span class="en-term">Sold By</span> based on check source, and repair history, sent as a <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.' },
+            { id: "basic", priority: 4, keys: ["free", "imei", "check", "lookup"], ans: 'Welcome! Use the <strong>Free Check</strong> form with a <span class="ltr-num">15</span>-digit <span class="en-term">IMEI</span> number and <span class="en-term">CAPTCHA</span> to view initial device details.' }
           ]
         }
       };
@@ -4000,16 +4045,24 @@
 
       const withImeiAndWa = (html, lang) => {
         const imei = getActiveImei();
-        const imeiLabel = lang === "fr" ? "Numéro IMEI" : lang === "en" ? "IMEI number" : 'رقم <span class="en-term">IMEI</span>';
-        const imeiPart = imei ? `<br>📱 ${imeiLabel}: <code class="ltr-num">${imei}</code>` : "";
+        const imeiLabel = lang === "fr"
+          ? 'Numéro <span class="en-term">IMEI</span>'
+          : lang === "en"
+          ? '<span class="en-term">IMEI</span> number'
+          : 'رقم <span class="en-term">IMEI</span>';
+        const imeiPart = imei ? `<br>📱 ${imeiLabel}: <span class="imei-value">${imei}</span>` : "";
         const waText = encodeURIComponent(
           lang === "fr"
-            ? `Bonjour GSM Yasser Server${imei ? ` | Numéro IMEI: ${imei}` : ""}`
+            ? `Bonjour GSM Yasser Server${imei ? ` | IMEI: ${imei}` : ""}`
             : lang === "en"
-            ? `Hello GSM Yasser Server${imei ? ` | IMEI number: ${imei}` : ""}`
-            : `مرحباً GSM Yasser Server${imei ? ` | رقم IMEI: ${imei}` : ""}`
+            ? `Hello GSM Yasser Server${imei ? ` | IMEI: ${imei}` : ""}`
+            : `مرحباً GSM Yasser Server${imei ? ` | IMEI: ${imei}` : ""}`
         );
-        const waLabel = lang === "fr" ? "Commander sur WhatsApp" : lang === "en" ? "Order on WhatsApp" : 'اطلب عبر <span class="en-term">WhatsApp</span>';
+        const waLabel = lang === "fr"
+          ? 'Commander sur <span class="en-term">WhatsApp</span>'
+          : lang === "en"
+          ? 'Order on <span class="en-term">WhatsApp</span>'
+          : 'اطلب عبر <span class="en-term">WhatsApp</span>';
         return `${html}${imeiPart}<br><a href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:7px 12px;background:#16a34a;color:#fff;border-radius:9px;text-decoration:none;font-weight:800;font-size:0.9rem;">${waLabel}</a>`;
       };
 
