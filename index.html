@@ -1080,10 +1080,13 @@
       gap: 6px;
     }
 
+    /* شبكة الخدمات الأربع المدفوعة بدون أي إطارات فارغة */
     .services-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
+      align-items: stretch;
+      align-content: start;
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -1092,25 +1095,28 @@
     .service-item {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 18px;
+      height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 14px;
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      transition: border-color 0.2s ease, transform 0.15s ease;
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }
 
     .service-item:hover {
       border-color: #00c4ff;
       transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 184, 255, 0.12);
     }
 
     .service-item.featured {
-      border-color: rgba(0, 196, 255, 0.6);
-      background: linear-gradient(180deg, rgba(0, 196, 255, 0.12) 0%, var(--surface-2) 100%);
+      border-color: rgba(0, 196, 255, 0.65);
+      background: linear-gradient(180deg, rgba(0, 196, 255, 0.14) 0%, var(--surface-2) 100%);
     }
 
     .service-top {
@@ -1125,9 +1131,10 @@
     }
 
     .service-name {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 800;
       line-height: 1.4;
+      color: var(--text);
       min-width: 0;
     }
 
@@ -1143,9 +1150,9 @@
     .badge {
       background: var(--badge-bg);
       color: var(--badge-text);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 800;
-      padding: 4px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -1153,9 +1160,9 @@
     .badge-pro {
       background: rgba(0, 196, 255, 0.2);
       color: #38bdf8;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 800;
-      padding: 4px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -1164,21 +1171,25 @@
 
     .service-desc {
       color: var(--muted);
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       line-height: 1.65;
-      margin-bottom: 18px;
+      margin-bottom: 0;
       min-width: 0;
+    }
+
+    .service-desc strong {
+      color: var(--text);
     }
 
     .wa-btn {
       width: 100%;
-      min-height: 48px;
+      min-height: 46px;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 1rem;
+      padding: 10px 16px;
+      font-size: 0.96rem;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
@@ -1191,7 +1202,7 @@
 
     .wa-btn:hover {
       border-color: #25d366;
-      background: rgba(37, 211, 102, 0.14);
+      background: rgba(37, 211, 102, 0.16);
     }
 
     .service-item.featured .wa-btn {
@@ -2500,7 +2511,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.03-v3";
+    const APP_BUILD_VERSION = "2026.12.03-v4";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2540,16 +2551,12 @@
           </linearGradient>
         </defs>
         <rect width="520" height="400" rx="24" fill="url(#bg)"/>
-        <!-- هيكل iPhone 18 المفتوح (الواجهة الأمامية) -->
         <rect x="166" y="28" width="188" height="344" rx="34" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
         <rect x="176" y="38" width="168" height="324" rx="27" fill="url(#scr)"/>
-        <!-- Dynamic Island -->
         <rect x="234" y="48" width="52" height="12" rx="6" fill="#020617"/>
         <circle cx="274" cy="54" r="3" fill="#0ea5e9"/>
-        <!-- شاشة مفتوحة مع أيقونات التطبيقات والوقت -->
         <text x="260" y="96" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle">09:41</text>
         <text x="260" y="116" fill="#e0f2fe" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">iPhone 18 • Unlocked Screen</text>
-        <!-- شبكة أيقونات الواجهة المفتوحة -->
         <rect x="196" y="138" width="32" height="32" rx="8" fill="#22c55e"/>
         <rect x="244" y="138" width="32" height="32" rx="8" fill="#f59e0b"/>
         <rect x="292" y="138" width="32" height="32" rx="8" fill="#ef4444"/>
@@ -2559,7 +2566,6 @@
         <rect x="196" y="230" width="32" height="32" rx="8" fill="#3b82f6"/>
         <rect x="244" y="230" width="32" height="32" rx="8" fill="#10b981"/>
         <rect x="292" y="230" width="32" height="32" rx="8" fill="#f97316"/>
-        <!-- شريط Dock السفلي -->
         <rect x="190" y="310" width="140" height="42" rx="14" fill="rgba(15,23,42,0.55)"/>
         <rect x="200" y="317" width="28" height="28" rx="7" fill="#22c55e"/>
         <rect x="234" y="317" width="28" height="28" rx="7" fill="#38bdf8"/>
