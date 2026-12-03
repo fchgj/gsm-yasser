@@ -15,20 +15,20 @@
       --surface: #091730;
       --surface-2: #0d2144;
       --surface-3: #143163;
-      --text: #f8fafc;
+      --text: #ffffff;
       --muted: #e2e8f0;
       --accent: #00b8ff;
       --accent-hover: #0099db;
       --accent-soft: rgba(0, 184, 255, 0.18);
       --gold: #facc15;
-      --gold-soft: rgba(250, 204, 21, 0.18);
-      --border: rgba(56, 189, 248, 0.36);
-      --badge-bg: rgba(245, 158, 11, 0.22);
+      --gold-soft: rgba(250, 204, 21, 0.2);
+      --border: rgba(56, 189, 248, 0.42);
+      --badge-bg: rgba(245, 158, 11, 0.24);
       --badge-text: #fde047;
       --ok: #4ade80;
-      --err: #f87171;
-      --warn: #fbbf24;
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      --err: #fca5a5;
+      --warn: #fcd34d;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
       --mono: "Consolas", "Courier New", monospace;
     }
 
@@ -37,20 +37,20 @@
       --surface: #ffffff;
       --surface-2: #f4f8fd;
       --surface-3: #e2ecf8;
-      --text: #0b1324;
+      --text: #091120;
       --muted: #1e293b;
       --accent: #0284c7;
       --accent-hover: #0369a1;
-      --accent-soft: rgba(2, 132, 199, 0.14);
+      --accent-soft: rgba(2, 132, 199, 0.15);
       --gold: #92400e;
       --gold-soft: #fef3c7;
-      --border: #94a3b8;
+      --border: #64748b;
       --badge-bg: #fef3c7;
-      --badge-text: #92400e;
+      --badge-text: #78350f;
       --ok: #15803d;
       --err: #b91c1c;
-      --warn: #b45309;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      --warn: #92400e;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
     }
 
     *, *::before, *::after {
@@ -62,7 +62,7 @@
 
     html {
       scroll-behavior: smooth;
-      font-size: 17px;
+      font-size: 17.5px;
       overflow-x: hidden;
       max-width: 100%;
     }
@@ -73,7 +73,7 @@
         radial-gradient(circle at 82% 16%, rgba(37, 99, 235, 0.2), transparent 42%),
         var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       min-height: 100vh;
       overflow-x: hidden;
       max-width: 100%;
@@ -87,170 +87,94 @@
       font-family: var(--mono);
     }
 
-    .bidi-isolate {
+    .bidi-isolate,
+    .en-term {
+      direction: ltr;
       unicode-bidi: isolate;
+      display: inline-block;
     }
 
     .wrap {
       width: 100%;
       max-width: 1380px;
       margin: 0 auto;
-      padding: 16px 18px 52px;
+      padding: 12px 18px 148px;
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
 
+    /* هيدر مدمج منخفض الارتفاع مع قائمة منسدلة واحدة */
     .topbar {
       order: 0;
       background: linear-gradient(90deg, #030a17 0%, #071b3b 50%, #030a17 100%);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px 18px;
+      border-radius: 14px;
+      padding: 8px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 16px;
       box-shadow: var(--shadow);
       max-width: 100%;
       min-width: 0;
+      position: relative;
     }
 
     [data-theme="light"] .topbar {
       background: var(--surface);
     }
 
-    .top-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
     .brand-mini {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       text-decoration: none;
       color: var(--text);
-      padding-inline-end: 6px;
+      min-width: 0;
     }
 
     .brand-mini-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(0, 184, 255, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(0, 184, 255, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .brand-mini-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.25;
-    }
-
     .brand-mini-title {
       font-weight: 900;
-      font-size: 1.12rem;
+      font-size: 1.06rem;
+      white-space: nowrap;
     }
 
     .brand-mini-title span {
       color: #38bdf8;
     }
 
-    .brand-mini-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .nav-pill-link {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid transparent;
-      border-radius: 10px;
-      min-height: 40px;
-      padding: 7px 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-    }
-
-    .nav-pill-link:hover {
-      background: var(--accent-soft);
-      border-color: var(--border);
-      color: #7dd3fc;
-    }
-
-    [data-theme="light"] .nav-pill-link:hover {
+    [data-theme="light"] .brand-mini-title span {
       color: var(--accent);
     }
 
-    .theme-switch-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 11px;
-      min-height: 40px;
-      cursor: pointer;
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 800;
-    }
-
-    .theme-switch-track {
-      width: 36px;
-      height: 19px;
-      border-radius: 999px;
-      background: #0284c7;
+    .nav-dropdown-wrap {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      padding: 2px;
-    }
-
-    .theme-switch-thumb {
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      background: #ffffff;
-      transition: transform 0.2s ease;
-    }
-
-    [data-theme="light"] .theme-switch-thumb {
-      transform: translateX(-17px);
-    }
-
-    [dir="ltr"] [data-theme="light"] .theme-switch-thumb {
-      transform: translateX(17px);
+      flex-shrink: 0;
     }
 
     .chip-btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      min-height: 42px;
-      padding: 8px 14px;
+      border-radius: 10px;
+      min-height: 38px;
+      padding: 6px 13px;
       font-size: 0.96rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
@@ -269,14 +193,71 @@
       border-color: var(--accent);
     }
 
+    /* قائمة منسدلة واحدة للهيدر (تضم اللغة والثيم والروابط والخدمات) */
+    .header-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      width: 315px;
+      max-width: calc(100vw - 24px);
+      max-height: 78vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      z-index: 960;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    [dir="rtl"] .header-dropdown-menu {
+      left: 0;
+      right: auto;
+    }
+
+    [dir="ltr"] .header-dropdown-menu {
+      right: 0;
+      left: auto;
+    }
+
+    .header-dropdown-menu.open {
+      display: flex;
+    }
+
+    .drawer-prefs-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drawer-pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-pref-label {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
     .lang-pill-box {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: var(--surface-2);
+      gap: 3px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 3px 6px;
+      padding: 2px 5px;
     }
 
     .lang-pill-btn {
@@ -284,8 +265,8 @@
       color: var(--muted);
       border: none;
       border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 0.88rem;
+      padding: 5px 10px;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -295,54 +276,46 @@
       color: #ffffff;
     }
 
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      z-index: 960;
-    }
-
-    .drawer-backdrop.open { display: block; }
-
-    .drawer-panel {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      width: 325px;
-      max-width: 88vw;
-      background: var(--surface);
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-      box-shadow: var(--shadow);
-    }
-
-    [dir="rtl"] .drawer-panel {
-      right: 0;
-      border-left: 1px solid var(--border);
-    }
-
-    [dir="ltr"] .drawer-panel {
-      left: 0;
-      border-right: 1px solid var(--border);
-    }
-
-    .drawer-head {
-      display: flex;
+    .theme-switch-pill {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 14px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      min-height: 34px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 800;
     }
 
-    .drawer-brand {
-      font-size: 1.15rem;
-      font-weight: 800;
+    .theme-switch-track {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: #0284c7;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+    }
+
+    .theme-switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    [data-theme="light"] .theme-switch-thumb {
+      transform: translateX(-16px);
+    }
+
+    [dir="ltr"] [data-theme="light"] .theme-switch-thumb {
+      transform: translateX(16px);
     }
 
     .drawer-item {
@@ -351,11 +324,11 @@
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 48px;
-      padding: 11px 15px;
-      font-size: 1.02rem;
-      font-weight: 700;
+      border-radius: 11px;
+      min-height: 42px;
+      padding: 9px 13px;
+      font-size: 0.98rem;
+      font-weight: 800;
       text-decoration: none;
       cursor: pointer;
       display: flex;
@@ -377,27 +350,23 @@
         radial-gradient(circle at 16% 50%, rgba(0, 196, 255, 0.24), transparent 36%),
         radial-gradient(circle at 80% 25%, rgba(37, 99, 235, 0.24), transparent 45%),
         linear-gradient(135deg, #040d1e 0%, #091d42 52%, #051126 100%);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      border-radius: 22px;
-      padding: 24px;
-      margin-bottom: 22px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 20px;
       box-shadow: var(--shadow);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 22px;
+      gap: 20px;
       align-items: center;
       overflow: hidden;
-    }
-
-    [data-theme="light"] .hero-showcase {
-      background: linear-gradient(135deg, #082047 0%, #0f356e 55%, #092249 100%);
-      color: #f8fafc;
+      color: #ffffff;
     }
 
     @media (min-width: 900px) {
       .hero-showcase {
-        grid-template-columns: 310px minmax(0, 1fr);
-        padding: 28px 34px;
+        grid-template-columns: 290px minmax(0, 1fr);
+        padding: 24px 30px;
       }
     }
 
@@ -412,13 +381,13 @@
     .hero-phone-photo-wrap {
       position: relative;
       width: 100%;
-      max-width: 290px;
-      height: 230px;
-      border-radius: 18px;
+      max-width: 270px;
+      height: 200px;
+      border-radius: 16px;
       overflow: hidden;
       border: 1.5px solid rgba(56, 189, 248, 0.55);
       background: #051226;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
     }
 
     .hero-phone-photo-wrap img {
@@ -435,18 +404,18 @@
       align-items: flex-start;
       text-align: start;
       min-width: 0;
-      color: #f8fafc;
+      color: #ffffff;
     }
 
     .hero-kicker {
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-size: 1.08rem;
+      font-weight: 800;
       color: #e0f2fe;
       margin-bottom: 4px;
     }
 
     .hero-content h1 {
-      font-size: 2.2rem;
+      font-size: 2.15rem;
       font-weight: 900;
       line-height: 1.25;
       margin-bottom: 10px;
@@ -459,8 +428,8 @@
 
     .hero-content p {
       color: #f1f5f9;
-      font-size: 1.1rem;
-      margin-bottom: 18px;
+      font-size: 1.08rem;
+      margin-bottom: 16px;
       max-width: 720px;
     }
 
@@ -476,29 +445,29 @@
       color: #ffffff;
       text-decoration: none;
       border: none;
-      border-radius: 13px;
-      min-height: 48px;
-      padding: 0 24px;
-      font-size: 1.04rem;
+      border-radius: 12px;
+      min-height: 46px;
+      padding: 0 22px;
+      font-size: 1.02rem;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 6px 20px rgba(0, 196, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(0, 196, 255, 0.32);
       transition: transform 0.12s ease, filter 0.15s ease;
     }
 
     .hero-jump-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
     .hero-secondary-btn {
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.78);
       color: #ffffff;
       text-decoration: none;
-      border: 1px solid rgba(186, 230, 253, 0.45);
-      border-radius: 13px;
-      min-height: 48px;
-      padding: 0 20px;
+      border: 1px solid rgba(186, 230, 253, 0.5);
+      border-radius: 12px;
+      min-height: 46px;
+      padding: 0 18px;
       font-size: 1rem;
       font-weight: 800;
       display: inline-flex;
@@ -511,10 +480,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px 22px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #f1f5f9;
+      gap: 12px 20px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #f8fafc;
     }
 
     .hero-perk {
@@ -529,7 +498,7 @@
       border-radius: 50%;
       background: #38bdf8;
       color: #041024;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -538,7 +507,7 @@
 
     .featured-strip {
       order: 2;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .featured-strip-head {
@@ -553,11 +522,11 @@
       flex: 1;
       max-width: 260px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.6), transparent);
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.65), transparent);
     }
 
     .featured-strip-title {
-      font-size: 1.28rem;
+      font-size: 1.26rem;
       font-weight: 900;
       color: var(--text);
       white-space: nowrap;
@@ -579,7 +548,7 @@
 
     .mini-srv-card {
       background: linear-gradient(180deg, #0b234d 0%, #071632 100%);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 16px;
       padding: 18px 15px;
       text-align: center;
@@ -589,7 +558,7 @@
       justify-content: space-between;
       gap: 10px;
       box-shadow: var(--shadow);
-      color: #f8fafc;
+      color: #ffffff;
       transition: transform 0.16s ease, border-color 0.2s ease;
     }
 
@@ -604,7 +573,7 @@
     }
 
     .mini-srv-icon {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       line-height: 1;
     }
 
@@ -612,12 +581,14 @@
       font-size: 1.04rem;
       font-weight: 900;
       line-height: 1.35;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
     .mini-srv-sub {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     .mini-srv-btn {
@@ -625,8 +596,8 @@
       color: #ffffff;
       text-decoration: none;
       border-radius: 999px;
-      padding: 8px 20px;
-      font-size: 0.94rem;
+      padding: 8px 18px;
+      font-size: 0.95rem;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -637,16 +608,16 @@
     .trust-bar {
       order: 3;
       background: linear-gradient(90deg, #06142e 0%, #0c2654 50%, #06142e 100%);
-      border: 1px solid rgba(56, 189, 248, 0.34);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 16px;
-      padding: 13px 20px;
-      margin-bottom: 22px;
+      padding: 13px 18px;
+      margin-bottom: 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      color: #f8fafc;
+      color: #ffffff;
     }
 
     [data-theme="light"] .trust-bar {
@@ -658,7 +629,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px 24px;
+      gap: 12px 22px;
       font-size: 0.98rem;
       font-weight: 800;
     }
@@ -668,7 +639,7 @@
       color: #ffffff;
       text-decoration: none;
       border-radius: 999px;
-      padding: 9px 20px;
+      padding: 8px 18px;
       font-size: 0.96rem;
       font-weight: 900;
       display: inline-flex;
@@ -699,7 +670,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px 22px;
+      padding: 22px 20px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
@@ -709,7 +680,7 @@
     }
 
     #imeiCheckSection {
-      border-color: rgba(56, 189, 248, 0.5);
+      border-color: rgba(56, 189, 248, 0.52);
       flex: 1;
       justify-content: space-between;
     }
@@ -729,7 +700,7 @@
 
     .card-title {
       font-size: 1.42rem;
-      font-weight: 800;
+      font-weight: 900;
     }
 
     .header-actions-inline {
@@ -740,9 +711,9 @@
     }
 
     .free-pill {
-      background: rgba(34, 197, 94, 0.2);
+      background: rgba(34, 197, 94, 0.22);
       color: var(--ok);
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 800;
       padding: 5px 13px;
       border-radius: 999px;
@@ -750,13 +721,13 @@
     }
 
     .tips-icon-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: var(--gold-soft);
       color: var(--gold);
-      border: 1px solid rgba(250, 204, 21, 0.5);
-      font-size: 1.05rem;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      font-size: 1.08rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -774,10 +745,10 @@
       display: none;
       margin-top: 12px;
       background: var(--surface-2);
-      border: 1px solid rgba(250, 204, 21, 0.5);
+      border: 1px solid rgba(250, 204, 21, 0.55);
       border-radius: 13px;
-      padding: 13px 16px;
-      font-size: 0.98rem;
+      padding: 14px 16px;
+      font-size: 1rem;
       color: var(--muted);
       animation: fadeIn 0.2s ease;
     }
@@ -791,7 +762,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
       color: var(--text);
       font-weight: 800;
     }
@@ -799,8 +770,8 @@
     .tips-popover-close {
       background: transparent;
       border: none;
-      color: var(--muted);
-      font-size: 1rem;
+      color: var(--text);
+      font-size: 1.05rem;
       font-weight: 800;
       cursor: pointer;
       padding: 2px 6px;
@@ -812,13 +783,13 @@
     }
 
     .tips-popover li {
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .card-sub {
       color: var(--muted);
       font-size: 1.04rem;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     #imeiForm {
@@ -831,12 +802,12 @@
     .field {
       width: 100%;
       max-width: 100%;
-      min-height: 56px;
+      min-height: 54px;
       background: var(--surface-2);
       color: var(--text);
       border: 1.5px solid var(--border);
       border-radius: 13px;
-      padding: 13px 16px;
+      padding: 12px 16px;
       font-size: 1.12rem;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -859,19 +830,19 @@
     #imeiInput::placeholder {
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       letter-spacing: 0;
-      font-size: 1.02rem;
-      font-weight: 600;
+      font-size: 1.04rem;
+      font-weight: 700;
       text-align: start;
       color: var(--muted);
-      opacity: 0.85;
+      opacity: 0.92;
     }
 
     #imeiInput.valid { border-color: var(--ok); }
     #imeiInput.invalid { border-color: var(--err); }
 
     .imei-hint {
-      font-size: 0.96rem;
-      font-weight: 700;
+      font-size: 0.98rem;
+      font-weight: 800;
       margin-top: 8px;
       min-height: 1.35em;
       color: var(--muted);
@@ -880,6 +851,7 @@
     .imei-hint.ok  { color: var(--ok); }
     .imei-hint.err { color: var(--err); }
 
+    /* مواءمة reCAPTCHA مع الثيم وإزالة الخلفية الرمادية النافرة */
     .captcha-row {
       display: flex;
       align-items: center;
@@ -891,18 +863,40 @@
       min-width: 0;
     }
 
+    .captcha-frame-box {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .g-recaptcha {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    [data-theme="dark"] .g-recaptcha iframe {
+      filter: contrast(1.04) saturate(0.95);
+      border-radius: 8px;
+    }
+
     .primary-btn {
       width: 100%;
       max-width: 100%;
-      min-height: 54px;
+      min-height: 52px;
       margin-top: 16px;
       background: linear-gradient(90deg, #00b8ff 0%, #0284c7 100%);
       color: #ffffff;
       border: none;
       border-radius: 13px;
-      padding: 13px 20px;
+      padding: 12px 20px;
       font-size: 1.12rem;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       position: relative;
       overflow: hidden;
@@ -932,7 +926,7 @@
       padding: 14px 16px;
       border-radius: 14px;
       background: linear-gradient(135deg, var(--surface-2) 0%, var(--accent-soft) 100%);
-      border: 1px solid rgba(250, 204, 21, 0.45);
+      border: 1px solid rgba(250, 204, 21, 0.48);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -956,21 +950,21 @@
 
     .iphone-promo-copy strong {
       display: block;
-      font-size: 1.04rem;
-      font-weight: 800;
+      font-size: 1.06rem;
+      font-weight: 900;
       color: var(--text);
     }
 
     .iphone-promo-copy span {
       display: block;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       color: var(--muted);
     }
 
     .help-line {
       text-align: center;
       margin-top: 14px;
-      font-size: 1rem;
+      font-size: 1.02rem;
       color: var(--muted);
       max-width: 100%;
     }
@@ -978,7 +972,7 @@
     .help-line a {
       color: #7dd3fc;
       text-decoration: none;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     [data-theme="light"] .help-line a { color: var(--accent); }
@@ -986,8 +980,8 @@
 
     .msg {
       margin-top: 12px;
-      font-size: 1.02rem;
-      font-weight: 700;
+      font-size: 1.04rem;
+      font-weight: 800;
     }
 
     .msg.err  { color: var(--err); }
@@ -1014,7 +1008,7 @@
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 13px 15px;
-      font-size: 1rem;
+      font-size: 1.02rem;
       margin-bottom: 12px;
       font-family: var(--mono);
       word-break: break-all;
@@ -1043,15 +1037,15 @@
 
     .six-spec-label {
       display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 800;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
     .six-spec-val {
       display: block;
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--text);
       word-break: break-word;
@@ -1063,7 +1057,7 @@
       gap: 4px;
       margin-inline-start: 6px;
       padding: 2px 9px;
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #7dd3fc;
       background: var(--accent-soft);
@@ -1081,13 +1075,13 @@
       border-radius: 14px;
       padding: 15px 17px;
       margin-top: 12px;
-      font-size: 0.98rem;
-      line-height: 1.7;
+      font-size: 1rem;
+      line-height: 1.75;
       color: var(--text);
     }
 
     .report-box h3 {
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       margin-bottom: 8px;
       color: #7dd3fc;
     }
@@ -1096,14 +1090,14 @@
     .report-box p { margin-bottom: 6px; }
 
     .not-found-box {
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.55);
       border-radius: 13px;
       padding: 13px 15px;
       margin-bottom: 12px;
       color: var(--text);
-      font-size: 0.98rem;
-      line-height: 1.6;
+      font-size: 1rem;
+      line-height: 1.7;
     }
 
     .result-actions {
@@ -1125,8 +1119,8 @@
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 10px 14px;
-      font-size: 0.98rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -1168,7 +1162,7 @@
 
     .service-item.featured {
       border-color: rgba(56, 189, 248, 0.7);
-      background: linear-gradient(180deg, rgba(0, 196, 255, 0.15) 0%, var(--surface-2) 100%);
+      background: linear-gradient(180deg, rgba(0, 196, 255, 0.16) 0%, var(--surface-2) 100%);
     }
 
     .service-top {
@@ -1184,10 +1178,12 @@
 
     .service-name {
       font-size: 1.18rem;
-      font-weight: 800;
+      font-weight: 900;
       line-height: 1.4;
       color: var(--text);
       min-width: 0;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
     .badges-wrap {
@@ -1202,29 +1198,32 @@
     .badge {
       background: var(--badge-bg);
       color: var(--badge-text);
-      font-size: 0.84rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      padding: 4px 11px;
+      padding: 4px 12px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
     .badge-pro {
-      background: rgba(56, 189, 248, 0.22);
-      color: #7dd3fc;
-      font-size: 0.84rem;
+      background: rgba(56, 189, 248, 0.24);
+      color: #bae6fd;
+      font-size: 0.92rem;
       font-weight: 800;
-      padding: 4px 11px;
+      padding: 4px 12px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    [data-theme="light"] .badge-pro { color: var(--accent); }
+    [data-theme="light"] .badge-pro {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
 
     .service-desc {
       color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.75;
+      font-size: 1.02rem;
+      line-height: 1.85;
       margin-bottom: 0;
       min-width: 0;
     }
@@ -1241,8 +1240,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 16px;
-      font-size: 1.02rem;
-      font-weight: 800;
+      font-size: 1.04rem;
+      font-weight: 900;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
@@ -1263,14 +1262,13 @@
       border-color: #38bdf8;
     }
 
-    /* قسم نموذج تقرير */
     .sample-report-section {
       order: 4;
       margin-top: 22px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px 22px;
+      padding: 22px 20px;
       box-shadow: var(--shadow);
       width: 100%;
       min-width: 0;
@@ -1287,15 +1285,18 @@
 
     .sample-tag {
       background: var(--accent-soft);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      font-size: 0.86rem;
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-size: 0.92rem;
       font-weight: 800;
-      padding: 4px 12px;
+      padding: 4px 13px;
       border-radius: 999px;
     }
 
-    [data-theme="light"] .sample-tag { color: var(--accent); }
+    [data-theme="light"] .sample-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
 
     .sample-report-preview {
       margin-top: 14px;
@@ -1318,15 +1319,15 @@
 
     .sample-field-label {
       display: block;
-      font-size: 0.86rem;
-      font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 800;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
     .sample-field-val {
       display: block;
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--text);
       word-break: break-word;
@@ -1339,25 +1340,25 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       color: var(--muted);
     }
 
     .footer-box {
       order: 5;
       text-align: center;
-      margin-top: 24px;
-      padding: 22px 24px 18px;
+      margin-top: 22px;
+      padding: 20px 22px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      font-size: 0.98rem;
+      font-size: 1rem;
       color: var(--muted);
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       max-width: 100%;
       min-width: 0;
     }
@@ -1367,7 +1368,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       min-width: 0;
     }
 
@@ -1384,9 +1385,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
@@ -1410,7 +1411,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -1421,18 +1422,18 @@
       gap: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 44px;
-      padding: 8px 16px;
+      border-radius: 11px;
+      min-height: 40px;
+      padding: 7px 14px;
       font-size: 0.98rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text);
       text-decoration: none;
     }
 
     .footer-bottom-row {
       width: 100%;
-      padding-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -1450,37 +1451,37 @@
     }
 
     .legal-links a {
-      color: var(--muted);
+      color: var(--text);
       text-decoration: none;
       font-size: 0.96rem;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       unicode-bidi: isolate;
     }
 
-    .legal-links a:hover { color: var(--text); text-decoration: underline; }
+    .legal-links a:hover { text-decoration: underline; }
     .legal-sep { color: var(--border); }
 
     .copyright-line {
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       color: var(--muted);
       unicode-bidi: isolate;
     }
 
     .toast-container {
       position: fixed;
-      bottom: 84px;
-      left: 20px;
+      bottom: 148px;
+      left: 18px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       z-index: 1020;
-      max-width: calc(100vw - 40px);
+      max-width: calc(100vw - 36px);
     }
 
     [dir="rtl"] .toast-container {
       left: auto;
-      right: 20px;
+      right: 18px;
     }
 
     .toast {
@@ -1488,11 +1489,11 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 12px 16px;
+      padding: 11px 15px;
       font-size: 0.98rem;
-      font-weight: 700;
+      font-weight: 800;
       box-shadow: var(--shadow);
-      min-width: 220px;
+      min-width: 210px;
     }
 
     .toast.ok   { border-inline-start: 4px solid var(--ok); }
@@ -1503,7 +1504,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.68);
+      background: rgba(0, 0, 0, 0.7);
       z-index: 980;
       align-items: center;
       justify-content: center;
@@ -1516,7 +1517,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
       max-width: 540px;
       width: 100%;
       max-height: 82vh;
@@ -1529,7 +1530,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal h3 { font-size: 1.24rem; }
@@ -1539,9 +1540,9 @@
       color: var(--err);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 7px 13px;
-      font-size: 0.92rem;
-      font-weight: 700;
+      padding: 6px 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -1557,7 +1558,7 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 14px;
+      padding: 13px;
       color: var(--text);
     }
 
@@ -1574,7 +1575,7 @@
       border-radius: 11px;
       padding: 12px 14px;
       margin-bottom: 10px;
-      font-size: 0.98rem;
+      font-size: 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1582,48 +1583,52 @@
       cursor: pointer;
     }
 
-    .history-imei { font-family: var(--mono); font-size: 1rem; direction: ltr; font-weight: 700; }
-    .history-time { color: var(--muted); font-size: 0.86rem; }
+    .history-imei { font-family: var(--mono); font-size: 1rem; direction: ltr; font-weight: 800; }
+    .history-time { color: var(--muted); font-size: 0.9rem; }
 
     .empty-history {
       color: var(--muted);
       text-align: center;
-      padding: 22px;
+      padding: 20px;
       font-size: 1rem;
     }
 
+    /* زر الدردشة العائم: مصغر ومرفوع كي لا يغطي المحتوى السفلي */
     .gsm-fab-btn {
       position: fixed;
-      bottom: 20px;
-      left: 20px;
-      width: 58px;
-      height: 58px;
+      bottom: 92px;
+      left: 16px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: linear-gradient(135deg, #00b8ff 0%, #0284c7 100%);
       color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 12px 30px rgba(0, 184, 255, 0.4);
-      font-size: 1.5rem;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 24px rgba(0, 184, 255, 0.36);
+      font-size: 1.25rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       z-index: 940;
+      transition: transform 0.15s ease;
     }
+
+    .gsm-fab-btn:hover { transform: scale(1.06); }
 
     [dir="rtl"] .gsm-fab-btn {
       left: auto;
-      right: 20px;
+      right: 16px;
     }
 
     .gsm-chat-popup {
       display: none;
       position: fixed;
-      bottom: 88px;
-      left: 20px;
-      width: 435px;
+      bottom: 150px;
+      left: 16px;
+      width: 420px;
       max-width: calc(100vw - 24px);
-      max-height: 580px;
+      max-height: 540px;
       background: var(--surface);
       color: var(--text);
       border: 1.5px solid var(--border);
@@ -1632,19 +1637,19 @@
       z-index: 945;
       flex-direction: column;
       overflow: hidden;
-      font-size: 1.02rem;
+      font-size: 1rem;
     }
 
     [dir="rtl"] .gsm-chat-popup {
       left: auto;
-      right: 20px;
+      right: 16px;
     }
 
-    .gsm-chat-popup.font-xl { font-size: 1.16rem; }
+    .gsm-chat-popup.font-xl { font-size: 1.14rem; }
     .gsm-chat-popup.open { display: flex; }
 
     .gsm-chat-head {
-      padding: 12px 14px;
+      padding: 11px 14px;
       background: var(--surface-2);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -1660,18 +1665,21 @@
       flex-wrap: wrap;
     }
 
-    .gsm-chat-title { font-weight: 900; font-size: 1.06rem; }
+    .gsm-chat-title { font-weight: 900; font-size: 1.04rem; }
 
     .gsm-mode-pill {
-      font-size: 0.8rem;
+      font-size: 0.86rem;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--accent-soft);
-      color: #7dd3fc;
+      color: #bae6fd;
     }
 
-    [data-theme="light"] .gsm-mode-pill { color: var(--accent); }
+    [data-theme="light"] .gsm-mode-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
 
     .gsm-head-actions {
       display: flex;
@@ -1685,9 +1693,9 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      min-height: 36px;
-      padding: 5px 10px;
-      font-size: 0.88rem;
+      min-height: 34px;
+      padding: 4px 9px;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -1710,7 +1718,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 6px;
-      min-width: 155px;
+      min-width: 150px;
       box-shadow: var(--shadow);
       z-index: 955;
       flex-direction: column;
@@ -1729,9 +1737,9 @@
       color: var(--text);
       border: 1px solid transparent;
       border-radius: 8px;
-      padding: 8px 11px;
+      padding: 7px 10px;
       font-size: 0.94rem;
-      font-weight: 700;
+      font-weight: 800;
       text-align: start;
       cursor: pointer;
       display: flex;
@@ -1742,14 +1750,14 @@
     .gsm-tr-opt.active {
       background: var(--accent-soft);
       border-color: var(--accent);
-      color: #7dd3fc;
+      color: #bae6fd;
     }
 
     .gsm-chat-quick {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      padding: 10px 12px;
+      gap: 6px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
     }
@@ -1759,28 +1767,28 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-size: 0.88rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
 
     .gsm-chat-body {
-      padding: 14px;
+      padding: 13px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       flex: 1;
-      min-height: 220px;
+      min-height: 200px;
     }
 
     .gsm-bubble {
       max-width: 94%;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border-radius: 14px;
       font-size: 1em;
-      line-height: 1.7;
+      line-height: 1.72;
       word-break: break-word;
     }
 
@@ -1794,12 +1802,12 @@
       align-self: flex-end;
       background: var(--accent);
       color: #ffffff;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .gsm-bubble-tr-bar {
-      margin-top: 10px;
-      padding-top: 8px;
+      margin-top: 9px;
+      padding-top: 7px;
       border-top: 1px dashed var(--border);
       display: flex;
       align-items: center;
@@ -1809,48 +1817,48 @@
 
     .gsm-bubble-tr-btn {
       background: var(--surface);
-      color: var(--muted);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 3px 9px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 0.86rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
     .gsm-bubble-tr-btn.active {
       border-color: var(--accent);
-      color: var(--text);
+      background: var(--accent-soft);
     }
 
     .gsm-chat-form {
       display: flex;
       gap: 8px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-top: 1px solid var(--border);
       background: var(--surface);
     }
 
     .gsm-chat-input {
       flex: 1;
-      min-height: 44px;
+      min-height: 42px;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 9px 13px;
-      font-size: 1rem;
+      padding: 8px 12px;
+      font-size: 0.98rem;
       outline: none;
     }
 
     .gsm-chat-send {
-      min-height: 44px;
-      padding: 0 16px;
+      min-height: 42px;
+      padding: 0 15px;
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 11px;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 0.98rem;
       cursor: pointer;
     }
@@ -1868,23 +1876,18 @@
     }
 
     @media (max-width: 767px) {
-      .wrap { padding: 10px 10px 44px; }
-      .topbar { padding: 10px 12px; margin-bottom: 14px; }
+      .wrap { padding: 10px 10px 144px; }
       .hero-content h1 { font-size: 1.68rem; }
       .card-title { font-size: 1.26rem; }
       .main-layout { gap: 16px; }
       .card, .sample-report-section { padding: 18px 15px; border-radius: 15px; }
       .service-item { padding: 16px; }
-      .badge, .badge-pro { font-size: 0.8rem; padding: 3px 9px; }
-      .chip-btn { min-height: 40px; padding: 7px 11px; font-size: 0.92rem; }
-      .footer-box { padding: 20px 14px 16px; gap: 14px; }
-      .toast-container { bottom: 76px; }
-      [dir="rtl"] .toast-container { right: 14px; }
-      [dir="ltr"] .toast-container { left: 14px; }
-      .gsm-fab-btn { bottom: 14px; width: 54px; height: 54px; }
-      [dir="rtl"] .gsm-fab-btn { right: 14px; }
-      [dir="ltr"] .gsm-fab-btn { left: 14px; }
-      .gsm-chat-popup { bottom: 76px; }
+      .chip-btn { min-height: 38px; padding: 6px 11px; font-size: 0.94rem; }
+      .footer-box { padding: 18px 14px 14px; gap: 12px; }
+      .gsm-fab-btn { bottom: 88px; width: 46px; height: 46px; font-size: 1.2rem; }
+      [dir="rtl"] .gsm-fab-btn { right: 12px; }
+      [dir="ltr"] .gsm-fab-btn { left: 12px; }
+      .gsm-chat-popup { bottom: 142px; }
       [dir="rtl"] .gsm-chat-popup { right: 12px; }
       [dir="ltr"] .gsm-chat-popup { left: 12px; }
     }
@@ -1900,7 +1903,7 @@
         gap: 16px;
       }
       .card, .sample-report-section { padding: 22px; }
-      .footer-box { padding: 22px 26px 18px; }
+      .footer-box { padding: 20px 24px 16px; }
       .footer-top-row, .footer-bottom-row {
         flex-direction: row;
         justify-content: space-between;
@@ -1909,7 +1912,7 @@
     }
 
     @media (min-width: 1440px) {
-      .wrap { max-width: 1440px; padding: 18px 28px 56px; }
+      .wrap { max-width: 1440px; padding: 14px 28px 152px; }
       .main-layout {
         grid-template-columns: minmax(480px, 590px) minmax(0, 1fr);
         gap: 28px;
@@ -1920,13 +1923,13 @@
         gap: 18px;
       }
       .card, .sample-report-section { padding: 24px; }
-      .footer-box { padding: 24px 30px 20px; }
+      .footer-box { padding: 22px 28px 18px; }
       .footer-top-row, .footer-bottom-row {
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
       }
-      .gsm-chat-popup { width: 450px; max-height: 610px; }
+      .gsm-chat-popup { width: 440px; max-height: 580px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1941,54 +1944,109 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div class="top-group">
-        <button type="button" class="chip-btn" id="drawerOpenBtn" aria-label="القائمة" aria-expanded="false">
+    <!-- هيدر مدمج بزر قائمة منسدلة واحدة -->
+    <header class="topbar">
+      <a href="index.html" class="brand-mini" aria-label="GSM Yasser Server">
+        <span class="brand-mini-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 2.5L23.5 6.2V14C23.5 20.4 19.4 24.8 14 26.8C8.6 24.8 4.5 20.4 4.5 14V6.2L14 2.5Z" stroke="#00c4ff" stroke-width="2"/>
+            <path d="M9.5 9.5L14 15.2L18.5 9.5M14 15.2V20.5" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-mini-title">GSM <span>Yasser</span> Server</span>
+      </a>
+
+      <div class="nav-dropdown-wrap">
+        <button type="button" class="chip-btn" id="drawerOpenBtn" aria-label="القائمة" aria-expanded="false" aria-controls="headerDropdownMenu">
           ☰ <span id="drawerOpenLabel">القائمة</span>
         </button>
 
-        <a href="index.html" class="brand-mini" aria-label="GSM Yasser Server">
-          <span class="brand-mini-icon" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 2.5L23.5 6.2V14C23.5 20.4 19.4 24.8 14 26.8C8.6 24.8 4.5 20.4 4.5 14V6.2L14 2.5Z" stroke="#00c4ff" stroke-width="2"/>
-              <path d="M9.5 9.5L14 15.2L18.5 9.5M14 15.2V20.5" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="brand-mini-text">
-            <span class="brand-mini-title">GSM <span>Yasser</span> Server</span>
-            <span class="brand-mini-sub" id="brandTagline">منصة استعلام مستقلة</span>
-          </span>
-        </a>
+        <nav class="header-dropdown-menu" id="headerDropdownMenu" aria-label="القائمة المنسدلة">
+          <div class="drawer-prefs-box">
+            <div class="drawer-pref-row">
+              <span class="drawer-pref-label" id="drawerLangLabel">اللغة</span>
+              <div class="lang-pill-box" role="group" aria-label="اللغة">
+                <button type="button" class="lang-pill-btn" data-lang="en">EN</button>
+                <button type="button" class="lang-pill-btn" data-lang="fr">FR</button>
+                <button type="button" class="lang-pill-btn active" data-lang="ar">🌐 العربية</button>
+              </div>
+            </div>
+
+            <div class="drawer-pref-row">
+              <span class="drawer-pref-label" id="drawerThemeLabel">المظهر</span>
+              <button type="button" class="theme-switch-pill" id="themeToggle" aria-label="تبديل السمة">
+                <span id="themeIcon">☀️</span>
+                <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+                <span>🌙</span>
+                <span id="themeText">داكن</span>
+              </button>
+            </div>
+          </div>
+
+          <a href="#imeiCheckSection" class="drawer-item" id="menuCheck">
+            <span>🔍 فحص واستعلام IMEI</span>
+            <span>→</span>
+          </a>
+
+          <a href="#paidServicesSection" class="drawer-item" id="menuServices">
+            <span>📱 خدمات iPhone و IMEI</span>
+            <span>→</span>
+          </a>
+
+          <a href="#sampleReportSection" class="drawer-item" id="menuSampleReport">
+            <span>📄 نموذج تقرير</span>
+            <span>→</span>
+          </a>
+
+          <a href="news.html" class="drawer-item" id="menuNews">
+            <span>📰 أخبار آيفون</span>
+            <span>→</span>
+          </a>
+
+          <a href="steps.html" class="drawer-item" id="menuSteps">
+            <span>❓ خطوات الاستخدام</span>
+            <span>→</span>
+          </a>
+
+          <a href="ads.html" class="drawer-item" id="menuAds">
+            <span>📣 الإعلانات</span>
+            <span>→</span>
+          </a>
+
+          <a href="report.html" class="drawer-item" id="menuReportPage">
+            <span>📑 صفحة التقرير</span>
+            <span>→</span>
+          </a>
+
+          <button type="button" class="drawer-item" id="menuFaq">
+            <span>🤖 المساعد الذكي</span>
+            <span>↗</span>
+          </button>
+
+          <button type="button" class="drawer-item" id="menuPayment">
+            <span>💳 طرق الدفع والتواصل</span>
+            <span>↗</span>
+          </button>
+
+          <button type="button" class="drawer-item" id="menuAlertsHistory">
+            <span>🔔 التنبيهات / سجل الفحوصات</span>
+            <span class="ltr-num" id="menuHistoryCount">0</span>
+          </button>
+
+          <a href="legal.html#disclaimer" class="drawer-item" id="menuLegal">
+            <span>⚖️ إخلاء المسؤولية والشروط</span>
+            <span>→</span>
+          </a>
+
+          <button type="button" class="drawer-item" id="menuAccount">
+            <span>👤 حساب</span>
+            <span>↗</span>
+          </button>
+        </nav>
       </div>
+    </header>
 
-      <div class="top-group">
-        <a href="https://wa.me/213657241710" target="_blank" rel="noopener" class="nav-pill-link" id="navContact">🎧 <span id="navContactLabel">تواصل معنا</span></a>
-        <a href="news.html" class="nav-pill-link" id="navNews">📰 <span id="navNewsLabel">أخبار آيفون</span></a>
-        <a href="#paidServicesSection" class="nav-pill-link" id="navPrices">🏷️ <span id="navPricesLabel">الخدمات</span></a>
-        <a href="steps.html" class="nav-pill-link" id="navSteps">❓ <span id="navStepsLabel">الخطوات</span></a>
-        <a href="ads.html" class="nav-pill-link" id="navAds">📣 <span id="navAdsLabel">الإعلانات</span></a>
-      </div>
-
-      <div class="top-group">
-        <button type="button" class="theme-switch-pill" id="themeToggle" aria-label="تبديل السمة">
-          <span id="themeIcon">☀️</span>
-          <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-          <span>🌙</span>
-          <span id="themeText" class="sr-only">داكن</span>
-        </button>
-
-        <button type="button" class="chip-btn" id="historyBtn" aria-label="آخر الفحوصات" title="آخر الفحوصات">🕘</button>
-        <a href="report.html" class="chip-btn" id="topReportBtn">عرض التقرير</a>
-
-        <div class="lang-pill-box" role="group" aria-label="اللغة">
-          <button type="button" class="lang-pill-btn" data-lang="en">EN</button>
-          <button type="button" class="lang-pill-btn" data-lang="fr">FR</button>
-          <button type="button" class="lang-pill-btn active" data-lang="ar">🌐 العربية</button>
-        </div>
-      </div>
-    </div>
-
-    <header class="hero-showcase">
+    <section class="hero-showcase" aria-label="مقدمة المنصة">
       <div class="hero-phones-art">
         <div class="hero-phone-photo-wrap">
           <img
@@ -2022,7 +2080,7 @@
           <span class="hero-perk"><span class="hero-perk-dot">✓</span><span id="perk3">دعم متعدد اللغات</span></span>
         </div>
       </div>
-    </header>
+    </section>
 
     <section class="featured-strip" aria-label="خدماتنا المميزة">
       <div class="featured-strip-head">
@@ -2044,7 +2102,7 @@
         <div class="mini-srv-card">
           <div class="mini-srv-icon">🛡️</div>
           <div class="mini-srv-name">GSX + Sold By + Repairs</div>
-          <div class="mini-srv-sub" id="miniSub4">بيانات GSX، مصدر البيع، وسجل الإصلاحات</div>
+          <div class="mini-srv-sub" id="miniSub4">بيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات</div>
           <a class="mini-srv-btn wa-btn" data-service="GSX + Sold By + Repairs" href="https://wa.me/213657241710" target="_blank" rel="noopener">
             <span>طلب الخدمة</span> 🛒
           </a>
@@ -2053,7 +2111,7 @@
         <div class="mini-srv-card">
           <div class="mini-srv-icon">📡</div>
           <div class="mini-srv-name">Carrier &amp; SIMLock Check</div>
-          <div class="mini-srv-sub" id="miniSub1">معرفة حالة قفل المشغل وشريحة SIM</div>
+          <div class="mini-srv-sub" id="miniSub1">معرفة حالة قفل المشغل وشريحة <span class="en-term">SIM</span></div>
           <a class="mini-srv-btn wa-btn" data-service="Carrier & SIMLock Check" href="https://wa.me/213657241710" target="_blank" rel="noopener">
             <span>طلب الخدمة</span> 🛒
           </a>
@@ -2062,7 +2120,7 @@
         <div class="mini-srv-card">
           <div class="mini-srv-icon">☁️</div>
           <div class="mini-srv-name">iCloud &amp; FMI Check</div>
-          <div class="mini-srv-sub" id="miniSub2">التحقق من حالة iCloud وميزة Find My iPhone</div>
+          <div class="mini-srv-sub" id="miniSub2">التحقق من حالة <span class="en-term">iCloud</span> وميزة <span class="en-term">Find My iPhone</span></div>
           <a class="mini-srv-btn wa-btn" data-service="iCloud & FMI Check" href="https://wa.me/213657241710" target="_blank" rel="noopener">
             <span>طلب الخدمة</span> 🛒
           </a>
@@ -2102,7 +2160,7 @@
                 <span class="free-pill" id="freeBadgeText">مجاني 100%</span>
               </div>
             </div>
-            <p class="card-sub" id="freeSub">أدخل رقم IMEI وحل الكابتشا ثم اضغط على فحص مجاني لعرض المعلومات الأولية</p>
+            <p class="card-sub" id="freeSub">أدخل رقم <span class="en-term">IMEI</span> وحل الكابتشا ثم اضغط على فحص مجاني لعرض المعلومات الأولية</p>
 
             <div class="tips-popover" id="tipsPopover" role="region" aria-label="نصائح سريعة">
               <div class="tips-popover-head">
@@ -2110,8 +2168,8 @@
                 <button type="button" class="tips-popover-close" id="tipsPopoverClose" aria-label="إغلاق">✕</button>
               </div>
               <ul id="tipsList">
-                <li>اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض IMEI.</li>
-                <li>IMEI يتكون من 15 رقماً فقط.</li>
+                <li>اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض <span class="en-term">IMEI</span>.</li>
+                <li>يتكون رقم <span class="en-term">IMEI</span> من <span class="ltr-num">15</span> رقماً فقط.</li>
                 <li>تحقق من الرقم قبل طلب الفحوصات المدفوعة عبر واتساب.</li>
               </ul>
             </div>
@@ -2132,14 +2190,16 @@
               <div id="imeiHint" class="imei-hint" aria-live="polite"></div>
 
               <div class="captcha-row">
-                <div
-                  id="gsmRecaptchaContainer"
-                  class="g-recaptcha"
-                  data-sitekey="6LcMLjcuAAAAABU-SJm2EDRdqe5T6xVn2Fhv2dMP"
-                  data-theme="dark"
-                  data-callback="onGsmCaptchaSuccess"
-                  data-expired-callback="onGsmCaptchaExpired"
-                ></div>
+                <div class="captcha-frame-box">
+                  <div
+                    id="gsmRecaptchaContainer"
+                    class="g-recaptcha"
+                    data-sitekey="6LcMLjcuAAAAABU-SJm2EDRdqe5T6xVn2Fhv2dMP"
+                    data-theme="dark"
+                    data-callback="onGsmCaptchaSuccess"
+                    data-expired-callback="onGsmCaptchaExpired"
+                  ></div>
+                </div>
               </div>
 
               <button type="submit" class="primary-btn" id="freeCheckBtn">
@@ -2167,13 +2227,13 @@
           <div>
             <a href="#paidServicesSection" class="iphone-promo-banner" id="iphonePromoBanner">
               <div class="iphone-promo-copy">
-                <strong id="promoTitle">فحص احترافي لـ iPhone عبر IMEI</strong>
-                <span id="promoSub">الفحوصات المدفوعة عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع</span>
+                <strong id="promoTitle">فحص احترافي لـ <span class="en-term">iPhone</span> عبر <span class="en-term">IMEI</span></strong>
+                <span id="promoSub">الفحوصات المدفوعة عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> بعد تأكيد الدفع</span>
               </div>
             </a>
 
             <div class="help-line">
-              <span id="imeiHelpText">لا تعرف IMEI؟ اطلب</span>
+              <span id="imeiHelpText">لا تعرف <span class="en-term">IMEI</span>؟ اطلب</span>
               <code class="ltr-num">*#06#</code> ·
               <a href="steps.html" id="whereImeiLink">أين أجد IMEI؟</a>
             </div>
@@ -2187,7 +2247,7 @@
             <h2 class="card-title" id="paidTitle">خدمات الفحص المدفوعة</h2>
           </div>
           <p class="card-sub" id="paidSub">
-            <span>اطلب الفحص المدفوع عبر واتساب مع إرسال تقرير PDF بعد الدفع</span>
+            <span>اطلب الفحص المدفوع عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> بعد الدفع</span>
             <span class="ltr-num">+213657241710</span>
           </p>
         </div>
@@ -2196,15 +2256,15 @@
           <div class="service-item featured">
             <div>
               <div class="service-top">
-                <span class="service-name" id="srv4Name">GSX + Sold By + Repairs</span>
+                <span class="service-name">GSX + Sold By + Repairs</span>
                 <div class="badges-wrap">
                   <span class="badge-pro" id="badgePro">الأكثر طلباً</span>
                   <span class="badge" id="badge4">مدفوع</span>
                 </div>
               </div>
               <p class="service-desc" id="srv4Desc">
-                <strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات GSX، مصدر البيع، وسجل الإصلاحات.<br>
-                <strong>الخصائص:</strong> يوضح GSX، الضمان والتغطية (#6)، Sold By حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة PDF عبر واتساب بعد تأكيد الدفع.
+                <strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">(Repairs)</span>.<br>
+                <strong>الخصائص:</strong> يوضح <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر واتساب بعد تأكيد الدفع.
               </p>
             </div>
             <a class="wa-btn" data-service="GSX + Sold By + Repairs" href="https://wa.me/213657241710" target="_blank" rel="noopener">WhatsApp</a>
@@ -2219,13 +2279,13 @@
         <span class="sample-tag" id="sampleReportBadge">مثال توضيحي</span>
       </div>
       <p class="card-sub" id="sampleReportSub" style="margin-bottom:0;">
-        معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل (GSX + Sold By + Repairs) المرسل بصيغة PDF بعد تأكيد الدفع.
+        معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل <span class="en-term">(GSX + Sold By + Repairs)</span> المرسل بصيغة <span class="en-term">PDF</span> بعد تأكيد الدفع.
       </p>
 
       <div class="sample-report-preview">
         <div class="sample-field-box">
           <span class="sample-field-label" id="sampleLblModel">الجهاز / الطراز</span>
-          <span class="sample-field-val">iPhone 15 Pro (<span class="ltr-num">A2848</span>)</span>
+          <span class="sample-field-val"><span class="en-term">iPhone 15 Pro</span> (<span class="ltr-num">A2848</span>)</span>
         </div>
         <div class="sample-field-box">
           <span class="sample-field-label" id="sampleLblImei">رقم IMEI (مثال)</span>
@@ -2233,18 +2293,18 @@
         </div>
         <div class="sample-field-box">
           <span class="sample-field-label" id="sampleLblGsx">بيانات GSX والتغطية</span>
-          <span class="sample-field-val" id="sampleValGsx">GSX + Coverage (#6)</span>
+          <span class="sample-field-val"><span class="en-term">GSX + Coverage</span> <span class="ltr-num">(#6)</span></span>
         </div>
         <div class="sample-field-box">
           <span class="sample-field-label" id="sampleLblDelivery">صيغة التسليم</span>
-          <span class="sample-field-val" id="sampleValDelivery">تقرير PDF عبر واتساب بعد الدفع</span>
+          <span class="sample-field-val" id="sampleValDelivery">تقرير <span class="en-term">PDF</span> عبر واتساب بعد الدفع</span>
         </div>
       </div>
 
       <div class="sample-report-foot">
         <span id="sampleReportNote">ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.</span>
-        <a href="https://wa.me/213657241710" target="_blank" rel="noopener" class="chip-btn active" data-service="GSX + Sold By + Repairs">
-          <span>طلب تقرير PDF</span> 🛒
+        <a href="https://wa.me/213657241710" target="_blank" rel="noopener" class="chip-btn active wa-btn" style="width:auto;" data-service="GSX + Sold By + Repairs">
+          <span id="sampleOrderBtnLabel">طلب تقرير PDF</span> 🛒
         </a>
       </div>
     </section>
@@ -2254,35 +2314,35 @@
         <div class="social-icons-only" role="navigation" aria-label="روابط التواصل">
           <a href="https://wsend.co/213657241710" target="_blank" rel="noopener noreferrer"
              id="socialWa" data-label="واتساب" aria-label="واتساب" class="sc-icon sc-wa">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
             </svg>
           </a>
 
           <a href="https://www.facebook.com/profile.php?id=61565963716522&mibextid=ZbWKwL" target="_blank" rel="noopener noreferrer"
              id="socialFb" data-label="فيسبوك" aria-label="فيسبوك" class="sc-icon sc-fb">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/>
             </svg>
           </a>
 
           <a href="https://www.tiktok.com/@khelifiyasser15?_t=ZM-8skVkuJpxAL&_r=1" target="_blank" rel="noopener noreferrer"
              id="socialTt" data-label="تيك توك" aria-label="تيك توك" class="sc-icon sc-tt">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
             </svg>
           </a>
 
           <a href="https://t.me/gsm_yasser_dz" target="_blank" rel="noopener noreferrer"
              id="socialTg" data-label="تيليغرام" aria-label="تيليغرام" class="sc-icon sc-tg">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
             </svg>
           </a>
 
           <a href="mailto:yasserkhelifi125@gmail.com"
              id="socialGm" data-label="Gmail" aria-label="Gmail" class="sc-icon sc-gm">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
             </svg>
           </a>
@@ -2308,60 +2368,6 @@
     </footer>
   </div>
 
-  <aside class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
-    <nav class="drawer-panel" aria-label="القائمة الرئيسية">
-      <div class="drawer-head">
-        <span class="drawer-brand">GSM Yasser Server</span>
-        <button type="button" class="chip-btn" id="drawerCloseBtn" aria-label="إغلاق القائمة">✕</button>
-      </div>
-
-      <a href="#imeiCheckSection" class="drawer-item" id="menuCheck">
-        <span>🔍 فحص واستعلام IMEI</span>
-        <span>→</span>
-      </a>
-
-      <a href="#paidServicesSection" class="drawer-item" id="menuServices">
-        <span>📱 خدمات iPhone و IMEI</span>
-        <span>→</span>
-      </a>
-
-      <a href="#sampleReportSection" class="drawer-item" id="menuSampleReport">
-        <span>📄 نموذج تقرير</span>
-        <span>→</span>
-      </a>
-
-      <a href="news.html" class="drawer-item" id="menuNews">
-        <span>📰 أخبار آيفون</span>
-        <span>→</span>
-      </a>
-
-      <button type="button" class="drawer-item" id="menuFaq">
-        <span>🤖 المساعد الذكي</span>
-        <span>↗</span>
-      </button>
-
-      <button type="button" class="drawer-item" id="menuPayment">
-        <span>💳 طرق الدفع والتواصل</span>
-        <span>↗</span>
-      </button>
-
-      <button type="button" class="drawer-item" id="menuAlertsHistory">
-        <span>🔔 التنبيهات / سجل الفحوصات</span>
-        <span class="ltr-num" id="menuHistoryCount">0</span>
-      </button>
-
-      <a href="legal.html#disclaimer" class="drawer-item" id="menuLegal">
-        <span>⚖️ إخلاء المسؤولية والشروط</span>
-        <span>→</span>
-      </a>
-
-      <button type="button" class="drawer-item" id="menuAccount">
-        <span>👤 حساب</span>
-        <span>↗</span>
-      </button>
-    </nav>
-  </aside>
-
   <div class="modal-overlay" id="paymentOverlay">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
       <div class="modal-header">
@@ -2370,10 +2376,10 @@
       </div>
       <div class="info-list">
         <div class="info-box" id="paymentMethodsText">
-          يتم تأكيد طلبات الفحص المدفوع عبر واتساب مع إرسال تقرير PDF إلى العميل بعد تأكيد الدفع.
+          يتم تأكيد طلبات الفحص المدفوع عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> إلى العميل بعد تأكيد الدفع.
         </div>
         <div class="info-box">
-          <strong>WhatsApp:</strong> <span class="ltr-num">+213657241710</span>
+          <strong><span class="en-term">WhatsApp</span>:</strong> <span class="ltr-num">+213657241710</span>
         </div>
       </div>
       <div class="info-links-row">
@@ -2396,7 +2402,7 @@
           <strong id="accountModeValue">منصة استعلام مستقلة</strong>
         </div>
         <div class="info-box">
-          <span id="accountLastImeiLabel">آخر IMEI محفوظ:</span>
+          <span id="accountLastImeiLabel">آخر <span class="en-term">IMEI</span> محفوظ:</span>
           <span class="ltr-num" id="accountLastImeiValue">—</span>
         </div>
       </div>
@@ -2651,7 +2657,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.03-v7";
+    const APP_BUILD_VERSION = "2026.12.03-v9";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2798,12 +2804,9 @@
     const texts = {
       ar: {
         dir: "rtl",
-        brandTagline: "منصة استعلام مستقلة",
-        navContact: "تواصل معنا",
-        navNews: "أخبار آيفون",
-        navPrices: "الخدمات",
-        navSteps: "الخطوات",
-        navAds: "الإعلانات",
+        drawerOpen: "القائمة",
+        drawerLangLabel: "اللغة",
+        drawerThemeLabel: "المظهر",
         heroKicker: "مرحباً بكم في",
         heroJumpBtn: "انتقل إلى نموذج الفحص",
         heroSampleBtn: "نموذج تقرير",
@@ -2811,60 +2814,66 @@
         perk2: "نتائج دقيقة وموثوقة",
         perk3: "دعم متعدد اللغات",
         featuredStripTitle: "★ خدماتنا المميزة",
+        miniSub1: 'معرفة حالة قفل المشغل وشريحة <span class="en-term">SIM</span>',
+        miniSub2: 'التحقق من حالة <span class="en-term">iCloud</span> وميزة <span class="en-term">Find My iPhone</span>',
+        miniSub3: "فحص سجل الفقدان أو السرقة أو الحظر الدولي",
+        miniSub4: 'بيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات',
         miniOrderLabel: "طلب الخدمة",
         trust1: "سرعة في الإنجاز",
         trust2: "أمان تام لبياناتك",
         trust3: "دعم فني متميز",
         trust4: "خدمة احترافية",
-        drawerOpen: "القائمة",
+        trustWaLabel: "تواصل معنا",
         menuCheck: "🔍 فحص واستعلام IMEI",
         menuServices: "📱 خدمات iPhone و IMEI",
         menuSampleReport: "📄 نموذج تقرير",
         menuNews: "📰 أخبار آيفون",
+        menuSteps: "❓ خطوات الاستخدام",
+        menuAds: "📣 الإعلانات",
+        menuReportPage: "📑 صفحة التقرير",
         menuFaq: "🤖 المساعد الذكي",
         menuPayment: "💳 طرق الدفع والتواصل",
         menuAlertsHistory: "🔔 التنبيهات / سجل الفحوصات",
         menuLegal: "⚖️ إخلاء المسؤولية والشروط",
         menuAccount: "👤 حساب",
         paymentModalTitle: "طرق الدفع والتواصل",
-        paymentMethodsText: "يتم تأكيد طلبات الفحص المدفوع عبر واتساب مع إرسال تقرير PDF إلى العميل بعد تأكيد الدفع.",
+        paymentMethodsText: 'يتم تأكيد طلبات الفحص المدفوع عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> إلى العميل بعد تأكيد الدفع.',
         accountModalTitle: "حساب",
         accountModeLabel: "وضع الاستخدام:",
         accountModeValue: "منصة استعلام مستقلة",
-        accountLastImeiLabel: "آخر IMEI محفوظ:",
+        accountLastImeiLabel: 'آخر <span class="en-term">IMEI</span> محفوظ:',
         accountOpenHistoryBtn: "🔔 التنبيهات / سجل الفحوصات",
         themeDark: "داكن", themeLight: "نهاري",
-        mainSub: "فحص شامل ومضمون لهاتف الآيفون — منصة استعلام مستقلة وطلب تقارير PDF عبر واتساب",
+        mainSub: 'فحص شامل ومضمون لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر واتساب',
         freeTitle: "فحص مجاني",
         freeBadge: "مجاني 100%",
-        freeSub: "أدخل رقم IMEI وحل الكابتشا ثم اضغط على فحص مجاني لعرض المعلومات الأولية",
+        freeSub: 'أدخل رقم <span class="en-term">IMEI</span> وحل الكابتشا ثم اضغط على فحص مجاني لعرض المعلومات الأولية',
         imeiPlaceholder: "أدخل رقم IMEI المكوّن من 15 رقماً",
         freeCheckBtn: "فحص مجاني",
         checkingBtn: "جاري الفحص...",
-        promoTitle: "فحص احترافي لـ iPhone عبر IMEI",
-        promoSub: "الفحوصات المدفوعة عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع",
-        imeiHelpText: "لا تعرف IMEI؟ اطلب",
+        promoTitle: 'فحص احترافي لـ <span class="en-term">iPhone</span> عبر <span class="en-term">IMEI</span>',
+        promoSub: 'الفحوصات المدفوعة عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> بعد تأكيد الدفع',
+        imeiHelpText: 'لا تعرف <span class="en-term">IMEI</span>؟ اطلب',
         whereImeiLink: "أين أجد IMEI؟",
         paidTitle: "خدمات الفحص المدفوعة",
-        paidSubHtml: 'اطلب الفحص المدفوع عبر واتساب مع إرسال تقرير PDF بعد الدفع <span class="ltr-num">+213657241710</span>',
+        paidSubHtml: 'اطلب الفحص المدفوع عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> بعد الدفع <span class="ltr-num">+213657241710</span>',
         badge: "مدفوع",
         badgePro: "الأكثر طلباً",
-        srv4Name: "GSX + Sold By + Repairs",
-        srv4Desc: "<strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات GSX، مصدر البيع، وسجل الإصلاحات.<br><strong>الخصائص:</strong> يوضح GSX، الضمان والتغطية (#6)، Sold By حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة PDF عبر واتساب بعد تأكيد الدفع.",
+        srv4Desc: '<strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">(Repairs)</span>.<br><strong>الخصائص:</strong> يوضح <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر واتساب بعد تأكيد الدفع.',
         sampleReportTitle: "📄 نموذج تقرير",
         sampleReportBadge: "مثال توضيحي",
-        sampleReportSub: "معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل (GSX + Sold By + Repairs) المرسل بصيغة PDF بعد تأكيد الدفع.",
+        sampleReportSub: 'معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل <span class="en-term">(GSX + Sold By + Repairs)</span> المرسل بصيغة <span class="en-term">PDF</span> بعد تأكيد الدفع.',
         sampleLblModel: "الجهاز / الطراز",
         sampleLblImei: "رقم IMEI (مثال)",
         sampleLblGsx: "بيانات GSX والتغطية",
         sampleLblDelivery: "صيغة التسليم",
-        sampleValGsx: "GSX + Coverage (#6)",
-        sampleValDelivery: "تقرير PDF عبر واتساب بعد الدفع",
+        sampleValGsx: '<span class="en-term">GSX + Coverage</span> <span class="ltr-num">(#6)</span>',
+        sampleValDelivery: 'تقرير <span class="en-term">PDF</span> عبر واتساب بعد الدفع',
         sampleReportNote: "ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.",
         sampleOrderBtn: "طلب تقرير PDF",
         errCaptcha: "يرجى إتمام التحقق من الكابتشا أولاً.",
-        errImei: "يرجى إدخال رقم IMEI صحيح مكوّن من 15 رقماً.",
-        okImei: "تم التحقق من رقم IMEI بنجاح:",
+        errImei: 'يرجى إدخال رقم <span class="en-term">IMEI</span> صحيح مكوّن من <span class="ltr-num">15</span> رقماً.',
+        okImei: 'تم التحقق من رقم <span class="en-term">IMEI</span> بنجاح:',
         hintIncomplete: "أدخل 15 رقماً (المدخل حالياً: {n})",
         hintInvalid: "رقم IMEI غير صالح (فشل التحقق Luhn)",
         hintValid: "✓ رقم IMEI صالح حسابياً (Luhn)",
@@ -2878,8 +2887,8 @@
         copied: "تم النسخ!",
         tipsTitle: "💡 نصائح سريعة",
         tipsHtml: [
-          'اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض IMEI.',
-          "IMEI يتكون من 15 رقماً فقط.",
+          'اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض <span class="en-term">IMEI</span>.',
+          'يتكون رقم <span class="en-term">IMEI</span> من <span class="ltr-num">15</span> رقماً فقط.',
           "تحقق من الرقم قبل طلب الفحوصات المدفوعة عبر واتساب."
         ],
         historyTitle: "التنبيهات / سجل الفحوصات",
@@ -2891,25 +2900,22 @@
         socialTt: "تيك توك",
         socialTg: "تيليغرام",
         socialGm: "Gmail",
-        specModel: "اسم موديل iPhone",
-        specModelNum: "رقم الطراز Axxxx",
+        specModel: 'اسم موديل <span class="en-term">iPhone</span>',
+        specModelNum: 'رقم الطراز <span class="en-term">Axxxx</span>',
         specYear: "سنة الإصدار",
         specOs: "نظام التشغيل",
         specChip: "نوع المعالج",
         specBasic: "معلومات الجهاز الأساسية",
-        notFoundMsg: "لم يتم العثور على بيانات مطابقة لهذا الطراز/الرقم في قاعدة البيانات المجانية الحالية. يمكنك طلب فحص تفصيلي عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع.",
+        notFoundMsg: 'لم يتم العثور على بيانات مطابقة لهذا الطراز أو الرقم في قاعدة البيانات المجانية الحالية. يمكنك طلب فحص تفصيلي عبر واتساب مع إرسال تقرير <span class="en-term">PDF</span> بعد تأكيد الدفع.',
         reportNeedSearch: "يرجى إجراء فحص ناجح أولاً قبل عرض التقرير.",
         reportHeading: "تقرير استعلام مبدئي",
-        reportWaCta: "طلب تقرير PDF مفصل عبر واتساب (بعد الدفع)"
+        reportWaCta: 'طلب تقرير <span class="en-term">PDF</span> مفصل عبر واتساب (بعد الدفع)'
       },
       fr: {
         dir: "ltr",
-        brandTagline: "Plateforme de requête indépendante",
-        navContact: "Contact",
-        navNews: "Actualités iPhone",
-        navPrices: "Services",
-        navSteps: "Étapes",
-        navAds: "Annonces",
+        drawerOpen: "Menu",
+        drawerLangLabel: "Langue",
+        drawerThemeLabel: "Thème",
         heroKicker: "Bienvenue sur",
         heroJumpBtn: "Aller au formulaire IMEI",
         heroSampleBtn: "Exemple de rapport",
@@ -2917,16 +2923,23 @@
         perk2: "Résultats précis",
         perk3: "Multi-langues",
         featuredStripTitle: "★ Nos services phares",
+        miniSub1: "État du verrouillage opérateur et de la carte SIM",
+        miniSub2: "Vérification de l'état iCloud et de Find My iPhone",
+        miniSub3: "Vérification de perte, vol ou blocage GSMA",
+        miniSub4: "Données GSX, Sold By et historique des réparations",
         miniOrderLabel: "Commander",
         trust1: "Exécution rapide",
         trust2: "Données protégées",
         trust3: "Support dédié",
         trust4: "Service pro",
-        drawerOpen: "Menu",
+        trustWaLabel: "Contact",
         menuCheck: "🔍 Vérification et recherche IMEI",
         menuServices: "📱 Services iPhone & IMEI",
         menuSampleReport: "📄 Exemple de rapport",
         menuNews: "📰 Actualités iPhone",
+        menuSteps: "❓ Étapes d'utilisation",
+        menuAds: "📣 Annonces",
+        menuReportPage: "📑 Page rapport",
         menuFaq: "🤖 Assistant IA",
         menuPayment: "💳 Paiement et contact",
         menuAlertsHistory: "🔔 Alertes / Historique",
@@ -2955,7 +2968,6 @@
         paidSubHtml: 'Commandez via WhatsApp avec rapport PDF après paiement <span class="ltr-num">+213657241710</span>',
         badge: "Payant",
         badgePro: "Populaire",
-        srv4Name: "GSX + Sold By + Repairs",
         srv4Desc: "<strong>Aperçu :</strong> rapport détaillé GSX, Sold By et historique des réparations.<br><strong>Caractéristiques :</strong> GSX, couverture (#6), Sold By selon la source et historique des réparations, livré en PDF via WhatsApp après paiement.",
         sampleReportTitle: "📄 Exemple de rapport",
         sampleReportBadge: "Aperçu démo",
@@ -3010,12 +3022,9 @@
       },
       en: {
         dir: "ltr",
-        brandTagline: "Independent Query Platform",
-        navContact: "Contact Us",
-        navNews: "iPhone News",
-        navPrices: "Services",
-        navSteps: "Steps",
-        navAds: "Ads",
+        drawerOpen: "Menu",
+        drawerLangLabel: "Language",
+        drawerThemeLabel: "Theme",
         heroKicker: "Welcome to",
         heroJumpBtn: "Go to IMEI Check Form",
         heroSampleBtn: "Sample Report",
@@ -3023,16 +3032,23 @@
         perk2: "Accurate Results",
         perk3: "Multi-language",
         featuredStripTitle: "★ Featured Services",
+        miniSub1: "Carrier lock and SIM lock status check",
+        miniSub2: "iCloud and Find My iPhone status check",
+        miniSub3: "Lost, stolen, or GSMA blacklist check",
+        miniSub4: "GSX data, Sold By, and repair history",
         miniOrderLabel: "Order Now",
         trust1: "Fast Delivery",
         trust2: "Data Privacy",
         trust3: "Dedicated Support",
         trust4: "Pro Service",
-        drawerOpen: "Menu",
+        trustWaLabel: "Contact Us",
         menuCheck: "🔍 IMEI Check & Lookup",
         menuServices: "📱 iPhone & IMEI Services",
         menuSampleReport: "📄 Sample Report",
         menuNews: "📰 iPhone News",
+        menuSteps: "❓ Usage Steps",
+        menuAds: "📣 Ads",
+        menuReportPage: "📑 Report Page",
         menuFaq: "🤖 AI Assistant",
         menuPayment: "💳 Payment & Contact",
         menuAlertsHistory: "🔔 Alerts / Check History",
@@ -3061,7 +3077,6 @@
         paidSubHtml: 'Order paid checks via WhatsApp with PDF report after payment <span class="ltr-num">+213657241710</span>',
         badge: "Paid",
         badgePro: "Most Popular",
-        srv4Name: "GSX + Sold By + Repairs",
         srv4Desc: "<strong>Summary:</strong> comprehensive GSX, Sold By, and repair history report.<br><strong>Features:</strong> GSX, coverage (#6), Sold By based on check source, and repair history, sent as a PDF via WhatsApp after payment confirmation.",
         sampleReportTitle: "📄 Sample Report",
         sampleReportBadge: "Demo Preview",
@@ -3138,15 +3153,13 @@
     const copyImeiBtn = document.getElementById("copyImeiBtn");
     const copyText = document.getElementById("copyText");
     const toastContainer = document.getElementById("toastContainer");
-    const historyBtn = document.getElementById("historyBtn");
     const historyOverlay = document.getElementById("historyOverlay");
     const historyList = document.getElementById("historyList");
     const clearHistoryBtn = document.getElementById("clearHistoryBtn");
     const closeHistoryBtn = document.getElementById("closeHistoryBtn");
 
     const drawerOpenBtn = document.getElementById("drawerOpenBtn");
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-    const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+    const headerDropdownMenu = document.getElementById("headerDropdownMenu");
     const menuFaq = document.getElementById("menuFaq");
     const menuPayment = document.getElementById("menuPayment");
     const menuAlertsHistory = document.getElementById("menuAlertsHistory");
@@ -3210,7 +3223,7 @@
       const t = texts[currentLang] || texts.ar;
       resultSummary.textContent = `IMEI: ${imeiDigits} | TAC: ${tacDigits} | ${deviceName}`;
       if (!spec) {
-        notFoundNotice.textContent = t.notFoundMsg;
+        notFoundNotice.innerHTML = t.notFoundMsg;
         notFoundNotice.style.display = "block";
         sixSpecsCard.style.display = "none";
         sixSpecsCard.innerHTML = "";
@@ -3219,16 +3232,16 @@
       notFoundNotice.style.display = "none";
       notFoundNotice.textContent = "";
       const rows = [
-        { label: t.specModel, html: escSpec(spec.model || deviceName || "—") },
+        { label: t.specModel, html: `<span class="en-term">${escSpec(spec.model || deviceName || "—")}</span>` },
         { label: t.specModelNum, html: renderModelNumbersHtml(spec.model_number, currentLang) },
-        { label: t.specYear, html: escSpec(spec.release_year || "—") },
-        { label: t.specOs, html: escSpec(spec.os || "—") },
-        { label: t.specChip, html: escSpec(spec.chip || "—") },
+        { label: t.specYear, html: `<span class="ltr-num">${escSpec(spec.release_year || "—")}</span>` },
+        { label: t.specOs, html: `<span class="en-term">${escSpec(spec.os || "—")}</span>` },
+        { label: t.specChip, html: `<span class="en-term">${escSpec(spec.chip || "—")}</span>` },
         { label: t.specBasic, html: escSpec(spec.basic_info || "—") }
       ];
       sixSpecsCard.innerHTML = rows.map((r) => `
         <div class="six-spec-item">
-          <span class="six-spec-label">${escSpec(r.label)}</span>
+          <span class="six-spec-label">${r.label}</span>
           <span class="six-spec-val">${r.html}</span>
         </div>
       `).join("");
@@ -3267,20 +3280,20 @@
       const modelTitle = (currentMatch && currentMatch.model) || "iPhone";
       const waMsg = encodeURIComponent(
         `مرحباً، أرغب بطلب فحص مفصل وإرسال تقرير PDF بعد الدفع:\n` +
-        `• IMEI / الإدخال: ${currentQuery || "-"}\n` +
-        `• الموديل: ${modelTitle}\n` +
-        `• أرقام الطراز: ${modelsList}`
+        `• IMEI: ${currentQuery || "-"}\n` +
+        `• Model: ${modelTitle}\n` +
+        `• Model Numbers: ${modelsList}`
       );
       reportBox.innerHTML = `
         <h3>${escSpec(t.reportHeading)}</h3>
         <p><strong>IMEI:</strong> <span class="ltr-num">${escSpec(currentQuery || "-")}</span></p>
-        <p><strong>${escSpec(t.specModel)}:</strong> ${escSpec(modelTitle)}</p>
-        <p><strong>${escSpec(t.specModelNum)}:</strong> <span class="ltr-num">${escSpec(modelsList)}</span></p>
+        <p><strong>${t.specModel}:</strong> <span class="en-term">${escSpec(modelTitle)}</span></p>
+        <p><strong>${t.specModelNum}:</strong> <span class="ltr-num">${escSpec(modelsList)}</span></p>
         <p><strong>TAC:</strong> <span class="ltr-num">${escSpec(tacsList)}</span></p>
-        <p><strong>${escSpec(t.specYear)} / ${escSpec(t.specOs)} / ${escSpec(t.specChip)}:</strong> ${escSpec((currentMatch && currentMatch.release_year) || "-")} | ${escSpec((currentMatch && currentMatch.os) || "-")} | ${escSpec((currentMatch && currentMatch.chip) || "-")}</p>
-        <p><strong>${escSpec(t.specBasic)}:</strong> ${escSpec((currentMatch && currentMatch.basic_info) || t.notFoundMsg)}</p>
+        <p><strong>${t.specYear} / ${t.specOs} / ${t.specChip}:</strong> <span class="ltr-num">${escSpec((currentMatch && currentMatch.release_year) || "-")}</span> | <span class="en-term">${escSpec((currentMatch && currentMatch.os) || "-")}</span> | <span class="en-term">${escSpec((currentMatch && currentMatch.chip) || "-")}</span></p>
+        <p><strong>${t.specBasic}:</strong> ${escSpec((currentMatch && currentMatch.basic_info) || "—")}</p>
         <a href="https://wa.me/${WHATSAPP_PHONE}?text=${waMsg}" target="_blank" rel="noopener" class="wa-btn" style="margin-top:10px;">
-          ${escSpec(t.reportWaCta)}
+          ${t.reportWaCta}
         </a>
       `;
       reportBox.hidden = false;
@@ -3304,19 +3317,17 @@
 
     window.getGsmActiveImei = getActiveImeiDigits;
 
-    function closeDrawerImmediate() {
-      if (!drawerBackdrop || !drawerOpenBtn) return;
-      drawerBackdrop.classList.remove("open");
-      drawerBackdrop.setAttribute("aria-hidden", "true");
+    function closeDropdownMenu() {
+      if (!headerDropdownMenu || !drawerOpenBtn) return;
+      headerDropdownMenu.classList.remove("open");
       drawerOpenBtn.setAttribute("aria-expanded", "false");
     }
 
-    function setDrawer(open) {
-      if (!drawerBackdrop || !drawerOpenBtn) return;
-      drawerBackdrop.classList.toggle("open", open);
-      drawerBackdrop.setAttribute("aria-hidden", String(!open));
-      drawerOpenBtn.setAttribute("aria-expanded", String(open));
-      if (!open) drawerOpenBtn.focus();
+    function toggleDropdownMenu() {
+      if (!headerDropdownMenu || !drawerOpenBtn) return;
+      const next = !headerDropdownMenu.classList.contains("open");
+      headerDropdownMenu.classList.toggle("open", next);
+      drawerOpenBtn.setAttribute("aria-expanded", String(next));
     }
 
     function isValidLuhn(imei) {
@@ -3480,12 +3491,9 @@
       document.documentElement.lang = currentLang;
       document.documentElement.dir = t.dir;
 
-      setById("brandTagline", t.brandTagline);
-      setById("navContactLabel", t.navContact);
-      setById("navNewsLabel", t.navNews);
-      setById("navPricesLabel", t.navPrices);
-      setById("navStepsLabel", t.navSteps);
-      setById("navAdsLabel", t.navAds);
+      setById("drawerOpenLabel", t.drawerOpen);
+      setById("drawerLangLabel", t.drawerLangLabel);
+      setById("drawerThemeLabel", t.drawerThemeLabel);
 
       setById("heroKicker", t.heroKicker);
       setById("heroJumpBtnText", t.heroJumpBtn);
@@ -3494,6 +3502,10 @@
       setById("perk2", t.perk2);
       setById("perk3", t.perk3);
       setById("featuredStripTitle", t.featuredStripTitle);
+      setHtmlById("miniSub1", t.miniSub1);
+      setHtmlById("miniSub2", t.miniSub2);
+      setHtmlById("miniSub3", t.miniSub3);
+      setHtmlById("miniSub4", t.miniSub4);
       document.querySelectorAll(".mini-srv-btn > span:first-child").forEach((el) => {
         el.textContent = t.miniOrderLabel;
       });
@@ -3501,66 +3513,66 @@
       setById("trust2", t.trust2);
       setById("trust3", t.trust3);
       setById("trust4", t.trust4);
-      setById("trustWaLabel", t.navContact);
+      setById("trustWaLabel", t.trustWaLabel);
 
-      setById("drawerOpenLabel", t.drawerOpen);
-      const menuCheckEl = document.getElementById("menuCheck");
-      if (menuCheckEl && menuCheckEl.firstElementChild) menuCheckEl.firstElementChild.textContent = t.menuCheck;
-      const menuServicesEl = document.getElementById("menuServices");
-      if (menuServicesEl && menuServicesEl.firstElementChild) menuServicesEl.firstElementChild.textContent = t.menuServices;
-      const menuSampleEl = document.getElementById("menuSampleReport");
-      if (menuSampleEl && menuSampleEl.firstElementChild) menuSampleEl.firstElementChild.textContent = t.menuSampleReport;
-      const menuNewsEl = document.getElementById("menuNews");
-      if (menuNewsEl && menuNewsEl.firstElementChild) menuNewsEl.firstElementChild.textContent = t.menuNews;
+      const drawerLinkMap = {
+        menuCheck: t.menuCheck,
+        menuServices: t.menuServices,
+        menuSampleReport: t.menuSampleReport,
+        menuNews: t.menuNews,
+        menuSteps: t.menuSteps,
+        menuAds: t.menuAds,
+        menuReportPage: t.menuReportPage,
+        menuLegal: t.menuLegal
+      };
+      Object.keys(drawerLinkMap).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.firstElementChild) el.firstElementChild.textContent = drawerLinkMap[id];
+      });
       if (menuFaq && menuFaq.firstElementChild) menuFaq.firstElementChild.textContent = t.menuFaq;
       if (menuPayment && menuPayment.firstElementChild) menuPayment.firstElementChild.textContent = t.menuPayment;
       if (menuAlertsHistory && menuAlertsHistory.firstElementChild) menuAlertsHistory.firstElementChild.textContent = t.menuAlertsHistory;
-      const menuLegalEl = document.getElementById("menuLegal");
-      if (menuLegalEl && menuLegalEl.firstElementChild) menuLegalEl.firstElementChild.textContent = t.menuLegal;
       if (menuAccount && menuAccount.firstElementChild) menuAccount.firstElementChild.textContent = t.menuAccount;
 
       setById("paymentModalTitle", t.paymentModalTitle);
-      setById("paymentMethodsText", t.paymentMethodsText);
+      setHtmlById("paymentMethodsText", t.paymentMethodsText);
       setById("paymentTermsLink", t.terms);
       setById("accountModalTitle", t.accountModalTitle);
       setById("accountModeLabel", t.accountModeLabel);
       setById("accountModeValue", t.accountModeValue);
-      setById("accountLastImeiLabel", t.accountLastImeiLabel);
+      setHtmlById("accountLastImeiLabel", t.accountLastImeiLabel);
       if (accountOpenHistoryBtn) accountOpenHistoryBtn.textContent = t.accountOpenHistoryBtn;
 
-      setById("mainSub", t.mainSub);
+      setHtmlById("mainSub", t.mainSub);
       setById("freeTitle", t.freeTitle);
       setById("freeBadgeText", t.freeBadge);
-      setById("freeSub", t.freeSub);
+      setHtmlById("freeSub", t.freeSub);
       if (imeiInput) imeiInput.placeholder = t.imeiPlaceholder;
       if (freeCheckBtnText) freeCheckBtnText.textContent = isSubmittingCheck ? t.checkingBtn : t.freeCheckBtn;
-      setById("promoTitle", t.promoTitle);
-      setById("promoSub", t.promoSub);
-      setById("imeiHelpText", t.imeiHelpText);
+      setHtmlById("promoTitle", t.promoTitle);
+      setHtmlById("promoSub", t.promoSub);
+      setHtmlById("imeiHelpText", t.imeiHelpText);
       setById("whereImeiLink", t.whereImeiLink);
 
       setById("paidTitle", t.paidTitle);
       setHtmlById("paidSub", t.paidSubHtml);
 
-      setById("srv4Name", t.srv4Name);
       setHtmlById("srv4Desc", t.srv4Desc);
       setById("badge4", t.badge);
       setById("badgePro", t.badgePro);
 
       setById("sampleReportTitle", t.sampleReportTitle);
       setById("sampleReportBadge", t.sampleReportBadge);
-      setById("sampleReportSub", t.sampleReportSub);
+      setHtmlById("sampleReportSub", t.sampleReportSub);
       setById("sampleLblModel", t.sampleLblModel);
       setById("sampleLblImei", t.sampleLblImei);
       setById("sampleLblGsx", t.sampleLblGsx);
       setById("sampleLblDelivery", t.sampleLblDelivery);
-      setById("sampleValGsx", t.sampleValGsx);
-      setById("sampleValDelivery", t.sampleValDelivery);
+      setHtmlById("sampleValGsx", t.sampleValGsx);
+      setHtmlById("sampleValDelivery", t.sampleValDelivery);
       setById("sampleReportNote", t.sampleReportNote);
-      const sampleOrderSpan = document.querySelector("#sampleReportSection .wa-btn > span:first-child");
-      if (sampleOrderSpan) sampleOrderSpan.textContent = t.sampleOrderBtn;
+      setById("sampleOrderBtnLabel", t.sampleOrderBtn);
 
-      setById("topReportBtn", t.viewReport);
       if (viewReportBtn) viewReportBtn.textContent = t.viewReport;
       if (openReportPageBtn) openReportPageBtn.textContent = t.openReportPage;
       setById("viewStepsBtn", t.viewSteps);
@@ -3600,15 +3612,20 @@
       safeStorageSet("gsm_yasser_lang", currentLang);
     }
 
-    if (drawerOpenBtn) drawerOpenBtn.addEventListener("click", () => setDrawer(true));
-    if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", () => setDrawer(false));
-    if (drawerBackdrop) drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) setDrawer(false); });
-    document.querySelectorAll("#drawerBackdrop a.drawer-item").forEach((link) => link.addEventListener("click", closeDrawerImmediate));
+    if (drawerOpenBtn) {
+      drawerOpenBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleDropdownMenu();
+      });
+    }
+    document.querySelectorAll("#headerDropdownMenu a.drawer-item").forEach((link) => {
+      link.addEventListener("click", closeDropdownMenu);
+    });
 
-    if (menuFaq) menuFaq.addEventListener("click", () => { closeDrawerImmediate(); const fab = document.getElementById("gsmFloatingFab"); if (fab) fab.click(); });
-    if (menuPayment && paymentOverlay) menuPayment.addEventListener("click", () => { closeDrawerImmediate(); paymentOverlay.classList.add("visible"); });
-    if (menuAlertsHistory && historyOverlay) menuAlertsHistory.addEventListener("click", () => { closeDrawerImmediate(); renderHistory(); historyOverlay.classList.add("visible"); });
-    if (menuAccount && accountOverlay) menuAccount.addEventListener("click", () => { closeDrawerImmediate(); updateAccountModal(); accountOverlay.classList.add("visible"); });
+    if (menuFaq) menuFaq.addEventListener("click", () => { closeDropdownMenu(); const fab = document.getElementById("gsmFloatingFab"); if (fab) fab.click(); });
+    if (menuPayment && paymentOverlay) menuPayment.addEventListener("click", () => { closeDropdownMenu(); paymentOverlay.classList.add("visible"); });
+    if (menuAlertsHistory && historyOverlay) menuAlertsHistory.addEventListener("click", () => { closeDropdownMenu(); renderHistory(); historyOverlay.classList.add("visible"); });
+    if (menuAccount && accountOverlay) menuAccount.addEventListener("click", () => { closeDropdownMenu(); updateAccountModal(); accountOverlay.classList.add("visible"); });
     if (accountOpenHistoryBtn && accountOverlay && historyOverlay) {
       accountOpenHistoryBtn.addEventListener("click", () => { accountOverlay.classList.remove("visible"); renderHistory(); historyOverlay.classList.add("visible"); });
     }
@@ -3623,7 +3640,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeDrawerImmediate();
+        closeDropdownMenu();
         if (tipsPopover && tipsIconBtn) { tipsPopover.classList.remove("open"); tipsIconBtn.setAttribute("aria-expanded", "false"); }
         if (paymentOverlay) paymentOverlay.classList.remove("visible");
         if (accountOverlay) accountOverlay.classList.remove("visible");
@@ -3685,7 +3702,7 @@
       }
 
       if (cleanImei.length !== 15) {
-        statusMsg.textContent = t.errImei;
+        statusMsg.innerHTML = t.errImei;
         statusMsg.className = "msg err";
         resultPanel.classList.remove("visible");
         return;
@@ -3751,7 +3768,7 @@
         saveToHistory(confirmedImei);
         updateAccountModal();
 
-        statusMsg.textContent = `${t.okImei} ${confirmedImei}`;
+        statusMsg.innerHTML = `${t.okImei} <span class="ltr-num">${escSpec(confirmedImei)}</span>`;
         statusMsg.className = "msg ok";
         renderResultSpecs(matchedSpec, confirmedImei, confirmedTac, resolvedDeviceName);
         resultPanel.classList.add("visible");
@@ -3799,7 +3816,6 @@
       });
     }
 
-    if (historyBtn && historyOverlay) historyBtn.addEventListener("click", () => { renderHistory(); historyOverlay.classList.add("visible"); });
     if (clearHistoryBtn) clearHistoryBtn.addEventListener("click", () => { safeStorageRemove(HISTORY_KEY); renderHistory(); });
     if (historyList && imeiInput && historyOverlay) {
       historyList.addEventListener("click", (e) => {
@@ -3864,18 +3880,18 @@
         ar: {
           dir: "rtl",
           welcome:
-            "مرحباً بك في <strong>GSM Yasser Server</strong>! يسعدنا خدمتك في استعلامات <strong>iPhone IMEI</strong> والرد الفوري على استفساراتك:<br>" +
-            "• <strong>الفحص المجاني:</strong> استعلام أولي سريع لبيانات الجهاز وIMEI.<br>" +
-            "• <strong>GSX + Sold By + Repairs:</strong> تقرير متقدم شامل لبيانات GSX، مصدر البيع Sold By، وسجل الإصلاحات مع إرسال تقرير PDF عبر واتساب بعد تأكيد الدفع.<br>" +
+            'مرحباً بك في <span class="en-term">GSM Yasser Server</span>! يسعدنا خدمتك في استعلامات <span class="en-term">iPhone IMEI</span> والرد الفوري على استفساراتك:<br>' +
+            '• <strong>الفحص المجاني:</strong> استعلام أولي سريع لبيانات الجهاز و<span class="en-term">IMEI</span>.<br>' +
+            '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong>:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات مع إرسال تقرير <span class="en-term">PDF</span> عبر واتساب بعد تأكيد الدفع.<br>' +
             `للطلب أو الاستفسار المباشر عبر واتساب: <span class='ltr-num'>+${WA_NUMBER}</span>.`,
-          placeholder: "اسأل عن خدمة GSX، حالة الفحص، أو اكتب IMEI...",
+          placeholder: "اسأل عن GSX أو PDF أو اكتب IMEI...",
           send: "إرسال",
           localBadge: "محلي (مجاني)",
           aiBadge: "AI Worker",
           thinking: "جاري التحقق...",
           trLabel: "ترجمة:",
-          fallback: `لم يتم العثور على إجابة مطابقة محلياً. يمكنك تفعيل <strong>وضع الـ AI</strong> أو التواصل مباشرة عبر واتساب <span class='ltr-num'>+${WA_NUMBER}</span>.`,
-          noWorkerUrl: "تم تفعيل <strong>وضع الـ AI</strong>، ولكن لم يتم ضبط <code>WORKER_CHAT_URL</code> بعد.",
+          fallback: `لم يتم العثور على إجابة مطابقة محلياً. يمكنك تفعيل <strong>وضع <span class="en-term">AI</span></strong> أو التواصل مباشرة عبر واتساب <span class='ltr-num'>+${WA_NUMBER}</span>.`,
+          noWorkerUrl: 'تم تفعيل <strong>وضع <span class="en-term">AI</span></strong>، ولكن لم يتم ضبط <code class="en-term">WORKER_CHAT_URL</code> بعد.',
           workerErr: "تعذر الاتصال بخادم Cloudflare Worker حالياً، يرجى المحاولة لاحقاً.",
           quick: [
             { label: "GSX + Sold By + Repairs", q: "ما خصائص GSX + Sold By + Repairs؟" },
@@ -3883,8 +3899,8 @@
             { label: "الفحص المجاني", q: "كيف يعمل الفحص المجاني عبر IMEI؟" }
           ],
           entries: [
-            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "صيانة", "إصلاح", "ضمان", "تغطية", "pdf", "مدفوع"], ans: "أهلاً بك؛ خدمة <strong>GSX + Sold By + Repairs</strong> توفر تقريراً متقدماً يوضح بيانات GSX، والضمان والتغطية (#6)، وبيانات Sold By حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة PDF عبر واتساب بعد تأكيد الدفع." },
-            { id: "basic", priority: 4, keys: ["مجاني", "فحص", "imei", "استعلام", "مبدئي"], ans: "مرحباً بك؛ يمكنك إجراء <strong>الفحص المجاني</strong> بإدخال رقم IMEI المكوّن من 15 رقماً وحل الكابتشا لعرض المعلومات الأولية للجهاز." }
+            { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "صيانة", "إصلاح", "ضمان", "تغطية", "pdf", "مدفوع"], ans: 'أهلاً بك؛ خدمة <strong class="en-term">GSX + Sold By + Repairs</strong> توفر تقريراً متقدماً يوضح بيانات <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر واتساب بعد تأكيد الدفع.' },
+            { id: "basic", priority: 4, keys: ["مجاني", "فحص", "imei", "استعلام", "مبدئي"], ans: 'مرحباً بك؛ يمكنك إجراء <strong>الفحص المجاني</strong> بإدخال رقم <span class="en-term">IMEI</span> المكوّن من <span class="ltr-num">15</span> رقماً وحل الكابتشا لعرض المعلومات الأولية للجهاز.' }
           ]
         },
         fr: {
@@ -3993,7 +4009,7 @@
             : `مرحباً GSM Yasser Server${imei ? ` | IMEI: ${imei}` : ""}`
         );
         const waLabel = lang === "fr" ? "Commander sur WhatsApp" : lang === "en" ? "Order on WhatsApp" : "اطلب عبر WhatsApp";
-        return `${html}${imeiPart}<br><a href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:7px 12px;background:#16a34a;color:#fff;border-radius:9px;text-decoration:none;font-weight:800;font-size:0.86rem;">${waLabel}</a>`;
+        return `${html}${imeiPart}<br><a href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:7px 12px;background:#16a34a;color:#fff;border-radius:9px;text-decoration:none;font-weight:800;font-size:0.9rem;">${waLabel}</a>`;
       };
 
       const getEntryById = (entryId, lang) => {
@@ -4024,7 +4040,7 @@
           const trBar = document.createElement("div");
           trBar.className = "gsm-bubble-tr-bar";
           const pack = KB[chatLang] || KB.ar;
-          trBar.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);font-weight:700;">🌐 ${pack.trLabel}</span>` +
+          trBar.innerHTML = `<span style="font-size:0.84rem;color:var(--muted);font-weight:800;">🌐 ${pack.trLabel}</span>` +
             ["ar", "fr", "en"].map((code) => {
               const label = code === "ar" ? "عربي" : code.toUpperCase();
               const activeCls = msgLang === code ? " active" : "";
@@ -4187,6 +4203,10 @@
       }
       chatForm.addEventListener("submit", (e) => { e.preventDefault(); const val = chatInput.value; chatInput.value = ""; onAsk(val); });
       document.addEventListener("click", (e) => {
+        if (headerDropdownMenu && drawerOpenBtn && !headerDropdownMenu.contains(e.target) && !drawerOpenBtn.contains(e.target)) {
+          headerDropdownMenu.classList.remove("open");
+          drawerOpenBtn.setAttribute("aria-expanded", "false");
+        }
         if (translateMenu && translateBtn && !translateMenu.contains(e.target) && !translateBtn.contains(e.target)) {
           translateMenu.classList.remove("open");
         }
