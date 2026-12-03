@@ -640,12 +640,12 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 2. منع المساحة الفارغة داخل إطار الأخبار والإعلانات */
+    /* 2. موازنة ارتفاع بطاقة الأخبار مع بطاقة الإعلان المصوّر ومنع الفراغ السفلي */
     .news-frame-slot {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
-      align-items: start;
+      align-items: stretch;
       min-height: 0;
     }
 
@@ -659,7 +659,7 @@
     .news-grid {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: stretch;
       gap: 8px;
       height: 100%;
       min-width: 0;
@@ -668,7 +668,7 @@
     .news-card {
       display: flex;
       flex-direction: column;
-      flex: 1;
+      flex: 1 1 auto;
       justify-content: center;
       gap: 4px;
       background: var(--surface-2);
@@ -710,7 +710,7 @@
     .phone-ads-panel {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: stretch;
       gap: 8px;
       height: 100%;
       min-width: 0;
@@ -747,7 +747,7 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      flex: 1;
+      flex: 1 1 auto;
       justify-content: space-between;
       gap: 8px;
       transition: border-color 0.2s ease, transform 0.18s ease;
@@ -4842,4 +4842,4 @@
     })();
   </script>
 </body>
-                                                                 </html>
+  </html>
