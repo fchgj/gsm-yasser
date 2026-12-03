@@ -1,12 +1,122 @@
-
 (function (global) {
   "use strict";
 
   const CATALOG_URL = "./iphone_models.json";
   const CATALOG_TIMEOUT = 10000;
 
-  // احتفظ بقائمة FALLBACK_MODELS الحالية كاملة هنا
-  const FALLBACK_MODELS = [];
+  // قائمة احتياطية مدمجة لضمان عمل الفحص الأساسي في حال تعذر تحميل iphone_models.json
+  const FALLBACK_MODELS = [
+    {
+      model: "iPhone 16 Pro Max",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A3296", "A3084", "A3295", "A3297"],
+      release_year: 2024,
+      os: "iOS 18",
+      chip: "Apple A18 Pro",
+      basic_info: "هيكل تيتانيوم • شاشة 6.9 بوصة • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+    },
+    {
+      model: "iPhone 16 Pro",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A3293", "A3083", "A3292", "A3294"],
+      release_year: 2024,
+      os: "iOS 18",
+      chip: "Apple A18 Pro",
+      basic_info: "هيكل تيتانيوم • شاشة 6.3 بوصة ProMotion • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+    },
+    {
+      model: "iPhone 16",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A3287", "A3081", "A3286", "A3288"],
+      release_year: 2024,
+      os: "iOS 18",
+      chip: "Apple A18",
+      basic_info: "شاشة 6.1 بوصة • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+    },
+    {
+      model: "iPhone 15 Pro Max",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2849", "A3105", "A3106", "A3108"],
+      release_year: 2023,
+      os: "iOS 17",
+      chip: "Apple A17 Pro",
+      basic_info: "هيكل تيتانيوم • شاشة 6.7 بوصة 120Hz • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+    },
+    {
+      model: "iPhone 15 Pro",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2848", "A3101", "A3102", "A3104"],
+      release_year: 2023,
+      os: "iOS 17",
+      chip: "Apple A17 Pro",
+      basic_info: "هيكل تيتانيوم • شاشة 6.1 بوصة 120Hz • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+    },
+    {
+      model: "iPhone 15",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2846", "A3089", "A3090", "A3092"],
+      release_year: 2023,
+      os: "iOS 17",
+      chip: "Apple A16 Bionic",
+      basic_info: "شاشة 6.1 بوصة Dynamic Island • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+    },
+    {
+      model: "iPhone 14 Pro Max",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2894", "A2651", "A2893", "A2895"],
+      release_year: 2022,
+      os: "iOS 16",
+      chip: "Apple A16 Bionic",
+      basic_info: "شاشة 6.7 بوصة ProMotion. للفحص التفصيلي (حالة الحساب، الشبكة، الضمان) تواصل عبر واتساب واستلم التقرير بعد الدفع."
+    },
+    {
+      model: "iPhone 14",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2882", "A2649", "A2881", "A2884"],
+      release_year: 2022,
+      os: "iOS 16",
+      chip: "Apple A15 Bionic",
+      basic_info: "شاشة 6.1 بوصة. للفحص التفصيلي (حالة الحساب، الشبكة، الضمان) تواصل عبر واتساب واستلم التقرير بعد الدفع."
+    },
+    {
+      model: "iPhone 13",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2633", "A2482", "A2631", "A2634"],
+      release_year: 2021,
+      os: "iOS 15",
+      chip: "Apple A15 Bionic",
+      basic_info: "شاشة 6.1 بوصة. للفحص الدقيق قبل الشراء أو البيع اطلب التقرير الكامل عبر واتساب."
+    },
+    {
+      model: "iPhone 12",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2404", "A2172", "A2403", "A2405"],
+      release_year: 2020,
+      os: "iOS 14",
+      chip: "Apple A14 Bionic",
+      basic_info: "شاشة 6.1 بوصة OLED • دعم 5G. اطلب الفحص الكامل عبر واتساب للتحقق من الحالة بدقة."
+    },
+    {
+      model: "iPhone 11",
+      tac_verified: false,
+      tac_prefixes: [],
+      model_number: ["A2221", "A2111", "A2223"],
+      release_year: 2019,
+      os: "iOS 13",
+      chip: "Apple A13 Bionic",
+      basic_info: "شاشة 6.1 بوصة Liquid Retina. اطلب التقرير الكامل عبر واتساب لمعرفة التفاصيل الدقيقة."
+    }
+  ];
 
   let cachedModels = FALLBACK_MODELS.slice();
   let catalogLoaded = false;
