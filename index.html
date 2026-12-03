@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com https://www.google.com/recaptcha/; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://api.rss2json.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com https://www.google.com/recaptcha/; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
   />
   <title>GSM Yasser Server — منصة استعلام مستقلة لـ iPhone IMEI</title>
   <style>
@@ -304,6 +304,7 @@
       font-size: 1.05rem;
     }
 
+    /* 1. منع تمدد بطاقة الخدمات المدفوعة لترك فراغ سفلي فارغ */
     .main-layout {
       order: 3;
       display: grid;
@@ -343,6 +344,8 @@
 
     #paidServicesSection {
       order: 2;
+      align-self: start;
+      height: auto;
     }
 
     .card-header-row {
@@ -637,29 +640,35 @@
       to { transform: rotate(360deg); }
     }
 
+    /* 2. منع المساحة الفارغة داخل إطار الأخبار والإعلانات */
     .news-frame-slot {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
+      align-items: start;
       min-height: 0;
     }
 
-    @media (min-width: 560px) {
+    @media (min-width: 768px) {
       .news-frame-slot {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
       }
     }
 
     .news-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       gap: 8px;
-      align-content: start;
+      height: 100%;
+      min-width: 0;
     }
 
     .news-card {
       display: flex;
       flex-direction: column;
+      flex: 1;
       justify-content: center;
       gap: 4px;
       background: var(--surface-2);
@@ -701,7 +710,9 @@
     .phone-ads-panel {
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 8px;
+      height: 100%;
       min-width: 0;
     }
 
@@ -736,6 +747,8 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
       gap: 8px;
       transition: border-color 0.2s ease, transform 0.18s ease;
     }
@@ -2943,20 +2956,22 @@
       sixSpecsCard.style.display = "grid";
     }
 
-    sixSpecsCard.addEventListener("click", (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest(".model-num-toggle") : null;
-      if (!btn) return;
-      const wrap = btn.parentElement;
-      const extraSpan = wrap ? wrap.querySelector(".extra-model-nums") : null;
-      if (!extraSpan) return;
+    if (sixSpecsCard) {
+      sixSpecsCard.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest(".model-num-toggle") : null;
+        if (!btn) return;
+        const wrap = btn.parentElement;
+        const extraSpan = wrap ? wrap.querySelector(".extra-model-nums") : null;
+        if (!extraSpan) return;
 
-      const isExpanded = btn.getAttribute("data-expanded") === "true";
-      const nextState = !isExpanded;
-      extraSpan.style.display = nextState ? "inline-block" : "none";
-      btn.setAttribute("data-expanded", String(nextState));
-      btn.setAttribute("aria-expanded", String(nextState));
-      btn.textContent = nextState ? btn.dataset.less : btn.dataset.more;
-    });
+        const isExpanded = btn.getAttribute("data-expanded") === "true";
+        const nextState = !isExpanded;
+        extraSpan.style.display = nextState ? "inline-block" : "none";
+        btn.setAttribute("data-expanded", String(nextState));
+        btn.setAttribute("aria-expanded", String(nextState));
+        btn.textContent = nextState ? btn.dataset.less : btn.dataset.more;
+      });
+    }
 
     function renderReportBox() {
       const t = texts[currentLang] || texts.ar;
@@ -3018,12 +3033,14 @@
     window.getGsmActiveImei = getActiveImeiDigits;
 
     function closeDrawerImmediate() {
+      if (!drawerBackdrop || !drawerOpenBtn) return;
       drawerBackdrop.classList.remove("open");
       drawerBackdrop.setAttribute("aria-hidden", "true");
       drawerOpenBtn.setAttribute("aria-expanded", "false");
     }
 
     function setDrawer(open) {
+      if (!drawerBackdrop || !drawerOpenBtn) return;
       drawerBackdrop.classList.toggle("open", open);
       drawerBackdrop.setAttribute("aria-hidden", String(!open));
       drawerOpenBtn.setAttribute("aria-expanded", String(open));
@@ -3087,7 +3104,8 @@
     function renderHistory() {
       const t = texts[currentLang] || texts.ar;
       const history = getHistory();
-      menuHistoryCount.textContent = String(history.length);
+      if (menuHistoryCount) menuHistoryCount.textContent = String(history.length);
+      if (!historyList) return;
       if (history.length === 0) {
         historyList.innerHTML = `<div class="empty-history">${t.emptyHistory}</div>`;
         return;
@@ -3112,10 +3130,12 @@
 
     function updateAccountModal() {
       const saved = safeStorageGet("gsm_yasser_last_imei") || lastValidImei || "—";
-      document.getElementById("accountLastImeiValue").textContent = saved;
+      const target = document.getElementById("accountLastImeiValue");
+      if (target) target.textContent = saved;
     }
 
     function showToast(message, type = "ok") {
+      if (!toastContainer) return;
       const toast = document.createElement("div");
       toast.className = `toast ${type}`;
       toast.textContent = message;
@@ -3150,12 +3170,13 @@
     function updateThemeLabel() {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       const t = texts[currentLang] || texts.ar;
-      themeIcon.textContent = isDark ? "🌙" : "☀️";
-      themeText.textContent = isDark ? t.themeDark : t.themeLight;
+      if (themeIcon) themeIcon.textContent = isDark ? "🌙" : "☀️";
+      if (themeText) themeText.textContent = isDark ? t.themeDark : t.themeLight;
       syncCaptchaTheme(isDark);
     }
 
     function updateImeiHint() {
+      if (!imeiInput || !imeiHint) return;
       const t = texts[currentLang] || texts.ar;
       const digits = imeiInput.value.replace(/\D/g, "");
       imeiInput.classList.remove("valid", "invalid");
@@ -3180,72 +3201,86 @@
       imeiInput.classList.add("valid");
     }
 
+    function setById(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setHtmlById(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
     function applyLang(lang) {
       currentLang = texts[lang] ? lang : "ar";
       const t = texts[currentLang];
       document.documentElement.lang = currentLang;
       document.documentElement.dir = t.dir;
 
-      document.getElementById("brandTagline").textContent = t.brandTagline;
-      document.getElementById("drawerOpenLabel").textContent = t.drawerOpen;
-      document.getElementById("menuCheck").firstElementChild.textContent = t.menuCheck;
-      document.getElementById("menuServices").firstElementChild.textContent = t.menuServices;
-      document.getElementById("menuNews").firstElementChild.textContent = t.menuNews;
-      document.getElementById("menuFaq").firstElementChild.textContent = t.menuFaq;
-      document.getElementById("menuPayment").firstElementChild.textContent = t.menuPayment;
-      document.getElementById("menuAlertsHistory").firstElementChild.textContent = t.menuAlertsHistory;
-      document.getElementById("menuLegal").firstElementChild.textContent = t.menuLegal;
-      document.getElementById("menuAccount").firstElementChild.textContent = t.menuAccount;
+      setById("brandTagline", t.brandTagline);
+      setById("drawerOpenLabel", t.drawerOpen);
+      const menuCheckEl = document.getElementById("menuCheck");
+      if (menuCheckEl && menuCheckEl.firstElementChild) menuCheckEl.firstElementChild.textContent = t.menuCheck;
+      const menuServicesEl = document.getElementById("menuServices");
+      if (menuServicesEl && menuServicesEl.firstElementChild) menuServicesEl.firstElementChild.textContent = t.menuServices;
+      const menuNewsEl = document.getElementById("menuNews");
+      if (menuNewsEl && menuNewsEl.firstElementChild) menuNewsEl.firstElementChild.textContent = t.menuNews;
+      if (menuFaq && menuFaq.firstElementChild) menuFaq.firstElementChild.textContent = t.menuFaq;
+      if (menuPayment && menuPayment.firstElementChild) menuPayment.firstElementChild.textContent = t.menuPayment;
+      if (menuAlertsHistory && menuAlertsHistory.firstElementChild) menuAlertsHistory.firstElementChild.textContent = t.menuAlertsHistory;
+      const menuLegalEl = document.getElementById("menuLegal");
+      if (menuLegalEl && menuLegalEl.firstElementChild) menuLegalEl.firstElementChild.textContent = t.menuLegal;
+      if (menuAccount && menuAccount.firstElementChild) menuAccount.firstElementChild.textContent = t.menuAccount;
 
-      document.getElementById("paymentModalTitle").textContent = t.paymentModalTitle;
-      document.getElementById("paymentMethodsText").textContent = t.paymentMethodsText;
-      document.getElementById("paymentTermsLink").textContent = t.terms;
-      document.getElementById("accountModalTitle").textContent = t.accountModalTitle;
-      document.getElementById("accountModeLabel").textContent = t.accountModeLabel;
-      document.getElementById("accountModeValue").textContent = t.accountModeValue;
-      document.getElementById("accountLastImeiLabel").textContent = t.accountLastImeiLabel;
-      accountOpenHistoryBtn.textContent = t.accountOpenHistoryBtn;
+      setById("paymentModalTitle", t.paymentModalTitle);
+      setById("paymentMethodsText", t.paymentMethodsText);
+      setById("paymentTermsLink", t.terms);
+      setById("accountModalTitle", t.accountModalTitle);
+      setById("accountModeLabel", t.accountModeLabel);
+      setById("accountModeValue", t.accountModeValue);
+      setById("accountLastImeiLabel", t.accountLastImeiLabel);
+      if (accountOpenHistoryBtn) accountOpenHistoryBtn.textContent = t.accountOpenHistoryBtn;
 
-      document.getElementById("mainTitle").textContent = t.mainTitle;
-      document.getElementById("mainSub").textContent = t.mainSub;
-      document.getElementById("freeTitle").textContent = t.freeTitle;
-      document.getElementById("freeBadgeText").textContent = t.freeBadge;
-      document.getElementById("freeSub").textContent = t.freeSub;
-      imeiInput.placeholder = t.imeiPlaceholder;
-      freeCheckBtnText.textContent = isSubmittingCheck ? t.checkingBtn : t.freeCheckBtn;
-      document.getElementById("promoTitle").textContent = t.promoTitle;
-      document.getElementById("promoSub").textContent = t.promoSub;
-      document.getElementById("imeiHelpText").textContent = t.imeiHelpText;
-      document.getElementById("whereImeiLink").textContent = t.whereImeiLink;
+      setById("mainTitle", t.mainTitle);
+      setById("mainSub", t.mainSub);
+      setById("freeTitle", t.freeTitle);
+      setById("freeBadgeText", t.freeBadge);
+      setById("freeSub", t.freeSub);
+      if (imeiInput) imeiInput.placeholder = t.imeiPlaceholder;
+      if (freeCheckBtnText) freeCheckBtnText.textContent = isSubmittingCheck ? t.checkingBtn : t.freeCheckBtn;
+      setById("promoTitle", t.promoTitle);
+      setById("promoSub", t.promoSub);
+      setById("imeiHelpText", t.imeiHelpText);
+      setById("whereImeiLink", t.whereImeiLink);
 
-      document.getElementById("phoneAdsTitle").textContent = t.phoneAdsTitle;
-      document.getElementById("phoneAdsBadge").textContent = t.phoneAdsBadge;
+      setById("phoneAdsTitle", t.phoneAdsTitle);
+      setById("phoneAdsBadge", t.phoneAdsBadge);
 
-      document.getElementById("paidTitle").textContent = t.paidTitle;
-      document.getElementById("paidSub").innerHTML = t.paidSubHtml;
+      setById("paidTitle", t.paidTitle);
+      setHtmlById("paidSub", t.paidSubHtml);
 
-      document.getElementById("srv1Name").textContent = t.srv1Name;
-      document.getElementById("srv1Desc").innerHTML = t.srv1Desc;
-      document.getElementById("srv2Name").textContent = t.srv2Name;
-      document.getElementById("srv2Desc").innerHTML = t.srv2Desc;
-      document.getElementById("srv3Name").textContent = t.srv3Name;
-      document.getElementById("srv3Desc").innerHTML = t.srv3Desc;
-      document.getElementById("srv4Name").textContent = t.srv4Name;
-      document.getElementById("srv4Desc").innerHTML = t.srv4Desc;
+      setById("srv1Name", t.srv1Name);
+      setHtmlById("srv1Desc", t.srv1Desc);
+      setById("srv2Name", t.srv2Name);
+      setHtmlById("srv2Desc", t.srv2Desc);
+      setById("srv3Name", t.srv3Name);
+      setHtmlById("srv3Desc", t.srv3Desc);
+      setById("srv4Name", t.srv4Name);
+      setHtmlById("srv4Desc", t.srv4Desc);
 
       ["badge1", "badge2", "badge3", "badge4"].forEach((id) => {
-        document.getElementById(id).textContent = t.badge;
+        setById(id, t.badge);
       });
-      document.getElementById("badgePro").textContent = t.badgePro;
+      setById("badgePro", t.badgePro);
 
-      document.getElementById("topReportBtn").textContent = t.viewReport;
+      setById("topReportBtn", t.viewReport);
       if (viewReportBtn) viewReportBtn.textContent = t.viewReport;
       if (openReportPageBtn) openReportPageBtn.textContent = t.openReportPage;
-      document.getElementById("viewStepsBtn").textContent = t.viewSteps;
-      document.getElementById("linkPrivacy").textContent = t.privacy;
-      document.getElementById("linkTerms").textContent = t.terms;
-      document.getElementById("linkDisclaimer").textContent = t.disclaimer;
-      copyText.textContent = t.copyText;
+      setById("viewStepsBtn", t.viewSteps);
+      setById("linkPrivacy", t.privacy);
+      setById("linkTerms", t.terms);
+      setById("linkDisclaimer", t.disclaimer);
+      if (copyText) copyText.textContent = t.copyText;
 
       const socialMap = {
         socialWa: t.socialWa,
@@ -3263,15 +3298,17 @@
         }
       });
 
-      document.getElementById("tipsBox").querySelector("strong").textContent = t.tipsTitle;
-      document.getElementById("tipsList").innerHTML =
-        t.tipsHtml.map((tip) => `<li>${tip}</li>`).join("");
+      const tipsBoxEl = document.getElementById("tipsBox");
+      if (tipsBoxEl && tipsBoxEl.querySelector("strong")) {
+        tipsBoxEl.querySelector("strong").textContent = t.tipsTitle;
+      }
+      setHtmlById("tipsList", t.tipsHtml.map((tip) => `<li>${tip}</li>`).join(""));
 
-      document.getElementById("historyTitle").textContent = t.historyTitle;
-      clearHistoryBtn.textContent = t.clearHistory;
-      closeHistoryBtn.textContent = t.close;
+      setById("historyTitle", t.historyTitle);
+      if (clearHistoryBtn) clearHistoryBtn.textContent = t.clearHistory;
+      if (closeHistoryBtn) closeHistoryBtn.textContent = t.close;
 
-      if (resultPanel.classList.contains("visible") && lastValidImei) {
+      if (resultPanel && resultPanel.classList.contains("visible") && lastValidImei) {
         renderResultSpecs(
           lastSpecMatch,
           lastValidImei,
@@ -3294,61 +3331,77 @@
       safeStorageSet("gsm_yasser_lang", currentLang);
     }
 
-    drawerOpenBtn.addEventListener("click", () => setDrawer(true));
-    drawerCloseBtn.addEventListener("click", () => setDrawer(false));
-    drawerBackdrop.addEventListener("click", (e) => {
-      if (e.target === drawerBackdrop) setDrawer(false);
-    });
+    if (drawerOpenBtn) drawerOpenBtn.addEventListener("click", () => setDrawer(true));
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", () => setDrawer(false));
+    if (drawerBackdrop) {
+      drawerBackdrop.addEventListener("click", (e) => {
+        if (e.target === drawerBackdrop) setDrawer(false);
+      });
+    }
 
     document.querySelectorAll("#drawerBackdrop a.drawer-item").forEach((link) => {
       link.addEventListener("click", closeDrawerImmediate);
     });
 
-    menuFaq.addEventListener("click", () => {
-      closeDrawerImmediate();
-      const fab = document.getElementById("gsmFloatingFab");
-      if (fab) fab.click();
-    });
+    if (menuFaq) {
+      menuFaq.addEventListener("click", () => {
+        closeDrawerImmediate();
+        const fab = document.getElementById("gsmFloatingFab");
+        if (fab) fab.click();
+      });
+    }
 
-    menuPayment.addEventListener("click", () => {
-      closeDrawerImmediate();
-      paymentOverlay.classList.add("visible");
-    });
+    if (menuPayment && paymentOverlay) {
+      menuPayment.addEventListener("click", () => {
+        closeDrawerImmediate();
+        paymentOverlay.classList.add("visible");
+      });
+    }
 
-    menuAlertsHistory.addEventListener("click", () => {
-      closeDrawerImmediate();
-      renderHistory();
-      historyOverlay.classList.add("visible");
-    });
+    if (menuAlertsHistory && historyOverlay) {
+      menuAlertsHistory.addEventListener("click", () => {
+        closeDrawerImmediate();
+        renderHistory();
+        historyOverlay.classList.add("visible");
+      });
+    }
 
-    menuAccount.addEventListener("click", () => {
-      closeDrawerImmediate();
-      updateAccountModal();
-      accountOverlay.classList.add("visible");
-    });
+    if (menuAccount && accountOverlay) {
+      menuAccount.addEventListener("click", () => {
+        closeDrawerImmediate();
+        updateAccountModal();
+        accountOverlay.classList.add("visible");
+      });
+    }
 
-    accountOpenHistoryBtn.addEventListener("click", () => {
-      accountOverlay.classList.remove("visible");
-      renderHistory();
-      historyOverlay.classList.add("visible");
-    });
+    if (accountOpenHistoryBtn && accountOverlay && historyOverlay) {
+      accountOpenHistoryBtn.addEventListener("click", () => {
+        accountOverlay.classList.remove("visible");
+        renderHistory();
+        historyOverlay.classList.add("visible");
+      });
+    }
 
-    closePaymentBtn.addEventListener("click", () => paymentOverlay.classList.remove("visible"));
-    paymentOverlay.addEventListener("click", (e) => {
-      if (e.target === paymentOverlay) paymentOverlay.classList.remove("visible");
-    });
+    if (closePaymentBtn && paymentOverlay) {
+      closePaymentBtn.addEventListener("click", () => paymentOverlay.classList.remove("visible"));
+      paymentOverlay.addEventListener("click", (e) => {
+        if (e.target === paymentOverlay) paymentOverlay.classList.remove("visible");
+      });
+    }
 
-    closeAccountBtn.addEventListener("click", () => accountOverlay.classList.remove("visible"));
-    accountOverlay.addEventListener("click", (e) => {
-      if (e.target === accountOverlay) accountOverlay.classList.remove("visible");
-    });
+    if (closeAccountBtn && accountOverlay) {
+      closeAccountBtn.addEventListener("click", () => accountOverlay.classList.remove("visible"));
+      accountOverlay.addEventListener("click", (e) => {
+        if (e.target === accountOverlay) accountOverlay.classList.remove("visible");
+      });
+    }
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDrawerImmediate();
-        paymentOverlay.classList.remove("visible");
-        accountOverlay.classList.remove("visible");
-        historyOverlay.classList.remove("visible");
+        if (paymentOverlay) paymentOverlay.classList.remove("visible");
+        if (accountOverlay) accountOverlay.classList.remove("visible");
+        if (historyOverlay) historyOverlay.classList.remove("visible");
       }
     });
 
@@ -3356,40 +3409,44 @@
       btn.addEventListener("click", () => applyLang(btn.dataset.lang));
     });
 
-    themeToggle.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      safeStorageSet("gsm_yasser_theme", next);
-      updateThemeLabel();
-    });
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        safeStorageSet("gsm_yasser_theme", next);
+        updateThemeLabel();
+      });
+    }
 
-    imeiInput.addEventListener("input", (e) => {
-      const raw = e.target.value;
-      const pos = typeof e.target.selectionStart === "number" ? e.target.selectionStart : raw.length;
-      const digitsBefore = raw.slice(0, pos).replace(/\D/g, "").length;
-      e.target.value = formatImei(raw);
-      let newPos = 0, count = 0;
-      for (let i = 0; i < e.target.value.length; i++) {
-        if (count === digitsBefore) { newPos = i; break; }
-        if (/\d/.test(e.target.value[i])) count++;
-      }
-      if (count < digitsBefore) newPos = e.target.value.length;
-      if (typeof e.target.setSelectionRange === "function") {
-        try { e.target.setSelectionRange(newPos, newPos); } catch (_) {}
-      }
-      updateImeiHint();
-    });
-
-    imeiInput.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        imeiInput.value = "";
+    if (imeiInput) {
+      imeiInput.addEventListener("input", (e) => {
+        const raw = e.target.value;
+        const pos = typeof e.target.selectionStart === "number" ? e.target.selectionStart : raw.length;
+        const digitsBefore = raw.slice(0, pos).replace(/\D/g, "").length;
+        e.target.value = formatImei(raw);
+        let newPos = 0, count = 0;
+        for (let i = 0; i < e.target.value.length; i++) {
+          if (count === digitsBefore) { newPos = i; break; }
+          if (/\d/.test(e.target.value[i])) count++;
+        }
+        if (count < digitsBefore) newPos = e.target.value.length;
+        if (typeof e.target.setSelectionRange === "function") {
+          try { e.target.setSelectionRange(newPos, newPos); } catch (_) {}
+        }
         updateImeiHint();
-      }
-    });
+      });
+
+      imeiInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          imeiInput.value = "";
+          updateImeiHint();
+        }
+      });
+    }
 
     async function handleFreeCheckSubmit(e) {
       if (e && typeof e.preventDefault === "function") e.preventDefault();
-      if (isSubmittingCheck) return;
+      if (isSubmittingCheck || !imeiInput || !statusMsg || !resultPanel || !freeCheckBtn || !freeCheckBtnText) return;
 
       const t = texts[currentLang] || texts.ar;
       const rawDigits = imeiInput.value.replace(/\D/g, "").slice(0, 15);
@@ -3505,52 +3562,63 @@
       }
     }
 
-    imeiForm.addEventListener("submit", handleFreeCheckSubmit);
+    if (imeiForm) imeiForm.addEventListener("submit", handleFreeCheckSubmit);
 
-    copyImeiBtn.addEventListener("click", async () => {
-      if (!lastValidImei) return;
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(lastValidImei);
-        } else {
-          const temp = document.createElement("textarea");
-          temp.value = lastValidImei;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand("copy");
-          document.body.removeChild(temp);
+    if (copyImeiBtn) {
+      copyImeiBtn.addEventListener("click", async () => {
+        if (!lastValidImei) return;
+        const t = texts[currentLang] || texts.ar;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(lastValidImei);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = lastValidImei;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+          }
+          if (copyText) copyText.textContent = t.copied;
+          showToast(t.copied, "ok");
+          setTimeout(() => { if (copyText) copyText.textContent = t.copyText; }, 1800);
+        } catch (_) {
+          showToast("Copy failed", "err");
         }
-        copyText.textContent = texts[currentLang].copied;
-        showToast(texts[currentLang].copied, "ok");
-        setTimeout(() => { copyText.textContent = texts[currentLang].copyText; }, 1800);
-      } catch (_) {
-        showToast("Copy failed", "err");
-      }
-    });
+      });
+    }
 
-    historyBtn.addEventListener("click", () => {
-      renderHistory();
-      historyOverlay.classList.add("visible");
-    });
+    if (historyBtn && historyOverlay) {
+      historyBtn.addEventListener("click", () => {
+        renderHistory();
+        historyOverlay.classList.add("visible");
+      });
+    }
 
-    clearHistoryBtn.addEventListener("click", () => {
-      safeStorageRemove(HISTORY_KEY);
-      renderHistory();
-    });
+    if (clearHistoryBtn) {
+      clearHistoryBtn.addEventListener("click", () => {
+        safeStorageRemove(HISTORY_KEY);
+        renderHistory();
+      });
+    }
 
-    historyList.addEventListener("click", (e) => {
-      const item = e.target && e.target.closest ? e.target.closest(".history-item") : null;
-      if (!item) return;
-      imeiInput.value = formatImei(item.dataset.imei);
-      updateImeiHint();
-      historyOverlay.classList.remove("visible");
-      imeiInput.focus();
-    });
+    if (historyList && imeiInput && historyOverlay) {
+      historyList.addEventListener("click", (e) => {
+        const item = e.target && e.target.closest ? e.target.closest(".history-item") : null;
+        if (!item) return;
+        imeiInput.value = formatImei(item.dataset.imei || "");
+        updateImeiHint();
+        historyOverlay.classList.remove("visible");
+        imeiInput.focus();
+      });
+    }
 
-    closeHistoryBtn.addEventListener("click", () => historyOverlay.classList.remove("visible"));
-    historyOverlay.addEventListener("click", (e) => {
-      if (e.target === historyOverlay) historyOverlay.classList.remove("visible");
-    });
+    if (closeHistoryBtn && historyOverlay) {
+      closeHistoryBtn.addEventListener("click", () => historyOverlay.classList.remove("visible"));
+      historyOverlay.addEventListener("click", (e) => {
+        if (e.target === historyOverlay) historyOverlay.classList.remove("visible");
+      });
+    }
 
     document.querySelectorAll(".wa-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -3674,7 +3742,7 @@
     async function fetchWithTimeout(url, timeoutMs = FETCH_TIMEOUT_MS) {
       if (typeof AbortController !== "undefined") {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const timer = setTimeout(() => { try { controller.abort(); } catch (_) {} }, timeoutMs);
         try {
           const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3686,22 +3754,6 @@
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res;
-    }
-
-    function parseRssXml(xmlText) {
-      if (typeof DOMParser === "undefined") return [];
-      const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-      const nodes = Array.prototype.slice.call(doc.querySelectorAll("item"), 0, MAX_NEWS_ITEMS);
-      return nodes.map((item) => {
-        const titleEl = item.querySelector("title");
-        const linkEl = item.querySelector("link");
-        const dateEl = item.querySelector("pubDate");
-        return {
-          title: (titleEl && titleEl.textContent ? titleEl.textContent : "").trim(),
-          link: (linkEl && linkEl.textContent ? linkEl.textContent : "#").trim(),
-          pubDate: (dateEl && dateEl.textContent ? dateEl.textContent : "").trim()
-        };
-      }).filter((x) => x.title);
     }
 
     function normalizeItems(rawList) {
@@ -4456,6 +4508,8 @@
       const chatInput = document.getElementById("gsmChatInput");
       const chatSendBtn = document.getElementById("gsmChatSendBtn");
 
+      if (!fab || !popup || !chatBody || !chatForm || !chatInput) return;
+
       let useAiWorker = false;
       let chatLang = (KB[document.documentElement.lang] ? document.documentElement.lang : "ar");
       let fontXl = false;
@@ -4568,21 +4622,23 @@
         const pack = KB[chatLang] || KB.ar;
         popup.dir = pack.dir;
         popup.classList.toggle("font-xl", fontXl);
-        fontZoomBtn.classList.toggle("active", fontXl);
+        if (fontZoomBtn) fontZoomBtn.classList.toggle("active", fontXl);
 
-        activeLangTag.textContent = chatLang.toUpperCase();
+        if (activeLangTag) activeLangTag.textContent = chatLang.toUpperCase();
         document.querySelectorAll("[data-chat-lang]").forEach((opt) => {
           opt.classList.toggle("active", opt.dataset.chatLang === chatLang);
         });
 
         chatInput.placeholder = pack.placeholder;
-        chatSendBtn.textContent = pack.send;
-        aiToggleBtn.classList.toggle("active", useAiWorker);
-        modeBadge.textContent = useAiWorker ? pack.aiBadge : pack.localBadge;
+        if (chatSendBtn) chatSendBtn.textContent = pack.send;
+        if (aiToggleBtn) aiToggleBtn.classList.toggle("active", useAiWorker);
+        if (modeBadge) modeBadge.textContent = useAiWorker ? pack.aiBadge : pack.localBadge;
 
-        quickBar.innerHTML = pack.quick
-          .map((item, i) => `<button type="button" class="gsm-q-chip" data-q="${i}">${item.label}</button>`)
-          .join("");
+        if (quickBar) {
+          quickBar.innerHTML = pack.quick
+            .map((item, i) => `<button type="button" class="gsm-q-chip" data-q="${i}">${item.label}</button>`)
+            .join("");
+        }
 
         if (history.length === 0) {
           history = [{ sender: "bot", text: pack.welcome, isHtml: true, entryId: "welcome", lang: chatLang }];
@@ -4703,33 +4759,41 @@
         }
       });
 
-      closeBtn.addEventListener("click", () => {
-        popup.classList.remove("open");
-        translateMenu.classList.remove("open");
-      });
-
-      translateBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        translateMenu.classList.toggle("open");
-      });
-
-      translateMenu.addEventListener("click", (e) => {
-        const opt = e.target && e.target.closest ? e.target.closest("[data-chat-lang]") : null;
-        if (!opt) return;
-        chatLang = opt.dataset.chatLang;
-        translateMenu.classList.remove("open");
-        history.forEach((m) => {
-          if (m.sender === "bot" && m.entryId) {
-            const tr = getEntryById(m.entryId, chatLang);
-            if (tr) {
-              m.text = tr;
-              m.lang = chatLang;
-            }
-          }
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+          popup.classList.remove("open");
+          if (translateMenu) translateMenu.classList.remove("open");
         });
-        saveState();
-        renderUi();
-      });
+      }
+
+      if (translateBtn && translateMenu) {
+        translateBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          translateMenu.classList.toggle("open");
+        });
+
+        translateMenu.addEventListener("click", (e) => {
+          const opt = e.target && e.target.closest ? e.target.closest("[data-chat-lang]") : null;
+          if (!opt) return;
+          chatLang = opt.dataset.chatLang;
+          translateMenu.classList.remove("open");
+          history.forEach((m) => {
+            if (m.sender === "bot" && m.entryId) {
+              const tr = getEntryById(m.entryId, chatLang);
+              if (tr) {
+                m.text = tr;
+                m.lang = targetLangSafe(chatLang);
+              }
+            }
+          });
+          saveState();
+          renderUi();
+        });
+      }
+
+      function targetLangSafe(code) {
+        return KB[code] ? code : "ar";
+      }
 
       chatBody.addEventListener("click", (e) => {
         const btn = e.target && e.target.closest ? e.target.closest(".gsm-bubble-tr-btn") : null;
@@ -4737,25 +4801,31 @@
         translateMessageAt(Number(btn.dataset.msgIdx), btn.dataset.toLang);
       });
 
-      fontZoomBtn.addEventListener("click", () => {
-        fontXl = !fontXl;
-        saveState();
-        renderUi();
-      });
+      if (fontZoomBtn) {
+        fontZoomBtn.addEventListener("click", () => {
+          fontXl = !fontXl;
+          saveState();
+          renderUi();
+        });
+      }
 
-      aiToggleBtn.addEventListener("click", () => {
-        useAiWorker = !useAiWorker;
-        saveState();
-        renderUi();
-      });
+      if (aiToggleBtn) {
+        aiToggleBtn.addEventListener("click", () => {
+          useAiWorker = !useAiWorker;
+          saveState();
+          renderUi();
+        });
+      }
 
-      quickBar.addEventListener("click", (e) => {
-        const chip = e.target && e.target.closest ? e.target.closest("[data-q]") : null;
-        if (!chip) return;
-        const idx = Number(chip.dataset.q);
-        const item = (KB[chatLang] || KB.ar).quick[idx];
-        if (item) onAsk(item.q);
-      });
+      if (quickBar) {
+        quickBar.addEventListener("click", (e) => {
+          const chip = e.target && e.target.closest ? e.target.closest("[data-q]") : null;
+          if (!chip) return;
+          const idx = Number(chip.dataset.q);
+          const item = (KB[chatLang] || KB.ar).quick[idx];
+          if (item) onAsk(item.q);
+        });
+      }
 
       chatForm.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -4765,11 +4835,11 @@
       });
 
       document.addEventListener("click", (e) => {
-        if (!translateMenu.contains(e.target) && !translateBtn.contains(e.target)) {
+        if (translateMenu && translateBtn && !translateMenu.contains(e.target) && !translateBtn.contains(e.target)) {
           translateMenu.classList.remove("open");
         }
       });
     })();
   </script>
 </body>
-  </html>
+                                                                 </html>
