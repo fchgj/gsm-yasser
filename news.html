@@ -6,9 +6,9 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com; script-src 'self' 'unsafe-inline' https://api.rss2json.com; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+    content="default-src 'self' https://fchgj.github.io https://api.rss2json.com; script-src 'self' 'unsafe-inline' https://api.rss2json.com; connect-src 'self' https://api.rss2json.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
   />
-  <title>أخبار iPhone — GSM Yasser Server</title>
+  <title>أخبار iPhone العالمية — GSM Yasser Server</title>
   <style>
     :root {
       --bg: #040b18;
@@ -19,8 +19,6 @@
       --accent: #00b8ff;
       --accent-soft: rgba(0, 184, 255, 0.16);
       --border: rgba(56, 189, 248, 0.42);
-      --ok: #4ade80;
-      --warn: #fcd34d;
       --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
       --mono: "Consolas", "Courier New", monospace;
     }
@@ -34,8 +32,6 @@
       --accent: #0284c7;
       --accent-soft: rgba(2, 132, 199, 0.14);
       --border: #64748b;
-      --ok: #15803d;
-      --warn: #92400e;
       --shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
     }
 
@@ -46,7 +42,12 @@
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
-    html { font-size: 16.5px; scroll-behavior: smooth; }
+    html {
+      font-size: 16.5px;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
 
     body {
       background:
@@ -56,6 +57,8 @@
       color: var(--text);
       line-height: 1.65;
       min-height: 100vh;
+      overflow-x: hidden;
+      max-width: 100%;
     }
 
     .ltr-num, .en-term, [lang="en"] {
@@ -67,9 +70,11 @@
     .ltr-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
     .wrap {
+      width: 100%;
       max-width: 1240px;
       margin: 0 auto;
-      padding: 12px 16px 60px;
+      padding: 12px 16px 56px;
+      min-width: 0;
     }
 
     .topbar {
@@ -153,7 +158,22 @@
     }
 
     .hero-card h1 { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
-    .hero-card p { color: #e2e8f0; font-size: 0.96rem; max-width: 720px; }
+    .hero-card p { color: #e2e8f0; font-size: 0.96rem; max-width: 760px; }
+
+    .status-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     .toolbar {
       background: var(--surface);
@@ -208,15 +228,31 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 15px;
+      overflow: hidden;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      min-width: 0;
     }
 
     .news-card:hover { border-color: var(--accent); }
+
+    .news-thumb {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-2);
+    }
+
+    .news-body {
+      padding: 14px 15px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
 
     .news-meta {
       display: flex;
@@ -225,7 +261,6 @@
       gap: 8px;
       font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 6px;
     }
 
     .news-tag {
@@ -240,16 +275,19 @@
     [data-theme="light"] .news-tag { color: var(--accent); }
 
     .news-title {
-      font-size: 1.06rem;
+      font-size: 1.04rem;
       font-weight: 900;
-      margin-bottom: 6px;
       line-height: 1.4;
+      direction: ltr;
+      text-align: left;
     }
 
     .news-summary {
-      font-size: 0.93rem;
+      font-size: 0.9rem;
       color: var(--muted);
       line-height: 1.6;
+      direction: ltr;
+      text-align: left;
     }
 
     .news-foot {
@@ -257,7 +295,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-top: 8px;
+      padding: 10px 15px 13px;
       border-top: 1px solid var(--border);
       font-size: 0.86rem;
     }
@@ -271,21 +309,6 @@
     [data-theme="light"] .news-read-link { color: var(--accent); }
     .news-read-link:hover { text-decoration: underline; }
 
-    .status-note {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     .empty-box {
       grid-column: 1 / -1;
       text-align: center;
@@ -295,6 +318,37 @@
       border-radius: 14px;
       color: var(--muted);
     }
+
+    .site-footer {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .footer-links a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -305,23 +359,20 @@
       <div class="top-actions">
         <a href="index.html" class="btn-link">🏠 الرئيسية</a>
         <a href="index.html#imeiCheckSection" class="btn-link">🔍 فحص IMEI</a>
-        <a href="ads.html" class="btn-link">📣 الإعلانات</a>
+        <a href="ads.html" class="btn-link">📣 الإعلانات والصور</a>
         <button type="button" class="btn-pill" id="themeBtn">🌙 داكن</button>
       </div>
     </header>
 
     <section class="hero-card">
       <div>
-        <h1>📰 أخبار <span class="en-term">iPhone</span> والتحديثات</h1>
-        <p>متابعة سريعة لمستجدات أنظمة <span class="en-term">iOS</span>، أجهزة <span class="en-term">iPhone</span>، وتنبيهات فحص <span class="en-term">IMEI</span> والتقارير — منصة استعلام مستقلة.</p>
+        <h1>📰 أخبار <span class="en-term">iPhone</span> العالمية</h1>
+        <p>متابعة مباشرة لمستجدات <span class="en-term">iPhone</span> و<span class="en-term">iOS</span> من مصادر عالمية مشهورة (<span class="en-term">9to5Mac</span> / <span class="en-term">MacRumors</span>).</p>
       </div>
-      <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn-link" id="waTopBtn">
-        💬 تواصل عبر <span class="en-term">WhatsApp</span>
-      </a>
     </section>
 
     <div class="status-note" id="newsStatusNote">
-      <span id="newsSourceLabel">المصدر: بيانات محلية من <code class="ltr-num">data.json</code> مع دعم التحديث عند توفر اتصال.</span>
+      <span id="newsSourceLabel">جاري جلب الأخبار من المصدر العالمي...</span>
       <button type="button" class="btn-pill" id="refreshNewsBtn">🔄 تحديث الأخبار</button>
     </div>
 
@@ -329,52 +380,33 @@
       <div class="filter-group" id="categoryFilters">
         <button type="button" class="btn-pill active" data-cat="all">الكل</button>
         <button type="button" class="btn-pill" data-cat="iOS">iOS</button>
-        <button type="button" class="btn-pill" data-cat="IMEI & GSX">IMEI &amp; GSX</button>
-        <button type="button" class="btn-pill" data-cat="Hardware">الأجهزة</button>
+        <button type="button" class="btn-pill" data-cat="iPhone">iPhone</button>
+        <button type="button" class="btn-pill" data-cat="Apple">Apple</button>
       </div>
 
-      <input type="search" id="newsSearch" class="search-box" placeholder="ابحث في العناوين أو التفاصيل..." />
+      <input type="search" id="newsSearch" class="search-box" placeholder="Search titles or topics..." />
     </div>
 
     <main class="news-grid" id="newsGrid" aria-live="polite"></main>
+
+    <footer class="site-footer" id="siteFooter">
+      <div class="footer-links">
+        <a href="index.html">الرئيسية</a>
+        <span>|</span>
+        <a href="ads.html">الإعلانات والصور</a>
+        <span>|</span>
+        <a href="https://9to5mac.com" target="_blank" rel="noopener noreferrer">9to5Mac</a>
+        <span>|</span>
+        <a href="https://www.macrumors.com" target="_blank" rel="noopener noreferrer">MacRumors</a>
+      </div>
+      <span>© <span class="ltr-num">2026</span> GSM Yasser Server</span>
+    </footer>
   </div>
 
   <script>
     (() => {
-      const DEFAULT_NEWS = [
-        {
-          id: "n1",
-          title: "تحديثات iOS وتأثيرها على فحص حالة الجهاز وتغطية الضمان",
-          category: "iOS",
-          date: "2026-12-01",
-          summary: "التحقق من رقم الطراز ورقم IMEI قبل الشراء أو الصيانة يساعد على معرفة بيانات الجهاز بدقة وتجنب الالتباس بين النسخ الإقليمية.",
-          url: "index.html#imeiCheckSection"
-        },
-        {
-          id: "n2",
-          title: "تقارير GSX + Sold By + Repairs بصيغة PDF عبر WhatsApp",
-          category: "IMEI & GSX",
-          date: "2026-11-25",
-          summary: "إمكانية طلب تقرير مفصل يوضح بيانات GSX والتغطية وسجل الصيانة عبر WhatsApp مع اعتماد آلية الدفع بعد استلام التقرير.",
-          url: "index.html#paidServicesSection"
-        },
-        {
-          id: "n3",
-          title: "نصائح التحقق من رقم IMEI المكوّن من 15 رقماً قبل الطلب",
-          category: "IMEI & GSX",
-          date: "2026-11-18",
-          summary: "استخدم الكود *#06# أو الإعدادات لاستخراج الرقم بدقة ومطابقة خوارزمية التحقق Luhn قبل إرسال طلب الفحص.",
-          url: "index.html#imeiCheckSection"
-        },
-        {
-          id: "n4",
-          title: "مقارنة الفحص الأولي المجاني مقابل التقرير المتقدم",
-          category: "Hardware",
-          date: "2026-11-10",
-          summary: "الفحص الأولي يعرض المعلومات الأساسية للطراز والعتاد، بينما يوفر التقرير المتقدم تفاصيل أعمق حسب المصدر المختار.",
-          url: "index.html#sampleReportSection"
-        }
-      ];
+      const PRIMARY_FEED = "https://9to5mac.com/feed/";
+      const FALLBACK_FEED = "https://feeds.macrumors.com/MacRumors-All";
 
       const newsGrid = document.getElementById("newsGrid");
       const newsSearch = document.getElementById("newsSearch");
@@ -382,9 +414,8 @@
       const refreshNewsBtn = document.getElementById("refreshNewsBtn");
       const newsSourceLabel = document.getElementById("newsSourceLabel");
       const themeBtn = document.getElementById("themeBtn");
-      const waTopBtn = document.getElementById("waTopBtn");
 
-      let allNews = [...DEFAULT_NEWS];
+      let allNews = [];
       let activeCategory = "all";
       let searchTerm = "";
 
@@ -394,13 +425,48 @@
         }[m]));
       }
 
-      function safeUrl(u) {
+      function safeExternalUrl(u) {
         const raw = String(u || "").trim();
-        if (!raw) return "index.html";
-        if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("index.html") || raw.startsWith("./") || raw.startsWith("#")) {
-          return raw;
-        }
-        return "index.html";
+        if (raw.startsWith("https://") || raw.startsWith("http://")) return raw;
+        return "https://9to5mac.com/";
+      }
+
+      function buildFallbackBannerSvg(label) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#071a38"/>
+              <stop offset="100%" stop-color="#0f346b"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="320" fill="url(#g)"/>
+          <rect x="24" y="24" width="592" height="272" rx="16" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+          <text x="320" y="152" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle">${escapeHtml(label || "Global Apple News")}</text>
+          <text x="320" y="188" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="16" text-anchor="middle">iPhone • iOS • Global Feed</text>
+        </svg>`;
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      }
+
+      function extractImageFromItem(item) {
+        if (!item || typeof item !== "object") return "";
+        if (item.thumbnail && String(item.thumbnail).startsWith("http")) return item.thumbnail;
+        if (item.enclosure && item.enclosure.link && String(item.enclosure.link).startsWith("http")) return item.enclosure.link;
+        const html = String(item.content || item.description || "");
+        const match = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+        return match ? match[1] : "";
+      }
+
+      function stripHtmlToText(html) {
+        const div = document.createElement("div");
+        div.innerHTML = String(html || "");
+        return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim().slice(0, 165);
+      }
+
+      function detectCategory(title, summary, sourceName) {
+        const text = `${title} ${summary}`.toLowerCase();
+        if (text.includes("ios") || text.includes("ipados") || text.includes("update")) return "iOS";
+        if (text.includes("iphone")) return "iPhone";
+        return sourceName || "Apple";
       }
 
       function applyTheme(theme) {
@@ -415,36 +481,49 @@
       function renderNews() {
         const q = searchTerm.trim().toLowerCase();
         const filtered = allNews.filter((item) => {
-          const catOk = activeCategory === "all" || String(item.category || "").toLowerCase().includes(activeCategory.toLowerCase());
+          const catOk = activeCategory === "all" ||
+            String(item.category || "").toLowerCase().includes(activeCategory.toLowerCase()) ||
+            String(item.title || "").toLowerCase().includes(activeCategory.toLowerCase()) ||
+            String(item.summary || "").toLowerCase().includes(activeCategory.toLowerCase());
           const textOk = !q ||
             String(item.title || "").toLowerCase().includes(q) ||
             String(item.summary || "").toLowerCase().includes(q) ||
-            String(item.category || "").toLowerCase().includes(q);
+            String(item.category || "").toLowerCase().includes(q) ||
+            String(item.sourceName || "").toLowerCase().includes(q);
           return catOk && textOk;
         });
 
         if (!filtered.length) {
-          newsGrid.innerHTML = `<div class="empty-box">لا توجد أخبار مطابقة للبحث أو التصنيف المحدد.</div>`;
+          newsGrid.innerHTML = `<div class="empty-box">${allNews.length ? "لا توجد أخبار مطابقة للبحث أو التصنيف المحدد." : "تعذر جلب الأخبار الخارجية حالياً. أعد المحاولة بعد قليل."}</div>`;
           return;
         }
 
-        newsGrid.innerHTML = filtered.map((item) => {
-          const href = safeUrl(item.url);
-          const isExternal = href.startsWith("http://") || href.startsWith("https://");
+        newsGrid.innerHTML = filtered.slice(0, 12).map((item) => {
+          const fallbackImg = buildFallbackBannerSvg(item.sourceName);
+          const imgSrc = item.image || fallbackImg;
           return `
             <article class="news-card">
-              <div>
+              <a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer">
+                <img
+                  src="${escapeHtml(imgSrc)}"
+                  alt="${escapeHtml(item.title || "")}"
+                  class="news-thumb"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}';"
+                />
+              </a>
+              <div class="news-body">
                 <div class="news-meta">
-                  <span class="news-tag">${escapeHtml(item.category || "iPhone")}</span>
+                  <span class="news-tag">${escapeHtml(item.category || "Apple")}</span>
                   <span class="ltr-num">${escapeHtml(item.date || "")}</span>
                 </div>
                 <h2 class="news-title">${escapeHtml(item.title || "")}</h2>
                 <p class="news-summary">${escapeHtml(item.summary || "")}</p>
               </div>
               <div class="news-foot">
-                <span>GSM Yasser Server</span>
-                <a href="${escapeHtml(href)}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="news-read-link">
-                  عرض التفاصيل ←
+                <span>${escapeHtml(item.sourceName || "Global Source")}</span>
+                <a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="news-read-link">
+                  المصدر الأصلي ↗
                 </a>
               </div>
             </article>
@@ -452,24 +531,42 @@
         }).join("");
       }
 
-      async function loadNewsFromDataJson() {
+      async function fetchFeedViaRss2Json(feedUrl, sourceLabel) {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (!res || !res.ok) throw new Error("Feed request failed");
+        const data = await res.json();
+        if (!data || data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
+          throw new Error("Empty feed");
+        }
+        return data.items.map((it, idx) => {
+          const title = it.title || "iPhone Update";
+          const summary = stripHtmlToText(it.description || it.content || "");
+          return {
+            id: `ext-${idx}`,
+            title,
+            category: detectCategory(title, summary, sourceLabel),
+            date: String(it.pubDate || "").slice(0, 10),
+            summary,
+            url: it.link || "https://9to5mac.com/",
+            image: extractImageFromItem(it),
+            sourceName: sourceLabel
+          };
+        });
+      }
+
+      async function loadGlobalNews() {
+        if (newsSourceLabel) newsSourceLabel.textContent = "جاري جلب الأخبار من المصدر العالمي...";
         try {
-          const res = await fetch("./data.json", { cache: "no-store" });
-          if (!res || !res.ok) return;
-          const data = await res.json();
-          if (data && typeof data.whatsappUrl === "string" && waTopBtn) {
-            const digits = data.whatsappUrl.replace(/\D+/g, "");
-            if (digits.length >= 8) waTopBtn.href = `https://wa.me/${digits}`;
-          }
-          if (data && Array.isArray(data.news) && data.news.length > 0) {
-            allNews = data.news;
-            if (newsSourceLabel) {
-              newsSourceLabel.textContent = "المصدر: تم التحميل من ملف data.json بنجاح.";
-            }
-          }
+          allNews = await fetchFeedViaRss2Json(PRIMARY_FEED, "9to5Mac");
+          if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: 9to5Mac";
         } catch (_) {
-          if (newsSourceLabel) {
-            newsSourceLabel.textContent = "المصدر: القائمة الافتراضية المدمجة (يمكن تخصيصها عبر data.json).";
+          try {
+            allNews = await fetchFeedViaRss2Json(FALLBACK_FEED, "MacRumors");
+            if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: MacRumors";
+          } catch (__) {
+            allNews = [];
+            if (newsSourceLabel) newsSourceLabel.textContent = "تعذر الاتصال بالمصدر الخارجي حالياً";
           }
         }
         renderNews();
@@ -503,15 +600,15 @@
 
       if (refreshNewsBtn) {
         refreshNewsBtn.addEventListener("click", () => {
-          loadNewsFromDataJson();
+          loadGlobalNews();
         });
       }
 
       let savedTheme = "dark";
       try { savedTheme = localStorage.getItem("gsm_yasser_theme") || "dark"; } catch (_) {}
       applyTheme(savedTheme);
-      loadNewsFromDataJson();
+      loadGlobalNews();
     })();
   </script>
 </body>
-                                                                                                                                                             </html>
+        </html>
