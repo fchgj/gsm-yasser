@@ -2041,7 +2041,7 @@
               <span>→</span>
             </a>
 
-            <a href="news.html" data-smart-route="news" class="drawer-item" id="menuNews">
+            <a href="news.html" class="drawer-item" id="menuNews">
               <span>📰 أخبار <span class="en-term">iPhone</span></span>
               <span>→</span>
             </a>
@@ -2051,7 +2051,7 @@
               <span>→</span>
             </a>
 
-            <a href="ads.html" data-smart-route="ads" class="drawer-item" id="menuAds">
+            <a href="ads.html" class="drawer-item" id="menuAds">
               <span>📣 الإعلانات</span>
               <span>→</span>
             </a>
@@ -2407,7 +2407,7 @@
     </footer>
   </div>
 
-  <!-- نافذة معاينة احترافية لمنع 404 في news / ads / steps / report / legal -->
+  <!-- نافذة معاينة احترافية لمنع 404 في steps / report / legal -->
   <div class="modal-overlay" id="smartRouteOverlay">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="smartRouteTitle">
       <div class="modal-header">
@@ -2717,7 +2717,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.04-v20-404-shield";
+    const APP_BUILD_VERSION = "2026.12.04-v21-json-sync";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2729,7 +2729,7 @@
       if (typeof apiMod.generateOrderRef === "function") generateOrderRef = apiMod.generateOrderRef;
     } catch (_) {}
 
-    const WHATSAPP_PHONE = "213657241710";
+    let WHATSAPP_PHONE = "213657241710";
     const RECAPTCHA_SITE_KEY = "6LcMLjcuAAAAABU-SJm2EDRdqe5T6xVn2Fhv2dMP";
     const DEFAULT_IPHONE18_OPEN_SRC = "./iphone-18-open.jpg";
 
@@ -3263,36 +3263,6 @@
 
     function buildSmartRouteHtml(routeKey) {
       const activeImei = getActiveImeiDigits() || "354829104827163";
-      if (routeKey === "news") {
-        return {
-          title: "📰 أخبار iPhone وتحديثات السيرفر",
-          html: `
-            <div class="info-box">
-              <h4>حالة السيرفرات — جاهزية عالية</h4>
-              <p>خوادم الاستعلام المبدئي تعمل بكفاءة، وتقارير <strong>GSX + Sold By + Repairs</strong> تُسلّم بصيغة PDF عبر WhatsApp.</p>
-            </div>
-            <div class="info-box">
-              <h4>تنبيه فحص الأجهزة قبل الشراء</h4>
-              <p>يُنصح بالتحقق من رقم IMEI المكوّن من 15 رقماً والتأكد من حالة القفل والشبكة قبل إتمام الشراء.</p>
-            </div>
-          `
-        };
-      }
-      if (routeKey === "ads") {
-        return {
-          title: "📣 الإعلانات والتنويهات",
-          html: `
-            <div class="info-box">
-              <h4>تقارير PDF عبر WhatsApp</h4>
-              <p>اطلب الفحص المفصل عبر WhatsApp على الرقم <span class="ltr-num">+213657241710</span> — ادفع بعد استلام التقرير.</p>
-            </div>
-            <div class="info-box">
-              <h4>منصة استعلام مستقلة</h4>
-              <p>الفحص المجاني يعرض البيانات الأساسية الأولية، بينما توفر التقارير المتقدمة تفاصيل GSX والضمان والصيانة.</p>
-            </div>
-          `
-        };
-      }
       if (routeKey === "steps") {
         return {
           title: "❓ خطوات الاستخدام",
@@ -3814,6 +3784,30 @@
       safeStorageSet("gsm_yasser_lang", currentLang);
     }
 
+    async function syncIndexFromDataJson() {
+      try {
+        const res = await fetch("./data.json", { cache: "no-store" });
+        if (!res || !res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.whatsappUrl === "string") {
+          const digits = data.whatsappUrl.replace(/\D+/g, "");
+          if (digits.length >= 8) {
+            WHATSAPP_PHONE = digits;
+            const trustWa = document.getElementById("trustWaBtn");
+            const socialWa = document.getElementById("socialWa");
+            const footerWaPill = document.querySelector(".footer-pill.ltr-num");
+            const baseUrl = `https://wa.me/${WHATSAPP_PHONE}`;
+            if (trustWa) trustWa.href = baseUrl;
+            if (socialWa) socialWa.href = baseUrl;
+            if (footerWaPill) {
+              footerWaPill.href = baseUrl;
+              footerWaPill.textContent = `+${WHATSAPP_PHONE}`;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     if (drawerOpenBtn) {
       drawerOpenBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -4099,6 +4093,7 @@
     const savedTheme = safeStorageGet("gsm_yasser_theme");
     if (savedTheme === "light" || savedTheme === "dark") document.documentElement.setAttribute("data-theme", savedTheme);
     applyLang(currentLang);
+    syncIndexFromDataJson();
 
     prepareHomeCatalog(true).then((catalog) => {
       populateModelSelectFromCatalog(catalog);
