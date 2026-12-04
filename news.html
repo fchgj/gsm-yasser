@@ -1,583 +1,517 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أخبار الآيفون والتحديثات — منصة استعلام مستقلة</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com; script-src 'self' 'unsafe-inline' https://api.rss2json.com; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+  />
+  <title>أخبار iPhone — GSM Yasser Server</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-hover: #182134;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f6fc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --success: #10b981;
-      --radius: 16px;
+      --bg: #040b18;
+      --surface: #091730;
+      --surface-2: #0d2144;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --accent: #00b8ff;
+      --accent-soft: rgba(0, 184, 255, 0.16);
+      --border: rgba(56, 189, 248, 0.42);
+      --ok: #4ade80;
+      --warn: #fcd34d;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      --mono: "Consolas", "Courier New", monospace;
     }
 
-    * {
+    [data-theme="light"] {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --surface-2: #f4f8fd;
+      --text: #091120;
+      --muted: #334155;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.14);
+      --border: #64748b;
+      --ok: #15803d;
+      --warn: #92400e;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     }
+
+    html { font-size: 16.5px; scroll-behavior: smooth; }
 
     body {
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 55%);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(0, 184, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 16%, rgba(37, 99, 235, 0.18), transparent 42%),
+        var(--bg);
       color: var(--text);
+      line-height: 1.65;
       min-height: 100vh;
-      line-height: 1.7;
     }
 
-    .container {
-      max-width: 1120px;
+    .ltr-num, .en-term, [lang="en"] {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .ltr-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .wrap {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 32px 20px 60px;
+      padding: 12px 16px 60px;
     }
 
-    /* Header */
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 28px;
-    }
-
-    .brand-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--accent-soft);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.28);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
-    h1 {
-      font-size: clamp(1.5rem, 3vw, 2.1rem);
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 4px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      appearance: none;
+    .topbar {
+      background: linear-gradient(90deg, #030a17 0%, #071b3b 50%, #030a17 100%);
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      padding: 10px 16px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn:hover {
-      background: var(--surface-hover);
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: #2563eb;
-    }
-
-    /* Controls Bar */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .filter-btn.active,
-    .filter-btn:hover {
-      color: var(--text);
-      background: var(--accent-soft);
-      border-color: rgba(59, 130, 246, 0.45);
-    }
-
-    .search-box {
-      position: relative;
-      min-width: 250px;
-      flex: 1;
-      max-width: 340px;
-    }
-
-    .search-box input {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.9rem;
+      border-radius: 14px;
       padding: 10px 14px;
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .search-box input:focus {
-      border-color: var(--accent);
-    }
-
-    .search-box input::placeholder {
-      color: var(--muted);
-    }
-
-    /* Status Banner */
-    .status-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 10px;
-      background: rgba(18, 24, 38, 0.75);
-      border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      color: #ffffff;
     }
 
-    /* News Grid */
-    .news-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
-    }
-
-    .news-card {
+    [data-theme="light"] .topbar {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-    }
-
-    .news-card:hover {
-      transform: translateY(-4px);
-      background: var(--surface-hover);
-      border-color: rgba(59, 130, 246, 0.35);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.78rem;
-    }
-
-    .source-badge {
-      background: var(--accent-soft);
-      color: #93c5fd;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-weight: 700;
-    }
-
-    .date-text {
-      color: var(--muted);
-    }
-
-    .news-title {
-      font-size: 1.08rem;
-      font-weight: 800;
-      line-height: 1.5;
       color: var(--text);
     }
 
-    .news-summary {
-      color: var(--muted);
-      font-size: 0.9rem;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .brand-link {
+      text-decoration: none;
+      color: inherit;
+      font-weight: 900;
+      font-size: 1.06rem;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
-    .card-footer {
+    .brand-link span { color: #38bdf8; }
+    [data-theme="light"] .brand-link span { color: var(--accent); }
+
+    .top-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .read-link {
-      color: #60a5fa;
+    .btn-link, .btn-pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
       text-decoration: none;
-      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    .read-link:hover {
-      text-decoration: underline;
+    .btn-link:hover, .btn-pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
-    .tag-label {
+    .btn-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #040d1e 0%, #091d42 55%, #051126 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-card h1 { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
+    .hero-card p { color: #e2e8f0; font-size: 0.96rem; max-width: 720px; }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .search-box:focus { border-color: var(--accent); }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1080px) {
+      .news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .news-card:hover { border-color: var(--accent); }
+
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
       color: var(--muted);
-      font-size: 0.78rem;
+      margin-bottom: 6px;
     }
 
-    .empty-state {
+    .news-tag {
+      background: var(--accent-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-weight: 800;
+    }
+
+    [data-theme="light"] .news-tag { color: var(--accent); }
+
+    .news-title {
+      font-size: 1.06rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .news-summary {
+      font-size: 0.93rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .news-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .news-read-link {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    [data-theme="light"] .news-read-link { color: var(--accent); }
+    .news-read-link:hover { text-decoration: underline; }
+
+    .status-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .empty-box {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 48px 20px;
+      padding: 28px 16px;
       background: var(--surface);
       border: 1px dashed var(--border);
-      border-radius: var(--radius);
+      border-radius: 14px;
       color: var(--muted);
-    }
-
-    footer {
-      margin-top: 44px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 0.84rem;
-    }
-
-    @media (max-width: 600px) {
-      .container {
-        padding: 20px 14px 44px;
-      }
-      .news-grid {
-        grid-template-columns: 1fr;
-      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div>
-        <div class="brand-tag">
-          <span class="dot"></span>
-          <span id="brandName">منصة استعلام مستقلة</span>
-        </div>
-        <h1>أخبار الآيفون والتحديثات العالمية</h1>
-        <p class="subtitle">متابعة مستمرة لأحدث إصدارات iOS، أخبار الأنظمة، ومستجدات أجهزة iPhone من المصادر العالمية.</p>
-      </div>
-      <div class="header-actions">
-        <button class="btn btn-primary" id="refreshBtn" type="button">تحديث الأخبار الآن</button>
-        <a class="btn" href="ads.html">العروض وحلول الآيفون</a>
-        <a class="btn" id="waLinkBtn" href="https://wa.me/213000000000" target="_blank" rel="noopener noreferrer">واتساب</a>
-        <a class="btn" href="index.html">العودة للرئيسية</a>
+  <div class="wrap">
+    <header class="topbar">
+      <a href="index.html" class="brand-link">GSM <span>Yasser</span> Server</a>
+
+      <div class="top-actions">
+        <a href="index.html" class="btn-link">🏠 الرئيسية</a>
+        <a href="index.html#imeiCheckSection" class="btn-link">🔍 فحص IMEI</a>
+        <a href="ads.html" class="btn-link">📣 الإعلانات</a>
+        <button type="button" class="btn-pill" id="themeBtn">🌙 داكن</button>
       </div>
     </header>
 
-    <section class="controls" aria-label="تصفية وبحث الأخبار">
-      <div class="filters" id="sourceFilters">
-        <button class="filter-btn active" data-source="all" type="button">الكل</button>
-        <button class="filter-btn" data-source="MacRumors" type="button">MacRumors</button>
-        <button class="filter-btn" data-source="9to5Mac" type="button">9to5Mac</button>
-        <button class="filter-btn" data-source="Apple Newsroom" type="button">Apple Newsroom</button>
+    <section class="hero-card">
+      <div>
+        <h1>📰 أخبار <span class="en-term">iPhone</span> والتحديثات</h1>
+        <p>متابعة سريعة لمستجدات أنظمة <span class="en-term">iOS</span>، أجهزة <span class="en-term">iPhone</span>، وتنبيهات فحص <span class="en-term">IMEI</span> والتقارير — منصة استعلام مستقلة.</p>
       </div>
-
-      <div class="search-box">
-        <input type="search" id="searchInput" placeholder="ابحث عن خبر، iOS، أو طراز iPhone..." aria-label="بحث في الأخبار" />
-      </div>
+      <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn-link" id="waTopBtn">
+        💬 تواصل عبر <span class="en-term">WhatsApp</span>
+      </a>
     </section>
 
-    <div class="status-bar">
-      <span id="statusText">جاري عرض أحدث الأخبار الموثقة...</span>
-      <span id="lastUpdated">آخر تحديث: —</span>
+    <div class="status-note" id="newsStatusNote">
+      <span id="newsSourceLabel">المصدر: بيانات محلية من <code class="ltr-num">data.json</code> مع دعم التحديث عند توفر اتصال.</span>
+      <button type="button" class="btn-pill" id="refreshNewsBtn">🔄 تحديث الأخبار</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group" id="categoryFilters">
+        <button type="button" class="btn-pill active" data-cat="all">الكل</button>
+        <button type="button" class="btn-pill" data-cat="iOS">iOS</button>
+        <button type="button" class="btn-pill" data-cat="IMEI & GSX">IMEI &amp; GSX</button>
+        <button type="button" class="btn-pill" data-cat="Hardware">الأجهزة</button>
+      </div>
+
+      <input type="search" id="newsSearch" class="search-box" placeholder="ابحث في العناوين أو التفاصيل..." />
     </div>
 
     <main class="news-grid" id="newsGrid" aria-live="polite"></main>
-
-    <footer>
-      <span id="footerBrand">منصة استعلام مستقلة — قسم أخبار الآيفون</span>
-      <span>المصادر المعتمدة: Apple Newsroom • MacRumors • 9to5Mac</span>
-    </footer>
   </div>
 
   <script>
-    let fallbackNews = [
-      {
-        title: "تحديثات iOS 27 وميزات إدارة الاشتراكات والمجموعات الجديدة",
-        summary: "رصد تغييرات وميزات قادمة في إصدارات iOS 27 تشمل تحسين مشاركة وإدارة الاشتراكات وتحسينات الأداء والاستقرار اليومي.",
-        source: "MacRumors",
-        category: "iOS & Updates",
-        date: "ديسمبر 2026",
-        url: "https://www.macrumors.com/"
-      },
-      {
-        title: "إعلان الفائزين بجوائز App Store لعام 2026 لأفضل تطبيقات وألعاب iPhone",
-        summary: "كشف النقاب عن أبرز التطبيقات والألعاب الفائزة على iPhone لهذا العام مع إبراز تكامل ميزات الذكاء الاصطناعي والصوتيات.",
-        source: "Apple Newsroom",
-        category: "App Store",
-        date: "ديسمبر 2026",
-        url: "https://www.apple.com/newsroom/topics/iphone/"
-      },
-      {
-        title: "مستجدات الجيل القادم من معالجات وتقنيات iPhone والذاكرة",
-        summary: "تقارير تقنية تستعرض التطورات المتوقعة في العتاد والمعالجات وتجربة الكاميرا والشاشة في سلسلة iPhone القادمة.",
-        source: "9to5Mac",
-        category: "Hardware",
-        date: "ديسمبر 2026",
-        url: "https://9to5mac.com/guides/iphone/"
-      }
-    ];
-
-    const RSS_FEEDS = [
-      {
-        source: "MacRumors",
-        rssUrl: "https://feeds.macrumors.com/MacRumors-All"
-      },
-      {
-        source: "9to5Mac",
-        rssUrl: "https://9to5mac.com/guides/iphone/feed/"
-      }
-    ];
-
-    let allNews = [...fallbackNews];
-    let activeSource = "all";
-    let searchQuery = "";
-
-    const newsGrid = document.getElementById("newsGrid");
-    const statusText = document.getElementById("statusText");
-    const lastUpdated = document.getElementById("lastUpdated");
-    const searchInput = document.getElementById("searchInput");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const filterButtons = document.querySelectorAll(".filter-btn");
-
-    function stripHtml(html = "") {
-      const tmp = document.createElement("div");
-      tmp.innerHTML = html;
-      return (tmp.textContent || tmp.innerText || "").trim();
-    }
-
-    function formatDateAr(dateStr) {
-      if (!dateStr) return "حديث";
-      const parsed = new Date(dateStr);
-      if (Number.isNaN(parsed.getTime())) return dateStr;
-      return parsed.toLocaleDateString("ar-DZ", {
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-      });
-    }
-
-    function renderNews() {
-      const q = searchQuery.trim().toLowerCase();
-
-      const filtered = allNews.filter((item) => {
-        const matchesSource = activeSource === "all" || item.source === activeSource;
-        const matchesQuery =
-          !q ||
-          item.title.toLowerCase().includes(q) ||
-          item.summary.toLowerCase().includes(q) ||
-          item.source.toLowerCase().includes(q);
-        return matchesSource && matchesQuery;
-      });
-
-      if (filtered.length === 0) {
-        newsGrid.innerHTML = `
-          <div class="empty-state">
-            لا توجد أخبار مطابقة لمعايير البحث أو التصفية الحالية.
-          </div>
-        `;
-        return;
-      }
-
-      newsGrid.innerHTML = filtered
-        .map(
-          (item) => `
-          <article class="news-card">
-            <div>
-              <div class="card-top">
-                <span class="source-badge">${item.source}</span>
-                <span class="date-text">${item.date}</span>
-              </div>
-              <h2 class="news-title" style="margin-top: 14px;">${item.title}</h2>
-              <p class="news-summary" style="margin-top: 10px;">${item.summary}</p>
-            </div>
-            <div class="card-footer">
-              <span class="tag-label">${item.category || "iPhone News"}</span>
-              <a class="read-link" href="${item.url}" target="_blank" rel="noopener noreferrer">
-                قراءة المصدر ←
-              </a>
-            </div>
-          </article>
-        `
-        )
-        .join("");
-    }
-
-    async function loadDataJson() {
-      try {
-        const res = await fetch("data.json", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-
-        if (data.platformName) {
-          document.getElementById("brandName").textContent = data.platformName;
-          document.getElementById("footerBrand").textContent = `${data.platformName} — قسم أخبار الآيفون`;
+    (() => {
+      const DEFAULT_NEWS = [
+        {
+          id: "n1",
+          title: "تحديثات iOS وتأثيرها على فحص حالة الجهاز وتغطية الضمان",
+          category: "iOS",
+          date: "2026-12-01",
+          summary: "التحقق من رقم الطراز ورقم IMEI قبل الشراء أو الصيانة يساعد على معرفة بيانات الجهاز بدقة وتجنب الالتباس بين النسخ الإقليمية.",
+          url: "index.html#imeiCheckSection"
+        },
+        {
+          id: "n2",
+          title: "تقارير GSX + Sold By + Repairs بصيغة PDF عبر WhatsApp",
+          category: "IMEI & GSX",
+          date: "2026-11-25",
+          summary: "إمكانية طلب تقرير مفصل يوضح بيانات GSX والتغطية وسجل الصيانة عبر WhatsApp مع اعتماد آلية الدفع بعد استلام التقرير.",
+          url: "index.html#paidServicesSection"
+        },
+        {
+          id: "n3",
+          title: "نصائح التحقق من رقم IMEI المكوّن من 15 رقماً قبل الطلب",
+          category: "IMEI & GSX",
+          date: "2026-11-18",
+          summary: "استخدم الكود *#06# أو الإعدادات لاستخراج الرقم بدقة ومطابقة خوارزمية التحقق Luhn قبل إرسال طلب الفحص.",
+          url: "index.html#imeiCheckSection"
+        },
+        {
+          id: "n4",
+          title: "مقارنة الفحص الأولي المجاني مقابل التقرير المتقدم",
+          category: "Hardware",
+          date: "2026-11-10",
+          summary: "الفحص الأولي يعرض المعلومات الأساسية للطراز والعتاد، بينما يوفر التقرير المتقدم تفاصيل أعمق حسب المصدر المختار.",
+          url: "index.html#sampleReportSection"
         }
+      ];
 
-        if (data.whatsappUrl) {
-          document.getElementById("waLinkBtn").href = data.whatsappUrl;
-        }
+      const newsGrid = document.getElementById("newsGrid");
+      const newsSearch = document.getElementById("newsSearch");
+      const categoryFilters = document.getElementById("categoryFilters");
+      const refreshNewsBtn = document.getElementById("refreshNewsBtn");
+      const newsSourceLabel = document.getElementById("newsSourceLabel");
+      const themeBtn = document.getElementById("themeBtn");
+      const waTopBtn = document.getElementById("waTopBtn");
 
-        if (Array.isArray(data.fallbackNews) && data.fallbackNews.length) {
-          fallbackNews = data.fallbackNews;
-          allNews = [...fallbackNews];
-          renderNews();
-        }
-      } catch (_) {
-        // يواصل العمل بالقائمة المدمجة دون توقف
+      let allNews = [...DEFAULT_NEWS];
+      let activeCategory = "all";
+      let searchTerm = "";
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
       }
-    }
 
-    async function fetchLiveFeeds() {
-      statusText.textContent = "جاري تحديث الأخبار من المصادر العالمية...";
-      refreshBtn.disabled = true;
+      function safeUrl(u) {
+        const raw = String(u || "").trim();
+        if (!raw) return "index.html";
+        if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("index.html") || raw.startsWith("./") || raw.startsWith("#")) {
+          return raw;
+        }
+        return "index.html";
+      }
 
-      try {
-        const requests = RSS_FEEDS.map(async (feed) => {
-          const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.rssUrl)}`;
-          const res = await fetch(apiUrl);
-          if (!res.ok) throw new Error("Feed error");
-          const data = await res.json();
-          if (!data.items || !Array.isArray(data.items)) return [];
+      function applyTheme(theme) {
+        const next = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("gsm_yasser_theme", next); } catch (_) {}
+        if (themeBtn) {
+          themeBtn.textContent = next === "dark" ? "🌙 داكن" : "☀️ نهاري";
+        }
+      }
 
-          return data.items.slice(0, 8).map((entry) => ({
-            title: stripHtml(entry.title),
-            summary: stripHtml(entry.description) || "تفاصيل الخبر متوفرة في الصفحة المصدرية.",
-            source: feed.source,
-            category: Array.isArray(entry.categories) && entry.categories[0] ? entry.categories[0] : "iPhone",
-            date: formatDateAr(entry.pubDate),
-            url: entry.link
-          }));
+      function renderNews() {
+        const q = searchTerm.trim().toLowerCase();
+        const filtered = allNews.filter((item) => {
+          const catOk = activeCategory === "all" || String(item.category || "").toLowerCase().includes(activeCategory.toLowerCase());
+          const textOk = !q ||
+            String(item.title || "").toLowerCase().includes(q) ||
+            String(item.summary || "").toLowerCase().includes(q) ||
+            String(item.category || "").toLowerCase().includes(q);
+          return catOk && textOk;
         });
 
-        const results = await Promise.allSettled(requests);
-        const liveItems = results
-          .filter((r) => r.status === "fulfilled")
-          .flatMap((r) => r.value)
-          .filter((item) => item.title && item.url);
-
-        if (liveItems.length > 0) {
-          const appleItems = fallbackNews.filter((n) => n.source === "Apple Newsroom");
-          allNews = [...liveItems, ...appleItems];
-          statusText.textContent = `تم جلب ${allNews.length} خبراً محدثاً من المصادر العالمية.`;
-        } else {
-          allNews = [...fallbackNews];
-          statusText.textContent = "يتم عرض القائمة المحدثة للأخبار.";
+        if (!filtered.length) {
+          newsGrid.innerHTML = `<div class="empty-box">لا توجد أخبار مطابقة للبحث أو التصنيف المحدد.</div>`;
+          return;
         }
-      } catch (err) {
-        allNews = [...fallbackNews];
-        statusText.textContent = "يتم عرض القائمة المحدثة للأخبار.";
-      } finally {
-        const now = new Date();
-        lastUpdated.textContent = `آخر تحديث: ${now.toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" })}`;
-        refreshBtn.disabled = false;
+
+        newsGrid.innerHTML = filtered.map((item) => {
+          const href = safeUrl(item.url);
+          const isExternal = href.startsWith("http://") || href.startsWith("https://");
+          return `
+            <article class="news-card">
+              <div>
+                <div class="news-meta">
+                  <span class="news-tag">${escapeHtml(item.category || "iPhone")}</span>
+                  <span class="ltr-num">${escapeHtml(item.date || "")}</span>
+                </div>
+                <h2 class="news-title">${escapeHtml(item.title || "")}</h2>
+                <p class="news-summary">${escapeHtml(item.summary || "")}</p>
+              </div>
+              <div class="news-foot">
+                <span>GSM Yasser Server</span>
+                <a href="${escapeHtml(href)}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="news-read-link">
+                  عرض التفاصيل ←
+                </a>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      async function loadNewsFromDataJson() {
+        try {
+          const res = await fetch("./data.json", { cache: "no-store" });
+          if (!res || !res.ok) return;
+          const data = await res.json();
+          if (data && typeof data.whatsappUrl === "string" && waTopBtn) {
+            const digits = data.whatsappUrl.replace(/\D+/g, "");
+            if (digits.length >= 8) waTopBtn.href = `https://wa.me/${digits}`;
+          }
+          if (data && Array.isArray(data.news) && data.news.length > 0) {
+            allNews = data.news;
+            if (newsSourceLabel) {
+              newsSourceLabel.textContent = "المصدر: تم التحميل من ملف data.json بنجاح.";
+            }
+          }
+        } catch (_) {
+          if (newsSourceLabel) {
+            newsSourceLabel.textContent = "المصدر: القائمة الافتراضية المدمجة (يمكن تخصيصها عبر data.json).";
+          }
+        }
         renderNews();
       }
-    }
 
-    filterButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filterButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeSource = btn.dataset.source;
-        renderNews();
-      });
-    });
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme");
+          applyTheme(cur === "dark" ? "light" : "dark");
+        });
+      }
 
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderNews();
-    });
+      if (categoryFilters) {
+        categoryFilters.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-cat]");
+          if (!btn) return;
+          activeCategory = btn.getAttribute("data-cat") || "all";
+          categoryFilters.querySelectorAll("[data-cat]").forEach((el) => {
+            el.classList.toggle("active", el === btn);
+          });
+          renderNews();
+        });
+      }
 
-    refreshBtn.addEventListener("click", fetchLiveFeeds);
+      if (newsSearch) {
+        newsSearch.addEventListener("input", (e) => {
+          searchTerm = e.target.value || "";
+          renderNews();
+        });
+      }
 
-    // تشغيل أولي: عرض الفوري، ثم قراءة data.json، ثم جلب التغذيات الحية
-    renderNews();
-    loadDataJson().then(fetchLiveFeeds);
+      if (refreshNewsBtn) {
+        refreshNewsBtn.addEventListener("click", () => {
+          loadNewsFromDataJson();
+        });
+      }
+
+      let savedTheme = "dark";
+      try { savedTheme = localStorage.getItem("gsm_yasser_theme") || "dark"; } catch (_) {}
+      applyTheme(savedTheme);
+      loadNewsFromDataJson();
+    })();
   </script>
 </body>
-          </html>
+                                                                                                                                                             </html>
