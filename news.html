@@ -335,13 +335,15 @@
       <div>
         <div class="brand-tag">
           <span class="dot"></span>
-          منصة استعلام مستقلة
+          <span id="brandName">منصة استعلام مستقلة</span>
         </div>
         <h1>أخبار الآيفون والتحديثات العالمية</h1>
         <p class="subtitle">متابعة مستمرة لأحدث إصدارات iOS، أخبار الأنظمة، ومستجدات أجهزة iPhone من المصادر العالمية.</p>
       </div>
       <div class="header-actions">
         <button class="btn btn-primary" id="refreshBtn" type="button">تحديث الأخبار الآن</button>
+        <a class="btn" href="ads.html">العروض وحلول الآيفون</a>
+        <a class="btn" id="waLinkBtn" href="https://wa.me/213000000000" target="_blank" rel="noopener noreferrer">واتساب</a>
         <a class="btn" href="index.html">العودة للرئيسية</a>
       </div>
     </header>
@@ -367,14 +369,13 @@
     <main class="news-grid" id="newsGrid" aria-live="polite"></main>
 
     <footer>
-      <span>منصة استعلام مستقلة — قسم أخبار الآيفون</span>
+      <span id="footerBrand">منصة استعلام مستقلة — قسم أخبار الآيفون</span>
       <span>المصادر المعتمدة: Apple Newsroom • MacRumors • 9to5Mac</span>
     </footer>
   </div>
 
   <script>
-    // قائمة أخبار افتراضية محدثة لضمان عمل الصفحة فوراً حتى في حال حجب CORS لمصادر RSS الخارجية
-    const FALLBACK_NEWS = [
+    let fallbackNews = [
       {
         title: "تحديثات iOS 27 وميزات إدارة الاشتراكات والمجموعات الجديدة",
         summary: "رصد تغييرات وميزات قادمة في إصدارات iOS 27 تشمل تحسين مشاركة وإدارة الاشتراكات وتحسينات الأداء والاستقرار اليومي.",
@@ -398,34 +399,9 @@
         category: "Hardware",
         date: "ديسمبر 2026",
         url: "https://9to5mac.com/guides/iphone/"
-      },
-      {
-        title: "دعم الكاميرا الاحترافية والتحكم المتغير في فتحة العدسة على iPhone 18 Pro",
-        summary: "توسع تطبيقات التصوير الاحترافية في الاستفادة من إمكانات العتاد الجديدة على سلسلة iPhone 18 Pro لالتقاط صور وفيديو أدق.",
-        source: "Apple Newsroom",
-        category: "Camera",
-        date: "أكتوبر 2026",
-        url: "https://www.apple.com/newsroom/topics/iphone/"
-      },
-      {
-        title: "تنبيهات الأمان وتوافق التطبيقات مع أحدث إصدارات iOS",
-        summary: "متابعة دورية لأبرز الملاحظات التقنية وتحديثات التوافق للتطبيقات الأساسية عند الانتقال إلى إصدارات iOS الحديثة.",
-        source: "MacRumors",
-        category: "Security & Apps",
-        date: "ديسمبر 2026",
-        url: "https://www.macrumors.com/"
-      },
-      {
-        title: "تحسينات تجربة المستخدم وميزات Siri AI عبر منظومة iPhone",
-        summary: "استعراض أوسع لقدرات المساعد الصوتي الذكي والاختصارات الصوتية لتنفيذ المهام اليومية بسرعة وسلاسة أكبر.",
-        source: "9to5Mac",
-        category: "AI & Features",
-        date: "نوفمبر 2026",
-        url: "https://9to5mac.com/"
       }
     ];
 
-    // قنوات RSS العالمية المتاحة (تعمل عبر rss2json عند توفر الاتصال المباشر)
     const RSS_FEEDS = [
       {
         source: "MacRumors",
@@ -437,7 +413,7 @@
       }
     ];
 
-    let allNews = [...FALLBACK_NEWS];
+    let allNews = [...fallbackNews];
     let activeSource = "all";
     let searchQuery = "";
 
@@ -511,6 +487,31 @@
         .join("");
     }
 
+    async function loadDataJson() {
+      try {
+        const res = await fetch("data.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.platformName) {
+          document.getElementById("brandName").textContent = data.platformName;
+          document.getElementById("footerBrand").textContent = `${data.platformName} — قسم أخبار الآيفون`;
+        }
+
+        if (data.whatsappUrl) {
+          document.getElementById("waLinkBtn").href = data.whatsappUrl;
+        }
+
+        if (Array.isArray(data.fallbackNews) && data.fallbackNews.length) {
+          fallbackNews = data.fallbackNews;
+          allNews = [...fallbackNews];
+          renderNews();
+        }
+      } catch (_) {
+        // يواصل العمل بالقائمة المدمجة دون توقف
+      }
+    }
+
     async function fetchLiveFeeds() {
       statusText.textContent = "جاري تحديث الأخبار من المصادر العالمية...";
       refreshBtn.disabled = true;
@@ -540,16 +541,15 @@
           .filter((item) => item.title && item.url);
 
         if (liveItems.length > 0) {
-          // دمج الأخبار الحية مع أخبار Apple Newsroom لضمان التنوع
-          const appleItems = FALLBACK_NEWS.filter((n) => n.source === "Apple Newsroom");
+          const appleItems = fallbackNews.filter((n) => n.source === "Apple Newsroom");
           allNews = [...liveItems, ...appleItems];
           statusText.textContent = `تم جلب ${allNews.length} خبراً محدثاً من المصادر العالمية.`;
         } else {
-          allNews = [...FALLBACK_NEWS];
+          allNews = [...fallbackNews];
           statusText.textContent = "يتم عرض القائمة المحدثة للأخبار.";
         }
       } catch (err) {
-        allNews = [...FALLBACK_NEWS];
+        allNews = [...fallbackNews];
         statusText.textContent = "يتم عرض القائمة المحدثة للأخبار.";
       } finally {
         const now = new Date();
@@ -575,9 +575,9 @@
 
     refreshBtn.addEventListener("click", fetchLiveFeeds);
 
-    // تشغيل أولي
+    // تشغيل أولي: عرض الفوري، ثم قراءة data.json، ثم جلب التغذيات الحية
     renderNews();
-    fetchLiveFeeds();
+    loadDataJson().then(fetchLiveFeeds);
   </script>
 </body>
-  </html>
+          </html>
