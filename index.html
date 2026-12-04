@@ -80,7 +80,6 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* 1) الأرقام وروابط الهاتف وقيم IMEI: دائماً من اليسار لليمين */
     a[href^="tel:"],
     a[href*="wa.me"],
     .phone,
@@ -109,7 +108,6 @@
       font-family: var(--mono);
     }
 
-    /* 2) أي كلمة أو جملة إنجليزية داخل نص عربي */
     .en-term,
     bdi,
     [lang="en"] {
@@ -118,7 +116,6 @@
       display: inline;
     }
 
-    /* عزل الجمل المختلطة أو النصوص العربية داخل اتجاه LTR */
     .bidi-isolate {
       unicode-bidi: isolate;
       display: inline;
@@ -134,7 +131,6 @@
       unicode-bidi: isolate;
     }
 
-    /* 3) الأزرار: ترتيب الأيقونة والنص سليم */
     .btn,
     button,
     a.button {
@@ -144,7 +140,6 @@
       gap: 8px;
     }
 
-    /* 4) الحقول النصية العادية */
     input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),
     input[type="tel"]:not([inputmode="numeric"]) {
       text-align: start;
@@ -161,7 +156,6 @@
       min-width: 0;
     }
 
-    /* شريط علوي يتضمن اللغة والمظهر وقائمة التنقل */
     .topbar {
       order: 0;
       background: linear-gradient(90deg, #030a17 0%, #071b3b 50%, #030a17 100%);
@@ -867,7 +861,6 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* إصلاح اتجاه كتابة IMEI ومنع انعكاس الأرقام في جميع اللغات */
     #imeiInput.imei-field {
       display: block;
       width: 100%;
@@ -1933,7 +1926,6 @@
       [dir="ltr"] .gsm-chat-popup { left: 12px; }
     }
 
-    /* تساوي ارتفاع إطار خدمات الفحص المدفوعة مع إطار فحص مجاني على الشاشات الكبيرة */
     @media (min-width: 768px) and (max-width: 1439px) {
       .main-layout {
         grid-template-columns: minmax(370px, 440px) minmax(0, 1fr);
@@ -1988,7 +1980,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- شريط علوي يتضمن اللغة والمظهر وقائمة التنقل -->
     <header class="topbar">
       <a href="index.html" class="brand-mini" aria-label="GSM Yasser Server">
         <span class="brand-mini-icon" aria-hidden="true">
@@ -2345,7 +2336,7 @@
     <footer class="footer-box">
       <div class="footer-top-row">
         <div class="social-icons-only" role="navigation" aria-label="روابط التواصل">
-          <a href="https://wsend.co/213657241710" target="_blank" rel="noopener noreferrer"
+          <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer"
              id="socialWa" data-label="واتساب" aria-label="واتساب" class="sc-icon sc-wa">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
@@ -2490,9 +2481,8 @@
     </form>
   </section>
 
-  <!-- 1) تحميل الملفات الخارجية -->
+  <!-- 1) تحميل الملفات الخارجية الموجودة -->
   <script src="./generator.js" onerror="this.dataset.failed='1'"></script>
-  <script src="./manual-model-tool.js" onerror="this.dataset.failed='1'"></script>
   <script src="./catalog-sync.js" onerror="this.dataset.failed='1'"></script>
   <script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
 
@@ -2516,12 +2506,18 @@
       ];
       global.__GSM_FALLBACK_MODELS__ = FALLBACK_MODELS;
 
-      function normText(v) { return String(v || "").replace(/^\s+|\s+$/g, "").toLowerCase(); }
+      function cleanText(v, maxLen) {
+        return String(v || "")
+          .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+          .trim()
+          .slice(0, maxLen || 240);
+      }
+
+      function normText(v) { return cleanText(v, 120).toLowerCase(); }
       function normDigits(v) {
         var arabicIndic = "٠١٢٣٤٥٦٧٨٩";
         var easternArabic = "۰۱۲۳۴۵۶۷۸۹";
-        return String(v || "")
-          .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+        return cleanText(v, 30)
           .replace(/[٠-٩]/g, function (d) { return String(arabicIndic.indexOf(d)); })
           .replace(/[۰-۹]/g, function (d) { return String(easternArabic.indexOf(d)); })
           .replace(/\D+/g, "");
@@ -2529,18 +2525,18 @@
 
       function toList(v) {
         if (!v) return [];
-        if (Array.isArray(v)) return v.map(function (x) { return String(x || "").trim(); }).filter(Boolean);
-        if (typeof v === "string") return v.split(/[\/,|]+/).map(function (p) { return p.trim(); }).filter(Boolean);
+        if (Array.isArray(v)) return v.slice(0, 25).map(function (x) { return cleanText(x, 40); }).filter(Boolean);
+        if (typeof v === "string") return cleanText(v, 140).split(/[\/,|]+/).slice(0, 25).map(function (p) { return cleanText(p, 40); }).filter(Boolean);
         return [];
       }
 
       function uniqueStrings(arr) {
-        var seen = {}, list = [];
+        var seen = new Map(), list = [];
         for (var i = 0; i < arr.length; i++) {
-          var val = String(arr[i] || "").trim();
+          var val = cleanText(arr[i], 40);
           if (!val) continue;
           var key = val.toLowerCase();
-          if (!seen[key]) { seen[key] = true; list.push(val); }
+          if (!seen.has(key)) { seen.set(key, true); list.push(val); }
         }
         return list;
       }
@@ -2557,40 +2553,40 @@
       function mergeItems(list) {
         if (!Array.isArray(list)) return [];
         if (global.GSMCatalogSync && typeof global.GSMCatalogSync.mergeModels === "function") {
-          return global.GSMCatalogSync.mergeModels(list);
+          return global.GSMCatalogSync.mergeModels(list.slice(0, 1000));
         }
-        var map = {}, order = [];
-        for (var i = 0; i < list.length; i++) {
+        var map = new Map(), order = [];
+        for (var i = 0; i < Math.min(list.length, 1000); i++) {
           var item = list[i];
-          if (!item || typeof item !== "object") continue;
-          var modelName = String(item.model || item.name || "").trim();
+          if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+          var modelName = cleanText(item.model || item.name || "", 80);
           var modelNums = toList(item.model_number || item.modelNumber || item.a_number);
           var cleanTacs = toList(item.tac_prefixes || item.tac || item.tacList).map(normDigits).filter(Boolean);
           var key = normText(modelName) || normText(modelNums[0]) || cleanTacs[0] || "";
           if (!key) continue;
-          if (!map[key]) {
-            map[key] = {
+          if (!map.has(key)) {
+            map.set(key, {
               model: modelName || modelNums[0] || "iPhone",
               model_number: uniqueStrings(modelNums),
               tac_prefixes: uniqueStrings(cleanTacs),
-              release_year: String(item.release_year || item.year || "").trim(),
-              os: String(item.os || item.ios || "").trim(),
-              chip: String(item.chip || item.processor || "").trim(),
-              basic_info: String(item.basic_info || item.description || item.info || "").trim()
-            };
+              release_year: cleanText(item.release_year || item.year || "", 16),
+              os: cleanText(item.os || item.ios || "", 40),
+              chip: cleanText(item.chip || item.processor || "", 50),
+              basic_info: cleanText(item.basic_info || item.description || item.info || "", 260)
+            });
             order.push(key);
           } else {
-            var ex = map[key];
+            var ex = map.get(key);
             if (!ex.model && modelName) ex.model = modelName;
             ex.model_number = uniqueStrings(ex.model_number.concat(modelNums));
             ex.tac_prefixes = uniqueStrings(ex.tac_prefixes.concat(cleanTacs));
-            if (!ex.release_year) ex.release_year = String(item.release_year || item.year || "").trim();
-            if (!ex.os) ex.os = String(item.os || item.ios || "").trim();
-            if (!ex.chip) ex.chip = String(item.chip || item.processor || "").trim();
-            if (!ex.basic_info) ex.basic_info = String(item.basic_info || item.description || item.info || "").trim();
+            if (!ex.release_year) ex.release_year = cleanText(item.release_year || item.year || "", 16);
+            if (!ex.os) ex.os = cleanText(item.os || item.ios || "", 40);
+            if (!ex.chip) ex.chip = cleanText(item.chip || item.processor || "", 50);
+            if (!ex.basic_info) ex.basic_info = cleanText(item.basic_info || item.description || item.info || "", 260);
           }
         }
-        return order.map(function (k) { return map[k]; });
+        return order.map(function (k) { return map.get(k); });
       }
 
       async function loadUnifiedCatalog(forceRefresh) {
@@ -2602,13 +2598,6 @@
           }
         } catch (_) {}
 
-        if ((!raw || raw.length === 0) && global.GSMManualModelTool && typeof global.GSMManualModelTool.syncCatalog === "function") {
-          try {
-            var manualSynced = await global.GSMManualModelTool.syncCatalog();
-            if (Array.isArray(manualSynced) && manualSynced.length > 0) raw = manualSynced;
-          } catch (_) {}
-        }
-
         if (!raw || raw.length === 0) {
           try {
             var res = await fetch("./iphone-models.json?v=" + Date.now(), { cache: "no-store" });
@@ -2616,8 +2605,8 @@
               var json = await res.json();
               var jsonList = Array.isArray(json) ? json : (json && Array.isArray(json.models) ? json.models : []);
               if (jsonList.length > 0) {
-                var customList = (global.GSMManualModelTool && typeof global.GSMManualModelTool.loadCustomModels === "function")
-                  ? global.GSMManualModelTool.loadCustomModels()
+                var customList = (global.GSMCatalogSync && typeof global.GSMCatalogSync.getManualModelsFromStorage === "function")
+                  ? global.GSMCatalogSync.getManualModelsFromStorage()
                   : [];
                 raw = jsonList.concat(Array.isArray(customList) ? customList : []);
               }
@@ -2661,7 +2650,7 @@
           }
         }
 
-        if (q) {
+        if (q && q.length >= 2) {
           for (var j = 0; j < list.length; j++) {
             var nums = toList(list[j].model_number || list[j].modelNumber);
             for (var n = 0; n < nums.length; n++) {
@@ -2698,7 +2687,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.04-v18-hardened";
+    const APP_BUILD_VERSION = "2026.12.04-v19-hardened";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2724,7 +2713,6 @@
 
     safeStorageSet("gsm_yasser_build_version", APP_BUILD_VERSION);
 
-    /* توحيد الأرقام العربية (٠-٩) والفارسية (۰-۹) وإزالة أي محارف خفية (RTL/LTR marks) أو مسافات */
     function normalizeImeiDigits(value) {
       const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
       const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
@@ -3417,14 +3405,15 @@
       return digits;
     }
 
-    /* إرجاع 15 رقماً متصلة بدون مسافات لمنع انعكاس ترتيب الأرقام أو المؤشر */
     function formatImei(value) {
       return normalizeImeiDigits(value);
     }
 
     function getHistory() {
       try {
-        const parsed = JSON.parse(safeStorageGet(HISTORY_KEY) || "[]");
+        const raw = safeStorageGet(HISTORY_KEY) || "[]";
+        if (raw.length > 50000) return [];
+        const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return [];
         return parsed
           .map((item) => ({
@@ -4088,12 +4077,24 @@
       }
 
       try {
-        const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-        if (saved && Array.isArray(saved.history)) {
-          history = saved.history;
-          useAiWorker = Boolean(saved.useAiWorker);
-          if (saved.chatLang && KB[saved.chatLang]) chatLang = saved.chatLang;
-          fontXl = Boolean(saved.fontXl);
+        const rawSession = sessionStorage.getItem(STORAGE_KEY) || "null";
+        if (rawSession.length <= 50000) {
+          const saved = JSON.parse(rawSession);
+          if (saved && typeof saved === "object" && Array.isArray(saved.history)) {
+            history = saved.history
+              .slice(-12)
+              .filter((m) => m && (m.sender === "user" || m.sender === "bot") && typeof m.text === "string")
+              .map((m) => ({
+                sender: m.sender,
+                text: m.text.slice(0, 4000),
+                isHtml: Boolean(m.isHtml && m.sender === "bot"),
+                entryId: typeof m.entryId === "string" ? m.entryId.slice(0, 30) : undefined,
+                lang: KB[m.lang] ? m.lang : "ar"
+              }));
+            useAiWorker = Boolean(saved.useAiWorker);
+            if (saved.chatLang && KB[saved.chatLang]) chatLang = saved.chatLang;
+            fontXl = Boolean(saved.fontXl);
+          }
         }
       } catch (_) {}
 
