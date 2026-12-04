@@ -1,69 +1,114 @@
 (function (global) {
   "use strict";
 
-  if (global.GSMModelResolver && global.GSMModelResolver.__initialized) {
+  if (global && global.GSMModelResolver && global.GSMModelResolver.__initialized) {
     return;
   }
 
-  function normalizeText(val) {
-    return String(val || "").trim().toLowerCase();
+  function sanitizeString(val, maxLen = 200) {
+    return String(val || "")
+      .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+      .trim()
+      .slice(0, maxLen);
   }
 
-  function normalizeDigits(val) {
-    return String(val || "").replace(/\D/g, "");
+  function normalizeText(val, maxLen = 120) {
+    return sanitizeString(val, maxLen).toLowerCase();
   }
 
-  function toArray(val) {
+  function normalizeDigits(val, maxLen = 20) {
+    const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
+    const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
+    return sanitizeString(val, maxLen)
+      .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
+      .replace(/\D+/g, "");
+  }
+
+  function toArray(val, maxItems = 25, maxLen = 40) {
     if (Array.isArray(val)) {
-      return val.map((x) => String(x || "").trim()).filter(Boolean);
-    }
-    if (typeof val === "string" && val.trim()) {
       return val
+        .slice(0, maxItems)
+        .map((x) => sanitizeString(x, maxLen))
+        .filter(Boolean);
+    }
+    if (typeof val === "string") {
+      const cleaned = sanitizeString(val, maxLen * 3);
+      if (!cleaned) return [];
+      return cleaned
         .split(/[\/,|]+/)
-        .map((x) => x.trim())
+        .slice(0, maxItems)
+        .map((x) => sanitizeString(x, maxLen))
         .filter(Boolean);
     }
     return [];
+  }
+
+  function buildCleanItem(item) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+
+    const modelName = sanitizeString(item.model || item.name || item.device || "", 80);
+    const modelNums = Array.from(new Set(toArray(item.model_number || item.modelNumber || item.a_number, 25, 30)));
+    const tacList = Array.from(
+      new Set(
+        toArray(item.tac_prefixes || item.tac || item.tacList, 25, 20)
+          .map((x) => normalizeDigits(x, 15))
+          .filter(Boolean)
+      )
+    );
+
+    const primaryName = modelName || modelNums[0] || "";
+    if (!primaryName && modelNums.length === 0 && tacList.length === 0) return null;
+
+    return {
+      model: primaryName || "iPhone",
+      model_number: modelNums,
+      tac_prefixes: tacList,
+      release_year: sanitizeString(item.release_year || item.year || item.releaseYear || "", 16),
+      os: sanitizeString(item.os || item.ios || item.operatingSystem || "", 40),
+      chip: sanitizeString(item.chip || item.processor || "", 50),
+      basic_info: sanitizeString(item.basic_info || item.description || item.info || item.basicInfo || "", 260),
+      verified: item.verified !== false
+    };
   }
 
   function dedupeCatalogList(list) {
     if (!Array.isArray(list)) return [];
 
     if (global.GSMCatalogSync && typeof global.GSMCatalogSync.mergeModels === "function") {
-      return global.GSMCatalogSync.mergeModels(list);
+      try {
+        const merged = global.GSMCatalogSync.mergeModels(list.slice(0, 1000));
+        if (Array.isArray(merged)) {
+          return merged.map(buildCleanItem).filter(Boolean);
+        }
+      } catch (_) {}
     }
 
     const byKey = new Map();
 
-    list.forEach((item) => {
-      if (!item || typeof item !== "object") return;
-      const modelName = String(item.model || item.name || "").trim();
-      const modelNums = toArray(item.model_number || item.modelNumber || item.a_number);
-      const tacList = toArray(item.tac_prefixes || item.tac || item.tacList).map(normalizeDigits).filter(Boolean);
+    list.slice(0, 1000).forEach((item) => {
+      const cleanItem = buildCleanItem(item);
+      if (!cleanItem) return;
 
-      const primaryKey = normalizeText(modelName) || normalizeText(modelNums[0]) || tacList[0] || "";
+      const primaryKey =
+        normalizeText(cleanItem.model, 80) ||
+        normalizeText(cleanItem.model_number[0], 30) ||
+        cleanItem.tac_prefixes[0] ||
+        "";
       if (!primaryKey) return;
 
       const existing = byKey.get(primaryKey);
       if (!existing) {
-        byKey.set(primaryKey, {
-          ...item,
-          model: modelName || modelNums[0] || "iPhone",
-          model_number: modelNums,
-          tac_prefixes: Array.from(new Set(tacList)),
-          release_year: String(item.release_year || item.year || "").trim(),
-          os: String(item.os || item.ios || "").trim(),
-          chip: String(item.chip || item.processor || "").trim(),
-          basic_info: String(item.basic_info || item.description || item.info || "").trim()
-        });
+        byKey.set(primaryKey, cleanItem);
       } else {
-        existing.model = existing.model || modelName;
-        existing.model_number = Array.from(new Set((existing.model_number || []).concat(modelNums)));
-        existing.tac_prefixes = Array.from(new Set((existing.tac_prefixes || []).concat(tacList)));
-        existing.release_year = existing.release_year || String(item.release_year || item.year || "").trim();
-        existing.os = existing.os || String(item.os || item.ios || "").trim();
-        existing.chip = existing.chip || String(item.chip || item.processor || "").trim();
-        existing.basic_info = existing.basic_info || String(item.basic_info || item.description || item.info || "").trim();
+        existing.model = existing.model || cleanItem.model;
+        existing.model_number = Array.from(new Set(existing.model_number.concat(cleanItem.model_number))).slice(0, 30);
+        existing.tac_prefixes = Array.from(new Set(existing.tac_prefixes.concat(cleanItem.tac_prefixes))).slice(0, 30);
+        existing.release_year = existing.release_year || cleanItem.release_year;
+        existing.os = existing.os || cleanItem.os;
+        existing.chip = existing.chip || cleanItem.chip;
+        existing.basic_info = existing.basic_info || cleanItem.basic_info;
+        existing.verified = existing.verified && cleanItem.verified;
       }
     });
 
@@ -104,16 +149,11 @@
   }
 
   function matchesTac(item, cleanTac) {
-    if (!cleanTac) return false;
-    const prefixes = toArray(item.tac_prefixes || item.tac || item.tacList)
-      .map(normalizeDigits)
-      .filter(Boolean);
-
-    return prefixes.some(
-      (digits) =>
-        cleanTac.indexOf(digits) === 0 ||
-        digits.indexOf(cleanTac) === 0
-    );
+    if (!cleanTac || !item || !Array.isArray(item.tac_prefixes)) return false;
+    return item.tac_prefixes.some((prefix) => {
+      const digits = normalizeDigits(prefix, 15);
+      return digits && (cleanTac.indexOf(digits) === 0 || digits.indexOf(cleanTac) === 0);
+    });
   }
 
   function resolveModelMatch(catalog, options) {
@@ -124,14 +164,20 @@
 
     if (cleanList.length === 0) return null;
 
-    if (global.GSMCatalogSync && typeof global.GSMCatalogSync.findModelInCatalog === "function") {
-      const syncedHit = global.GSMCatalogSync.findModelInCatalog(cleanList, opts);
-      if (syncedHit) return syncedHit;
-    }
+    const cleanImei = normalizeDigits(opts.imei, 15);
+    const cleanTac = normalizeDigits(opts.tac || (cleanImei ? cleanImei.slice(0, 8) : ""), 10);
+    const q = normalizeText(opts.query, 80);
 
-    const cleanImei = normalizeDigits(opts.imei);
-    const cleanTac = normalizeDigits(opts.tac || (cleanImei ? cleanImei.slice(0, 8) : ""));
-    const q = normalizeText(opts.query);
+    if (global.GSMCatalogSync && typeof global.GSMCatalogSync.findModelInCatalog === "function") {
+      try {
+        const syncedHit = global.GSMCatalogSync.findModelInCatalog(cleanList, {
+          imei: cleanImei,
+          tac: cleanTac,
+          query: q
+        });
+        if (syncedHit) return buildCleanItem(syncedHit);
+      } catch (_) {}
+    }
 
     if (cleanTac) {
       const byTac = cleanList.find((item) => matchesTac(item, cleanTac));
@@ -140,33 +186,37 @@
 
     if (q) {
       const byExactModelNum = cleanList.find((item) => {
-        const nums = toArray(item.model_number || item.modelNumber).map(normalizeText);
+        const nums = toArray(item.model_number, 25, 30).map((n) => normalizeText(n, 30));
         return nums.indexOf(q) !== -1;
       });
       if (byExactModelNum) return byExactModelNum;
 
-      const byExactName = cleanList.find((item) => normalizeText(item.model) === q);
+      const byExactName = cleanList.find((item) => normalizeText(item.model, 80) === q);
       if (byExactName) return byExactName;
 
-      const byPartialText = cleanList.find((item) => {
-        const name = normalizeText(item.model);
-        const nums = toArray(item.model_number || item.modelNumber).map(normalizeText);
-        const nameMatch = name && (name.indexOf(q) !== -1 || q.indexOf(name) !== -1);
-        const numMatch = nums.some((n) => n.indexOf(q) !== -1 || q.indexOf(n) !== -1);
-        return Boolean(nameMatch || numMatch);
-      });
-      if (byPartialText) return byPartialText;
+      if (q.length >= 2) {
+        const byPartialText = cleanList.find((item) => {
+          const name = normalizeText(item.model, 80);
+          const nums = toArray(item.model_number, 25, 30).map((n) => normalizeText(n, 30));
+          const nameMatch = name && (name.indexOf(q) !== -1 || q.indexOf(name) !== -1);
+          const numMatch = nums.some((n) => n && (n.indexOf(q) !== -1 || q.indexOf(n) !== -1));
+          return Boolean(nameMatch || numMatch);
+        });
+        if (byPartialText) return byPartialText;
+      }
     }
 
     return null;
   }
 
-  global.getUnifiedModels = getUnifiedModels;
-  global.resolveModelMatch = resolveModelMatch;
-  global.GSMModelResolver = {
-    __initialized: true,
-    dedupeCatalogList: dedupeCatalogList,
-    getUnifiedModels: getUnifiedModels,
-    resolveModelMatch: resolveModelMatch
-  };
+  if (global && typeof global === "object") {
+    global.getUnifiedModels = getUnifiedModels;
+    global.resolveModelMatch = resolveModelMatch;
+    global.GSMModelResolver = {
+      __initialized: true,
+      dedupeCatalogList: dedupeCatalogList,
+      getUnifiedModels: getUnifiedModels,
+      resolveModelMatch: resolveModelMatch
+    };
+  }
 })(typeof window !== "undefined" ? window : this);
