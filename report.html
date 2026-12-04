@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:;"
+  />
   <title>GSM Yasser Server — تقرير IMEI</title>
   <style>
     :root {
@@ -187,7 +192,7 @@
       </div>
 
       <form class="search-bar" id="reportSearchForm">
-        <input type="text" id="reportImeiInput" class="input" maxlength="19" placeholder="أدخل رقم IMEI (15 رقماً) أو موديل مثل iPhone 15" />
+        <input type="text" id="reportImeiInput" class="input" maxlength="40" autocomplete="off" spellcheck="false" placeholder="أدخل رقم IMEI (15 رقماً) أو موديل مثل iPhone 15" />
         <button type="submit" class="btn primary" id="refreshReportBtn">تحديث التقرير</button>
       </form>
 
@@ -196,8 +201,8 @@
       <div class="actions">
         <button type="button" class="btn" id="copyReportBtn">📋 نسخ التقرير</button>
         <button type="button" class="btn" id="printReportBtn">🖨️ طباعة / حفظ PDF</button>
-        <a id="waOrderLink" href="https://wa.me/213657241710" target="_blank" rel="noopener" class="btn wa">
-          طلب تقرير PDF مفصل عبر واتساب (بعد الدفع)
+        <a id="waOrderLink" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn wa">
+          طلب تقرير PDF مفصل عبر واتساب (ادفع بعد استلام التقرير)
         </a>
       </div>
     </section>
@@ -211,12 +216,14 @@
 
   <script type="module">
     const WA_PHONE = "213657241710";
-    const FALLBACK_MODELS = window.__GSM_FALLBACK_MODELS__ || [
-      { model: "iPhone X", model_number: ["A1865", "A1901"], tac_prefixes: ["35677108", "35673608", "35673708", "35673808"], release_year: "2017", os: "iOS 11.1.1", chip: "Apple A11 Bionic", basic_info: "شاشة Super Retina OLED 5.8 بوصة، Face ID" },
-      { model: "iPhone 13", model_number: ["A2482"], tac_prefixes: ["35688311", "35688411", "35688511"], release_year: "2021", os: "iOS 15", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED 6.1 بوصة، دعم 5G" },
-      { model: "iPhone 15", model_number: ["A2846"], tac_prefixes: ["35482930", "35483030", "35483130"], release_year: "2023", os: "iOS 17", chip: "Apple A16 Bionic", basic_info: "شاشة Super Retina XDR OLED، Dynamic Island، منفذ USB-C" },
-      { model: "iPhone 16 Pro", model_number: ["A3293"], tac_prefixes: ["35721315", "35721415", "35721515"], release_year: "2024", os: "iOS 18", chip: "Apple A18 Pro", basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، كاميرا 48MP" }
-    ];
+    const FALLBACK_MODELS = Array.isArray(window.__GSM_FALLBACK_MODELS__) && window.__GSM_FALLBACK_MODELS__.length > 0
+      ? window.__GSM_FALLBACK_MODELS__
+      : [
+          { model: "iPhone X", model_number: ["A1865", "A1901"], tac_prefixes: ["35677108", "35673608", "35673708", "35673808"], release_year: "2017", os: "iOS 11.1.1", chip: "Apple A11 Bionic", basic_info: "شاشة Super Retina OLED 5.8 بوصة، Face ID" },
+          { model: "iPhone 13", model_number: ["A2482"], tac_prefixes: ["35688311", "35688411", "35688511"], release_year: "2021", os: "iOS 15", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED 6.1 بوصة، دعم 5G" },
+          { model: "iPhone 15", model_number: ["A2846"], tac_prefixes: ["35482930", "35483030", "35483130"], release_year: "2023", os: "iOS 17", chip: "Apple A16 Bionic", basic_info: "شاشة Super Retina XDR OLED، Dynamic Island، منفذ USB-C" },
+          { model: "iPhone 16 Pro", model_number: ["A3293"], tac_prefixes: ["35721315", "35721415", "35721515"], release_year: "2024", os: "iOS 18", chip: "Apple A18 Pro", basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، كاميرا 48MP" }
+        ];
 
     const reportContent = document.getElementById("reportContent");
     const reportImeiInput = document.getElementById("reportImeiInput");
@@ -227,7 +234,26 @@
     const themeBtn = document.getElementById("themeBtn");
     const langBtn = document.getElementById("langBtn");
 
-    let lang = localStorage.getItem("gsm_yasser_lang") || "ar";
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    function normDigits(value) {
+      const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
+      const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
+      return String(value || "")
+        .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+        .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+        .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
+        .replace(/\D+/g, "");
+    }
+
+    const storedLang = safeGet("gsm_yasser_lang");
+    let lang = storedLang === "en" ? "en" : "ar";
     let lastPlainReport = "";
 
     function esc(s) {
@@ -237,16 +263,17 @@
     }
 
     function applyTheme(t) {
-      document.documentElement.setAttribute("data-theme", t);
-      localStorage.setItem("gsm_yasser_theme", t);
-      themeBtn.textContent = t === "dark" ? "🌙 داكن" : "☀️ نهاري";
+      const safeTheme = t === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", safeTheme);
+      safeSet("gsm_yasser_theme", safeTheme);
+      themeBtn.textContent = safeTheme === "dark" ? "🌙 داكن" : "☀️ نهاري";
     }
 
     function applyLang(l) {
       lang = l === "en" ? "en" : "ar";
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      localStorage.setItem("gsm_yasser_lang", lang);
+      safeSet("gsm_yasser_lang", lang);
       langBtn.textContent = lang === "ar" ? "EN" : "العربية";
       document.getElementById("pageTitle").textContent = lang === "ar" ? "تقرير استعلام iPhone IMEI" : "iPhone IMEI Query Report";
       document.getElementById("pageSub").textContent = lang === "ar"
@@ -257,8 +284,8 @@
       copyReportBtn.textContent = lang === "ar" ? "📋 نسخ التقرير" : "📋 Copy Report";
       printReportBtn.textContent = lang === "ar" ? "🖨️ طباعة / حفظ PDF" : "🖨️ Print / Save PDF";
       waOrderLink.textContent = lang === "ar"
-        ? "طلب تقرير PDF مفصل عبر واتساب (بعد الدفع)"
-        : "Request detailed PDF report on WhatsApp (after payment)";
+        ? "طلب تقرير PDF مفصل عبر واتساب (ادفع بعد استلام التقرير)"
+        : "Request detailed PDF report on WhatsApp (pay after receiving report)";
     }
 
     async function loadCatalog() {
@@ -272,17 +299,18 @@
     }
 
     function findMatch(catalog, rawInput) {
-      const digits = String(rawInput || "").replace(/\D/g, "");
+      const cleanStr = String(rawInput || "").trim().slice(0, 60);
+      const digits = normDigits(cleanStr);
       const tac = digits.slice(0, 8);
       if (typeof window.resolveModelMatch === "function") {
-        const hit = window.resolveModelMatch(catalog, { imei: digits, tac, query: rawInput });
-        if (hit) return hit;
+        const hit = window.resolveModelMatch(catalog, { imei: digits, tac, query: cleanStr });
+        if (hit && typeof hit === "object") return hit;
       }
       if (tac) {
-        const byTac = catalog.find((m) => (m.tac_prefixes || []).some((p) => tac.startsWith(String(p).replace(/\D/g, ""))));
+        const byTac = catalog.find((m) => Array.isArray(m.tac_prefixes) && m.tac_prefixes.some((p) => tac.startsWith(normDigits(p))));
         if (byTac) return byTac;
       }
-      const q = String(rawInput || "").trim().toLowerCase();
+      const q = cleanStr.toLowerCase();
       if (q) {
         return catalog.find((m) =>
           String(m.model || "").toLowerCase().includes(q) ||
@@ -294,23 +322,25 @@
 
     async function renderReport(rawInput) {
       const catalog = await loadCatalog();
-      const inputVal = (rawInput || "").trim() || localStorage.getItem("gsm_yasser_last_imei") || "354829301234567";
+      const savedImei = normDigits(safeGet("gsm_yasser_last_imei") || "").slice(0, 15);
+      const candidate = String(rawInput || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 40);
+      const inputVal = candidate || savedImei || "354829301234567";
       reportImeiInput.value = inputVal;
 
-      const digits = inputVal.replace(/\D/g, "").slice(0, 15);
+      const digits = normDigits(inputVal).slice(0, 15);
       const tac = digits.slice(0, 8) || "—";
       const match = findMatch(catalog, inputVal);
 
       const modelName = (match && match.model) || (lang === "ar" ? "غير محدد في القاعدة المجانية" : "Not in free catalog");
       const modelNum = match && Array.isArray(match.model_number) && match.model_number.length
-        ? match.model_number.join(" / ")
+        ? match.model_number.map((x) => String(x || "").trim()).filter(Boolean).join(" / ") || "—"
         : "—";
       const year = (match && match.release_year) || "—";
       const os = (match && match.os) || "—";
       const chip = (match && match.chip) || "—";
       const basicInfo = (match && match.basic_info) || (lang === "ar"
-        ? "يمكنك طلب فحص تفصيلي عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع."
-        : "Request a detailed check on WhatsApp with PDF report delivery after payment.");
+        ? "يمكنك طلب فحص تفصيلي عبر واتساب مع إرسال تقرير PDF (ادفع بعد استلام التقرير)."
+        : "Request a detailed check on WhatsApp with PDF report delivery (pay after receiving report).");
 
       const labels = lang === "ar"
         ? { imei: "رقم IMEI / الإدخال", tac: "بادئة TAC", model: "الموديل", num: "رقم الطراز", year: "سنة الإصدار", os: "نظام التشغيل", chip: "المعالج", info: "معلومات أساسية" }
@@ -318,19 +348,19 @@
 
       reportContent.innerHTML = `
         <div class="grid">
-          <div class="box"><span class="label">${labels.imei}</span><span class="val ltr-num">${esc(digits || inputVal)}</span></div>
-          <div class="box"><span class="label">${labels.tac}</span><span class="val ltr-num">${esc(tac)}</span></div>
-          <div class="box"><span class="label">${labels.model}</span><span class="val">${esc(modelName)}</span></div>
-          <div class="box"><span class="label">${labels.num}</span><span class="val ltr-num">${esc(modelNum)}</span></div>
-          <div class="box"><span class="label">${labels.year}</span><span class="val">${esc(year)}</span></div>
-          <div class="box"><span class="label">${labels.os}</span><span class="val">${esc(os)}</span></div>
-          <div class="box"><span class="label">${labels.chip}</span><span class="val">${esc(chip)}</span></div>
-          <div class="box"><span class="label">${labels.info}</span><span class="val">${esc(basicInfo)}</span></div>
+          <div class="box"><span class="label">${esc(labels.imei)}</span><span class="val ltr-num">${esc(digits || inputVal)}</span></div>
+          <div class="box"><span class="label">${esc(labels.tac)}</span><span class="val ltr-num">${esc(tac)}</span></div>
+          <div class="box"><span class="label">${esc(labels.model)}</span><span class="val">${esc(modelName)}</span></div>
+          <div class="box"><span class="label">${esc(labels.num)}</span><span class="val ltr-num">${esc(modelNum)}</span></div>
+          <div class="box"><span class="label">${esc(labels.year)}</span><span class="val">${esc(year)}</span></div>
+          <div class="box"><span class="label">${esc(labels.os)}</span><span class="val">${esc(os)}</span></div>
+          <div class="box"><span class="label">${esc(labels.chip)}</span><span class="val">${esc(chip)}</span></div>
+          <div class="box"><span class="label">${esc(labels.info)}</span><span class="val">${esc(basicInfo)}</span></div>
         </div>
         <div class="note">
           ${lang === "ar"
-            ? "ملاحظة: هذه معلومات استعلام أولية. الفحوصات المدفوعة (قفل الشبكة، iCloud/FMI، GSMA، GSX) تُنفذ عبر واتساب مع إرسال تقرير PDF بعد تأكيد الدفع."
-            : "Note: This is an initial query preview. Paid checks are fulfilled via WhatsApp with PDF report delivery upon payment."}
+            ? "ملاحظة: هذه معلومات استعلام أولية. الفحوصات المدفوعة (GSX + Sold By + Repairs) تُنفذ عبر واتساب مع إرسال تقرير PDF — ادفع بعد استلام التقرير."
+            : "Note: This is an initial query preview. Paid checks (GSX + Sold By + Repairs) are fulfilled via WhatsApp with PDF report delivery — pay after receiving report."}
         </div>
       `;
 
@@ -347,7 +377,7 @@
       ].join("\n");
 
       const waText = encodeURIComponent(
-        `مرحباً، أرغب بطلب تقرير PDF مفصل بعد الدفع:\n• IMEI: ${digits || inputVal}\n• Model: ${modelName}\n• Model No: ${modelNum}`
+        `مرحباً، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):\n• IMEI: ${digits || inputVal}\n• Model: ${modelName}\n• Model No: ${modelNum}`
       );
       waOrderLink.href = `https://wa.me/${WA_PHONE}?text=${waText}`;
     }
@@ -377,11 +407,11 @@
 
     printReportBtn.addEventListener("click", () => window.print());
 
-    applyTheme(localStorage.getItem("gsm_yasser_theme") || "dark");
+    applyTheme(safeGet("gsm_yasser_theme") || "dark");
     applyLang(lang);
 
     const params = new URLSearchParams(location.search);
     renderReport(params.get("imei") || "");
   </script>
 </body>
-  </html>
+</html>
