@@ -87,11 +87,20 @@
     .imei,
     .imei-value,
     .ltr-num,
-    input[inputmode="numeric"] {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
+    input[inputmode="numeric"],
+    #imeiInput {
+      direction: ltr !important;
+      unicode-bidi: isolate !important;
       font-variant-numeric: tabular-nums;
+    }
+
+    a[href^="tel:"],
+    a[href*="wa.me"],
+    .phone,
+    .imei,
+    .imei-value,
+    .ltr-num {
+      display: inline-block;
     }
 
     .ltr-num,
@@ -136,7 +145,7 @@
     }
 
     /* 4) الحقول النصية العادية */
-    input[type="text"]:not([inputmode="numeric"]),
+    input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),
     input[type="tel"]:not([inputmode="numeric"]) {
       text-align: start;
       unicode-bidi: plaintext;
@@ -858,15 +867,17 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
+    /* إصلاح اتجاه كتابة IMEI ومنع انعكاس الأرقام في جميع اللغات */
     #imeiInput.imei-field {
       display: block;
+      width: 100%;
       font-family: var(--mono);
       letter-spacing: 0.08em;
-      font-size: 1.02rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      direction: ltr;
-      unicode-bidi: isolate;
-      text-align: left;
+      direction: ltr !important;
+      unicode-bidi: isolate !important;
+      text-align: left !important;
     }
 
     #imeiInput.imei-field::placeholder {
@@ -874,9 +885,16 @@
       letter-spacing: 0;
       font-size: 0.92rem;
       font-weight: 700;
-      text-align: start;
+      direction: rtl;
+      unicode-bidi: isolate;
+      text-align: right;
       color: var(--muted);
       opacity: 0.92;
+    }
+
+    [dir="ltr"] #imeiInput.imei-field::placeholder {
+      direction: ltr;
+      text-align: left;
     }
 
     #imeiInput.valid { border-color: var(--ok); }
@@ -2200,11 +2218,12 @@
               id="imeiInput"
               name="imei"
               class="field imei-field"
-              maxlength="19"
+              maxlength="15"
               inputmode="numeric"
-              pattern="[0-9 ]{15,19}"
+              pattern="[0-9]{15}"
               autocomplete="off"
               autocorrect="off"
+              autocapitalize="off"
               spellcheck="false"
               dir="ltr"
               placeholder="أدخل رقم IMEI المكوّن من 15 رقماً"
@@ -2502,6 +2521,7 @@
         var arabicIndic = "٠١٢٣٤٥٦٧٨٩";
         var easternArabic = "۰۱۲۳۴۵۶۷۸۹";
         return String(v || "")
+          .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
           .replace(/[٠-٩]/g, function (d) { return String(arabicIndic.indexOf(d)); })
           .replace(/[۰-۹]/g, function (d) { return String(easternArabic.indexOf(d)); })
           .replace(/\D+/g, "");
@@ -2678,7 +2698,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.03-v16";
+    const APP_BUILD_VERSION = "2026.12.04-v17";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2704,10 +2724,12 @@
 
     safeStorageSet("gsm_yasser_build_version", APP_BUILD_VERSION);
 
+    /* توحيد الأرقام العربية (٠-٩) والفارسية (۰-۹) وإزالة أي محارف خفية (RTL/LTR marks) أو مسافات */
     function normalizeImeiDigits(value) {
       const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
       const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
       return String(value || "")
+        .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
         .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
         .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
         .replace(/\D+/g, "")
@@ -3389,9 +3411,9 @@
       return digits;
     }
 
+    /* إرجاع 15 رقماً متصلة بدون مسافات لمنع انعكاس ترتيب الأرقام أو المؤشر */
     function formatImei(value) {
-      const digits = normalizeImeiDigits(value);
-      return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+      return normalizeImeiDigits(value);
     }
 
     function getHistory() {
@@ -3570,7 +3592,10 @@
       setById("freeTitle", t.freeTitle);
       setById("freeBadgeText", t.freeBadge);
       setHtmlById("freeSub", t.freeSub);
-      if (imeiInput) imeiInput.placeholder = t.imeiPlaceholder;
+      if (imeiInput) {
+        imeiInput.placeholder = t.imeiPlaceholder;
+        imeiInput.setAttribute("dir", "ltr");
+      }
       if (freeCheckBtnText) freeCheckBtnText.textContent = isSubmittingCheck ? t.checkingBtn : t.freeCheckBtn;
       setHtmlById("imeiHelpText", t.imeiHelpText);
       setHtmlById("whereImeiLink", t.whereImeiLink);
@@ -3585,7 +3610,7 @@
       setById("sampleReportTitle", t.sampleReportTitle);
       setById("sampleReportBadge", t.sampleReportBadge);
       setHtmlById("sampleReportSub", t.sampleReportSub);
-      setHtmlById("sampleLblModel", t.sampleLblModel);
+      setById("sampleLblModel", t.sampleLblModel);
       setHtmlById("sampleLblImei", t.sampleLblImei);
       setHtmlById("sampleLblGsx", t.sampleLblGsx);
       setHtmlById("sampleLblDelivery", t.sampleLblDelivery);
@@ -3681,22 +3706,33 @@
     }
 
     if (imeiInput) {
-      imeiInput.addEventListener("input", () => {
+      let isComposing = false;
+
+      const syncCleanImeiValue = () => {
         const raw = imeiInput.value;
         const pos = typeof imeiInput.selectionStart === "number" ? imeiInput.selectionStart : raw.length;
-        const digitsBefore = normalizeImeiDigits(raw.slice(0, pos)).length;
-        const formatted = formatImei(raw);
-        if (imeiInput.value !== formatted) imeiInput.value = formatted;
-        let newPos = 0, count = 0;
-        for (let i = 0; i < formatted.length; i++) {
-          if (count === digitsBefore) { newPos = i; break; }
-          if (/\d/.test(formatted[i])) count++;
-        }
-        if (count < digitsBefore) newPos = formatted.length;
-        if (typeof imeiInput.setSelectionRange === "function") {
-          try { imeiInput.setSelectionRange(newPos, newPos); } catch (_) {}
+        const digitsBeforeCursor = normalizeImeiDigits(raw.slice(0, pos)).length;
+        const clean = normalizeImeiDigits(raw);
+
+        if (imeiInput.value !== clean) {
+          imeiInput.value = clean;
+          const nextCursor = Math.min(digitsBeforeCursor, clean.length);
+          if (typeof imeiInput.setSelectionRange === "function") {
+            try { imeiInput.setSelectionRange(nextCursor, nextCursor); } catch (_) {}
+          }
         }
         updateImeiHint();
+      };
+
+      imeiInput.addEventListener("compositionstart", () => { isComposing = true; });
+      imeiInput.addEventListener("compositionend", () => {
+        isComposing = false;
+        syncCleanImeiValue();
+      });
+
+      imeiInput.addEventListener("input", () => {
+        if (isComposing) return;
+        syncCleanImeiValue();
       });
 
       imeiInput.addEventListener("paste", (e) => {
@@ -3707,15 +3743,12 @@
         e.preventDefault();
         const start = typeof imeiInput.selectionStart === "number" ? imeiInput.selectionStart : imeiInput.value.length;
         const end = typeof imeiInput.selectionEnd === "number" ? imeiInput.selectionEnd : imeiInput.value.length;
-        const mergedDigits = normalizeImeiDigits(imeiInput.value.slice(0, start) + pasted + imeiInput.value.slice(end));
-        const formatted = formatImei(mergedDigits);
-        imeiInput.value = formatted;
-        const digitsAfterPaste = Math.min(mergedDigits.length, normalizeImeiDigits(imeiInput.value.slice(0, start)).length + normalizeImeiDigits(pasted).length);
-        let cursorPos = formatted.length, count = 0;
-        for (let i = 0; i < formatted.length; i++) {
-          if (count === digitsAfterPaste) { cursorPos = i; break; }
-          if (/\d/.test(formatted[i])) count++;
-        }
+        const beforeClean = normalizeImeiDigits(imeiInput.value.slice(0, start));
+        const pastedClean = normalizeImeiDigits(pasted);
+        const afterClean = normalizeImeiDigits(imeiInput.value.slice(end));
+        const merged = (beforeClean + pastedClean + afterClean).slice(0, 15);
+        imeiInput.value = merged;
+        const cursorPos = Math.min(beforeClean.length + pastedClean.length, merged.length);
         if (typeof imeiInput.setSelectionRange === "function") {
           try { imeiInput.setSelectionRange(cursorPos, cursorPos); } catch (_) {}
         }
