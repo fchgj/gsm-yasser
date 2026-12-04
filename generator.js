@@ -4,6 +4,22 @@
   const CATALOG_URL = "./iphone_models.json";
   const CATALOG_TIMEOUT = 10000;
 
+  function sanitizeText(value, maxLen = 260) {
+    return String(value || "")
+      .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function cleanDigits(value, maxLen = 30) {
+    const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
+    const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
+    return sanitizeText(value, maxLen)
+      .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
+      .replace(/\D+/g, "");
+  }
+
   // قائمة احتياطية مدمجة لضمان عمل الفحص الأساسي في حال تعذر تحميل iphone_models.json
   const FALLBACK_MODELS = [
     {
@@ -11,87 +27,87 @@
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A3296", "A3084", "A3295", "A3297"],
-      release_year: 2024,
+      release_year: "2024",
       os: "iOS 18",
       chip: "Apple A18 Pro",
-      basic_info: "هيكل تيتانيوم • شاشة 6.9 بوصة • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+      basic_info: "هيكل تيتانيوم • شاشة 6.9 بوصة • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح التفاصيل المتقدمة."
     },
     {
       model: "iPhone 16 Pro",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A3293", "A3083", "A3292", "A3294"],
-      release_year: 2024,
+      release_year: "2024",
       os: "iOS 18",
       chip: "Apple A18 Pro",
-      basic_info: "هيكل تيتانيوم • شاشة 6.3 بوصة ProMotion • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+      basic_info: "هيكل تيتانيوم • شاشة 6.3 بوصة ProMotion • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح التفاصيل المتقدمة."
     },
     {
       model: "iPhone 16",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A3287", "A3081", "A3286", "A3288"],
-      release_year: 2024,
+      release_year: "2024",
       os: "iOS 18",
       chip: "Apple A18",
-      basic_info: "شاشة 6.1 بوصة • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+      basic_info: "شاشة 6.1 بوصة • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح التفاصيل المتقدمة."
     },
     {
       model: "iPhone 15 Pro Max",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2849", "A3105", "A3106", "A3108"],
-      release_year: 2023,
+      release_year: "2023",
       os: "iOS 17",
       chip: "Apple A17 Pro",
-      basic_info: "هيكل تيتانيوم • شاشة 6.7 بوصة 120Hz • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+      basic_info: "هيكل تيتانيوم • شاشة 6.7 بوصة 120Hz • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح التفاصيل المتقدمة."
     },
     {
       model: "iPhone 15 Pro",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2848", "A3101", "A3102", "A3104"],
-      release_year: 2023,
+      release_year: "2023",
       os: "iOS 17",
       chip: "Apple A17 Pro",
-      basic_info: "هيكل تيتانيوم • شاشة 6.1 بوصة 120Hz • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+      basic_info: "هيكل تيتانيوم • شاشة 6.1 بوصة 120Hz • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح التفاصيل المتقدمة."
     },
     {
       model: "iPhone 15",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2846", "A3089", "A3090", "A3092"],
-      release_year: 2023,
+      release_year: "2023",
       os: "iOS 17",
       chip: "Apple A16 Bionic",
-      basic_info: "شاشة 6.1 بوصة Dynamic Island • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح حالة الحساب والقفل والضمان."
+      basic_info: "شاشة 6.1 بوصة Dynamic Island • منفذ USB-C. الفحص المجاني يعرض بيانات أولية؛ التقرير الكامل عبر واتساب يوضح التفاصيل المتقدمة."
     },
     {
       model: "iPhone 14 Pro Max",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2894", "A2651", "A2893", "A2895"],
-      release_year: 2022,
+      release_year: "2022",
       os: "iOS 16",
       chip: "Apple A16 Bionic",
-      basic_info: "شاشة 6.7 بوصة ProMotion. للفحص التفصيلي (حالة الحساب، الشبكة، الضمان) تواصل عبر واتساب واستلم التقرير بعد الدفع."
+      basic_info: "شاشة 6.7 بوصة ProMotion. للفحص التفصيلي تواصل عبر واتساب واستلم التقرير PDF ثم ادفع."
     },
     {
       model: "iPhone 14",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2882", "A2649", "A2881", "A2884"],
-      release_year: 2022,
+      release_year: "2022",
       os: "iOS 16",
       chip: "Apple A15 Bionic",
-      basic_info: "شاشة 6.1 بوصة. للفحص التفصيلي (حالة الحساب، الشبكة، الضمان) تواصل عبر واتساب واستلم التقرير بعد الدفع."
+      basic_info: "شاشة 6.1 بوصة. للفحص التفصيلي تواصل عبر واتساب واستلم التقرير PDF ثم ادفع."
     },
     {
       model: "iPhone 13",
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2633", "A2482", "A2631", "A2634"],
-      release_year: 2021,
+      release_year: "2021",
       os: "iOS 15",
       chip: "Apple A15 Bionic",
       basic_info: "شاشة 6.1 بوصة. للفحص الدقيق قبل الشراء أو البيع اطلب التقرير الكامل عبر واتساب."
@@ -101,7 +117,7 @@
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2404", "A2172", "A2403", "A2405"],
-      release_year: 2020,
+      release_year: "2020",
       os: "iOS 14",
       chip: "Apple A14 Bionic",
       basic_info: "شاشة 6.1 بوصة OLED • دعم 5G. اطلب الفحص الكامل عبر واتساب للتحقق من الحالة بدقة."
@@ -111,7 +127,7 @@
       tac_verified: false,
       tac_prefixes: [],
       model_number: ["A2221", "A2111", "A2223"],
-      release_year: 2019,
+      release_year: "2019",
       os: "iOS 13",
       chip: "Apple A13 Bionic",
       basic_info: "شاشة 6.1 بوصة Liquid Retina. اطلب التقرير الكامل عبر واتساب لمعرفة التفاصيل الدقيقة."
@@ -121,12 +137,8 @@
   let cachedModels = FALLBACK_MODELS.slice();
   let catalogLoaded = false;
 
-  function cleanDigits(value) {
-    return String(value || "").replace(/\D/g, "");
-  }
-
   function isValidLuhn(value) {
-    const imei = cleanDigits(value);
+    const imei = cleanDigits(value, 20);
 
     if (!/^\d{15}$/.test(imei)) return false;
 
@@ -148,16 +160,26 @@
 
   function normalizeModelNumbers(value) {
     if (Array.isArray(value)) {
-      return value
-        .map(x => String(x || "").trim().toUpperCase())
-        .filter(Boolean);
+      return Array.from(
+        new Set(
+          value
+            .slice(0, 25)
+            .map(x => sanitizeText(x, 30).toUpperCase())
+            .filter(Boolean)
+        )
+      );
     }
 
     if (typeof value === "string") {
-      return value
-        .split(/[\/,]/)
-        .map(x => x.trim().toUpperCase())
-        .filter(Boolean);
+      return Array.from(
+        new Set(
+          sanitizeText(value, 120)
+            .split(/[\/,|]+/)
+            .slice(0, 25)
+            .map(x => sanitizeText(x, 30).toUpperCase())
+            .filter(Boolean)
+        )
+      );
     }
 
     return [];
@@ -168,6 +190,34 @@
     return numbers.length ? numbers.join(" / ") : "—";
   }
 
+  function sanitizeModelItem(item) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const modelName = sanitizeText(item.model, 80);
+    if (!modelName) return null;
+
+    const prefixes = Array.isArray(item.tac_prefixes)
+      ? Array.from(
+          new Set(
+            item.tac_prefixes
+              .slice(0, 25)
+              .map(p => cleanDigits(p, 15))
+              .filter(Boolean)
+          )
+        )
+      : [];
+
+    return {
+      model: modelName,
+      tac_verified: item.tac_verified === true,
+      tac_prefixes: prefixes,
+      model_number: normalizeModelNumbers(item.model_number),
+      release_year: sanitizeText(item.release_year, 16) || "—",
+      os: sanitizeText(item.os, 40) || "—",
+      chip: sanitizeText(item.chip, 50) || "—",
+      basic_info: sanitizeText(item.basic_info, 260)
+    };
+  }
+
   function normalizeCatalog(data) {
     const list = Array.isArray(data)
       ? data
@@ -175,12 +225,22 @@
         ? data.models
         : [];
 
-    return list.filter(item =>
-      item &&
-      typeof item === "object" &&
-      typeof item.model === "string" &&
-      item.model.trim()
-    );
+    return list.slice(0, 1000).map(sanitizeModelItem).filter(Boolean);
+  }
+
+  function sanitizeCatalogUrl(rawUrl) {
+    const candidate = sanitizeText(rawUrl, 300) || CATALOG_URL;
+    if (candidate.startsWith("./") || candidate.startsWith("/")) {
+      return candidate;
+    }
+    try {
+      const base = global.location && global.location.href ? global.location.href : "https://localhost/";
+      const parsed = new URL(candidate, base);
+      if (parsed.protocol === "https:") {
+        return parsed.toString();
+      }
+    } catch (_) {}
+    return CATALOG_URL;
   }
 
   function setModelsCatalog(models) {
@@ -194,7 +254,7 @@
   }
 
   async function loadModelsFromJson(url) {
-    const target = url || CATALOG_URL;
+    const target = sanitizeCatalogUrl(url);
     const controller = new AbortController();
 
     const timeout = setTimeout(
@@ -228,7 +288,7 @@
     } catch (error) {
       console.warn(
         "GSM YASSER: تعذر تحميل iphone_models.json:",
-        error.message
+        error && error.message ? error.message : String(error)
       );
 
       return cachedModels;
@@ -239,21 +299,22 @@
   }
 
   function findVerifiedTacMatch(tac, catalog) {
-    if (!/^\d{8}$/.test(tac)) return null;
+    const cleanTac = cleanDigits(tac, 10);
+    if (!/^\d{8}$/.test(cleanTac)) return null;
 
     const list = Array.isArray(catalog)
       ? catalog
       : cachedModels;
 
     return list.find(item => {
-      if (item.tac_verified !== true) return false;
+      if (!item || item.tac_verified !== true) return false;
 
       const prefixes = Array.isArray(item.tac_prefixes)
         ? item.tac_prefixes
         : [];
 
       return prefixes.some(prefix =>
-        cleanDigits(prefix) === tac
+        cleanDigits(prefix, 15) === cleanTac
       );
     }) || null;
   }
@@ -263,7 +324,7 @@
       ? catalog
       : cachedModels;
 
-    const digits = cleanDigits(value);
+    const digits = cleanDigits(value, 20);
     const tac = digits.length >= 8
       ? digits.slice(0, 8)
       : digits;
@@ -272,11 +333,12 @@
 
     if (tacMatch) return tacMatch;
 
-    const search = String(hint || "").trim().toLowerCase();
+    const search = sanitizeText(hint, 80).toLowerCase();
 
     if (!search || search === "iphone") return null;
 
     return list.find(item => {
+      if (!item) return false;
       const numbers = normalizeModelNumbers(item.model_number);
 
       if (numbers.some(number =>
@@ -285,14 +347,14 @@
         return true;
       }
 
-      const name = String(item.model || "").toLowerCase();
+      const name = sanitizeText(item.model, 80).toLowerCase();
 
       return name === search;
     }) || null;
   }
 
   function buildReport(rawImei, modelHint) {
-    const original = cleanDigits(rawImei);
+    const original = cleanDigits(rawImei, 30);
     const imei = original.slice(0, 15);
 
     const formatValid = /^\d{15}$/.test(original);
@@ -361,15 +423,15 @@
 
       modelNumbersList: modelNumbers,
 
-      releaseYear: spec?.release_year || "—",
-      operatingSystem: spec?.os || "—",
-      processor: spec?.chip || "—",
+      releaseYear: spec && spec.release_year ? spec.release_year : "—",
+      operatingSystem: spec && spec.os ? spec.os : "—",
+      processor: spec && spec.chip ? spec.chip : "—",
 
-      basicInfo: spec?.basic_info ||
-        "لم يتم تحديد موديل الجهاز بشكل مؤكد. يمكن طلب فحص احترافي.",
+      basicInfo: (spec && spec.basic_info) ||
+        "لم يتم تحديد موديل الجهاز بشكل مؤكد. يمكن طلب فحص تفصيلي عبر واتساب واستلام تقرير PDF ثم الدفع.",
 
       paidDeliveryNote:
-        "إرسال تقرير PDF عبر واتساب بعد تأكيد الدفع",
+        "إرسال تقرير PDF عبر واتساب — ادفع بعد استلام التقرير",
 
       spec: spec || null,
       generatedAt: new Date().toISOString()
@@ -379,23 +441,25 @@
   // تحميل قاعدة البيانات عند تشغيل الملف
   const ready = loadModelsFromJson();
 
-  global.GSMGenerator = {
-    ready,
-    isValidLuhn,
-    normalizeModelNumbers,
-    formatModelNumbers,
-    setModelsCatalog,
-    loadModelsFromJson,
-    lookupModelByTacOrName,
-    buildReport,
+  if (global && typeof global === "object") {
+    global.GSMGenerator = {
+      ready,
+      isValidLuhn,
+      normalizeModelNumbers,
+      formatModelNumbers,
+      setModelsCatalog,
+      loadModelsFromJson,
+      lookupModelByTacOrName,
+      buildReport,
 
-    getModelsCatalog() {
-      return cachedModels.slice();
-    },
+      getModelsCatalog() {
+        return cachedModels.slice();
+      },
 
-    isCatalogLoaded() {
-      return catalogLoaded;
-    }
-  };
+      isCatalogLoaded() {
+        return catalogLoaded;
+      }
+    };
+  }
 
-})(window);
+})(typeof window !== "undefined" ? window : this);
