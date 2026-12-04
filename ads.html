@@ -1,702 +1,536 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>العروض ومشاكل وحلول الآيفون — منصة استعلام مستقلة</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline'; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+  />
+  <title>الإعلانات والخدمات المميزة — GSM Yasser Server</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #172033;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f6fc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --gold: #f59e0b;
-      --gold-soft: rgba(245, 158, 11, 0.14);
-      --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.14);
-      --radius: 16px;
+      --bg: #040b18;
+      --surface: #091730;
+      --surface-2: #0d2144;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --accent: #00b8ff;
+      --accent-soft: rgba(0, 184, 255, 0.16);
+      --gold: #fde047;
+      --gold-soft: rgba(245, 158, 11, 0.22);
+      --border: rgba(56, 189, 248, 0.42);
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      --mono: "Consolas", "Courier New", monospace;
     }
 
-    * {
+    [data-theme="light"] {
+      --bg: #eef4fb;
+      --surface: #ffffff;
+      --surface-2: #f4f8fd;
+      --text: #091120;
+      --muted: #334155;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.14);
+      --gold: #78350f;
+      --gold-soft: #fef3c7;
+      --border: #64748b;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     }
+
+    html { font-size: 16.5px; scroll-behavior: smooth; }
 
     body {
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 58%);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(0, 184, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 16%, rgba(37, 99, 235, 0.18), transparent 42%),
+        var(--bg);
       color: var(--text);
+      line-height: 1.65;
       min-height: 100vh;
-      line-height: 1.7;
     }
 
-    .container {
-      max-width: 1120px;
+    .ltr-num, .en-term, [lang="en"] {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .ltr-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .wrap {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 32px 20px 60px;
+      padding: 12px 16px 60px;
     }
 
-    /* Header */
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 28px;
-    }
-
-    .brand-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--accent-soft);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.28);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
-    h1 {
-      font-size: clamp(1.45rem, 3vw, 2.05rem);
-      font-weight: 800;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 4px;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .btn {
-      appearance: none;
+    .topbar {
+      background: linear-gradient(90deg, #030a17 0%, #071b3b 50%, #030a17 100%);
       border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      color: #ffffff;
+    }
+
+    [data-theme="light"] .topbar {
       background: var(--surface);
       color: var(--text);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      padding: 10px 16px;
-      border-radius: 12px;
-      cursor: pointer;
+    }
+
+    .brand-link {
       text-decoration: none;
+      color: inherit;
+      font-weight: 900;
+      font-size: 1.06rem;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .brand-link span { color: #38bdf8; }
+    [data-theme="light"] .brand-link span { color: var(--accent); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link, .btn-pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: 0.2s ease;
+      gap: 6px;
     }
 
-    .btn:hover {
-      background: var(--surface-2);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--accent);
+    .btn-link:hover, .btn-pill:hover {
       border-color: var(--accent);
-      color: #fff;
+      background: var(--accent-soft);
     }
 
-    .btn-primary:hover {
-      background: #2563eb;
+    .btn-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
 
-    /* Featured Ad Banner */
-    .promo-banner {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(245, 158, 11, 0.12));
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      border-radius: var(--radius);
-      padding: 24px;
+    .hero-card {
+      background: linear-gradient(135deg, #040d1e 0%, #091d42 55%, #051126 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      color: #ffffff;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 32px;
-    }
-
-    .promo-badge {
-      display: inline-block;
-      background: var(--gold-soft);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .promo-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .promo-desc {
-      color: var(--muted);
-      font-size: 0.92rem;
-      max-width: 660px;
-    }
-
-    /* Section Headings */
-    .section-head {
-      display: flex;
+      align-items: center;
+      gap: 14px;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
     }
 
-    .section-title {
-      font-size: 1.2rem;
-      font-weight: 800;
+    .hero-card h1 { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
+    .hero-card p { color: #e2e8f0; font-size: 0.96rem; max-width: 720px; }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-group {
+      display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    /* Ads Cards */
+    .search-box {
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .search-box:focus { border-color: var(--accent); }
+
     .ads-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
-      margin-bottom: 36px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .ads-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .ad-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      transition: 0.2s ease;
-    }
-
-    .ad-card:hover {
-      background: var(--surface-2);
-      border-color: rgba(59, 130, 246, 0.35);
-      transform: translateY(-3px);
-    }
-
-    .ad-label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #93c5fd;
-      background: var(--accent-soft);
-      padding: 3px 10px;
-      border-radius: 8px;
-      align-self: flex-start;
-    }
-
-    .ad-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-
-    .ad-text {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .ad-link {
-      color: #60a5fa;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .ad-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Filter & Search for iPhone Issues */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
     }
 
-    .tabs {
+    .ad-card.featured {
+      border-color: rgba(56, 189, 248, 0.72);
+      background: linear-gradient(180deg, rgba(0, 196, 255, 0.14) 0%, var(--surface) 100%);
+    }
+
+    .ad-top {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .tab-btn.active,
-    .tab-btn:hover {
-      color: var(--text);
-      background: var(--accent-soft);
-      border-color: rgba(59, 130, 246, 0.45);
-    }
-
-    .search-input {
-      min-width: 240px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.88rem;
-      padding: 9px 14px;
-      border-radius: 12px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    /* Issues & Solutions List */
-    .issues-list {
-      display: grid;
-      gap: 14px;
-    }
-
-    .issue-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: border-color 0.2s ease;
-    }
-
-    .issue-item:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    .issue-trigger {
-      width: 100%;
-      background: transparent;
-      border: 0;
-      color: var(--text);
-      font-family: inherit;
-      text-align: right;
-      padding: 18px 20px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 14px;
-    }
-
-    .issue-meta {
-      display: flex;
+      align-items: flex-start;
+      gap: 8px;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .cat-pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 8px;
-      background: var(--success-soft);
-      color: #6ee7b7;
-    }
-
-    .issue-q {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .chevron {
-      color: var(--muted);
-      font-size: 1rem;
-      transition: transform 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .issue-item.open .chevron {
-      transform: rotate(180deg);
-    }
-
-    .issue-body {
-      display: none;
-      padding: 0 20px 20px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .issue-item.open .issue-body {
-      display: block;
-      padding-top: 16px;
-    }
-
-    .steps {
-      padding-right: 20px;
-      margin-top: 8px;
-    }
-
-    .steps li {
       margin-bottom: 6px;
     }
 
-    .note-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: rgba(59, 130, 246, 0.09);
-      border: 1px solid rgba(59, 130, 246, 0.25);
-      color: #cbd5e1;
-      font-size: 0.86rem;
+    .ad-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      line-height: 1.35;
     }
 
-    footer {
-      margin-top: 44px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    .ad-badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .ad-desc {
+      font-size: 0.94rem;
       color: var(--muted);
-      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    .ad-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .wa-order-btn {
+      background: linear-gradient(90deg, #00b8ff 0%, #0284c7 100%);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wa-order-btn:hover { filter: brightness(1.08); }
+
+    .status-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div>
-        <div class="brand-tag">
-          <span class="dot"></span>
-          منصة استعلام مستقلة
-        </div>
-        <h1>العروض ومشاكل وحلول الآيفون</h1>
-        <p class="subtitle">مساحة إعلانية منظمة ودليل سريع لأشهر مشاكل iPhone وحلولها العملية.</p>
-      </div>
-      <div class="header-actions">
-        <a class="btn btn-primary" href="news.html">أخبار الآيفون</a>
-        <a class="btn" id="headerWhatsappBtn" href="https://wa.me/213000000000" target="_blank" rel="noopener noreferrer">واتساب</a>
-        <a class="btn" href="index.html">الرئيسية</a>
+  <div class="wrap">
+    <header class="topbar">
+      <a href="index.html" class="brand-link">GSM <span>Yasser</span> Server</a>
+
+      <div class="top-actions">
+        <a href="index.html" class="btn-link">🏠 الرئيسية</a>
+        <a href="index.html#imeiCheckSection" class="btn-link">🔍 فحص IMEI</a>
+        <a href="news.html" class="btn-link">📰 أخبار iPhone</a>
+        <button type="button" class="btn-pill" id="themeBtn">🌙 داكن</button>
       </div>
     </header>
 
-    <!-- إعلان رئيسي مميز -->
-    <section class="promo-banner" aria-label="إعلان مميز">
+    <section class="hero-card">
       <div>
-        <span class="promo-badge">إعلان مميز • فحص واستعلام</span>
-        <h2 class="promo-title">تحقق من حالة الجهاز قبل الشراء أو الصيانة</h2>
-        <p class="promo-desc">
-          استفد من الفحص المجاني المختصر عبر الموقع، أو اطلب تقريراً مفصلاً عبر واتساب بعد إتمام الدفع لمعرفة التفاصيل الكاملة للجهاز.
-        </p>
+        <h1>📣 الإعلانات والخدمات المتاحة</h1>
+        <p>استعراض الخدمات والإعلانات النشطة على <span class="en-term">GSM Yasser Server</span> مع إمكانية الطلب المباشر عبر <span class="en-term">WhatsApp</span> واستلام تقارير <span class="en-term">PDF</span> — ادفع بعد استلام التقرير.</p>
       </div>
-      <a class="btn btn-primary" href="index.html">ابدأ الاستعلام الآن</a>
+      <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn-link" id="waTopBtn">
+        💬 <span class="en-term">WhatsApp</span>: <span class="ltr-num">+213657241710</span>
+      </a>
     </section>
 
-    <!-- بطاقات إعلانية وعروض -->
-    <div class="section-head">
-      <h2 class="section-title">الإعلانات والعروض الحالية</h2>
+    <div class="status-note">
+      <span id="adsSourceLabel">المصدر: بيانات محلية من <code class="ltr-num">data.json</code> مع دعم التحديث الفوري.</span>
+      <button type="button" class="btn-pill" id="refreshAdsBtn">🔄 تحديث الإعلانات</button>
     </div>
-    <section class="ads-grid" aria-label="الإعلانات والعروض">
-      <article class="ad-card">
-        <span class="ad-label">عرض خدمات</span>
-        <div>
-          <h3 class="ad-title">خدمات برمجية وبرامج أصلية</h3>
-          <p class="ad-text" style="margin-top: 8px;">
-            توفير حلول وبرامج متنوعة تشمل أنظمة وأدوات مكتبية وخدمات رقمية مختارة بسرعة وموثوقية.
-          </p>
-        </div>
-        <a class="ad-link" href="#issuesSection">تصفح حلول مشاكل الآيفون ←</a>
-      </article>
 
-      <article class="ad-card">
-        <span class="ad-label">تنويه تقني</span>
-        <div>
-          <h3 class="ad-title">قبل تحديث نظام iOS</h3>
-          <p class="ad-text" style="margin-top: 8px;">
-            تأكد من توفر مساحة كافية وأخذ نسخة احتياطية كاملة قبل الانتقال إلى إصدارات النظام الجديدة.
-          </p>
-        </div>
-        <a class="ad-link" href="#issuesSection">راجع المشاكل الشائعة ←</a>
-      </article>
-
-      <article class="ad-card">
-        <span class="ad-label">تواصل مباشر</span>
-        <div>
-          <h3 class="ad-title">تقارير مفصلة وطلبات مخصصة</h3>
-          <p class="ad-text" style="margin-top: 8px;">
-            للحصول على فحص أعمق أو متابعة طلب مدفوع، يمكنك التواصل مباشرة عبر واتساب واستلام تقرير PDF.
-          </p>
-        </div>
-        <a class="ad-link" href="https://wa.me/213000000000" target="_blank" rel="noopener noreferrer">تواصل عبر واتساب ←</a>
-      </article>
-    </section>
-
-    <!-- قسم مشاكل وحلول الآيفون -->
-    <section id="issuesSection" aria-label="مشاكل وحلول الآيفون">
-      <div class="section-head">
-        <h2 class="section-title">أشهر مشاكل الآيفون وحلولها</h2>
+    <div class="toolbar">
+      <div class="filter-group" id="adFilters">
+        <button type="button" class="btn-pill active" data-type="all">الكل</button>
+        <button type="button" class="btn-pill" data-type="paid">تقارير مدفوعة (PDF)</button>
+        <button type="button" class="btn-pill" data-type="free">فحص أولي</button>
+        <button type="button" class="btn-pill" data-type="announcement">إعلانات عامة</button>
       </div>
 
-      <div class="toolbar">
-        <div class="tabs" id="categoryTabs">
-          <button class="tab-btn active" data-cat="all" type="button">الكل</button>
-          <button class="tab-btn" data-cat="battery" type="button">البطارية والشحن</button>
-          <button class="tab-btn" data-cat="system" type="button">النظام والتحديث</button>
-          <button class="tab-btn" data-cat="network" type="button">الشبكة والواي فاي</button>
-          <button class="tab-btn" data-cat="storage" type="button">التخزين والأداء</button>
-        </div>
-        <input class="search-input" type="search" id="issueSearch" placeholder="ابحث عن مشكلة في الآيفون..." aria-label="بحث في مشاكل الآيفون" />
-      </div>
+      <input type="search" id="adsSearch" class="search-box" placeholder="ابحث في الخدمات أو الإعلانات..." />
+    </div>
 
-      <div class="issues-list" id="issuesList"></div>
-    </section>
-
-    <footer>
-      <span>منصة استعلام مستقلة — قسم الإعلانات وحلول الآيفون</span>
-      <span>يتم تحديث الإرشادات بشكل دوري</span>
-    </footer>
+    <main class="ads-grid" id="adsGrid" aria-live="polite"></main>
   </div>
 
   <script>
-    const IPHONE_ISSUES = [
-      {
-        category: "battery",
-        categoryLabel: "البطارية والشحن",
-        question: "الآيفون لا يشحن أو الشحن بطيء ومتقطع",
-        steps: [
-          "افحص منفذ الشحن وتأكد من خلوه من الغبار أو الألياف الدقيقة باستخدام أداة غير معدنية بحذر.",
-          "جرّب كابل شحن ومحول طاقة آخرين للتأكد من سلامة الملحقات.",
-          "أعد تشغيل الجهاز قسرياً وتحقق من حرارة الهاتف أثناء الشحن؛ فقد يبطئ النظام الشحن مؤقتاً عند ارتفاع الحرارة."
-        ],
-        note: "إذا استمرت المشكلة مع شواحن مختلفة، فقد يكون الخلل في منفذ الشحن أو البطارية ويحتاج فحصاً فنياً."
-      },
-      {
-        category: "battery",
-        categoryLabel: "البطارية والشحن",
-        question: "نفاد سريع للبطارية بعد التحديث أو الاستخدام العادي",
-        steps: [
-          "ادخل إلى الإعدادات > البطارية لمعرفة التطبيقات الأكثر استهلاكاً للطاقة في آخر 24 ساعة أو 10 أيام.",
-          "أوقف «تحديث التطبيقات في الخلفية» للتطبيقات غير الضرورية وراجع أذونات «الموقع».",
-          "فعّل «نمط الطاقة المنخفضة» عند الحاجة وتحقق من «حالة البطارية والشحن»."
-        ],
-        note: "بعد تحديث النظام مباشرة، قد يقوم الجهاز بفهرسة الملفات والصور في الخلفية لمدة يوم أو يومين."
-      },
-      {
-        category: "system",
-        categoryLabel: "النظام والتحديث",
-        question: "تعليق التحديث أو ظهور رسالة تعذر إكمال التحديث",
-        steps: [
-          "تأكد من اتصال الجهاز بشبكة Wi-Fi مستقرة وأن نسبة البطارية كافية (أو موصول بالكهرباء).",
-          "احذف ملف التحديث غير المكتمل من الإعدادات > عام > مساحة تخزين iPhone ثم أعد تحميله.",
-          "إذا تعذر التحديث عبر الجهاز، اربطه بالكمبيوتر وأكمل التحديث عبر Finder أو iTunes."
-        ],
-        note: "تأكد دائماً من توفر مساحة تخزين حرة كافية قبل بدء تثبيت التحديث."
-      },
-      {
-        category: "system",
-        categoryLabel: "النظام والتحديث",
-        question: "الجهاز متوقف على شعار التفاحة أو يعيد التشغيل تلقائياً",
-        steps: [
-          "نفّذ إعادة التشغيل القسرية حسب طراز iPhone (رفع الصوت سريعاً، خفض الصوت سريعاً، ثم الضغط المستمر على زر الطاقة).",
-          "إذا استمر التوقف، صل الجهاز بالكمبيوتر وأدخله في وضع الاسترداد (Recovery Mode) لاختيار «تحديث» أولاً للحفاظ على البيانات."
-        ],
-        note: "خيار «تحديث» يحاول إصلاح النظام دون مسح البيانات، بينما «استعادة» يمسح الجهاز بالكامل."
-      },
-      {
-        category: "network",
-        categoryLabel: "الشبكة والواي فاي",
-        question: "ضعف إشارة الشبكة أو انقطاع الواي فاي والبيانات الخلوية",
-        steps: [
-          "فعّل «نمط الطيران» لمدة 15 ثانية ثم أوقفه لإعادة اتصال الشبكات.",
-          "أعد تشغيل جهاز التوجيه (الراوتر) أو جرّب «نسيان هذه الشبكة» وإعادة الاتصال بالواي فاي.",
-          "إذا استمر الخلل، جرّب «إعادة تعيين إعدادات الشبكة» من الإعدادات > عام > نقل أو إعادة تعيين iPhone."
-        ],
-        note: "إعادة تعيين إعدادات الشبكة تحذف كلمات مرور Wi-Fi المحفوظة وإعدادات VPN فقط ولا تحذف صورك أو ملفاتك."
-      },
-      {
-        category: "storage",
-        categoryLabel: "التخزين والأداء",
-        question: "امتلاء مساحة التخزين أو بطء استجابة التطبيقات",
-        steps: [
-          "راجع «الإعدادات > عام > مساحة تخزين iPhone» واحذف التطبيقات غير المستخدمة أو الفيديوهات الكبيرة.",
-          "أفرغ مجلد «المحذوفات مؤخراً» في تطبيق الصور وملفات الرسائل القديمة.",
-          "أغلق التطبيقات العالقة وأعد تشغيل الهاتف لتفريغ الذاكرة المؤقتة."
-        ],
-        note: "ترك مساحة فارغة كافية يحسن سرعة النظام ويمنع تعطل التطبيقات أو فشل التحديثات."
-      }
-    ];
+    (() => {
+      let WHATSAPP_PHONE = "213657241710";
 
-    let activeCategory = "all";
-    let issueQuery = "";
+      const DEFAULT_ADS = [
+        {
+          id: "a1",
+          title: "GSX + Sold By + Repairs (تقرير PDF مفصل)",
+          type: "paid",
+          badge: "الأكثر طلباً",
+          featured: true,
+          description: "تقرير متقدم شامل يوضح بيانات GSX، والضمان والتغطية (#6)، وبيانات Sold By حسب مصدر الفحص، وسجل الإصلاحات Repairs، ويُرسل بصيغة PDF عبر WhatsApp — ادفع بعد استلام التقرير."
+        },
+        {
+          id: "a2",
+          title: "الفحص الأولي المجاني لرقم IMEI",
+          type: "free",
+          badge: "مجاني 100%",
+          featured: false,
+          description: "تحقق سريع من رقم IMEI المكوّن من 15 رقماً لعرض المعلومات الأساسية المتوفرة للطراز قبل طلب التقارير التفصيلية."
+        },
+        {
+          id: "a3",
+          title: "منصة استعلام مستقلة لبيانات iPhone",
+          type: "announcement",
+          badge: "إعلان الخدمة",
+          featured: false,
+          description: "متابعة مستمرة لبيانات الطرازات وأرقام الموديل مع دعم واجهة متعددة اللغات وتجربة استخدام مباشرة عبر المتصفح."
+        },
+        {
+          id: "a4",
+          title: "تنبيهات الفحص والطلبات عبر WhatsApp",
+          type: "announcement",
+          badge: "تواصل مباشر",
+          featured: false,
+          description: "أرفق رقم IMEI عند التواصل عبر WhatsApp لتسريع إعداد التقرير المطلوب وإرساله بصيغة PDF."
+        }
+      ];
 
-    const issuesList = document.getElementById("issuesList");
-    const categoryTabs = document.querySelectorAll(".tab-btn");
-    const issueSearch = document.getElementById("issueSearch");
+      const adsGrid = document.getElementById("adsGrid");
+      const adsSearch = document.getElementById("adsSearch");
+      const adFilters = document.getElementById("adFilters");
+      const refreshAdsBtn = document.getElementById("refreshAdsBtn");
+      const adsSourceLabel = document.getElementById("adsSourceLabel");
+      const themeBtn = document.getElementById("themeBtn");
+      const waTopBtn = document.getElementById("waTopBtn");
 
-    function renderIssues() {
-      const q = issueQuery.trim().toLowerCase();
+      let allAds = [...DEFAULT_ADS];
+      let activeType = "all";
+      let searchTerm = "";
 
-      const filtered = IPHONE_ISSUES.filter((item) => {
-        const matchCat = activeCategory === "all" || item.category === activeCategory;
-        const matchQuery =
-          !q ||
-          item.question.toLowerCase().includes(q) ||
-          item.categoryLabel.toLowerCase().includes(q) ||
-          item.steps.some((s) => s.toLowerCase().includes(q));
-        return matchCat && matchQuery;
-      });
-
-      if (filtered.length === 0) {
-        issuesList.innerHTML = `
-          <div class="ad-card" style="text-align:center;">
-            <p class="ad-text">لم يتم العثور على مشكلة مطابقة لبحثك. جرّب كلمة أخرى أو اختر «الكل».</p>
-          </div>
-        `;
-        return;
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
       }
 
-      issuesList.innerHTML = filtered
-        .map(
-          (item, idx) => `
-          <article class="issue-item ${idx === 0 ? "open" : ""}">
-            <button class="issue-trigger" type="button" aria-expanded="${idx === 0 ? "true" : "false"}">
-              <div class="issue-meta">
-                <span class="cat-pill">${item.categoryLabel}</span>
-                <span class="issue-q">${item.question}</span>
-              </div>
-              <span class="chevron">▾</span>
-            </button>
-            <div class="issue-body">
-              <strong>خطوات الحل المقترحة:</strong>
-              <ol class="steps">
-                ${item.steps.map((step) => `<li>${step}</li>`).join("")}
-              </ol>
-              ${item.note ? `<div class="note-box"><strong>ملاحظة:</strong> ${item.note}</div>` : ""}
-            </div>
-          </article>
-        `
-        )
-        .join("");
+      function getSavedImei() {
+        try {
+          return (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D+/g, "").slice(0, 15);
+        } catch (_) {
+          return "";
+        }
+      }
 
-      issuesList.querySelectorAll(".issue-trigger").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const parent = btn.closest(".issue-item");
-          const isOpen = parent.classList.toggle("open");
-          btn.setAttribute("aria-expanded", String(isOpen));
+      function applyTheme(theme) {
+        const next = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("gsm_yasser_theme", next); } catch (_) {}
+        if (themeBtn) {
+          themeBtn.textContent = next === "dark" ? "🌙 داكن" : "☀️ نهاري";
+        }
+      }
+
+      function buildOrderUrl(title) {
+        const imei = getSavedImei();
+        const lines = [
+          "*طلب / استفسار من صفحة الإعلانات - GSM Yasser Server*",
+          `Service / Ad: ${title}`,
+          "Payment: ادفع بعد استلام التقرير"
+        ];
+        if (imei) lines.push(`IMEI: ${imei}`);
+        return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
+      }
+
+      function renderAds() {
+        const q = searchTerm.trim().toLowerCase();
+        const filtered = allAds.filter((item) => {
+          const typeOk = activeType === "all" || String(item.type || "").toLowerCase() === activeType.toLowerCase();
+          const textOk = !q ||
+            String(item.title || "").toLowerCase().includes(q) ||
+            String(item.description || "").toLowerCase().includes(q) ||
+            String(item.badge || "").toLowerCase().includes(q);
+          return typeOk && textOk;
         });
-      });
-    }
 
-    categoryTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        categoryTabs.forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        activeCategory = tab.dataset.cat;
-        renderIssues();
-      });
-    });
-
-    issueSearch.addEventListener("input", (e) => {
-      issueQuery = e.target.value;
-      renderIssues();
-    });
-
-    async function loadSiteData() {
-      try {
-        const res = await fetch("data.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("Failed to load data.json");
-        const data = await res.json();
-
-        const waUrl = data.whatsappUrl || "https://wa.me/213000000000";
-
-        const headerWaBtn = document.getElementById("headerWhatsappBtn");
-        if (headerWaBtn) {
-          headerWaBtn.href = waUrl;
+        if (!filtered.length) {
+          adsGrid.innerHTML = `<div class="empty-box">لا توجد إعلانات أو خدمات مطابقة للبحث أو التصنيف المحدد.</div>`;
+          return;
         }
 
-        if (data.featuredAd) {
-          document.querySelector(".promo-badge").textContent = data.featuredAd.badge;
-          document.querySelector(".promo-title").textContent = data.featuredAd.title;
-          document.querySelector(".promo-desc").textContent = data.featuredAd.description;
-          const cta = document.querySelector(".promo-banner .btn");
-          cta.textContent = data.featuredAd.ctaText;
-          cta.href = data.featuredAd.ctaLink || "index.html";
-        }
-
-        if (Array.isArray(data.ads) && data.ads.length) {
-          document.querySelector(".ads-grid").innerHTML = data.ads
-            .map((ad) => {
-              const finalUrl =
-                ad.linkUrl && ad.linkUrl.includes("wa.me") ? waUrl : ad.linkUrl || "index.html";
-              const isExternal = finalUrl.startsWith("http");
-              return `
-                <article class="ad-card">
-                  <span class="ad-label">${ad.label}</span>
-                  <div>
-                    <h3 class="ad-title">${ad.title}</h3>
-                    <p class="ad-text" style="margin-top: 8px;">${ad.text}</p>
-                  </div>
-                  <a class="ad-link" href="${finalUrl}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""}>
-                    ${ad.linkText}
-                  </a>
-                </article>
-              `;
-            })
-            .join("");
-        }
-
-        if (Array.isArray(data.iphoneIssues) && data.iphoneIssues.length) {
-          IPHONE_ISSUES.splice(0, IPHONE_ISSUES.length, ...data.iphoneIssues);
-          renderIssues();
-        }
-      } catch (err) {
-        renderIssues();
+        adsGrid.innerHTML = filtered.map((item) => {
+          const isFeatured = Boolean(item.featured);
+          const href = buildOrderUrl(item.title || "");
+          return `
+            <article class="ad-card${isFeatured ? " featured" : ""}">
+              <div>
+                <div class="ad-top">
+                  <h2 class="ad-title">${escapeHtml(item.title || "")}</h2>
+                  ${item.badge ? `<span class="ad-badge">${escapeHtml(item.badge)}</span>` : ""}
+                </div>
+                <p class="ad-desc">${escapeHtml(item.description || "")}</p>
+              </div>
+              <div class="ad-foot">
+                <span>GSM Yasser Server</span>
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="wa-order-btn">
+                  💬 طلب عبر WhatsApp
+                </a>
+              </div>
+            </article>
+          `;
+        }).join("");
       }
-    }
 
-    loadSiteData();
+      async function loadAdsFromDataJson() {
+        try {
+          const res = await fetch("./data.json", { cache: "no-store" });
+          if (!res || !res.ok) return;
+          const data = await res.json();
+          if (data && typeof data.whatsappUrl === "string") {
+            const digits = data.whatsappUrl.replace(/\D+/g, "");
+            if (digits.length >= 8) {
+              WHATSAPP_PHONE = digits;
+              if (waTopBtn) {
+                waTopBtn.href = `https://wa.me/${WHATSAPP_PHONE}`;
+                waTopBtn.innerHTML = `💬 <span class="en-term">WhatsApp</span>: <span class="ltr-num">+${WHATSAPP_PHONE}</span>`;
+              }
+            }
+          }
+          if (data && Array.isArray(data.ads) && data.ads.length > 0) {
+            allAds = data.ads;
+            if (adsSourceLabel) {
+              adsSourceLabel.textContent = "المصدر: تم التحميل من ملف data.json بنجاح.";
+            }
+          }
+        } catch (_) {
+          if (adsSourceLabel) {
+            adsSourceLabel.textContent = "المصدر: القائمة الافتراضية المدمجة (يمكن تخصيصها عبر data.json).";
+          }
+        }
+        renderAds();
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme");
+          applyTheme(cur === "dark" ? "light" : "dark");
+        });
+      }
+
+      if (adFilters) {
+        adFilters.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-type]");
+          if (!btn) return;
+          activeType = btn.getAttribute("data-type") || "all";
+          adFilters.querySelectorAll("[data-type]").forEach((el) => {
+            el.classList.toggle("active", el === btn);
+          });
+          renderAds();
+        });
+      }
+
+      if (adsSearch) {
+        adsSearch.addEventListener("input", (e) => {
+          searchTerm = e.target.value || "";
+          renderAds();
+        });
+      }
+
+      if (refreshAdsBtn) {
+        refreshAdsBtn.addEventListener("click", () => {
+          loadAdsFromDataJson();
+        });
+      }
+
+      let savedTheme = "dark";
+      try { savedTheme = localStorage.getItem("gsm_yasser_theme") || "dark"; } catch (_) {}
+      applyTheme(savedTheme);
+      loadAdsFromDataJson();
+    })();
   </script>
 </body>
-  </html>
+        </html>
