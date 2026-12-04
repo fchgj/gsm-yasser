@@ -417,6 +417,7 @@
       </div>
       <div class="header-actions">
         <a class="btn btn-primary" href="news.html">أخبار الآيفون</a>
+        <a class="btn" id="headerWhatsappBtn" href="https://wa.me/213000000000" target="_blank" rel="noopener noreferrer">واتساب</a>
         <a class="btn" href="index.html">الرئيسية</a>
       </div>
     </header>
@@ -468,7 +469,7 @@
             للحصول على فحص أعمق أو متابعة طلب مدفوع، يمكنك التواصل مباشرة عبر واتساب واستلام تقرير PDF.
           </p>
         </div>
-        <a class="ad-link" href="index.html">الانتقال إلى المنصة ←</a>
+        <a class="ad-link" href="https://wa.me/213000000000" target="_blank" rel="noopener noreferrer">تواصل عبر واتساب ←</a>
       </article>
     </section>
 
@@ -642,7 +643,60 @@
       renderIssues();
     });
 
-    renderIssues();
+    async function loadSiteData() {
+      try {
+        const res = await fetch("data.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to load data.json");
+        const data = await res.json();
+
+        const waUrl = data.whatsappUrl || "https://wa.me/213000000000";
+
+        const headerWaBtn = document.getElementById("headerWhatsappBtn");
+        if (headerWaBtn) {
+          headerWaBtn.href = waUrl;
+        }
+
+        if (data.featuredAd) {
+          document.querySelector(".promo-badge").textContent = data.featuredAd.badge;
+          document.querySelector(".promo-title").textContent = data.featuredAd.title;
+          document.querySelector(".promo-desc").textContent = data.featuredAd.description;
+          const cta = document.querySelector(".promo-banner .btn");
+          cta.textContent = data.featuredAd.ctaText;
+          cta.href = data.featuredAd.ctaLink || "index.html";
+        }
+
+        if (Array.isArray(data.ads) && data.ads.length) {
+          document.querySelector(".ads-grid").innerHTML = data.ads
+            .map((ad) => {
+              const finalUrl =
+                ad.linkUrl && ad.linkUrl.includes("wa.me") ? waUrl : ad.linkUrl || "index.html";
+              const isExternal = finalUrl.startsWith("http");
+              return `
+                <article class="ad-card">
+                  <span class="ad-label">${ad.label}</span>
+                  <div>
+                    <h3 class="ad-title">${ad.title}</h3>
+                    <p class="ad-text" style="margin-top: 8px;">${ad.text}</p>
+                  </div>
+                  <a class="ad-link" href="${finalUrl}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+                    ${ad.linkText}
+                  </a>
+                </article>
+              `;
+            })
+            .join("");
+        }
+
+        if (Array.isArray(data.iphoneIssues) && data.iphoneIssues.length) {
+          IPHONE_ISSUES.splice(0, IPHONE_ISSUES.length, ...data.iphoneIssues);
+          renderIssues();
+        }
+      } catch (err) {
+        renderIssues();
+      }
+    }
+
+    loadSiteData();
   </script>
 </body>
   </html>
