@@ -326,7 +326,7 @@
       display: none;
       position: absolute;
       top: calc(100% + 8px);
-      width: 310px;
+      width: 315px;
       max-width: calc(100vw - 24px);
       max-height: 78vh;
       overflow-y: auto;
@@ -512,6 +512,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
+      cursor: pointer;
     }
 
     .hero-perks-row {
@@ -1547,9 +1548,9 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
-      max-width: 520px;
+      max-width: 560px;
       width: 100%;
-      max-height: 82vh;
+      max-height: 84vh;
       overflow-y: auto;
       box-shadow: var(--shadow);
     }
@@ -1592,6 +1593,16 @@
       unicode-bidi: isolate;
     }
 
+    .info-box h4 {
+      font-size: 1rem;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    [data-theme="light"] .info-box h4 {
+      color: var(--accent);
+    }
+
     .info-links-row {
       display: flex;
       flex-wrap: wrap;
@@ -1611,6 +1622,10 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
     }
 
     .history-imei { font-family: var(--mono); font-size: 0.96rem; direction: ltr; unicode-bidi: isolate; font-weight: 800; }
@@ -2026,22 +2041,22 @@
               <span>→</span>
             </a>
 
-            <a href="news.html" class="drawer-item" id="menuNews">
+            <a href="news.html" data-smart-route="news" class="drawer-item" id="menuNews">
               <span>📰 أخبار <span class="en-term">iPhone</span></span>
               <span>→</span>
             </a>
 
-            <a href="steps.html" class="drawer-item" id="menuSteps">
+            <a href="steps.html" data-smart-route="steps" class="drawer-item" id="menuSteps">
               <span>❓ خطوات الاستخدام</span>
               <span>→</span>
             </a>
 
-            <a href="ads.html" class="drawer-item" id="menuAds">
+            <a href="ads.html" data-smart-route="ads" class="drawer-item" id="menuAds">
               <span>📣 الإعلانات</span>
               <span>→</span>
             </a>
 
-            <a href="report.html" class="drawer-item" id="menuReportPage">
+            <a href="report.html" data-smart-route="report" class="drawer-item" id="menuReportPage">
               <span>📑 صفحة التقرير</span>
               <span>→</span>
             </a>
@@ -2061,7 +2076,7 @@
               <span class="ltr-num" id="menuHistoryCount">0</span>
             </button>
 
-            <a href="legal.html#disclaimer" class="drawer-item" id="menuLegal">
+            <a href="legal.html#disclaimer" data-smart-route="legal" class="drawer-item" id="menuLegal">
               <span>⚖️ إخلاء المسؤولية والشروط</span>
               <span>→</span>
             </a>
@@ -2251,8 +2266,8 @@
             <div class="result-actions">
               <button type="button" class="copy-btn" id="copyImeiBtn">📋 <span id="copyText">نسخ رقم <span class="en-term">IMEI</span></span></button>
               <button type="button" class="chip-btn active" id="viewReportBtn">عرض التقرير</button>
-              <a href="report.html" class="chip-btn" id="openReportPageBtn">صفحة التقرير</a>
-              <a href="steps.html" class="chip-btn" id="viewStepsBtn">خطوات الاستخدام</a>
+              <a href="report.html" data-smart-route="report" class="chip-btn" id="openReportPageBtn">صفحة التقرير</a>
+              <a href="steps.html" data-smart-route="steps" class="chip-btn" id="viewStepsBtn">خطوات الاستخدام</a>
             </div>
             <div id="reportBox" class="report-box" aria-live="polite"></div>
           </div>
@@ -2260,7 +2275,7 @@
           <div class="help-line">
             <span id="imeiHelpText">لا تعرف رقم <span class="en-term">IMEI</span>؟ اطلب</span>
             <code class="ltr-num">*#06#</code> ·
-            <a href="steps.html" id="whereImeiLink">أين أجد رقم <span class="en-term">IMEI</span>؟</a>
+            <a href="steps.html" data-smart-route="steps" id="whereImeiLink">أين أجد رقم <span class="en-term">IMEI</span>؟</a>
           </div>
         </section>
       </div>
@@ -2374,22 +2389,37 @@
 
         <div class="footer-pills">
           <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="footer-pill ltr-num">+213657241710</a>
-          <a href="steps.html" class="footer-pill" title="خطوات الاستخدام">📖</a>
+          <a href="steps.html" data-smart-route="steps" class="footer-pill" title="خطوات الاستخدام">📖</a>
         </div>
       </div>
 
       <div class="footer-bottom-row">
         <div class="legal-links">
-          <a href="legal.html#privacy" id="linkPrivacy">Privacy Policy</a>
+          <a href="legal.html#privacy" data-smart-route="legal" id="linkPrivacy">Privacy Policy</a>
           <span class="legal-sep">|</span>
-          <a href="legal.html#terms" id="linkTerms">Terms of Use</a>
+          <a href="legal.html#terms" data-smart-route="legal" id="linkTerms">Terms of Use</a>
           <span class="legal-sep">|</span>
-          <a href="legal.html#disclaimer" id="linkDisclaimer">Disclaimer</a>
+          <a href="legal.html#disclaimer" data-smart-route="legal" id="linkDisclaimer">Disclaimer</a>
         </div>
 
         <div class="copyright-line">© <span class="ltr-num">2026</span> <span class="bidi-isolate">GSM YASSER SERVER</span>. All Rights Reserved.</div>
       </div>
     </footer>
+  </div>
+
+  <!-- نافذة معاينة احترافية لمنع 404 في news / ads / steps / report / legal -->
+  <div class="modal-overlay" id="smartRouteOverlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="smartRouteTitle">
+      <div class="modal-header">
+        <h3 id="smartRouteTitle">محتوى المنصة</h3>
+        <button type="button" class="clear-btn" id="closeSmartRouteBtn">✕</button>
+      </div>
+      <div class="info-list" id="smartRouteBody"></div>
+      <div class="info-links-row">
+        <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="chip-btn active">WhatsApp</a>
+        <button type="button" class="chip-btn" id="smartRouteDoneBtn">إغلاق</button>
+      </div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="paymentOverlay">
@@ -2409,7 +2439,7 @@
       <div class="info-links-row">
         <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="chip-btn active">WhatsApp</a>
         <a href="mailto:yasserkhelifi125@gmail.com" class="chip-btn">Gmail</a>
-        <a href="legal.html#terms" class="chip-btn" id="paymentTermsLink">شروط الاستخدام</a>
+        <a href="legal.html#terms" data-smart-route="legal" class="chip-btn" id="paymentTermsLink">شروط الاستخدام</a>
       </div>
     </div>
   </div>
@@ -2687,7 +2717,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.04-v19-hardened";
+    const APP_BUILD_VERSION = "2026.12.04-v20-404-shield";
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -3213,6 +3243,12 @@
     const closeAccountBtn = document.getElementById("closeAccountBtn");
     const accountOpenHistoryBtn = document.getElementById("accountOpenHistoryBtn");
 
+    const smartRouteOverlay = document.getElementById("smartRouteOverlay");
+    const smartRouteTitle = document.getElementById("smartRouteTitle");
+    const smartRouteBody = document.getElementById("smartRouteBody");
+    const closeSmartRouteBtn = document.getElementById("closeSmartRouteBtn");
+    const smartRouteDoneBtn = document.getElementById("smartRouteDoneBtn");
+
     const savedLang = safeStorageGet("gsm_yasser_lang");
     let currentLang = texts[savedLang] ? savedLang : "ar";
     const savedLastImei = normalizeImeiDigits(safeStorageGet("gsm_yasser_last_imei") || "");
@@ -3224,6 +3260,117 @@
 
     const HISTORY_KEY = "gsm_yasser_history";
     const HISTORY_MAX = 5;
+
+    function buildSmartRouteHtml(routeKey) {
+      const activeImei = getActiveImeiDigits() || "354829104827163";
+      if (routeKey === "news") {
+        return {
+          title: "📰 أخبار iPhone وتحديثات السيرفر",
+          html: `
+            <div class="info-box">
+              <h4>حالة السيرفرات — جاهزية عالية</h4>
+              <p>خوادم الاستعلام المبدئي تعمل بكفاءة، وتقارير <strong>GSX + Sold By + Repairs</strong> تُسلّم بصيغة PDF عبر WhatsApp.</p>
+            </div>
+            <div class="info-box">
+              <h4>تنبيه فحص الأجهزة قبل الشراء</h4>
+              <p>يُنصح بالتحقق من رقم IMEI المكوّن من 15 رقماً والتأكد من حالة القفل والشبكة قبل إتمام الشراء.</p>
+            </div>
+          `
+        };
+      }
+      if (routeKey === "ads") {
+        return {
+          title: "📣 الإعلانات والتنويهات",
+          html: `
+            <div class="info-box">
+              <h4>تقارير PDF عبر WhatsApp</h4>
+              <p>اطلب الفحص المفصل عبر WhatsApp على الرقم <span class="ltr-num">+213657241710</span> — ادفع بعد استلام التقرير.</p>
+            </div>
+            <div class="info-box">
+              <h4>منصة استعلام مستقلة</h4>
+              <p>الفحص المجاني يعرض البيانات الأساسية الأولية، بينما توفر التقارير المتقدمة تفاصيل GSX والضمان والصيانة.</p>
+            </div>
+          `
+        };
+      }
+      if (routeKey === "steps") {
+        return {
+          title: "❓ خطوات الاستخدام",
+          html: `
+            <div class="info-box"><h4>1. استخرج رقم IMEI</h4><p>اطلب الكود <code class="ltr-num">*#06#</code> من لوحة الاتصال في هاتفك للحصول على رقم من 15 خانة.</p></div>
+            <div class="info-box"><h4>2. نفّذ الفحص المجاني</h4><p>أدخل الرقم وأكمل التحقق CAPTCHA لعرض المعلومات الأولية للطراز.</p></div>
+            <div class="info-box"><h4>3. اطلب تقرير PDF</h4><p>للتفاصيل المتقدمة (GSX / Sold By / Repairs)، تواصل عبر WhatsApp واستلم التقرير بصيغة PDF.</p></div>
+          `
+        };
+      }
+      if (routeKey === "report") {
+        return {
+          title: "📑 معاينة التقرير",
+          html: `
+            <div class="info-box">
+              <h4>رقم IMEI النشط / المرجعي</h4>
+              <p class="imei-value">${escSpec(activeImei)}</p>
+            </div>
+            <div class="info-box">
+              <h4>محتوى التقرير المفصل (PDF)</h4>
+              <p>يشمل الطراز، حالة التغطية والضمان (#6)، بيانات Sold By، وسجل الإصلاحات Repairs عبر WhatsApp — ادفع بعد استلام التقرير.</p>
+            </div>
+          `
+        };
+      }
+      return {
+        title: "⚖️ إخلاء المسؤولية وشروط الاستخدام",
+        html: `
+          <div class="info-box">
+            <h4>منصة استعلام مستقلة</h4>
+            <p>تُقدّم المعلومات لأغراض التحقق والفحص الفني، وتُسلّم التقارير التفصيلية عبر WhatsApp وفق شروط الخدمة.</p>
+          </div>
+          <div class="info-box">
+            <h4>الخصوصية</h4>
+            <p>يُستخدم رقم IMEI المدخل لغرض تنفيذ الاستعلام وعرض السجل المحلي للمستخدم.</p>
+          </div>
+        `
+      };
+    }
+
+    async function handleSmartRouteClick(e, linkEl) {
+      const href = linkEl.getAttribute("href") || "";
+      const routeKey = linkEl.getAttribute("data-smart-route") || "";
+      if (!routeKey || href.startsWith("#")) return;
+
+      e.preventDefault();
+      closeDropdownMenu();
+
+      const cleanUrl = href.split("#")[0];
+      try {
+        const res = await fetch(cleanUrl, { method: "HEAD", cache: "no-store" });
+        if (res && res.ok) {
+          window.location.href = href;
+          return;
+        }
+      } catch (_) {}
+
+      const content = buildSmartRouteHtml(routeKey);
+      if (smartRouteTitle) smartRouteTitle.textContent = content.title;
+      if (smartRouteBody) smartRouteBody.innerHTML = content.html;
+      if (smartRouteOverlay) smartRouteOverlay.classList.add("visible");
+    }
+
+    document.querySelectorAll("a[data-smart-route]").forEach((linkEl) => {
+      linkEl.addEventListener("click", (e) => handleSmartRouteClick(e, linkEl));
+    });
+
+    if (closeSmartRouteBtn && smartRouteOverlay) {
+      closeSmartRouteBtn.addEventListener("click", () => smartRouteOverlay.classList.remove("visible"));
+    }
+    if (smartRouteDoneBtn && smartRouteOverlay) {
+      smartRouteDoneBtn.addEventListener("click", () => smartRouteOverlay.classList.remove("visible"));
+    }
+    if (smartRouteOverlay) {
+      smartRouteOverlay.addEventListener("click", (e) => {
+        if (e.target === smartRouteOverlay) smartRouteOverlay.classList.remove("visible");
+      });
+    }
 
     if (tipsIconBtn && tipsPopover) {
       tipsIconBtn.addEventListener("click", (e) => {
@@ -3620,9 +3767,9 @@
       setById("sampleReportBadge", t.sampleReportBadge);
       setHtmlById("sampleReportSub", t.sampleReportSub);
       setById("sampleLblModel", t.sampleLblModel);
-      setHtmlById("sampleLblImei", t.sampleLblImei);
+      setById("sampleLblImei", t.sampleLblImei);
       setHtmlById("sampleLblGsx", t.sampleLblGsx);
-      setHtmlById("sampleLblDelivery", t.sampleLblDelivery);
+      setById("sampleLblDelivery", t.sampleLblDelivery);
       setHtmlById("sampleValGsx", t.sampleValGsx);
       setHtmlById("sampleValDelivery", t.sampleValDelivery);
       setById("sampleReportNote", t.sampleReportNote);
@@ -3673,7 +3820,7 @@
         toggleDropdownMenu();
       });
     }
-    document.querySelectorAll("#headerDropdownMenu a.drawer-item").forEach((link) => {
+    document.querySelectorAll("#headerDropdownMenu a.drawer-item:not([data-smart-route])").forEach((link) => {
       link.addEventListener("click", closeDropdownMenu);
     });
 
@@ -3700,6 +3847,7 @@
         if (paymentOverlay) paymentOverlay.classList.remove("visible");
         if (accountOverlay) accountOverlay.classList.remove("visible");
         if (historyOverlay) historyOverlay.classList.remove("visible");
+        if (smartRouteOverlay) smartRouteOverlay.classList.remove("visible");
       }
     });
 
