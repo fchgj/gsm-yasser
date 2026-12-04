@@ -66,7 +66,12 @@ async function postJson(path, payload, timeoutMs = DEFAULT_TIMEOUT_MS, keepalive
       };
     }
 
-    return { ok: true, ...(data && typeof data === "object" ? data : {}), data };
+    const safePayload = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    return {
+      ...safePayload,
+      ok: true,
+      data: safePayload
+    };
   } catch (err) {
     const isAbort = err && err.name === "AbortError";
     return {
