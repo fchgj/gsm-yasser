@@ -2097,8 +2097,8 @@
         <div class="hero-phone-photo-wrap">
           <img
             id="heroPhonePhoto"
-            src="./iphone-18-open.jpg"
-            alt="iPhone 18 واجهة مفتوحة"
+            src="./screen-home.jpg"
+            alt="Unlocked Home Screen - 09:41"
             loading="eager"
           />
         </div>
@@ -3077,7 +3077,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.05-v25-merged-clean";
+    const APP_BUILD_VERSION = "2026.12.05-v26-hero-30s-slideshow";
     const CHECK_CONFIG = Object.freeze({
       enableRemoteWorker: true,
       workerUrl: "https://gsm-yasser-api.yasserkhelifi125.workers.dev"
@@ -3095,7 +3095,6 @@
     } catch (_) {}
 
     let WHATSAPP_PHONE = "213657241710";
-    const DEFAULT_IPHONE18_OPEN_SRC = "./iphone-18-open.jpg";
 
     let latestTurnstileToken = "";
     let modelsCatalog = Array.isArray(window.modelsCatalog) ? [...window.modelsCatalog] : [...(window.__GSM_FALLBACK_MODELS__ || [])];
@@ -3169,17 +3168,7 @@
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
-    const heroPhonePhoto = document.getElementById("heroPhonePhoto");
-    if (heroPhonePhoto) {
-      const fallback = buildIphone18OpenDataUrl();
-      heroPhonePhoto.onerror = () => {
-        if (heroPhonePhoto.src !== fallback) {
-          heroPhonePhoto.onerror = null;
-          heroPhonePhoto.src = fallback;
-        }
-      };
-      heroPhonePhoto.src = DEFAULT_IPHONE18_OPEN_SRC;
-    }
+    window.buildIphone18OpenDataUrl = buildIphone18OpenDataUrl;
 
     function getCleanModelNumbers(val) {
       if (Array.isArray(val)) return val.map((x) => String(x || "").trim()).filter(Boolean);
@@ -4503,6 +4492,43 @@
     });
   </script>
 
+  <!-- تبديل الشاشات الثلاث تلقائياً كل 30 ثانية -->
+  <script>
+    (() => {
+      const heroImg = document.getElementById("heroPhonePhoto");
+      if (!heroImg) return;
+
+      const fallbackSvg = typeof window.buildIphone18OpenDataUrl === "function"
+        ? window.buildIphone18OpenDataUrl()
+        : "./iphone-18-open.jpg";
+
+      const heroScreens = [
+        { src: "./screen-home.jpg", alt: "Unlocked Home Screen - 09:41" },
+        { src: "./screen-passcode.jpg", alt: "Enter Passcode Screen" },
+        { src: "./screen-hello.jpg", alt: "Hello Setup Screen" }
+      ];
+
+      let screenIndex = 0;
+
+      function applyScreen(idx) {
+        const item = heroScreens[idx % heroScreens.length];
+        heroImg.alt = item.alt;
+        heroImg.onerror = () => {
+          heroImg.onerror = null;
+          heroImg.src = fallbackSvg;
+        };
+        heroImg.src = item.src;
+      }
+
+      applyScreen(0);
+
+      setInterval(() => {
+        screenIndex = (screenIndex + 1) % heroScreens.length;
+        applyScreen(screenIndex);
+      }, 30000);
+    })();
+  </script>
+
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <!-- 4) المساعد الذكي -->
@@ -4882,19 +4908,32 @@
           headerDropdownMenu.classList.remove("open");
           drawerOpenBtn.setAttribute("aria-expanded", "false");
         }
-        if (translateMenu && translateBtn && !translateMenu.contains(e.target) && !translateBtn.contains(e.target)) {
-          translateMenu.classList.remove("open");
-        }
+        if (translateMenu && translateBtn && !translateMenu.contains(e.target) && !translateBtn.contains(e.target)) translateMenu.classList.remove("open");
         if (tipsPopover && tipsIconBtn && !tipsPopover.contains(e.target) && !tipsIconBtn.contains(e.target)) {
           tipsPopover.classList.remove("open");
           tipsIconBtn.setAttribute("aria-expanded", "false");
         }
       });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && popup.classList.contains("open")) {
+        if (e.key === "Escape") {
           popup.classList.remove("open");
           if (translateMenu) translateMenu.classList.remove("open");
         }
+      });
+
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const newLang = btn.dataset.lang;
+          if (KB[newLang]) {
+            chatLang = newLang;
+            if (history.length && history[0].entryId === "welcome") {
+              history[0].text = KB[newLang].welcome;
+              history[0].lang = newLang;
+            }
+            saveState();
+            if (popup.classList.contains("open")) renderUi();
+          }
+        });
       });
 
       renderUi();
