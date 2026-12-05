@@ -2409,7 +2409,7 @@
     </footer>
   </div>
 
-  <!-- نافذة معاينة احترافية لمنع 404 في steps / report / legal -->
+  <!-- نافذة المعاينة الداخلية الفورية -->
   <div class="modal-overlay" id="smartRouteOverlay">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="smartRouteTitle">
       <div class="modal-header">
@@ -3077,7 +3077,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.05-v26-hero-30s-slideshow";
+    const APP_BUILD_VERSION = "2026.12.05-v27-instant-modal-routes";
     const CHECK_CONFIG = Object.freeze({
       enableRemoteWorker: true,
       workerUrl: "https://gsm-yasser-api.yasserkhelifi125.workers.dev"
@@ -3634,7 +3634,7 @@
 
     window.getGsmActiveImei = getActiveImeiDigits;
 
-    function buildSmartRouteHtml(routeKey) {
+    function buildSmartRouteHtml(routeKey, hashPart = "") {
       const activeImei = getActiveImeiDigits() || "354829104827163";
       if (routeKey === "steps") {
         return {
@@ -3661,12 +3661,17 @@
           `
         };
       }
+      const focusSection = hashPart === "#privacy"
+        ? "سياسة الخصوصية"
+        : hashPart === "#terms"
+        ? "شروط الاستخدام"
+        : "إخلاء المسؤولية وشروط الاستخدام";
       return {
-        title: "⚖️ إخلاء المسؤولية وشروط الاستخدام",
+        title: `⚖️ ${focusSection}`,
         html: `
           <div class="info-box">
             <h4>منصة استعلام مستقلة</h4>
-            <p>تُقدّم المعلومات لأغراض التحقق والفحص الفني، وتُسلّم التقارير التفصيلية عبر WhatsApp وفق شروط الخدمة.</p>
+            <p>تُقدّم المعلومات لأغراض التحقق والفحص الفني، وتُسلّم التقارير التفصيلية عبر WhatsApp — ادفع بعد استلام التقرير.</p>
           </div>
           <div class="info-box">
             <h4>الخصوصية</h4>
@@ -3689,7 +3694,7 @@
       drawerOpenBtn.setAttribute("aria-expanded", String(next));
     }
 
-    async function handleSmartRouteClick(e, linkEl) {
+    function handleSmartRouteClick(e, linkEl) {
       const href = linkEl.getAttribute("href") || "";
       const routeKey = linkEl.getAttribute("data-smart-route") || "";
       if (!routeKey || href.startsWith("#")) return;
@@ -3697,16 +3702,9 @@
       e.preventDefault();
       closeDropdownMenu();
 
-      const cleanUrl = href.split("#")[0];
-      try {
-        const res = await fetch(cleanUrl, { method: "HEAD", cache: "no-store" });
-        if (res && res.ok) {
-          window.location.href = href;
-          return;
-        }
-      } catch (_) {}
-
-      const content = buildSmartRouteHtml(routeKey);
+      const hashIndex = href.indexOf("#");
+      const hashPart = hashIndex >= 0 ? href.slice(hashIndex) : "";
+      const content = buildSmartRouteHtml(routeKey, hashPart);
       if (smartRouteTitle) smartRouteTitle.textContent = content.title;
       if (smartRouteBody) smartRouteBody.innerHTML = content.html;
       if (smartRouteOverlay) smartRouteOverlay.classList.add("visible");
@@ -4913,31 +4911,20 @@
           tipsPopover.classList.remove("open");
           tipsIconBtn.setAttribute("aria-expanded", "false");
         }
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
+        if (popup.classList.contains("open") && !popup.contains(e.target) && !fab.contains(e.target)) {
           popup.classList.remove("open");
           if (translateMenu) translateMenu.classList.remove("open");
         }
       });
-
-      document.querySelectorAll("[data-lang]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const newLang = btn.dataset.lang;
-          if (KB[newLang]) {
-            chatLang = newLang;
-            if (history.length && history[0].entryId === "welcome") {
-              history[0].text = KB[newLang].welcome;
-              history[0].lang = newLang;
-            }
-            saveState();
-            if (popup.classList.contains("open")) renderUi();
-          }
-        });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && popup.classList.contains("open")) {
+          popup.classList.remove("open");
+          if (translateMenu) translateMenu.classList.remove("open");
+        }
       });
 
       renderUi();
     })();
   </script>
 </body>
-  </html>
+</html>
