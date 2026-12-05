@@ -278,7 +278,7 @@
     <span class="toolbar-info">انقر على أي حقل مظلل للتعديل مباشرة قبل الطباعة أو الحفظ كـ PDF</span>
     <div class="toolbar-actions">
       <button type="button" class="btn btn-secondary" id="resetBtn">إعادة التعيين</button>
-      <button type="button" class="btn btn-primary" onclick="window.print()">طباعة / تصدير PDF</button>
+      <button type="button" class="btn btn-primary" id="printPdfBtn">طباعة / تصدير PDF</button>
     </div>
   </div>
 
@@ -291,11 +291,11 @@
       <div class="meta-box">
         <div class="meta-row">
           <strong>رقم المرجع:</strong>
-          <span class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="GY-000000">GY-2026-001</span>
+          <span class="ltr editable" id="refCodeField" contenteditable="true" spellcheck="false" data-placeholder="GY-000000">GY-2026-001</span>
         </div>
         <div class="meta-row">
           <strong>التاريخ:</strong>
-          <span class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="YYYY-MM-DD">2026-12-05</span>
+          <span class="ltr editable" id="reportDateField" contenteditable="true" spellcheck="false" data-placeholder="YYYY-MM-DD">2026-12-05</span>
         </div>
       </div>
     </header>
@@ -305,19 +305,19 @@
       <table>
         <tr>
           <th>الجهاز / الموديل</th>
-          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="مثال: iPhone 15 Pro">iPhone 15 Pro</div></td>
+          <td><div class="ltr editable" id="deviceField" contenteditable="true" spellcheck="false" data-placeholder="مثال: iPhone 15 Pro">iPhone 15 Pro</div></td>
         </tr>
         <tr>
           <th>رقم الطراز (Model Number)</th>
-          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="مثال: A2848 / A3101">A2848 / A3101 / A3102 / A3104</div></td>
+          <td><div class="ltr editable" id="modelNumberField" contenteditable="true" spellcheck="false" data-placeholder="مثال: A2848 / A3101">A2848 / A3101 / A3102 / A3104</div></td>
         </tr>
         <tr>
           <th>رقم IMEI</th>
-          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="15 رقماً">354829104827104</div></td>
+          <td><div class="ltr editable" id="imeiField" contenteditable="true" spellcheck="false" data-placeholder="15 رقماً">354829104827104</div></td>
         </tr>
         <tr>
           <th>بادئة TAC</th>
-          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="8 أرقام">35482910</div></td>
+          <td><div class="ltr editable" id="tacField" contenteditable="true" spellcheck="false" data-placeholder="8 أرقام">35482910</div></td>
         </tr>
       </table>
     </section>
@@ -327,19 +327,19 @@
       <table>
         <tr>
           <th>بيانات GSX</th>
-          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل نتيجة GSX الفعلية">[أدخل نتيجة GSX الفعلية]</div></td>
+          <td><div class="editable" id="gsxField" contenteditable="true" spellcheck="false" data-placeholder="أدخل نتيجة GSX الفعلية">[أدخل نتيجة GSX الفعلية]</div></td>
         </tr>
         <tr>
           <th>التغطية والضمان (#6)</th>
-          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل حالة التغطية والضمان الفعلية">[أدخل حالة التغطية والضمان الفعلية]</div></td>
+          <td><div class="editable" id="coverageField" contenteditable="true" spellcheck="false" data-placeholder="أدخل حالة التغطية والضمان الفعلية">[أدخل حالة التغطية والضمان الفعلية]</div></td>
         </tr>
         <tr>
           <th>مصدر البيع (Sold By)</th>
-          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل مصدر البيع حسب الفحص">[أدخل مصدر البيع حسب الفحص]</div></td>
+          <td><div class="editable" id="soldByField" contenteditable="true" spellcheck="false" data-placeholder="أدخل مصدر البيع حسب الفحص">[أدخل مصدر البيع حسب الفحص]</div></td>
         </tr>
         <tr>
           <th>سجل الإصلاحات (Repairs)</th>
-          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل سجل الصيانة أو لا يوجد">[أدخل سجل الصيانة أو "لا يوجد / غير متاح"]</div></td>
+          <td><div class="editable" id="repairsField" contenteditable="true" spellcheck="false" data-placeholder="أدخل سجل الصيانة أو لا يوجد">[أدخل سجل الصيانة أو "لا يوجد / غير متاح"]</div></td>
         </tr>
       </table>
     </section>
@@ -362,8 +362,65 @@
     (function () {
       const sheet = document.getElementById("reportSheet");
       const resetBtn = document.getElementById("resetBtn");
+      const printPdfBtn = document.getElementById("printPdfBtn");
       if (!sheet) return;
 
+      const setField = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null && String(val).trim() !== "") {
+          el.textContent = String(val).trim();
+        }
+      };
+
+      const applyStorageData = () => {
+        try {
+          const raw = localStorage.getItem("gsm_yasser_report_data");
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return;
+
+          const deviceName = data.modelName || data.device || data.model;
+          setField("deviceField", deviceName);
+
+          if (data.modelNumber && String(data.modelNumber).trim() !== "Not Available") {
+            setField("modelNumberField", data.modelNumber);
+          }
+
+          const cleanImei = String(data.imei || "").replace(/\D/g, "");
+          if (cleanImei) {
+            setField("imeiField", cleanImei);
+            setField("refCodeField", "GY-" + cleanImei.slice(-6));
+            if (!data.tac) {
+              setField("tacField", cleanImei.slice(0, 8));
+            }
+          }
+
+          const cleanTac = String(data.tac || "").replace(/\D/g, "");
+          if (cleanTac) {
+            setField("tacField", cleanTac.slice(0, 8));
+          }
+
+          setField("gsxField", data.gsx);
+          setField("coverageField", data.coverage || data.warranty);
+          setField("soldByField", data.soldBy || data.sold_by);
+          setField("repairsField", data.repairs);
+
+          const dateVal = data.date || new Date().toISOString().slice(0, 10);
+          setField("reportDateField", dateVal);
+        } catch (_) {}
+      };
+
+      const updateDocumentTitle = () => {
+        const imeiEl = document.getElementById("imeiField");
+        const imeiText = imeiEl ? imeiEl.textContent.replace(/\D/g, "") : "";
+        document.title = imeiText
+          ? `IMEI-${imeiText}-Report`
+          : "تقرير فحص جهاز — منصة استعلام مستقلة";
+      };
+
+      // تطبيق بيانات الفحص المحفوظة أولاً، ثم أخذ لقطة الحالة الأولية لإعادة التعيين
+      applyStorageData();
+      updateDocumentTitle();
       const initialHtml = sheet.innerHTML;
 
       // لصق نص نظيف بدون تنسيقات خارجية مزعجة
@@ -373,14 +430,33 @@
         e.preventDefault();
         const plain = (e.clipboardData || window.clipboardData).getData("text/plain") || "";
         document.execCommand("insertText", false, plain);
+        if (target.id === "imeiField") {
+          updateDocumentTitle();
+        }
+      });
+
+      sheet.addEventListener("input", function (e) {
+        const target = e.target && e.target.closest ? e.target.closest("#imeiField") : null;
+        if (target) {
+          updateDocumentTitle();
+        }
       });
 
       if (resetBtn) {
         resetBtn.addEventListener("click", function () {
           sheet.innerHTML = initialHtml;
+          applyStorageData();
+          updateDocumentTitle();
+        });
+      }
+
+      if (printPdfBtn) {
+        printPdfBtn.addEventListener("click", function () {
+          updateDocumentTitle();
+          window.print();
         });
       }
     })();
   </script>
 </body>
-      </html>
+  </html>
