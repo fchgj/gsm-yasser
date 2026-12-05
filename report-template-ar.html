@@ -8,7 +8,10 @@
     :root {
       --primary: #0f294a;
       --accent: #0284c7;
+      --accent-dark: #0369a1;
       --bg-soft: #f8fafc;
+      --edit-bg: #fffbeb;
+      --edit-ring: #f59e0b;
       --border: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
@@ -34,32 +37,55 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
 
     .toolbar-info {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
       font-weight: 700;
     }
 
-    .print-btn {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .print-btn:hover {
-      background: #0369a1;
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
     }
 
     .sheet {
@@ -102,7 +128,18 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 12px;
-      min-width: 210px;
+      min-width: 225px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-row + .meta-row {
+      margin-top: 4px;
     }
 
     .ltr {
@@ -110,6 +147,34 @@
       unicode-bidi: isolate;
       font-family: "Consolas", "Courier New", monospace;
       font-weight: 700;
+    }
+
+    .editable {
+      outline: none;
+      border-radius: 5px;
+      padding: 2px 6px;
+      min-height: 24px;
+      background: var(--edit-bg);
+      border: 1px dashed rgba(245, 158, 11, 0.65);
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .editable:hover {
+      border-color: var(--edit-ring);
+    }
+
+    .editable:focus {
+      background: #ffffff;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    .editable:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-weight: 400;
+      font-size: 0.86rem;
     }
 
     .section {
@@ -194,24 +259,44 @@
         box-shadow: none;
         padding: 0;
       }
+
+      .editable {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
+      .editable:empty::before {
+        content: "";
+      }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <span class="toolbar-info">للحفظ بصيغة PDF: اضغط على الزر واختر "حفظ كـ PDF" (Save as PDF)</span>
-    <button type="button" class="print-btn" onclick="window.print()">طباعة / تصدير PDF</button>
+    <span class="toolbar-info">انقر على أي حقل مظلل للتعديل مباشرة قبل الطباعة أو الحفظ كـ PDF</span>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" id="resetBtn">إعادة التعيين</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">طباعة / تصدير PDF</button>
+    </div>
   </div>
 
-  <main class="sheet">
+  <main class="sheet" id="reportSheet">
     <header class="header">
       <div>
-        <div class="brand-title">GSM Yasser Server</div>
-        <div class="brand-sub">منصة استعلام مستقلة — تقرير فحص جهاز</div>
+        <div class="brand-title editable" contenteditable="true" spellcheck="false" data-placeholder="اسم المنصة">GSM Yasser Server</div>
+        <div class="brand-sub editable" contenteditable="true" spellcheck="false" data-placeholder="وصف مختصر للتقرير">منصة استعلام مستقلة — تقرير فحص جهاز</div>
       </div>
       <div class="meta-box">
-        <div><strong>رقم المرجع:</strong> <span class="ltr">GY-2026-001</span></div>
-        <div><strong>التاريخ:</strong> <span class="ltr">2026-12-05</span></div>
+        <div class="meta-row">
+          <strong>رقم المرجع:</strong>
+          <span class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="GY-000000">GY-2026-001</span>
+        </div>
+        <div class="meta-row">
+          <strong>التاريخ:</strong>
+          <span class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="YYYY-MM-DD">2026-12-05</span>
+        </div>
       </div>
     </header>
 
@@ -220,19 +305,19 @@
       <table>
         <tr>
           <th>الجهاز / الموديل</th>
-          <td class="ltr">iPhone 15 Pro</td>
+          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="مثال: iPhone 15 Pro">iPhone 15 Pro</div></td>
         </tr>
         <tr>
           <th>رقم الطراز (Model Number)</th>
-          <td class="ltr">A2848 / A3101 / A3102 / A3104</td>
+          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="مثال: A2848 / A3101">A2848 / A3101 / A3102 / A3104</div></td>
         </tr>
         <tr>
           <th>رقم IMEI</th>
-          <td class="ltr">354829104827104</td>
+          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="15 رقماً">354829104827104</div></td>
         </tr>
         <tr>
           <th>بادئة TAC</th>
-          <td class="ltr">35482910</td>
+          <td><div class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="8 أرقام">35482910</div></td>
         </tr>
       </table>
     </section>
@@ -242,19 +327,19 @@
       <table>
         <tr>
           <th>بيانات GSX</th>
-          <td>[أدخل نتيجة GSX الفعلية]</td>
+          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل نتيجة GSX الفعلية">[أدخل نتيجة GSX الفعلية]</div></td>
         </tr>
         <tr>
           <th>التغطية والضمان (#6)</th>
-          <td>[أدخل حالة التغطية والضمان الفعلية]</td>
+          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل حالة التغطية والضمان الفعلية">[أدخل حالة التغطية والضمان الفعلية]</div></td>
         </tr>
         <tr>
           <th>مصدر البيع (Sold By)</th>
-          <td>[أدخل مصدر البيع حسب الفحص]</td>
+          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل مصدر البيع حسب الفحص">[أدخل مصدر البيع حسب الفحص]</div></td>
         </tr>
         <tr>
           <th>سجل الإصلاحات (Repairs)</th>
-          <td>[أدخل سجل الصيانة أو "لا يوجد / غير متاح"]</td>
+          <td><div class="editable" contenteditable="true" spellcheck="false" data-placeholder="أدخل سجل الصيانة أو لا يوجد">[أدخل سجل الصيانة أو "لا يوجد / غير متاح"]</div></td>
         </tr>
       </table>
     </section>
@@ -262,15 +347,40 @@
     <section class="section">
       <h2 class="section-title">3. ملاحظات الدفع والتواصل</h2>
       <div class="note-box">
-        <p><strong>آلية الدفع:</strong> ادفع بعد استلام التقرير.</p>
-        <p><strong>التواصل والاستفسار:</strong> عبر <span class="ltr">WhatsApp</span> على الرقم <span class="ltr">+213657241710</span>.</p>
+        <p><strong>آلية الدفع:</strong> <span class="editable" contenteditable="true" spellcheck="false" data-placeholder="ملاحظة الدفع">ادفع بعد استلام التقرير.</span></p>
+        <p><strong>التواصل والاستفسار:</strong> <span class="editable" contenteditable="true" spellcheck="false" data-placeholder="معلومات التواصل">عبر <span class="ltr">WhatsApp</span> على الرقم <span class="ltr">+213657241710</span>.</span></p>
       </div>
     </section>
 
     <footer class="footer">
-      <span>منصة استعلام مستقلة</span>
-      <span class="ltr">WhatsApp: +213657241710</span>
+      <span class="editable" contenteditable="true" spellcheck="false" data-placeholder="تذييل التقرير">منصة استعلام مستقلة</span>
+      <span class="ltr editable" contenteditable="true" spellcheck="false" data-placeholder="WhatsApp">WhatsApp: +213657241710</span>
     </footer>
   </main>
+
+  <script>
+    (function () {
+      const sheet = document.getElementById("reportSheet");
+      const resetBtn = document.getElementById("resetBtn");
+      if (!sheet) return;
+
+      const initialHtml = sheet.innerHTML;
+
+      // لصق نص نظيف بدون تنسيقات خارجية مزعجة
+      sheet.addEventListener("paste", function (e) {
+        const target = e.target && e.target.closest ? e.target.closest(".editable") : null;
+        if (!target) return;
+        e.preventDefault();
+        const plain = (e.clipboardData || window.clipboardData).getData("text/plain") || "";
+        document.execCommand("insertText", false, plain);
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          sheet.innerHTML = initialHtml;
+        });
+      }
+    })();
+  </script>
 </body>
-</html>
+      </html>
