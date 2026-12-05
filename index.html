@@ -336,18 +336,17 @@
       display: none;
       position: absolute;
       top: calc(100% + 8px);
-      width: 315px;
-      max-width: calc(100vw - 24px);
-      max-height: 78vh;
+      width: min(305px, calc(100vw - 24px));
+      max-height: 76vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 12px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      padding: 10px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
       z-index: 960;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     [dir="rtl"] .header-dropdown-menu {
@@ -371,9 +370,9 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      min-height: 42px;
-      padding: 9px 13px;
-      font-size: 0.98rem;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 0.94rem;
       font-weight: 800;
       text-decoration: none;
       cursor: pointer;
@@ -382,6 +381,11 @@
       justify-content: space-between;
       gap: 8px;
       transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .drawer-item > span:first-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .drawer-item:hover {
@@ -1926,14 +1930,30 @@
 
     @media (max-width: 767px) {
       .wrap { padding: 8px 10px 136px; }
+      .topbar { padding: 7px 10px; gap: 7px; }
+      .topbar-controls { gap: 5px; }
+      .brand-mini-title { font-size: 0.98rem; }
+      .header-dropdown-menu {
+        width: min(264px, calc(100vw - 20px));
+        padding: 8px;
+        gap: 6px;
+      }
+      .drawer-item {
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 0.88rem;
+      }
+      .hero-phone-photo-wrap { max-width: 210px; height: 152px; }
       .hero-content h1 { font-size: 1.58rem; }
       .card-title { font-size: 1.08rem; }
       .main-layout { gap: 11px; }
       .card, .sample-report-section { padding: 11px 12px; border-radius: 13px; }
       .service-item { padding: 11px 12px; }
-      .chip-btn { min-height: 36px; padding: 5px 10px; font-size: 0.9rem; }
-      .lang-pill-btn { padding: 4px 7px; font-size: 0.8rem; }
-      .theme-switch-pill { padding: 3px 8px; font-size: 0.82rem; }
+      .chip-btn { min-height: 34px; padding: 4px 9px; font-size: 0.86rem; }
+      .lang-pill-btn { padding: 3px 6px; font-size: 0.78rem; }
+      .theme-switch-pill { padding: 2px 7px; min-height: 32px; font-size: 0.8rem; gap: 4px; }
+      .theme-switch-track { width: 28px; height: 15px; }
+      .theme-switch-thumb { width: 11px; height: 11px; }
       .footer-box { padding: 14px 12px 12px; gap: 10px; }
       .gsm-fab-btn { bottom: 88px; width: 46px; height: 46px; font-size: 1.2rem; }
       [dir="rtl"] .gsm-fab-btn { right: 12px; }
@@ -2097,8 +2117,8 @@
         <div class="hero-phone-photo-wrap">
           <img
             id="heroPhonePhoto"
-            src="./screen-home.jpg"
-            alt="Unlocked Home Screen - 09:41"
+            src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27520%27%20height%3D%27400%27%20viewBox%3D%270%200%20520%20400%27%3E%3Crect%20width%3D%27520%27%20height%3D%27400%27%20rx%3D%2724%27%20fill%3D%27%23071b3b%27/%3E%3Crect%20x%3D%27172%27%20y%3D%2726%27%20width%3D%27176%27%20height%3D%27348%27%20rx%3D%2732%27%20fill%3D%27%230f2954%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27/%3E%3Ctext%20x%3D%27260%27%20y%3D%27190%27%20fill%3D%27%2338bdf8%27%20font-family%3D%27sans-serif%27%20font-size%3D%2728%27%20font-weight%3D%27bold%27%20text-anchor%3D%27middle%27%3EGSM%20Yasser%3C/text%3E%3Ctext%20x%3D%27260%27%20y%3D%27225%27%20fill%3D%27%23e2e8f0%27%20font-family%3D%27sans-serif%27%20font-size%3D%2716%27%20text-anchor%3D%27middle%27%3EiPhone%20IMEI%20Lookup%3C/text%3E%3C/svg%3E"
+            alt="GSM Yasser iPhone Lookup"
             loading="eager"
           />
         </div>
@@ -3077,7 +3097,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.05-v27-instant-modal-routes";
+    const APP_BUILD_VERSION = "2026.12.06-v28-mobile-header-menu-hero";
     const CHECK_CONFIG = Object.freeze({
       enableRemoteWorker: true,
       workerUrl: "https://gsm-yasser-api.yasserkhelifi125.workers.dev"
@@ -3149,7 +3169,7 @@
         <rect x="234" y="48" width="52" height="12" rx="6" fill="#020617"/>
         <circle cx="274" cy="54" r="3" fill="#0ea5e9"/>
         <text x="260" y="96" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle">09:41</text>
-        <text x="260" y="116" fill="#e0f2fe" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">iPhone 18 • Unlocked Screen</text>
+        <text x="260" y="116" fill="#e0f2fe" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">GSM Yasser Server • iPhone IMEI</text>
         <rect x="196" y="138" width="32" height="32" rx="8" fill="#22c55e"/>
         <rect x="244" y="138" width="32" height="32" rx="8" fill="#f59e0b"/>
         <rect x="292" y="138" width="32" height="32" rx="8" fill="#ef4444"/>
@@ -4490,7 +4510,7 @@
     });
   </script>
 
-  <!-- تبديل الشاشات الثلاث تلقائياً كل 30 ثانية -->
+  <!-- تبديل الشاشات الثلاث تلقائياً كل 30 ثانية مع بديل فوري عند عدم توفر الصورة -->
   <script>
     (() => {
       const heroImg = document.getElementById("heroPhonePhoto");
@@ -4498,7 +4518,7 @@
 
       const fallbackSvg = typeof window.buildIphone18OpenDataUrl === "function"
         ? window.buildIphone18OpenDataUrl()
-        : "./iphone-18-open.jpg";
+        : "";
 
       const heroScreens = [
         { src: "./screen-home.jpg", alt: "Unlocked Home Screen - 09:41" },
@@ -4511,13 +4531,17 @@
       function applyScreen(idx) {
         const item = heroScreens[idx % heroScreens.length];
         heroImg.alt = item.alt;
-        heroImg.onerror = () => {
-          heroImg.onerror = null;
-          heroImg.src = fallbackSvg;
+        const probe = new Image();
+        probe.onload = () => {
+          heroImg.src = item.src;
         };
-        heroImg.src = item.src;
+        probe.onerror = () => {
+          if (fallbackSvg) heroImg.src = fallbackSvg;
+        };
+        probe.src = item.src;
       }
 
+      if (fallbackSvg) heroImg.src = fallbackSvg;
       applyScreen(0);
 
       setInterval(() => {
@@ -4842,89 +4866,61 @@
               : pack.workerErr;
             const botMsg = { sender: "bot", text: withImeiAndWa(safeReply, lang), isHtml: true, lang };
             history.push(botMsg); appendBubble(botMsg, history.length - 1); saveState(); return;
-          } catch (_) { loader.remove(); }
+          } catch (_) {
+            loader.remove();
+            const errMsg = { sender: "bot", text: pack.workerErr, isHtml: true, lang };
+            history.push(errMsg); appendBubble(errMsg, history.length - 1); saveState(); return;
+          }
         }
 
-        const fallbackMsg = localMatch
-          ? { sender: "bot", text: localMatch.html, isHtml: true, entryId: localMatch.entryId, lang }
-          : { sender: "bot", text: withImeiAndWa(pack.fallback, lang), isHtml: true, entryId: "fallback", lang };
-        history.push(fallbackMsg); appendBubble(fallbackMsg, history.length - 1); saveState();
+        const fbMsg = { sender: "bot", text: withImeiAndWa(pack.fallback, lang), isHtml: true, entryId: "fallback", lang };
+        history.push(fbMsg); appendBubble(fbMsg, history.length - 1); saveState();
       };
 
       fab.addEventListener("click", () => {
-        const next = !popup.classList.contains("open");
-        popup.classList.toggle("open", next);
-        if (next) { renderUi(); chatInput.focus(); }
+        const isOpen = popup.classList.toggle("open");
+        if (isOpen) { renderUi(); chatInput.focus(); }
+        else if (translateMenu) translateMenu.classList.remove("open");
       });
-
-      if (closeBtn) {
-        closeBtn.addEventListener("click", () => {
-          popup.classList.remove("open");
+      if (closeBtn) closeBtn.addEventListener("click", () => { popup.classList.remove("open"); if (translateMenu) translateMenu.classList.remove("open"); });
+      if (aiToggleBtn) aiToggleBtn.addEventListener("click", () => { useAiWorker = !useAiWorker; saveState(); renderUi(); });
+      if (translateBtn && translateMenu) translateBtn.addEventListener("click", (e) => { e.stopPropagation(); translateMenu.classList.toggle("open"); });
+      document.querySelectorAll("[data-chat-lang]").forEach((opt) => {
+        opt.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const picked = opt.dataset.chatLang;
+          if (KB[picked]) { chatLang = picked; saveState(); renderUi(); }
           if (translateMenu) translateMenu.classList.remove("open");
         });
-      }
-
-      if (translateBtn && translateMenu) {
-        translateBtn.addEventListener("click", (e) => { e.stopPropagation(); translateMenu.classList.toggle("open"); });
-        translateMenu.addEventListener("click", (e) => {
-          const opt = e.target && e.target.closest ? e.target.closest("[data-chat-lang]") : null;
-          if (!opt) return;
-          chatLang = opt.dataset.chatLang;
-          translateMenu.classList.remove("open");
-          history.forEach((m) => {
-            if (m.sender === "bot" && m.entryId) {
-              const tr = getEntryById(m.entryId, chatLang);
-              if (tr) { m.text = tr; m.lang = KB[chatLang] ? chatLang : "ar"; }
-            }
-          });
-          saveState(); renderUi();
-        });
-      }
-
-      chatBody.addEventListener("click", (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest(".gsm-bubble-tr-btn") : null;
-        if (btn) translateMessageAt(Number(btn.dataset.msgIdx), btn.dataset.toLang);
       });
-
       if (fontZoomBtn) fontZoomBtn.addEventListener("click", () => { fontXl = !fontXl; saveState(); renderUi(); });
-      if (aiToggleBtn) aiToggleBtn.addEventListener("click", () => { useAiWorker = !useAiWorker; saveState(); renderUi(); });
-      if (quickBar) {
-        quickBar.addEventListener("click", (e) => {
-          const chip = e.target && e.target.closest ? e.target.closest("[data-q]") : null;
-          if (!chip) return;
-          const item = (KB[chatLang] || KB.ar).quick[Number(chip.dataset.q)];
-          if (item) onAsk(item.q);
-        });
-      }
-      chatForm.addEventListener("submit", (e) => { e.preventDefault(); const val = chatInput.value; chatInput.value = ""; onAsk(val); });
       document.addEventListener("click", (e) => {
-        const headerDropdownMenu = document.getElementById("headerDropdownMenu");
-        const drawerOpenBtn = document.getElementById("drawerOpenBtn");
-        const tipsPopover = document.getElementById("tipsPopover");
-        const tipsIconBtn = document.getElementById("tipsIconBtn");
+        if (translateMenu && !translateMenu.contains(e.target) && e.target !== translateBtn) translateMenu.classList.remove("open");
         if (headerDropdownMenu && drawerOpenBtn && !headerDropdownMenu.contains(e.target) && !drawerOpenBtn.contains(e.target)) {
-          headerDropdownMenu.classList.remove("open");
-          drawerOpenBtn.setAttribute("aria-expanded", "false");
+          closeDropdownMenu();
         }
-        if (translateMenu && translateBtn && !translateMenu.contains(e.target) && !translateBtn.contains(e.target)) translateMenu.classList.remove("open");
         if (tipsPopover && tipsIconBtn && !tipsPopover.contains(e.target) && !tipsIconBtn.contains(e.target)) {
           tipsPopover.classList.remove("open");
           tipsIconBtn.setAttribute("aria-expanded", "false");
         }
-        if (popup.classList.contains("open") && !popup.contains(e.target) && !fab.contains(e.target)) {
-          popup.classList.remove("open");
-          if (translateMenu) translateMenu.classList.remove("open");
-        }
       });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && popup.classList.contains("open")) {
-          popup.classList.remove("open");
-          if (translateMenu) translateMenu.classList.remove("open");
-        }
+      if (quickBar) quickBar.addEventListener("click", (e) => {
+        const chip = e.target && e.target.closest ? e.target.closest(".gsm-q-chip") : null;
+        if (!chip) return;
+        const item = (KB[chatLang] || KB.ar).quick[Number(chip.dataset.q)];
+        if (item) onAsk(item.q);
       });
-
+      chatBody.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest(".gsm-bubble-tr-btn") : null;
+        if (!btn) return;
+        translateMessageAt(Number(btn.dataset.msgIdx), btn.dataset.toLang);
+      });
+      chatForm.addEventListener("submit", (e) => { e.preventDefault(); const q = chatInput.value; chatInput.value = ""; onAsk(q); });
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => { if (KB[btn.dataset.lang]) { chatLang = btn.dataset.lang; saveState(); renderUi(); } });
+      });
       renderUi();
     })();
   </script>
 </body>
-</html>
+  </html>
