@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://api.rss2json.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com https://www.google.com/recaptcha/; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://api.rss2json.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://api.rss2json.com https://www.google.com/recaptcha/; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
   />
   <title>GSM Yasser Server — منصة استعلام مستقلة لـ iPhone IMEI</title>
   <style>
@@ -2204,7 +2204,7 @@
               <span class="free-pill" id="freeBadgeText">مجاني 100%</span>
             </div>
           </div>
-          <p class="card-sub" id="freeSub">أدخل رقم <span class="en-term">IMEI</span> وحل <span class="en-term">CAPTCHA</span> ثم اضغط على فحص مجاني لعرض المعلومات الأولية</p>
+          <p class="card-sub" id="freeSub">أدخل رقم <span class="en-term">IMEI</span> أو بادئة <span class="en-term">TAC</span> أو رقم الطراز واضغط على فحص مجاني لعرض المعلومات الأولية</p>
 
           <div class="tips-popover" id="tipsPopover" role="region" aria-label="نصائح سريعة">
             <div class="tips-popover-head">
@@ -2213,27 +2213,26 @@
             </div>
             <ul id="tipsList">
               <li>اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض رقم <span class="en-term">IMEI</span>.</li>
-              <li>يتكون رقم <span class="en-term">IMEI</span> من <span class="ltr-num">15</span> رقماً فقط.</li>
-              <li>تحقق من رقم <span class="en-term">IMEI</span> قبل طلب الفحوصات المدفوعة عبر <span class="en-term">WhatsApp</span>.</li>
+              <li>يتكون رقم <span class="en-term">IMEI</span> من <span class="ltr-num">15</span> رقماً، ويمكن أيضاً البحث ببادئة <span class="en-term">TAC</span> أو رقم الطراز <span class="ltr-num">Axxxx</span>.</li>
+              <li>تحقق من الجهاز قبل طلب الفحوصات المدفوعة عبر <span class="en-term">WhatsApp</span>.</li>
             </ul>
           </div>
 
           <form id="imeiForm" novalidate>
-            <label for="imeiInput" class="sr-only">رقم IMEI</label>
+            <label for="imeiInput" class="sr-only">رقم IMEI أو الطراز</label>
             <input
               type="text"
               id="imeiInput"
               name="imei"
               class="field imei-field"
-              maxlength="15"
-              inputmode="numeric"
-              pattern="[0-9]{15}"
+              maxlength="40"
+              inputmode="text"
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
               dir="ltr"
-              placeholder="أدخل رقم IMEI المكوّن من 15 رقماً"
+              placeholder="أدخل رقم IMEI أو TAC أو رقم الطراز (مثال: A2848)"
               aria-describedby="imeiHint"
               required
             />
@@ -2516,183 +2515,67 @@
   <script src="./generator.js" onerror="this.dataset.failed='1'"></script>
   <script src="./catalog-sync.js" onerror="this.dataset.failed='1'"></script>
   <script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
+  <script src="./manual-model-tool.js" onerror="this.dataset.failed='1'"></script>
 
-  <!-- 2) قائمة الموديلات المدمجة + المحلّلات الموحدة -->
+  <!-- 2) قائمة الموديلات الاحتياطية المدمجة + المحلّلات الموحدة -->
   <script>
     (function (global) {
       "use strict";
 
       var FALLBACK_MODELS = [
         {
-          model: "iPhone X",
-          model_number: ["A1865", "A1901", "A1902"],
-          tac_prefixes: ["35304509", "35304609", "35674108"],
-          release_year: "2017",
-          os: "iOS 11.1.1 - iOS 16",
-          chip: "Apple A11 Bionic",
-          basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة، Face ID، سعات 64GB و256GB"
+          model: "iPhone 17 Pro Max",
+          model_number: ["A3257", "A3525", "A3526", "A3527"],
+          tac_prefixes: [],
+          release_year: "2025",
+          os: "iOS 26 / أحدث إصدار متوافق",
+          chip: "Apple A19 Pro",
+          basic_info: "فئة Pro Max الرائدة • شاشة كبيرة عالية السلاسة • نظام كاميرات احترافي. هذا ملخص مبدئي؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
         },
         {
-          model: "iPhone XR",
-          model_number: ["A1984", "A2105", "A2106", "A2108"],
-          tac_prefixes: ["35737009", "35737109", "35304810"],
-          release_year: "2018",
-          os: "iOS 12 - iOS 18",
-          chip: "Apple A12 Bionic",
-          basic_info: "شاشة Liquid Retina LCD مقاس 6.1 بوصة، كاميرا خلفية 12MP، سعات 64GB - 256GB"
+          model: "iPhone 17 Pro",
+          model_number: ["A3255", "A3256"],
+          tac_prefixes: [],
+          release_year: "2025",
+          os: "iOS 26 / أحدث إصدار متوافق",
+          chip: "Apple A19 Pro",
+          basic_info: "فئة Pro • أداء عالٍ ومواصفات تصوير متقدمة. هذا ملخص مبدئي؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
         },
         {
-          model: "iPhone XS",
-          model_number: ["A1920", "A2097", "A2098", "A2100"],
-          tac_prefixes: ["35726809", "35726909"],
-          release_year: "2018",
-          os: "iOS 12 - iOS 18",
-          chip: "Apple A12 Bionic",
-          basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة، كاميرا مزدوجة 12MP، سعات 64GB - 512GB"
+          model: "iPhone 17",
+          model_number: ["A3258", "A3519", "A3520", "A3521"],
+          tac_prefixes: [],
+          release_year: "2025",
+          os: "iOS 26 / أحدث إصدار متوافق",
+          chip: "Apple A19",
+          basic_info: "الجيل الأساسي • توازن بين الأداء والبطارية والوزن. هذا ملخص مبدئي؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
         },
         {
-          model: "iPhone XS Max",
-          model_number: ["A1921", "A2101", "A2102", "A2104"],
-          tac_prefixes: ["35727409", "35727509"],
-          release_year: "2018",
-          os: "iOS 12 - iOS 18",
-          chip: "Apple A12 Bionic",
-          basic_info: "شاشة Super Retina OLED مقاس 6.5 بوصة، كاميرا مزدوجة 12MP، سعات 64GB - 512GB"
+          model: "iPhone 16 Pro Max",
+          model_number: ["A3084", "A3295", "A3296", "A3297"],
+          tac_prefixes: ["35194680", "35742255", "35721315"],
+          release_year: "2024",
+          os: "iOS 18",
+          chip: "Apple A18 Pro",
+          basic_info: "هيكل تيتانيوم • شاشة 6.9 بوصة ProMotion • منفذ USB-C • تقريب بصري 5x. الفحص المجاني يوضح البيانات العامة فقط؛ التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
         },
         {
-          model: "iPhone 11",
-          model_number: ["A2111", "A2221", "A2223"],
-          tac_prefixes: ["35291311", "35398810", "35656810"],
-          release_year: "2019",
-          os: "iOS 13 - iOS 18",
-          chip: "Apple A13 Bionic",
-          basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة، كاميرا مزدوجة 12MP، سعات 64GB - 256GB"
+          model: "iPhone 16 Pro",
+          model_number: ["A3083", "A3292", "A3293", "A3294"],
+          tac_prefixes: ["35194580", "35742155", "35721315", "35721415", "35721515", "35841015"],
+          release_year: "2024",
+          os: "iOS 18",
+          chip: "Apple A18 Pro",
+          basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، منفذ USB-C، كاميرا 48MP وعدسة Telephoto 5x"
         },
         {
-          model: "iPhone 11 Pro",
-          model_number: ["A2160", "A2215", "A2217"],
-          tac_prefixes: ["35383910", "35384010"],
-          release_year: "2019",
-          os: "iOS 13 - iOS 18",
-          chip: "Apple A13 Bionic",
-          basic_info: "شاشة Super Retina XDR OLED مقاس 5.8 بوصة، ثلاث كاميرات 12MP، سعات 64GB - 512GB"
-        },
-        {
-          model: "iPhone 11 Pro Max",
-          model_number: ["A2161", "A2220", "A2218"],
-          tac_prefixes: ["35391510", "35391610"],
-          release_year: "2019",
-          os: "iOS 13 - iOS 18",
-          chip: "Apple A13 Bionic",
-          basic_info: "شاشة Super Retina XDR OLED مقاس 6.5 بوصة، ثلاث كاميرات 12MP، سعات 64GB - 512GB"
-        },
-        {
-          model: "iPhone 12",
-          model_number: ["A2172", "A2402", "A2403", "A2404"],
-          tac_prefixes: ["35304811", "35304911", "35668411"],
-          release_year: "2020",
-          os: "iOS 14.1 - iOS 18",
-          chip: "Apple A14 Bionic",
-          basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G وMagSafe، سعات 64GB - 256GB"
-        },
-        {
-          model: "iPhone 12 Pro",
-          model_number: ["A2341", "A2406", "A2407", "A2408"],
-          tac_prefixes: ["35668511", "35668611"],
-          release_year: "2020",
-          os: "iOS 14.1 - iOS 18",
-          chip: "Apple A14 Bionic",
-          basic_info: "هيكل فولاذي، ماسح LiDAR، شاشة 6.1 بوصة OLED، دعم 5G، سعات 128GB - 512GB"
-        },
-        {
-          model: "iPhone 12 Pro Max",
-          model_number: ["A2342", "A2410", "A2411", "A2412"],
-          tac_prefixes: ["35671911", "35672011"],
-          release_year: "2020",
-          os: "iOS 14.1 - iOS 18",
-          chip: "Apple A14 Bionic",
-          basic_info: "شاشة 6.7 بوصة Super Retina XDR، ماسح LiDAR، دعم 5G، سعات 128GB - 512GB"
-        },
-        {
-          model: "iPhone 13",
-          model_number: ["A2482", "A2631", "A2633", "A2634", "A2635"],
-          tac_prefixes: ["35610857", "35189167", "35404764"],
-          release_year: "2021",
-          os: "iOS 15 - iOS 18",
-          chip: "Apple A15 Bionic",
-          basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، دعم 5G، سعات 128GB - 512GB"
-        },
-        {
-          model: "iPhone 13 Pro",
-          model_number: ["A2483", "A2636", "A2638", "A2639", "A2640"],
-          tac_prefixes: ["35694228", "35362162"],
-          release_year: "2021",
-          os: "iOS 15 - iOS 18",
-          chip: "Apple A15 Bionic",
-          basic_info: "شاشة ProMotion 120Hz مقاس 6.1 بوصة، ثلاث كاميرات مع LiDAR، سعات 128GB - 1TB"
-        },
-        {
-          model: "iPhone 13 Pro Max",
-          model_number: ["A2484", "A2641", "A2643", "A2644", "A2645"],
-          tac_prefixes: ["35694328", "35968410"],
-          release_year: "2021",
-          os: "iOS 15 - iOS 18",
-          chip: "Apple A15 Bionic",
-          basic_info: "شاشة ProMotion 120Hz مقاس 6.7 بوصة، ثلاث كاميرات مع LiDAR، سعات 128GB - 1TB"
-        },
-        {
-          model: "iPhone 14",
-          model_number: ["A2649", "A2881", "A2882", "A2883", "A2884"],
-          tac_prefixes: ["35481554", "35758272"],
-          release_year: "2022",
-          os: "iOS 16 - iOS 18",
-          chip: "Apple A15 Bionic",
-          basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة، اكتشاف الحوادث، سعات 128GB - 512GB"
-        },
-        {
-          model: "iPhone 14 Pro",
-          model_number: ["A2650", "A2889", "A2890", "A2891", "A2892"],
-          tac_prefixes: ["35902935", "35449431"],
-          release_year: "2022",
-          os: "iOS 16 - iOS 18",
-          chip: "Apple A16 Bionic",
-          basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.1 بوصة، كاميرا 48MP"
-        },
-        {
-          model: "iPhone 14 Pro Max",
-          model_number: ["A2651", "A2893", "A2894", "A2895", "A2896"],
-          tac_prefixes: ["35903035", "35482910"],
-          release_year: "2022",
-          os: "iOS 16 - iOS 18",
-          chip: "Apple A16 Bionic",
-          basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.7 بوصة، كاميرا 48MP"
-        },
-        {
-          model: "iPhone 15",
-          model_number: ["A2846", "A3089", "A3090", "A3092"],
-          tac_prefixes: ["35271492", "35601841"],
-          release_year: "2023",
-          os: "iOS 17 - iOS 18",
-          chip: "Apple A16 Bionic",
-          basic_info: "شاشة Super Retina XDR OLED مع Dynamic Island مقاس 6.1 بوصة، منفذ USB-C، كاميرا 48MP"
-        },
-        {
-          model: "iPhone 15 Pro",
-          model_number: ["A2848", "A3101", "A3102", "A3104"],
-          tac_prefixes: ["35482910", "35847120"],
-          release_year: "2023",
-          os: "iOS 17 - iOS 18",
-          chip: "Apple A17 Pro",
-          basic_info: "هيكل تيتانيوم، منفذ USB-C، زر Action، شاشة ProMotion 120Hz مقاس 6.1 بوصة"
-        },
-        {
-          model: "iPhone 15 Pro Max",
-          model_number: ["A2849", "A3105", "A3106", "A3108"],
-          tac_prefixes: ["35483010", "35847220"],
-          release_year: "2023",
-          os: "iOS 17 - iOS 18",
-          chip: "Apple A17 Pro",
-          basic_info: "هيكل تيتانيوم، منفذ USB-C، تقريب بصري 5x، شاشة ProMotion 120Hz مقاس 6.7 بوصة"
+          model: "iPhone 16 Plus",
+          model_number: ["A3082", "A3289", "A3290", "A3291"],
+          tac_prefixes: [],
+          release_year: "2024",
+          os: "iOS 18",
+          chip: "Apple A18",
+          basic_info: "شاشة 6.7 بوصة • بطارية كبيرة • منفذ USB-C. الفحص المجاني يوضح البيانات العامة فقط؛ التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
         },
         {
           model: "iPhone 16",
@@ -2701,25 +2584,304 @@
           release_year: "2024",
           os: "iOS 18",
           chip: "Apple A18",
-          basic_info: "شاشة OLED مقاس 6.1 بوصة، منفذ USB-C، زر Action وCamera Control"
+          basic_info: "شاشة OLED مقاس 6.1 بوصة • منفذ USB-C • زر Action وCamera Control. الفحص المجاني يوضح البيانات العامة فقط؛ التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
         },
         {
-          model: "iPhone 16 Pro",
-          model_number: ["A3083", "A3292", "A3293", "A3294"],
-          tac_prefixes: ["35194580", "35742155"],
-          release_year: "2024",
+          model: "iPhone 16e",
+          model_number: ["A3212", "A3408", "A3409", "A3410"],
+          tac_prefixes: [],
+          release_year: "2025",
           os: "iOS 18",
-          chip: "Apple A18 Pro",
-          basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، منفذ USB-C، كاميرا 48MP"
+          chip: "Apple A18",
+          basic_info: "شاشة 6.1 بوصة OLED • منفذ USB-C • مودم Apple C1. الفحص المجاني يوضح المواصفات المبدئية فقط؛ اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
         },
         {
-          model: "iPhone 16 Pro Max",
-          model_number: ["A3084", "A3295", "A3296", "A3297"],
-          tac_prefixes: ["35194680", "35742255"],
+          model: "iPhone 15 Pro Max",
+          model_number: ["A2849", "A3105", "A3106", "A3108"],
+          tac_prefixes: ["35483010", "35847220"],
+          release_year: "2023",
+          os: "iOS 17 - iOS 18",
+          chip: "Apple A17 Pro",
+          basic_info: "هيكل تيتانيوم • شاشة ProMotion 120Hz مقاس 6.7 بوصة • منفذ USB-C • تقريب بصري 5x. الفحص المجاني يوضح المواصفات المبدئية فقط؛ اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+        },
+        {
+          model: "iPhone 15 Pro",
+          model_number: ["A2848", "A3101", "A3102", "A3104"],
+          tac_prefixes: ["35482910", "35847120", "35483230", "35483330", "35483430"],
+          release_year: "2023",
+          os: "iOS 17 - iOS 18",
+          chip: "Apple A17 Pro",
+          basic_info: "هيكل تيتانيوم، منفذ USB-C، زر Action، شاشة ProMotion 120Hz مقاس 6.1 بوصة، سعات حتى 1TB"
+        },
+        {
+          model: "iPhone 15 Plus",
+          model_number: ["A2847", "A3093", "A3094", "A3096"],
+          tac_prefixes: [],
+          release_year: "2023",
+          os: "iOS 17 - iOS 18",
+          chip: "Apple A16 Bionic",
+          basic_info: "شاشة 6.7 بوصة Dynamic Island • منفذ USB-C. الفحص المجاني يوضح المواصفات المبدئية فقط؛ اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+        },
+        {
+          model: "iPhone 15",
+          model_number: ["A2846", "A3089", "A3090", "A3092"],
+          tac_prefixes: ["35271492", "35601841"],
+          release_year: "2023",
+          os: "iOS 17 - iOS 18",
+          chip: "Apple A16 Bionic",
+          basic_info: "شاشة Super Retina XDR OLED مع Dynamic Island مقاس 6.1 بوصة • منفذ USB-C • كاميرا 48MP."
+        },
+        {
+          model: "iPhone 14 Pro Max",
+          model_number: ["A2651", "A2893", "A2894", "A2895", "A2896"],
+          tac_prefixes: ["35903035", "35482910"],
+          release_year: "2022",
+          os: "iOS 16 - iOS 18",
+          chip: "Apple A16 Bionic",
+          basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.7 بوصة • كاميرا 48MP. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+        },
+        {
+          model: "iPhone 14 Pro",
+          model_number: ["A2650", "A2889", "A2890", "A2891", "A2892"],
+          tac_prefixes: ["35902935", "35449431"],
+          release_year: "2022",
+          os: "iOS 16 - iOS 18",
+          chip: "Apple A16 Bionic",
+          basic_info: "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.1 بوصة • كاميرا 48MP. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+        },
+        {
+          model: "iPhone 14 Plus",
+          model_number: ["A2632", "A2885", "A2886", "A2888"],
+          tac_prefixes: [],
+          release_year: "2022",
+          os: "iOS 16 - iOS 18",
+          chip: "Apple A15 Bionic",
+          basic_info: "شاشة 6.7 بوصة • عمر بطارية طويل. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+        },
+        {
+          model: "iPhone 14",
+          model_number: ["A2649", "A2881", "A2882", "A2883", "A2884"],
+          tac_prefixes: ["35481554", "35758272"],
+          release_year: "2022",
+          os: "iOS 16 - iOS 18",
+          chip: "Apple A15 Bionic",
+          basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة • اكتشاف الحوادث • سعات 128GB - 512GB."
+        },
+        {
+          model: "iPhone 13 Pro Max",
+          model_number: ["A2484", "A2641", "A2643", "A2644", "A2645"],
+          tac_prefixes: ["35694328", "35968410"],
+          release_year: "2021",
+          os: "iOS 15 - iOS 18",
+          chip: "Apple A15 Bionic",
+          basic_info: "شاشة ProMotion 120Hz مقاس 6.7 بوصة • ثلاث كاميرات مع LiDAR • سعات 128GB - 1TB."
+        },
+        {
+          model: "iPhone 13 Pro",
+          model_number: ["A2483", "A2636", "A2638", "A2639", "A2640"],
+          tac_prefixes: ["35694228", "35362162"],
+          release_year: "2021",
+          os: "iOS 15 - iOS 18",
+          chip: "Apple A15 Bionic",
+          basic_info: "شاشة ProMotion 120Hz مقاس 6.1 بوصة • ثلاث كاميرات مع LiDAR • سعات 128GB - 1TB."
+        },
+        {
+          model: "iPhone 13",
+          model_number: ["A2482", "A2631", "A2633", "A2634", "A2635"],
+          tac_prefixes: ["35610857", "35189167", "35404764"],
+          release_year: "2021",
+          os: "iOS 15 - iOS 18",
+          chip: "Apple A15 Bionic",
+          basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة • دعم 5G • سعات 128GB - 512GB."
+        },
+        {
+          model: "iPhone 13 mini",
+          model_number: ["A2481", "A2626", "A2628", "A2629"],
+          tac_prefixes: [],
+          release_year: "2021",
+          os: "iOS 15 - iOS 18",
+          chip: "Apple A15 Bionic",
+          basic_info: "شاشة 5.4 بوصة مدمجة. للفحص الدقيق قبل الشراء أو البيع اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+        },
+        {
+          model: "iPhone 12 Pro Max",
+          model_number: ["A2342", "A2410", "A2411", "A2412"],
+          tac_prefixes: ["35671911", "35672011"],
+          release_year: "2020",
+          os: "iOS 14.1 - iOS 18",
+          chip: "Apple A14 Bionic",
+          basic_info: "شاشة 6.7 بوصة Super Retina XDR • ماسح LiDAR • دعم 5G • سعات 128GB - 512GB."
+        },
+        {
+          model: "iPhone 12 Pro",
+          model_number: ["A2341", "A2406", "A2407", "A2408"],
+          tac_prefixes: ["35668511", "35668611"],
+          release_year: "2020",
+          os: "iOS 14.1 - iOS 18",
+          chip: "Apple A14 Bionic",
+          basic_info: "هيكل فولاذي • ماسح LiDAR • شاشة 6.1 بوصة OLED • دعم 5G • سعات 128GB - 512GB."
+        },
+        {
+          model: "iPhone 12",
+          model_number: ["A2172", "A2402", "A2403", "A2404", "A2405"],
+          tac_prefixes: ["35304811", "35304911", "35668411"],
+          release_year: "2020",
+          os: "iOS 14.1 - iOS 18",
+          chip: "Apple A14 Bionic",
+          basic_info: "شاشة Super Retina XDR OLED مقاس 6.1 بوصة • دعم 5G وMagSafe • سعات 64GB - 256GB."
+        },
+        {
+          model: "iPhone 12 mini",
+          model_number: ["A2176", "A2398", "A2399", "A2400"],
+          tac_prefixes: [],
+          release_year: "2020",
+          os: "iOS 14 - iOS 18",
+          chip: "Apple A14 Bionic",
+          basic_info: "شاشة 5.4 بوصة OLED • دعم 5G. اطلب الفحص الكامل عبر واتساب للتحقق من الحالة بدقة."
+        },
+        {
+          model: "iPhone 11 Pro Max",
+          model_number: ["A2161", "A2218", "A2220"],
+          tac_prefixes: ["35391510", "35391610"],
+          release_year: "2019",
+          os: "iOS 13 - iOS 18",
+          chip: "Apple A13 Bionic",
+          basic_info: "شاشة Super Retina XDR OLED مقاس 6.5 بوصة • ثلاث كاميرات 12MP • سعات 64GB - 512GB."
+        },
+        {
+          model: "iPhone 11 Pro",
+          model_number: ["A2160", "A2215", "A2217"],
+          tac_prefixes: ["35383910", "35384010"],
+          release_year: "2019",
+          os: "iOS 13 - iOS 18",
+          chip: "Apple A13 Bionic",
+          basic_info: "شاشة Super Retina XDR OLED مقاس 5.8 بوصة • ثلاث كاميرات 12MP • سعات 64GB - 512GB."
+        },
+        {
+          model: "iPhone 11",
+          model_number: ["A2111", "A2221", "A2223"],
+          tac_prefixes: ["35291311", "35398810", "35656810"],
+          release_year: "2019",
+          os: "iOS 13 - iOS 18",
+          chip: "Apple A13 Bionic",
+          basic_info: "شاشة Liquid Retina مقاس 6.1 بوصة • كاميرا مزدوجة 12MP • سعات 64GB - 256GB."
+        },
+        {
+          model: "iPhone SE (3rd generation)",
+          model_number: ["A2595", "A2782", "A2783", "A2784"],
+          tac_prefixes: [],
+          release_year: "2022",
+          os: "iOS 15 - iOS 18",
+          chip: "Apple A15 Bionic",
+          basic_info: "شاشة 4.7 بوصة • زر Touch ID • دعم 5G. اطلب الفحص الكامل عبر واتساب للتحقق من حالة الحساب والشبكة بدقة."
+        },
+        {
+          model: "iPhone SE (2nd generation)",
+          model_number: ["A2275", "A2296", "A2298"],
+          tac_prefixes: [],
+          release_year: "2020",
+          os: "iOS 13 - iOS 18",
+          chip: "Apple A13 Bionic",
+          basic_info: "شاشة 4.7 بوصة • زر Touch ID. اطلب الفحص الكامل عبر واتساب للتحقق من الحالة الفعلية قبل الشراء أو البيع."
+        },
+        {
+          model: "iPhone XS Max",
+          model_number: ["A1921", "A2101", "A2102", "A2104"],
+          tac_prefixes: ["35727409", "35727509"],
+          release_year: "2018",
+          os: "iOS 12 - iOS 18",
+          chip: "Apple A12 Bionic",
+          basic_info: "شاشة Super Retina OLED مقاس 6.5 بوصة • كاميرا مزدوجة 12MP • سعات 64GB - 512GB."
+        },
+        {
+          model: "iPhone XS",
+          model_number: ["A1920", "A2097", "A2098", "A2100"],
+          tac_prefixes: ["35726809", "35726909"],
+          release_year: "2018",
+          os: "iOS 12 - iOS 18",
+          chip: "Apple A12 Bionic",
+          basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة • كاميرا مزدوجة 12MP • سعات 64GB - 512GB."
+        },
+        {
+          model: "iPhone XR",
+          model_number: ["A1984", "A2105", "A2106", "A2108"],
+          tac_prefixes: ["35737009", "35737109", "35304810"],
+          release_year: "2018",
+          os: "iOS 12 - iOS 18",
+          chip: "Apple A12 Bionic",
+          basic_info: "شاشة Liquid Retina LCD مقاس 6.1 بوصة • كاميرا خلفية 12MP • سعات 64GB - 256GB."
+        },
+        {
+          model: "iPhone X",
+          model_number: ["A1865", "A1901", "A1902"],
+          tac_prefixes: ["35304509", "35304609", "35674108", "35673608", "35673708", "35673808"],
+          release_year: "2017",
+          os: "iOS 11.1.1 - iOS 16",
+          chip: "Apple A11 Bionic",
+          basic_info: "شاشة Super Retina OLED مقاس 5.8 بوصة، منفذ Lightning، Face ID، سعات 64GB و256GB"
+        },
+        {
+          model: "iPad Pro 13-inch (M4) Wi-Fi + Cellular",
+          model_number: ["A2926", "A3007"],
+          tac_prefixes: [],
           release_year: "2024",
-          os: "iOS 18",
-          chip: "Apple A18 Pro",
-          basic_info: "هيكل تيتانيوم، شاشة 6.9 بوصة ProMotion، منفذ USB-C، تقريب بصري 5x"
+          os: "iPadOS 17 - iPadOS 18",
+          chip: "Apple M4",
+          basic_info: "نسخة الشريحة الخلوية (تحتوي على IMEI) • شاشة Ultra Retina XDR. اطلب الفحص الشامل عبر واتساب لمعرفة حالة القفل والضمان."
+        },
+        {
+          model: "iPad Pro 11-inch (M4) Wi-Fi + Cellular",
+          model_number: ["A2837", "A3006"],
+          tac_prefixes: [],
+          release_year: "2024",
+          os: "iPadOS 17 - iPadOS 18",
+          chip: "Apple M4",
+          basic_info: "نسخة الشريحة الخلوية (تحتوي على IMEI) • شاشة Ultra Retina XDR. اطلب الفحص الشامل عبر واتساب لمعرفة حالة القفل والضمان."
+        },
+        {
+          model: "iPad Air 13-inch (M2) Wi-Fi + Cellular",
+          model_number: ["A2899", "A2900"],
+          tac_prefixes: [],
+          release_year: "2024",
+          os: "iPadOS 17 - iPadOS 18",
+          chip: "Apple M2",
+          basic_info: "نسخة الشريحة الخلوية (تحتوي على IMEI) • شاشة Liquid Retina 13 بوصة. اطلب التقرير الكامل عبر واتساب قبل الشراء."
+        },
+        {
+          model: "iPad Air 11-inch (M2) Wi-Fi + Cellular",
+          model_number: ["A2903", "A2904"],
+          tac_prefixes: [],
+          release_year: "2024",
+          os: "iPadOS 17 - iPadOS 18",
+          chip: "Apple M2",
+          basic_info: "نسخة الشريحة الخلوية (تحتوي على IMEI) • شاشة Liquid Retina 11 بوصة. اطلب التقرير الكامل عبر واتساب قبل الشراء."
+        },
+        {
+          model: "iPad (10th generation) Wi-Fi + Cellular",
+          model_number: ["A2757", "A2777"],
+          tac_prefixes: [],
+          release_year: "2022",
+          os: "iPadOS 16 - iPadOS 18",
+          chip: "Apple A14 Bionic",
+          basic_info: "نسخة الشريحة الخلوية (تحتوي على IMEI) • شاشة 10.9 بوصة • منفذ USB-C. اطلب الفحص التفصيلي عبر واتساب للتحقق من الحالة."
+        },
+        {
+          model: "iPad mini (A17 Pro) Wi-Fi + Cellular",
+          model_number: ["A2995", "A2996"],
+          tac_prefixes: [],
+          release_year: "2024",
+          os: "iPadOS 18",
+          chip: "Apple A17 Pro",
+          basic_info: "نسخة الشريحة الخلوية (تحتوي على IMEI) • شاشة 8.3 بوصة. اطلب الفحص التفصيلي عبر واتساب للتحقق من الحالة."
+        },
+        {
+          model: "iPad (9th generation) Wi-Fi + Cellular",
+          model_number: ["A2603", "A2604", "A2605"],
+          tac_prefixes: [],
+          release_year: "2021",
+          os: "iPadOS 15 - iPadOS 18",
+          chip: "Apple A13 Bionic",
+          basic_info: "نسخة الشريحة الخلوية (تحتوي على IMEI) • شاشة 10.2 بوصة. اطلب الفحص التفصيلي عبر واتساب للتحقق من الحالة."
         }
       ];
       global.__GSM_FALLBACK_MODELS__ = FALLBACK_MODELS;
@@ -2728,7 +2890,7 @@
         return String(v || "")
           .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
           .trim()
-          .slice(0, maxLen || 240);
+          .slice(0, maxLen || 260);
       }
 
       function normText(v) { return cleanText(v, 120).toLowerCase(); }
@@ -2757,6 +2919,14 @@
           if (!seen.has(key)) { seen.set(key, true); list.push(val); }
         }
         return list;
+      }
+
+      function pickRicher(cur, inc) {
+        var a = cleanText(cur, 260);
+        var b = cleanText(inc, 260);
+        if (!b) return a;
+        if (!a) return b;
+        return b.length > a.length ? b : a;
       }
 
       if (!global.GSMGenerator || typeof global.GSMGenerator.buildReport !== "function") {
@@ -2798,10 +2968,10 @@
             if (!ex.model && modelName) ex.model = modelName;
             ex.model_number = uniqueStrings(ex.model_number.concat(modelNums));
             ex.tac_prefixes = uniqueStrings(ex.tac_prefixes.concat(cleanTacs));
-            if (!ex.release_year) ex.release_year = cleanText(item.release_year || item.year || "", 16);
-            if (!ex.os) ex.os = cleanText(item.os || item.ios || "", 40);
-            if (!ex.chip) ex.chip = cleanText(item.chip || item.processor || "", 50);
-            if (!ex.basic_info) ex.basic_info = cleanText(item.basic_info || item.description || item.info || "", 260);
+            ex.release_year = pickRicher(ex.release_year, item.release_year || item.year || "");
+            ex.os = pickRicher(ex.os, item.os || item.ios || "");
+            ex.chip = pickRicher(ex.chip, item.chip || item.processor || "");
+            ex.basic_info = pickRicher(ex.basic_info, item.basic_info || item.description || item.info || "");
           }
         }
         return order.map(function (k) { return map.get(k); });
@@ -2905,7 +3075,12 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.05-v22-merged-models";
+    const APP_BUILD_VERSION = "2026.12.05-v23-unified-local";
+    const LOCAL_CHECK_CONFIG = Object.freeze({
+      enableRemoteWorker: false,
+      workerUrl: "https://gsm-yasser-api.yasserkhelifi125.workers.dev/api/imei-check"
+    });
+
     let checkFreeImei = null;
     let createServiceOrder = async () => ({ ok: true });
     let generateOrderRef = (prefix = "GY") => `${prefix}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -2935,11 +3110,18 @@
       const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
       const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
       return String(value || "")
-        .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+        .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
         .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
         .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
         .replace(/\D+/g, "")
         .slice(0, 15);
+    }
+
+    function normalizeQueryText(value) {
+      return String(value || "")
+        .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+        .trim()
+        .slice(0, 80);
     }
 
     function escSpec(str) {
@@ -3116,8 +3298,8 @@
         mainSub: 'فحص شامل لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)',
         freeTitle: "فحص مجاني",
         freeBadge: "مجاني 100%",
-        freeSub: 'أدخل رقم <span class="en-term">IMEI</span> وحل <span class="en-term">CAPTCHA</span> ثم اضغط على فحص مجاني لعرض المعلومات الأولية',
-        imeiPlaceholder: "أدخل رقم IMEI المكوّن من 15 رقماً",
+        freeSub: 'أدخل رقم <span class="en-term">IMEI</span> أو بادئة <span class="en-term">TAC</span> أو رقم الطراز واضغط على فحص مجاني لعرض المعلومات الأولية',
+        imeiPlaceholder: "أدخل رقم IMEI أو TAC أو رقم الطراز (مثال: A2848)",
         freeCheckBtn: "فحص مجاني",
         checkingBtn: "جاري الفحص...",
         imeiHelpText: 'لا تعرف رقم <span class="en-term">IMEI</span>؟ اطلب',
@@ -3139,9 +3321,9 @@
         sampleReportNote: "ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.",
         sampleOrderBtn: 'طلب تقرير <span class="en-term">PDF</span>',
         errCaptcha: 'يرجى إتمام التحقق من <span class="en-term">CAPTCHA</span> أولاً.',
-        errImei: 'يرجى إدخال رقم <span class="en-term">IMEI</span> صحيح مكوّن من <span class="ltr-num">15</span> رقماً.',
-        okImei: 'تم التحقق من رقم <span class="en-term">IMEI</span> بنجاح:',
-        hintIncomplete: 'أدخل <span class="ltr-num">15</span> رقماً لرقم <span class="en-term">IMEI</span> (المدخل حالياً: <span class="ltr-num">{n}</span>)',
+        errImei: 'يرجى إدخال رقم <span class="en-term">IMEI</span> أو بادئة <span class="en-term">TAC</span> أو رقم طراز صحيح.',
+        okImei: 'تم التحقق من الاستعلام بنجاح:',
+        hintIncomplete: 'أدخل <span class="ltr-num">15</span> رقماً لرقم <span class="en-term">IMEI</span> (المدخل حالياً: <span class="ltr-num">{n}</span>) أو ابحث بـ <span class="en-term">TAC</span> / طراز',
         hintInvalid: 'رقم <span class="en-term">IMEI</span> غير صالح (فشل التحقق <span class="en-term">Luhn</span>)',
         hintValid: '✓ رقم <span class="en-term">IMEI</span> صالح حسابياً (<span class="en-term">Luhn</span>)',
         viewReport: "عرض التقرير",
@@ -3155,8 +3337,8 @@
         tipsTitle: "💡 نصائح سريعة",
         tipsHtml: [
           'اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض رقم <span class="en-term">IMEI</span>.',
-          'يتكون رقم <span class="en-term">IMEI</span> من <span class="ltr-num">15</span> رقماً فقط.',
-          'تحقق من رقم <span class="en-term">IMEI</span> قبل طلب الفحوصات المدفوعة عبر <span class="en-term">WhatsApp</span>.'
+          'يتكون رقم <span class="en-term">IMEI</span> من <span class="ltr-num">15</span> رقماً، ويمكن أيضاً البحث ببادئة <span class="en-term">TAC</span> أو رقم الطراز <span class="ltr-num">Axxxx</span>.',
+          'تحقق من الجهاز قبل طلب الفحوصات المدفوعة عبر <span class="en-term">WhatsApp</span>.'
         ],
         historyTitle: "التنبيهات / سجل الفحوصات",
         clearHistory: "مسح",
@@ -3173,7 +3355,7 @@
         specOs: "نظام التشغيل",
         specChip: "نوع المعالج",
         specBasic: "معلومات الجهاز الأساسية",
-        notFoundMsg: 'لم يتم العثور على بيانات مطابقة لهذا الطراز أو رقم <span class="en-term">IMEI</span> في قاعدة البيانات المجانية الحالية. يمكنك طلب فحص تفصيلي عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
+        notFoundMsg: 'لم يتم العثور على بيانات مطابقة لهذا الطراز أو الرقم في قاعدة البيانات المحلية الحالية. يمكنك طلب فحص تفصيلي عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         reportNeedSearch: 'يرجى إجراء فحص ناجح أولاً قبل عرض رقم <span class="en-term">IMEI</span> والتقرير.',
         reportHeading: 'تقرير استعلام مبدئي لرقم <span class="en-term">IMEI</span>',
         reportWaCta: 'طلب تقرير <span class="en-term">PDF</span> مفصل عبر <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)'
@@ -3221,8 +3403,8 @@
         mainSub: 'Recherche complète <span class="en-term">iPhone</span> — plateforme indépendante et rapports <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)',
         freeTitle: "Vérification gratuite",
         freeBadge: "100% Gratuit",
-        freeSub: 'Saisissez le numéro <span class="en-term">IMEI</span>, validez le <span class="en-term">CAPTCHA</span> puis cliquez sur vérification gratuite',
-        imeiPlaceholder: "Entrez le numéro IMEI à 15 chiffres",
+        freeSub: 'Saisissez le numéro <span class="en-term">IMEI</span>, <span class="en-term">TAC</span> ou modèle puis cliquez sur vérification gratuite',
+        imeiPlaceholder: "IMEI, TAC ou modèle (ex. : A2848)",
         freeCheckBtn: "Vérification gratuite",
         checkingBtn: "Vérification...",
         imeiHelpText: 'Numéro <span class="en-term">IMEI</span> inconnu ? Composez',
@@ -3244,9 +3426,9 @@
         sampleReportNote: "Note : les valeurs ci-dessus sont un exemple démonstratif et non un contrôle en direct.",
         sampleOrderBtn: 'Commander rapport <span class="en-term">PDF</span>',
         errCaptcha: 'Veuillez valider le <span class="en-term">CAPTCHA</span> avant de continuer.',
-        errImei: 'Veuillez saisir un numéro <span class="en-term">IMEI</span> valide à <span class="ltr-num">15</span> chiffres.',
-        okImei: 'Numéro <span class="en-term">IMEI</span> validé :',
-        hintIncomplete: 'Entrez <span class="ltr-num">15</span> chiffres pour le numéro <span class="en-term">IMEI</span> (actuellement : <span class="ltr-num">{n}</span>)',
+        errImei: 'Veuillez saisir un numéro <span class="en-term">IMEI</span>, <span class="en-term">TAC</span> ou modèle valide.',
+        okImei: 'Requête vérifiée avec succès :',
+        hintIncomplete: 'Saisissez <span class="ltr-num">15</span> chiffres pour l’<span class="en-term">IMEI</span> (actuellement : <span class="ltr-num">{n}</span>) ou cherchez par <span class="en-term">TAC</span> / modèle',
         hintInvalid: 'Numéro <span class="en-term">IMEI</span> invalide (échec <span class="en-term">Luhn</span>)',
         hintValid: '✓ Numéro <span class="en-term">IMEI</span> valide (<span class="en-term">Luhn</span>)',
         viewReport: "Voir le rapport",
@@ -3260,8 +3442,8 @@
         tipsTitle: "💡 Astuces rapides",
         tipsHtml: [
           'Composez <code class="ltr-num">*#06#</code> pour afficher votre numéro <span class="en-term">IMEI</span>.',
-          'Le numéro <span class="en-term">IMEI</span> contient exactement <span class="ltr-num">15</span> chiffres.',
-          'Vérifiez le numéro <span class="en-term">IMEI</span> avant de commander via <span class="en-term">WhatsApp</span>.'
+          'Le numéro <span class="en-term">IMEI</span> contient <span class="ltr-num">15</span> chiffres ; la recherche fonctionne aussi par <span class="en-term">TAC</span> ou modèle <span class="ltr-num">Axxxx</span>.',
+          'Vérifiez l’appareil avant de commander via <span class="en-term">WhatsApp</span>.'
         ],
         historyTitle: "Alertes / Historique",
         clearHistory: "Effacer",
@@ -3278,7 +3460,7 @@
         specOs: "Système d'exploitation",
         specChip: "Processeur",
         specBasic: "Informations de base",
-        notFoundMsg: 'Aucune donnée correspondante trouvée dans la base gratuite actuelle pour ce numéro <span class="en-term">IMEI</span>. Vous pouvez demander une vérification complète sur <span class="en-term">WhatsApp</span> avec rapport <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
+        notFoundMsg: 'Aucune donnée correspondante trouvée dans la base locale actuelle. Vous pouvez demander une vérification complète sur <span class="en-term">WhatsApp</span> avec rapport <span class="en-term">PDF</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         reportNeedSearch: 'Veuillez effectuer une recherche réussie avant d’afficher le numéro <span class="en-term">IMEI</span> et le rapport.',
         reportHeading: 'Rapport de requête initial du numéro <span class="en-term">IMEI</span>',
         reportWaCta: 'Commander un rapport <span class="en-term">PDF</span> détaillé sur <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)'
@@ -3326,8 +3508,8 @@
         mainSub: '<span class="en-term">iPhone</span> <span class="en-term">IMEI</span> lookup — independent platform with <span class="en-term">PDF</span> reports via <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)',
         freeTitle: "Free Check",
         freeBadge: "100% Free",
-        freeSub: 'Enter the <span class="en-term">IMEI</span> number, solve the <span class="en-term">CAPTCHA</span>, then click Free Check to view initial details',
-        imeiPlaceholder: "Enter 15-digit IMEI number",
+        freeSub: 'Enter <span class="en-term">IMEI</span>, <span class="en-term">TAC</span>, or model number, then click Free Check to view initial details',
+        imeiPlaceholder: "Enter IMEI, TAC, or model number (e.g. A2848)",
         freeCheckBtn: "Free Check",
         checkingBtn: "Checking...",
         imeiHelpText: "Don't know the <span class=\"en-term\">IMEI</span> number? Dial",
@@ -3349,9 +3531,9 @@
         sampleReportNote: "Note: values shown above are a demo preview and not a live lookup for a specific device.",
         sampleOrderBtn: 'Order <span class="en-term">PDF</span> Report',
         errCaptcha: 'Please complete the <span class="en-term">CAPTCHA</span> check first.',
-        errImei: 'Please enter a valid <span class="ltr-num">15</span>-digit <span class="en-term">IMEI</span> number.',
-        okImei: '<span class="en-term">IMEI</span> number verified:',
-        hintIncomplete: 'Enter <span class="ltr-num">15</span> digits for the <span class="en-term">IMEI</span> number (currently: <span class="ltr-num">{n}</span>)',
+        errImei: 'Please enter a valid <span class="en-term">IMEI</span>, <span class="en-term">TAC</span>, or model number.',
+        okImei: 'Lookup verified:',
+        hintIncomplete: 'Enter <span class="ltr-num">15</span> digits for <span class="en-term">IMEI</span> (currently: <span class="ltr-num">{n}</span>) or search by <span class="en-term">TAC</span> / model',
         hintInvalid: 'Invalid <span class="en-term">IMEI</span> number (<span class="en-term">Luhn</span> check failed)',
         hintValid: '✓ Valid <span class="en-term">IMEI</span> number (<span class="en-term">Luhn</span>)',
         viewReport: "View Report",
@@ -3365,8 +3547,8 @@
         tipsTitle: "💡 Quick tips",
         tipsHtml: [
           'Dial <code class="ltr-num">*#06#</code> on your phone to display your <span class="en-term">IMEI</span> number.',
-          'The <span class="en-term">IMEI</span> number has <span class="ltr-num">15</span> digits.',
-          'Verify the <span class="en-term">IMEI</span> number before requesting paid checks via <span class="en-term">WhatsApp</span>.'
+          'The <span class="en-term">IMEI</span> number has <span class="ltr-num">15</span> digits; you can also search by <span class="en-term">TAC</span> or model number <span class="ltr-num">Axxxx</span>.',
+          'Verify the device before requesting paid checks via <span class="en-term">WhatsApp</span>.'
         ],
         historyTitle: "Alerts / Check History",
         clearHistory: "Clear",
@@ -3383,7 +3565,7 @@
         specOs: "Operating System",
         specChip: "Processor",
         specBasic: "Basic Device Info",
-        notFoundMsg: 'No matching model data found in the current free database for this <span class="en-term">IMEI</span> number. You can request a detailed check on <span class="en-term">WhatsApp</span> with <span class="en-term">PDF</span> report delivery — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
+        notFoundMsg: 'No matching model data found in the current local database. You can request a detailed check on <span class="en-term">WhatsApp</span> with <span class="en-term">PDF</span> report delivery — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.',
         reportNeedSearch: 'Please run a successful check first before viewing the <span class="en-term">IMEI</span> number and report.',
         reportHeading: 'Initial Query Report for <span class="en-term">IMEI</span>',
         reportWaCta: 'Request detailed <span class="en-term">PDF</span> report on <span class="en-term">WhatsApp</span> (<span class="ar-phrase">ادفع بعد استلام التقرير</span>)'
@@ -3455,9 +3637,9 @@
         return {
           title: "❓ خطوات الاستخدام",
           html: `
-            <div class="info-box"><h4>1. استخرج رقم IMEI</h4><p>اطلب الكود <code class="ltr-num">*#06#</code> من لوحة الاتصال في هاتفك للحصول على رقم من 15 خانة.</p></div>
-            <div class="info-box"><h4>2. نفّذ الفحص المجاني</h4><p>أدخل الرقم وأكمل التحقق CAPTCHA لعرض المعلومات الأولية للطراز.</p></div>
-            <div class="info-box"><h4>3. اطلب تقرير PDF</h4><p>للتفاصيل المتقدمة (GSX / Sold By / Repairs)، تواصل عبر WhatsApp واستلم التقرير بصيغة PDF.</p></div>
+            <div class="info-box"><h4>1. استخرج رقم IMEI أو الطراز</h4><p>اطلب الكود <code class="ltr-num">*#06#</code> لعرض رقم IMEI، أو ابحث ببادئة TAC أو رقم الطراز Axxxx.</p></div>
+            <div class="info-box"><h4>2. نفّذ الفحص الأولي</h4><p>أدخل الرقم أو الطراز في نموذج الفحص المجاني لعرض البيانات المتوفرة محلياً.</p></div>
+            <div class="info-box"><h4>3. اطلب تقرير PDF</h4><p>للتفاصيل المتقدمة (GSX / Sold By / Repairs)، تواصل عبر WhatsApp واستلم التقرير بصيغة PDF — ادفع بعد استلام التقرير.</p></div>
           `
         };
       }
@@ -3485,7 +3667,7 @@
           </div>
           <div class="info-box">
             <h4>الخصوصية</h4>
-            <p>يُستخدم رقم IMEI المدخل لغرض تنفيذ الاستعلام وعرض السجل المحلي للمستخدم.</p>
+            <p>يُستخدم رقم IMEI أو نص الاستعلام المدخل لغرض تنفيذ الفحص وعرض السجل المحلي للمستخدم.</p>
           </div>
         `
       };
@@ -3561,12 +3743,12 @@
       `;
     }
 
-    function renderResultSpecs(spec, imeiDigits, tacDigits, deviceName) {
+    function renderResultSpecs(spec, codeLabel, tacDigits, deviceName) {
       const t = texts[currentLang] || texts.ar;
-      const safeImei = normalizeImeiDigits(imeiDigits);
-      const safeTac = normalizeImeiDigits(tacDigits).slice(0, 8);
-      const safeDev = String(deviceName || "iPhone").slice(0, 80);
-      resultSummary.textContent = `IMEI: ${safeImei} | TAC: ${safeTac} | ${safeDev}`;
+      const safeCode = escSpec(codeLabel || "-");
+      const safeTac = escSpec(normalizeImeiDigits(tacDigits).slice(0, 8) || "-");
+      const safeDev = escSpec(deviceName || "iPhone");
+      resultSummary.textContent = `Query: ${safeCode} | TAC: ${safeTac} | ${safeDev}`;
       if (!spec) {
         notFoundNotice.innerHTML = t.notFoundMsg;
         notFoundNotice.style.display = "block";
@@ -3619,20 +3801,21 @@
         return;
       }
       const cleanQueryImei = normalizeImeiDigits(currentQuery);
+      const displayCode = cleanQueryImei || currentQuery || "-";
       const modelsList = currentMatch ? formatModelNumberValue(currentMatch.model_number) : "—";
       const tacsList = currentMatch && Array.isArray(currentMatch.tac_prefixes) && currentMatch.tac_prefixes.length
         ? currentMatch.tac_prefixes.map((x) => normalizeImeiDigits(x)).filter(Boolean).join(", ")
         : (cleanQueryImei ? cleanQueryImei.slice(0, 8) : "—");
-      const modelTitle = (currentMatch && currentMatch.model) || "iPhone";
+      const modelTitle = (currentMatch && currentMatch.model) || currentQuery || "iPhone";
       const waMsg = encodeURIComponent(
         `مرحباً، أرغب بطلب فحص مفصل وإرسال تقرير PDF (ادفع بعد استلام التقرير):\n` +
-        `• IMEI: ${cleanQueryImei || "-"}\n` +
+        `• Query/IMEI: ${displayCode}\n` +
         `• Model: ${modelTitle}\n` +
         `• Model Numbers: ${modelsList}`
       );
       reportBox.innerHTML = `
         <h3>${t.reportHeading}</h3>
-        <p><strong><span class="en-term">IMEI</span>:</strong> ${formatImeiDisplay(cleanQueryImei || "-")}</p>
+        <p><strong><span class="en-term">IMEI / Query</span>:</strong> <span class="ltr-num">${escSpec(displayCode)}</span></p>
         <p><strong>${t.specModel}:</strong> <span class="en-term">${escSpec(modelTitle)}</span></p>
         <p><strong>${t.specModelNum}:</strong> <span class="ltr-num">${escSpec(modelsList)}</span></p>
         <p><strong><span class="en-term">TAC</span>:</strong> <span class="ltr-num">${escSpec(tacsList)}</span></p>
@@ -3679,39 +3862,19 @@
     function isValidLuhn(imei) {
       if (!/^\d{15}$/.test(imei)) return false;
       let sum = 0;
-      for (let i = 0; i < imei.length; i++) {
-        let d = parseInt(imei[i], 10);
-        if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
-        sum += d;
+      for (let i = 0; i < 15; i++) {
+        let digit = Number(imei[14 - i]);
+        if (i % 2 === 1) {
+          digit *= 2;
+          if (digit > 9) digit -= 9;
+        }
+        sum += digit;
       }
       return sum % 10 === 0;
     }
 
-    function computeLuhnCheckDigit(first14) {
-      const base = normalizeImeiDigits(first14).slice(0, 14);
-      if (base.length !== 14) return "";
-      let sum = 0;
-      for (let i = 0; i < 14; i++) {
-        let d = parseInt(base[i], 10);
-        if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
-        sum += d;
-      }
-      return String((10 - (sum % 10)) % 10);
-    }
-
-    function normalizeImeiForLookup(rawDigits) {
-      const digits = normalizeImeiDigits(rawDigits);
-      if (digits.length === 15 && isValidLuhn(digits)) return digits;
-      if (digits.length >= 14) {
-        const first14 = digits.slice(0, 14);
-        const fixed = first14 + computeLuhnCheckDigit(first14);
-        if (isValidLuhn(fixed)) return fixed;
-      }
-      return digits;
-    }
-
     function formatImei(value) {
-      return normalizeImeiDigits(value);
+      return normalizeQueryText(value);
     }
 
     function getHistory() {
@@ -3816,24 +3979,29 @@
     function updateImeiHint() {
       if (!imeiInput || !imeiHint) return;
       const t = texts[currentLang] || texts.ar;
-      const digits = normalizeImeiDigits(imeiInput.value);
+      const raw = normalizeQueryText(imeiInput.value);
+      const digits = normalizeImeiDigits(raw);
       imeiInput.classList.remove("valid", "invalid");
       imeiHint.classList.remove("ok", "err");
 
-      if (digits.length === 0) { imeiHint.textContent = ""; return; }
-      if (digits.length < 15) {
+      if (!raw) { imeiHint.textContent = ""; return; }
+      if (digits.length === 15) {
+        if (!isValidLuhn(digits)) {
+          imeiHint.innerHTML = t.hintInvalid;
+          imeiHint.classList.add("err");
+          imeiInput.classList.add("invalid");
+          return;
+        }
+        imeiHint.innerHTML = t.hintValid;
+        imeiHint.classList.add("ok");
+        imeiInput.classList.add("valid");
+        return;
+      }
+      if (digits.length > 0 && digits.length < 15 && !/[a-zA-Z\u0600-\u06FF]/.test(raw)) {
         imeiHint.innerHTML = t.hintIncomplete.replace("{n}", String(digits.length));
         return;
       }
-      if (!isValidLuhn(digits)) {
-        imeiHint.innerHTML = t.hintInvalid;
-        imeiHint.classList.add("err");
-        imeiInput.classList.add("invalid");
-        return;
-      }
-      imeiHint.innerHTML = t.hintValid;
-      imeiHint.classList.add("ok");
-      imeiInput.classList.add("valid");
+      imeiHint.textContent = "";
     }
 
     function setById(id, text) {
@@ -3958,8 +4126,14 @@
       if (clearHistoryBtn) clearHistoryBtn.textContent = t.clearHistory;
       if (closeHistoryBtn) closeHistoryBtn.textContent = t.close;
 
-      if (resultPanel && resultPanel.classList.contains("visible") && lastValidImei) {
-        renderResultSpecs(lastSpecMatch, lastValidImei, lastValidImei.slice(0, 8), (lastSpecMatch && lastSpecMatch.model) || "iPhone");
+      if (resultPanel && resultPanel.classList.contains("visible") && currentQuery) {
+        const cleanDigits = normalizeImeiDigits(currentQuery);
+        renderResultSpecs(
+          lastSpecMatch,
+          cleanDigits || currentQuery,
+          cleanDigits ? cleanDigits.slice(0, 8) : "",
+          (lastSpecMatch && lastSpecMatch.model) || currentQuery || "iPhone"
+        );
         if (reportBox && !reportBox.hidden && reportBox.style.display === "block") renderReportBox();
       }
 
@@ -4048,18 +4222,8 @@
       let isComposing = false;
 
       const syncCleanImeiValue = () => {
-        const raw = imeiInput.value;
-        const pos = typeof imeiInput.selectionStart === "number" ? imeiInput.selectionStart : raw.length;
-        const digitsBeforeCursor = normalizeImeiDigits(raw.slice(0, pos)).length;
-        const clean = normalizeImeiDigits(raw);
-
-        if (imeiInput.value !== clean) {
-          imeiInput.value = clean;
-          const nextCursor = Math.min(digitsBeforeCursor, clean.length);
-          if (typeof imeiInput.setSelectionRange === "function") {
-            try { imeiInput.setSelectionRange(nextCursor, nextCursor); } catch (_) {}
-          }
-        }
+        const raw = normalizeQueryText(imeiInput.value);
+        if (imeiInput.value !== raw) imeiInput.value = raw;
         updateImeiHint();
       };
 
@@ -4072,26 +4236,6 @@
       imeiInput.addEventListener("input", () => {
         if (isComposing) return;
         syncCleanImeiValue();
-      });
-
-      imeiInput.addEventListener("paste", (e) => {
-        const clip = e.clipboardData || window.clipboardData;
-        if (!clip || typeof clip.getData !== "function") return;
-        const pasted = clip.getData("text") || "";
-        if (!pasted) return;
-        e.preventDefault();
-        const start = typeof imeiInput.selectionStart === "number" ? imeiInput.selectionStart : imeiInput.value.length;
-        const end = typeof imeiInput.selectionEnd === "number" ? imeiInput.selectionEnd : imeiInput.value.length;
-        const beforeClean = normalizeImeiDigits(imeiInput.value.slice(0, start));
-        const pastedClean = normalizeImeiDigits(pasted);
-        const afterClean = normalizeImeiDigits(imeiInput.value.slice(end));
-        const merged = (beforeClean + pastedClean + afterClean).slice(0, 15);
-        imeiInput.value = merged;
-        const cursorPos = Math.min(beforeClean.length + pastedClean.length, merged.length);
-        if (typeof imeiInput.setSelectionRange === "function") {
-          try { imeiInput.setSelectionRange(cursorPos, cursorPos); } catch (_) {}
-        }
-        updateImeiHint();
       });
 
       imeiInput.addEventListener("keydown", (e) => {
@@ -4107,18 +4251,25 @@
       if (isSubmittingCheck || !imeiInput || !statusMsg || !resultPanel || !freeCheckBtn || !freeCheckBtnText) return;
 
       const t = texts[currentLang] || texts.ar;
-      const rawDigits = normalizeImeiDigits(imeiInput.value);
-      const cleanImei = normalizeImeiForLookup(rawDigits);
-      const captchaToken = readCaptchaToken();
-
-      if (!captchaToken) {
-        statusMsg.innerHTML = t.errCaptcha;
+      const rawQuery = normalizeQueryText(imeiInput.value);
+      if (!rawQuery) {
+        statusMsg.innerHTML = t.errImei;
         statusMsg.className = "msg err";
         resultPanel.classList.remove("visible");
         return;
       }
 
-      if (cleanImei.length !== 15) {
+      const digits = normalizeImeiDigits(rawQuery);
+      const hasAlpha = /[a-zA-Z\u0600-\u06FF]/.test(rawQuery);
+
+      if (!hasAlpha && digits.length === 15 && !isValidLuhn(digits)) {
+        statusMsg.innerHTML = t.hintInvalid;
+        statusMsg.className = "msg err";
+        resultPanel.classList.remove("visible");
+        return;
+      }
+
+      if (!hasAlpha && digits.length > 0 && digits.length < 6) {
         statusMsg.innerHTML = t.errImei;
         statusMsg.className = "msg err";
         resultPanel.classList.remove("visible");
@@ -4126,10 +4277,6 @@
       }
 
       await prepareHomeCatalog(false);
-
-      const reportData = window.GSMGenerator && typeof window.GSMGenerator.buildReport === "function"
-        ? window.GSMGenerator.buildReport(cleanImei)
-        : { imei: cleanImei, tac: cleanImei.slice(0, 8), device: "iPhone" };
 
       isSubmittingCheck = true;
       freeCheckBtn.disabled = true;
@@ -4139,59 +4286,70 @@
       if (reportBox) { reportBox.style.display = "none"; reportBox.hidden = true; }
 
       try {
-        let confirmedImei = cleanImei;
-        let confirmedTac = normalizeImeiDigits(reportData.tac || cleanImei.slice(0, 8)).slice(0, 8) || cleanImei.slice(0, 8);
-        let confirmedDevice = String(reportData.device || "iPhone").slice(0, 80) || "iPhone";
+        const tac = digits.length >= 8 ? digits.slice(0, 8) : (digits.length >= 6 ? digits : "");
+        const queryText = hasAlpha ? rawQuery : (digits.length < 8 ? rawQuery : "");
+        let matchedSpec = findModelSpec(digits, tac, queryText);
+        let resolvedDeviceName = (matchedSpec && matchedSpec.model) || rawQuery || "iPhone";
 
-        if (typeof checkFreeImei === "function") {
-          const res = await checkFreeImei(cleanImei, confirmedTac, confirmedDevice, captchaToken);
-          if (res && res.ok === false) throw new Error(res.message || res.error || t.errCaptcha);
-          if (res) {
-            const candidateImei = normalizeImeiForLookup(res.imei || confirmedImei);
-            if (/^\d{15}$/.test(candidateImei)) confirmedImei = candidateImei;
-            const candidateTac = normalizeImeiDigits(res.tac || "").slice(0, 8);
-            if (candidateTac) confirmedTac = candidateTac;
-            if (res.device && typeof res.device === "string") confirmedDevice = res.device.trim().slice(0, 80) || confirmedDevice;
+        if (!matchedSpec && LOCAL_CHECK_CONFIG.enableRemoteWorker) {
+          const captchaToken = readCaptchaToken();
+          if (!captchaToken) {
+            throw new Error(t.errCaptcha.replace(/<[^>]+>/g, ""));
+          }
+          if (typeof checkFreeImei === "function") {
+            const res = await checkFreeImei(digits || rawQuery, tac, resolvedDeviceName, captchaToken);
+            if (res && res.ok === false) throw new Error(res.message || res.error || t.errImei);
+            if (res && res.device) resolvedDeviceName = String(res.device).trim().slice(0, 80) || resolvedDeviceName;
           }
         }
 
-        const matchedSpec = findModelSpec(confirmedImei, confirmedTac, confirmedDevice);
         lastSpecMatch = matchedSpec;
         currentMatch = matchedSpec;
-        currentQuery = confirmedImei;
-        const resolvedDeviceName = (matchedSpec && matchedSpec.model) || confirmedDevice || "iPhone";
+        currentQuery = digits || rawQuery;
+
         const resolvedModelNumber = matchedSpec ? formatModelNumberValue(matchedSpec.model_number) : "Not Available";
+        const reportData = window.GSMGenerator && typeof window.GSMGenerator.buildReport === "function"
+          ? window.GSMGenerator.buildReport(digits || rawQuery)
+          : { imei: digits || rawQuery, tac, device: resolvedDeviceName };
 
         const syncedReportPayload = {
           ...reportData,
-          imei: confirmedImei,
-          tac: confirmedTac,
+          imei: digits || rawQuery,
+          tac,
           device: resolvedDeviceName,
           modelName: resolvedDeviceName,
           modelNumber: resolvedModelNumber,
           releaseYear: (matchedSpec && matchedSpec.release_year) || "Not Available",
           operatingSystem: (matchedSpec && matchedSpec.os) || "Not Available",
           processor: (matchedSpec && matchedSpec.chip) || "Not Available",
-          network: `GSM / LTE / 5G (TAC: ${confirmedTac})`,
+          network: tac ? `GSM / LTE / 5G (TAC: ${tac})` : "Model / Catalog Lookup",
           fmiStatus: "Paid Check (WhatsApp)",
           icloudStatus: "Paid Check (WhatsApp)",
           simLockStatus: "Paid Check (WhatsApp)",
           spec: matchedSpec || null
         };
 
-        safeStorageSet("gsm_yasser_last_imei", confirmedImei);
-        safeStorageSet("gsm_yasser_report_data", JSON.stringify(syncedReportPayload));
-        if (openReportPageBtn && /^\d{15}$/.test(confirmedImei)) {
-          openReportPageBtn.href = `report.html?imei=${encodeURIComponent(confirmedImei)}`;
+        if (/^\d{15}$/.test(digits)) {
+          lastValidImei = digits;
+          safeStorageSet("gsm_yasser_last_imei", digits);
+          saveToHistory(digits);
+          if (openReportPageBtn) {
+            openReportPageBtn.href = `report.html?imei=${encodeURIComponent(digits)}`;
+          }
         }
 
-        lastValidImei = confirmedImei;
-        saveToHistory(confirmedImei);
+        safeStorageSet("gsm_yasser_report_data", JSON.stringify(syncedReportPayload));
         updateAccountModal();
 
-        statusMsg.innerHTML = `${t.okImei} ${formatImeiDisplay(confirmedImei)}`;
-        statusMsg.className = "msg ok";
-        renderResultSpecs(matchedSpec, confirmedImei, confirmedTac, resolvedDeviceName);
+        if (matchedSpec) {
+          statusMsg.innerHTML = `${t.okImei} <span class="en-term">${escSpec(resolvedDeviceName)}</span>`;
+          statusMsg.className = "msg ok";
+        } else {
+          statusMsg.innerHTML = "Not found — غير موجود في الكتالوج المحلي.";
+          statusMsg.className = "msg warn";
+        }
+
+        renderResultSpecs(matchedSpec, digits || rawQuery, tac, resolvedDeviceName);
         resultPanel.classList.add("visible");
         if (typeof resultPanel.scrollIntoView === "function") resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (err) {
@@ -4204,10 +4362,6 @@
         freeCheckBtn.classList.remove("loading");
         const curT = texts[currentLang] || texts.ar;
         freeCheckBtnText.textContent = curT.freeCheckBtn;
-        latestCaptchaToken = "";
-        if (typeof window.grecaptcha !== "undefined" && typeof window.grecaptcha.reset === "function") {
-          try { window.grecaptcha.reset(); } catch (_) {}
-        }
       }
     }
 
@@ -4215,14 +4369,15 @@
 
     if (copyImeiBtn) {
       copyImeiBtn.addEventListener("click", async () => {
-        if (!lastValidImei) return;
+        const valueToCopy = lastValidImei || normalizeImeiDigits(currentQuery) || normalizeQueryText(currentQuery);
+        if (!valueToCopy) return;
         const t = texts[currentLang] || texts.ar;
         try {
           if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-            await navigator.clipboard.writeText(lastValidImei);
+            await navigator.clipboard.writeText(valueToCopy);
           } else {
             const temp = document.createElement("textarea");
-            temp.value = lastValidImei;
+            temp.value = valueToCopy;
             document.body.appendChild(temp);
             temp.select();
             document.execCommand("copy");
@@ -4302,11 +4457,11 @@
         ar: {
           dir: "rtl",
           welcome:
-            'مرحباً بك في <span class="en-term">GSM Yasser Server</span>! يسعدنا خدمتك في استعلامات رقم <span class="en-term">IMEI</span> لـ <span class="en-term">iPhone</span> والرد الفوري على استفساراتك:<br>' +
-            '• <strong>الفحص المجاني:</strong> استعلام أولي سريع لبيانات الجهاز ورقم <span class="en-term">IMEI</span>.<br>' +
+            'مرحباً بك في <span class="en-term">GSM Yasser Server</span>! يسعدنا خدمتك في استعلامات <span class="en-term">iPhone</span> والرد الفوري على استفساراتك:<br>' +
+            '• <strong>الفحص المجاني:</strong> استعلام أولي سريع محلي عبر رقم <span class="en-term">IMEI</span> أو <span class="en-term">TAC</span> أو رقم الطراز.<br>' +
             '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong>:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">Repairs</span> مع إرسال تقرير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.<br>' +
             `للطلب أو الاستفسار المباشر عبر <span class="en-term">WhatsApp</span>: <span class='ltr-num'>+${WA_NUMBER}</span>.`,
-          placeholder: "اسأل عن GSX أو PDF أو اكتب رقم IMEI...",
+          placeholder: "اسأل عن GSX أو PDF أو اكتب رقم IMEI أو طراز...",
           send: "إرسال",
           localBadge: "محلي (مجاني)",
           aiBadge: '<span class="en-term">AI Worker</span>',
@@ -4322,17 +4477,17 @@
           ],
           entries: [
             { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "صيانة", "إصلاح", "ضمان", "تغطية", "pdf", "مدفوع", "استلام"], ans: 'أهلاً بك؛ خدمة <strong class="en-term">GSX + Sold By + Repairs</strong> توفر تقريراً متقدماً يوضح بيانات <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.' },
-            { id: "basic", priority: 4, keys: ["مجاني", "فحص", "imei", "استعلام", "مبدئي"], ans: 'مرحباً بك؛ يمكنك إجراء <strong>الفحص المجاني</strong> بإدخال رقم <span class="en-term">IMEI</span> المكوّن من <span class="ltr-num">15</span> رقماً وحل <span class="en-term">CAPTCHA</span> لعرض المعلومات الأولية للجهاز.' }
+            { id: "basic", priority: 4, keys: ["مجاني", "فحص", "imei", "استعلام", "مبدئي", "طراز", "tac"], ans: 'مرحباً بك؛ يمكنك إجراء <strong>الفحص المجاني</strong> بإدخال رقم <span class="en-term">IMEI</span> المكوّن من <span class="ltr-num">15</span> رقماً أو بادئة <span class="en-term">TAC</span> أو رقم الطراز لعرض المعلومات الأولية للجهاز.' }
           ]
         },
         fr: {
           dir: "ltr",
           welcome:
-            'Bonjour et bienvenue sur <strong class="en-term">GSM Yasser Server</strong> ! Voici nos services pour le numéro <strong class="en-term">IMEI</strong> <span class="en-term">iPhone</span> :<br>' +
-            '• <strong>Vérification gratuite :</strong> aperçu initial du numéro <span class="en-term">IMEI</span> et des informations de base.<br>' +
+            'Bonjour et bienvenue sur <strong class="en-term">GSM Yasser Server</strong> ! Voici nos services pour <span class="en-term">iPhone</span> :<br>' +
+            '• <strong>Vérification gratuite :</strong> aperçu local par <span class="en-term">IMEI</span>, <span class="en-term">TAC</span> ou modèle.<br>' +
             '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong> :</strong> rapport détaillé <span class="en-term">GSX</span>, <span class="en-term">Sold By</span> et réparations <span class="en-term">Repairs</span>, envoyé en <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.<br>' +
             `Contact et commande directe <span class="en-term">WhatsApp</span> : <span class='ltr-num'>+${WA_NUMBER}</span>.`,
-          placeholder: "GSX, rapport PDF ou numéro IMEI...",
+          placeholder: "GSX, rapport PDF, IMEI ou modèle...",
           send: "Envoyer",
           localBadge: "Local (Gratuit)",
           aiBadge: '<span class="en-term">AI Worker</span>',
@@ -4348,17 +4503,17 @@
           ],
           entries: [
             { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "réparation", "garantie", "pdf", "payant", "réception"], ans: 'Bienvenue ! Le service <strong class="en-term">GSX + Sold By + Repairs</strong> affiche les détails <span class="en-term">GSX</span>, la couverture <span class="ltr-num">(#6)</span>, <span class="en-term">Sold By</span> selon la source et l\'historique des réparations, livré en <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.' },
-            { id: "basic", priority: 4, keys: ["gratuit", "free", "imei", "check", "vérification"], ans: 'Bienvenue ! Utilisez la <strong>Vérification gratuite</strong> avec un numéro <span class="en-term">IMEI</span> à <span class="ltr-num">15</span> chiffres et le <span class="en-term">CAPTCHA</span> pour afficher les informations initiales.' }
+            { id: "basic", priority: 4, keys: ["gratuit", "free", "imei", "check", "vérification", "tac", "modèle"], ans: 'Bienvenue ! Utilisez la <strong>Vérification gratuite</strong> avec un <span class="en-term">IMEI</span>, un <span class="en-term">TAC</span> ou un numéro de modèle pour afficher les informations initiales.' }
           ]
         },
         en: {
           dir: "ltr",
           welcome:
-            'Welcome to <strong class="en-term">GSM Yasser Server</strong>! Here is how our <strong class="en-term">IMEI</strong> number lookup for <span class="en-term">iPhone</span> works:<br>' +
-            '• <strong>Free Check:</strong> initial <span class="en-term">IMEI</span> number and device baseline details.<br>' +
+            'Welcome to <strong class="en-term">GSM Yasser Server</strong>! Here is how our <span class="en-term">iPhone</span> lookup works:<br>' +
+            '• <strong>Free Check:</strong> instant local lookup by <span class="en-term">IMEI</span>, <span class="en-term">TAC</span>, or model number.<br>' +
             '• <strong class="en-term">GSX + Sold By + Repairs</strong><strong>:</strong> detailed <span class="en-term">GSX</span>, <span class="en-term">Sold By</span>, and repair history report delivered as a <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.<br>' +
             `Direct <span class="en-term">WhatsApp</span> support &amp; orders: <span class='ltr-num'>+${WA_NUMBER}</span>.`,
-          placeholder: "Ask about GSX, PDF report, or IMEI number...",
+          placeholder: "Ask about GSX, PDF report, IMEI, or model...",
           send: "Send",
           localBadge: "Local (Free)",
           aiBadge: '<span class="en-term">AI Worker</span>',
@@ -4374,7 +4529,7 @@
           ],
           entries: [
             { id: "gsx", priority: 5, keys: ["gsx", "sold", "repairs", "warranty", "coverage", "pdf", "paid", "receiving"], ans: 'Welcome! <strong class="en-term">GSX + Sold By + Repairs</strong> provides <span class="en-term">GSX</span> details, coverage <span class="ltr-num">(#6)</span>, <span class="en-term">Sold By</span> based on check source, and repair history, sent as a <span class="en-term">PDF</span> via <span class="en-term">WhatsApp</span> — <span class="ar-phrase">ادفع بعد استلام التقرير</span>.' },
-            { id: "basic", priority: 4, keys: ["free", "imei", "check", "lookup"], ans: 'Welcome! Use the <strong>Free Check</strong> form with a <span class="ltr-num">15</span>-digit <span class="en-term">IMEI</span> number and <span class="en-term">CAPTCHA</span> to view initial device details.' }
+            { id: "basic", priority: 4, keys: ["free", "imei", "check", "lookup", "tac", "model"], ans: 'Welcome! Use the <strong>Free Check</strong> form with an <span class="en-term">IMEI</span>, <span class="en-term">TAC</span>, or model number to view initial device details.' }
           ]
         }
       };
