@@ -44,11 +44,21 @@
     return [];
   }
 
+  function pickRicherString(currentVal, incomingVal, maxLen = 260) {
+    const cur = sanitizeString(currentVal, maxLen);
+    const inc = sanitizeString(incomingVal, maxLen);
+    if (!inc) return cur;
+    if (!cur) return inc;
+    return inc.length > cur.length ? inc : cur;
+  }
+
   function buildCleanItem(item) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
 
     const modelName = sanitizeString(item.model || item.name || item.device || "", 80);
-    const modelNums = Array.from(new Set(toArray(item.model_number || item.modelNumber || item.a_number, 25, 30)));
+    const modelNums = Array.from(
+      new Set(toArray(item.model_number || item.modelNumber || item.a_number, 25, 30))
+    );
     const tacList = Array.from(
       new Set(
         toArray(item.tac_prefixes || item.tac || item.tacList, 25, 20)
@@ -67,7 +77,10 @@
       release_year: sanitizeString(item.release_year || item.year || item.releaseYear || "", 16),
       os: sanitizeString(item.os || item.ios || item.operatingSystem || "", 40),
       chip: sanitizeString(item.chip || item.processor || "", 50),
-      basic_info: sanitizeString(item.basic_info || item.description || item.info || item.basicInfo || "", 260),
+      basic_info: sanitizeString(
+        item.basic_info || item.description || item.info || item.basicInfo || "",
+        260
+      ),
       verified: item.verified !== false
     };
   }
@@ -102,12 +115,16 @@
         byKey.set(primaryKey, cleanItem);
       } else {
         existing.model = existing.model || cleanItem.model;
-        existing.model_number = Array.from(new Set(existing.model_number.concat(cleanItem.model_number))).slice(0, 30);
-        existing.tac_prefixes = Array.from(new Set(existing.tac_prefixes.concat(cleanItem.tac_prefixes))).slice(0, 30);
-        existing.release_year = existing.release_year || cleanItem.release_year;
-        existing.os = existing.os || cleanItem.os;
-        existing.chip = existing.chip || cleanItem.chip;
-        existing.basic_info = existing.basic_info || cleanItem.basic_info;
+        existing.model_number = Array.from(
+          new Set(existing.model_number.concat(cleanItem.model_number))
+        ).slice(0, 30);
+        existing.tac_prefixes = Array.from(
+          new Set(existing.tac_prefixes.concat(cleanItem.tac_prefixes))
+        ).slice(0, 30);
+        existing.release_year = pickRicherString(existing.release_year, cleanItem.release_year, 16);
+        existing.os = pickRicherString(existing.os, cleanItem.os, 40);
+        existing.chip = pickRicherString(existing.chip, cleanItem.chip, 50);
+        existing.basic_info = pickRicherString(existing.basic_info, cleanItem.basic_info, 260);
         existing.verified = existing.verified && cleanItem.verified;
       }
     });
@@ -127,7 +144,11 @@
       }
     } catch (_) {}
 
-    if ((!rawList || rawList.length === 0) && global.GSMManualModelTool && typeof global.GSMManualModelTool.syncCatalog === "function") {
+    if (
+      (!rawList || rawList.length === 0) &&
+      global.GSMManualModelTool &&
+      typeof global.GSMManualModelTool.syncCatalog === "function"
+    ) {
       try {
         const manualSynced = await global.GSMManualModelTool.syncCatalog();
         if (Array.isArray(manualSynced) && manualSynced.length > 0) {
@@ -136,7 +157,11 @@
       } catch (_) {}
     }
 
-    if ((!rawList || rawList.length === 0) && Array.isArray(global.modelsCatalog) && global.modelsCatalog.length > 0) {
+    if (
+      (!rawList || rawList.length === 0) &&
+      Array.isArray(global.modelsCatalog) &&
+      global.modelsCatalog.length > 0
+    ) {
       rawList = global.modelsCatalog;
     }
 
@@ -152,15 +177,18 @@
     if (!cleanTac || !item || !Array.isArray(item.tac_prefixes)) return false;
     return item.tac_prefixes.some((prefix) => {
       const digits = normalizeDigits(prefix, 15);
-      return digits && (cleanTac.indexOf(digits) === 0 || digits.indexOf(cleanTac) === 0);
+      if (!digits) return false;
+      if (cleanTac === digits || cleanTac.startsWith(digits)) return true;
+      return cleanTac.length >= 6 && digits.startsWith(cleanTac);
     });
   }
 
   function resolveModelMatch(catalog, options) {
     const opts = options && typeof options === "object" ? options : {};
-    const cleanList = Array.isArray(catalog) && catalog.length > 0
-      ? dedupeCatalogList(catalog)
-      : dedupeCatalogList(global.modelsCatalog || []);
+    const cleanList =
+      Array.isArray(catalog) && catalog.length > 0
+        ? dedupeCatalogList(catalog)
+        : dedupeCatalogList(global.modelsCatalog || []);
 
     if (cleanList.length === 0) return null;
 
@@ -181,7 +209,7 @@
 
     if (cleanTac) {
       const byTac = cleanList.find((item) => matchesTac(item, cleanTac));
-      if (byTac) return byTac;
+      if (byTac) return buildCleanItem(byTac);
     }
 
     if (q) {
@@ -189,20 +217,20 @@
         const nums = toArray(item.model_number, 25, 30).map((n) => normalizeText(n, 30));
         return nums.indexOf(q) !== -1;
       });
-      if (byExactModelNum) return byExactModelNum;
+      if (byExactModelNum) return buildCleanItem(byExactModelNum);
 
       const byExactName = cleanList.find((item) => normalizeText(item.model, 80) === q);
-      if (byExactName) return byExactName;
+      if (byExactName) return buildCleanItem(byExactName);
 
       if (q.length >= 2) {
         const byPartialText = cleanList.find((item) => {
           const name = normalizeText(item.model, 80);
           const nums = toArray(item.model_number, 25, 30).map((n) => normalizeText(n, 30));
-          const nameMatch = name && (name.indexOf(q) !== -1 || q.indexOf(name) !== -1);
-          const numMatch = nums.some((n) => n && (n.indexOf(q) !== -1 || q.indexOf(n) !== -1));
+          const nameMatch = Boolean(name && (name.indexOf(q) !== -1 || (q.length >= 4 && q.indexOf(name) !== -1)));
+          const numMatch = nums.some((n) => Boolean(n && n.indexOf(q) !== -1));
           return Boolean(nameMatch || numMatch);
         });
-        if (byPartialText) return byPartialText;
+        if (byPartialText) return buildCleanItem(byPartialText);
       }
     }
 
