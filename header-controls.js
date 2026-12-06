@@ -1,9 +1,9 @@
 /**
  * header-controls.js
  * تحكم مستقل ومؤمّن في أزرار الهيدر للملف الرئيسي (index.html):
- * - تبديل اللغة (AR / FR / EN) وتحديث الاتجاه (RTL / LTR) والنصوص
+ * - تبديل اللغة (AR / FR / EN) وتحديث الاتجاه (RTL / LTR) والنصوص والقائمة
  * - تبديل السمة (داكن / فاتح) وحفظها في localStorage
- * - فتح وإغلاق القائمة المنسدلة (#headerDropdownMenu) بأمان ومباشرة على الهاتف والحاسوب
+ * - فتح وإغلاق القائمة المنسدلة (#headerDropdownMenu) بأمان على الهاتف والحاسوب
  */
 (function () {
   "use strict";
@@ -42,7 +42,19 @@
       sampleSub: "معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل GSX + Sold By + Repairs المرسل بصيغة PDF — ادفع بعد استلام التقرير.",
       sampleDelivery: "تقرير PDF عبر WhatsApp — ادفع بعد استلام التقرير",
       sampleNote: "ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.",
-      sampleOrder: "طلب تقرير PDF"
+      sampleOrder: "طلب تقرير PDF",
+      menuCheck: "🔍 فحص واستعلام رقم IMEI",
+      menuServices: "📱 خدمات iPhone و IMEI",
+      menuSampleReport: "📄 نموذج تقرير",
+      menuNews: "📰 أخبار iPhone",
+      menuSteps: "❓ خطوات الاستخدام",
+      menuAds: "📣 الإعلانات",
+      menuReportPage: "📑 صفحة التقرير",
+      menuFaq: "🤖 المساعد الذكي",
+      menuPayment: "💳 طرق الدفع والتواصل",
+      menuAlertsHistory: "🔔 التنبيهات / سجل الفحوصات",
+      menuLegal: "⚖️ إخلاء المسؤولية والشروط",
+      menuAccount: "👤 حساب"
     },
     fr: {
       themeDark: "Sombre",
@@ -74,7 +86,19 @@
       sampleSub: "Aperçu des données couvertes par la vérification initiale et le rapport détaillé GSX + Sold By + Repairs au format PDF — paiement après réception du rapport.",
       sampleDelivery: "Rapport PDF via WhatsApp — paiement après réception du rapport",
       sampleNote: "Remarque : les valeurs ci-dessus sont un exemple illustratif et non un contrôle en direct.",
-      sampleOrder: "Commander un rapport PDF"
+      sampleOrder: "Commander un rapport PDF",
+      menuCheck: "🔍 Vérification IMEI",
+      menuServices: "📱 Services iPhone & IMEI",
+      menuSampleReport: "📄 Exemple de rapport",
+      menuNews: "📰 Actualités iPhone",
+      menuSteps: "❓ Étapes d'utilisation",
+      menuAds: "📣 Annonces",
+      menuReportPage: "📑 Page du rapport",
+      menuFaq: "🤖 Assistant intelligent",
+      menuPayment: "💳 Paiement & contact",
+      menuAlertsHistory: "🔔 Alertes / Historique",
+      menuLegal: "⚖️ Mentions & conditions",
+      menuAccount: "👤 Compte"
     },
     en: {
       themeDark: "Dark",
@@ -106,7 +130,19 @@
       sampleSub: "Preview of data covered by the initial check and detailed GSX + Sold By + Repairs PDF report — pay after receiving the report.",
       sampleDelivery: "PDF report via WhatsApp — pay after receiving the report",
       sampleNote: "Note: The values above are a sample preview, not a live lookup.",
-      sampleOrder: "Order PDF Report"
+      sampleOrder: "Order PDF Report",
+      menuCheck: "🔍 IMEI Lookup & Check",
+      menuServices: "📱 iPhone & IMEI Services",
+      menuSampleReport: "📄 Sample Report",
+      menuNews: "📰 iPhone News",
+      menuSteps: "❓ How to Use",
+      menuAds: "📣 Ads",
+      menuReportPage: "📑 Report Page",
+      menuFaq: "🤖 Smart Assistant",
+      menuPayment: "💳 Payment & Contact",
+      menuAlertsHistory: "🔔 Alerts / Check History",
+      menuLegal: "⚖️ Legal & Terms",
+      menuAccount: "👤 Account"
     }
   };
 
@@ -145,6 +181,15 @@
     }
   }
 
+  function setMenuLabel(id, value) {
+    const item = document.getElementById(id);
+    if (!item || typeof value !== "string") return;
+    const firstSpan = item.querySelector("span:first-child");
+    if (firstSpan) {
+      firstSpan.textContent = value;
+    }
+  }
+
   function syncThemeVisuals(theme, lang) {
     const normalizedTheme = theme === "light" ? "light" : "dark";
     const dict = I18N[lang] || I18N.ar;
@@ -156,6 +201,16 @@
     const textEl = document.getElementById("themeText");
     if (iconEl) iconEl.textContent = normalizedTheme === "light" ? "🌙" : "☀️";
     if (textEl) textEl.textContent = normalizedTheme === "light" ? dict.themeLight : dict.themeDark;
+
+    const thumbEl = document.querySelector(".theme-switch-thumb");
+    if (thumbEl) {
+      const isRtl = document.documentElement.getAttribute("dir") === "rtl";
+      if (normalizedTheme === "light") {
+        thumbEl.style.transform = isRtl ? "translateX(-11px)" : "translateX(11px)";
+      } else {
+        thumbEl.style.transform = "translateX(0px)";
+      }
+    }
 
     const turnstileEl = document.getElementById("gsmTurnstileContainer");
     if (turnstileEl) {
@@ -227,6 +282,19 @@
     setText("sampleReportNote", dict.sampleNote);
     setText("sampleOrderBtnLabel", dict.sampleOrder);
 
+    setMenuLabel("menuCheck", dict.menuCheck);
+    setMenuLabel("menuServices", dict.menuServices);
+    setMenuLabel("menuSampleReport", dict.menuSampleReport);
+    setMenuLabel("menuNews", dict.menuNews);
+    setMenuLabel("menuSteps", dict.menuSteps);
+    setMenuLabel("menuAds", dict.menuAds);
+    setMenuLabel("menuReportPage", dict.menuReportPage);
+    setMenuLabel("menuFaq", dict.menuFaq);
+    setMenuLabel("menuPayment", dict.menuPayment);
+    setMenuLabel("menuAlertsHistory", dict.menuAlertsHistory);
+    setMenuLabel("menuLegal", dict.menuLegal);
+    setMenuLabel("menuAccount", dict.menuAccount);
+
     updatePaidSubText(dict.paidSubText);
 
     document.querySelectorAll(".mini-order-label").forEach((el) => {
@@ -263,8 +331,29 @@
 
     const openState = Boolean(isOpen);
     menu.classList.toggle("open", openState);
-    menu.style.display = openState ? "flex" : "none";
     drawerBtn.setAttribute("aria-expanded", String(openState));
+
+    if (openState) {
+      const rect = drawerBtn.getBoundingClientRect();
+      const isRtl = document.documentElement.getAttribute("dir") === "rtl";
+      menu.style.display = "flex";
+      menu.style.position = "fixed";
+      menu.style.top = `${Math.max(52, Math.round(rect.bottom + 6))}px`;
+      menu.style.zIndex = "99999";
+      menu.style.opacity = "1";
+      menu.style.visibility = "visible";
+      menu.style.maxHeight = "75vh";
+      menu.style.overflowY = "auto";
+      if (isRtl) {
+        menu.style.left = "12px";
+        menu.style.right = "auto";
+      } else {
+        menu.style.right = "12px";
+        menu.style.left = "auto";
+      }
+    } else {
+      menu.style.display = "none";
+    }
   }
 
   function bindDirectDrawer() {
@@ -308,7 +397,6 @@
   }
 
   function attachListeners() {
-    // 1) زر السمة (داكن / فاتح)
     const themeBtn = document.getElementById("themeToggle");
     if (themeBtn && !themeBtn.dataset.hcBound) {
       themeBtn.dataset.hcBound = "1";
@@ -324,7 +412,6 @@
       );
     }
 
-    // 2) أزرار اللغة (EN / FR / AR)
     document.querySelectorAll(".lang-pill-btn[data-lang]").forEach((btn) => {
       if (btn.dataset.hcBound) return;
       btn.dataset.hcBound = "1";
@@ -340,10 +427,8 @@
       );
     });
 
-    // 3) ربط القائمة المباشر
     bindDirectDrawer();
 
-    // 4) إغلاق القائمة عند النقر خارجها أو الضغط على Escape
     if (!document.documentElement.dataset.hcDocBound) {
       document.documentElement.dataset.hcDocBound = "1";
       document.addEventListener("pointerdown", (e) => {
