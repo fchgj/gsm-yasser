@@ -24,7 +24,7 @@ function isValidLuhnImei(imeiDigits) {
   for (let i = 0; i < 15; i++) {
     let n = Number(digits[i]);
     if (Number.isNaN(n)) return false;
-    // في IMEI المكون من 15 رقماً، المواقع الزوجية من اليسار (0, 2, 4...) تُضاعف في Luhn
+    // في IMEI المكون من 15 رقماً، المواقع ذات الفهرس الفردي (1, 3, 5...) تُضاعف في Luhn
     if (i % 2 === 1) {
       n *= 2;
       if (n > 9) n -= 9;
@@ -141,7 +141,6 @@ async function displayFreeCheckResult(data = {}) {
     return;
   }
 
-  // بديل متوافق مع عناصر #resultPanel في index.html إذا لم يوجد free-check-mount
   const resultPanel = document.getElementById("resultPanel");
   const resultSummary = document.getElementById("resultSummary");
   const sixSpecsCard = document.getElementById("sixSpecsCard");
@@ -269,6 +268,44 @@ async function fetchRemoteFreeCheck(rawValue, normalizedDigits) {
   }
 }
 
+async function executeFreeCheck(rawInput) {
+  const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
+  const rawValue = String(rawInput || "").trim();
+  if (!rawValue) {
+    notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
+    return;
+  }
+
+  const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
+  const submitBtn = checkForm ? checkForm.querySelector('button[type="submit"]') : null;
+  if (submitBtn) submitBtn.disabled = true;
+
+  try {
+    const localResult = await resolveLocalDevice(rawValue);
+    if (localResult) {
+      await displayFreeCheckResult(localResult);
+      notifyFreeCheckMessage("تم العثور على مطابقة في الكتالوج المحلي.", "ok");
+      return;
+    }
+
+    if (!ENABLE_REMOTE_WORKER) {
+      notifyFreeCheckMessage("Not found — لم يتم العثور على مطابقة في الكتالوج المحلي.", "warn");
+      return;
+    }
+
+    const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
+    await displayFreeCheckResult(remoteResult);
+    notifyFreeCheckMessage("تم إتمام الفحص بنجاح.", "ok");
+  } catch (error) {
+    console.error(error);
+    notifyFreeCheckMessage(error && error.message ? error.message : "حدث خطأ أثناء الفحص.", "err");
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+window.runFreeCheck = executeFreeCheck;
+
 document.addEventListener("DOMContentLoaded", () => {
   const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
   const imeiInput = document.getElementById("imei-input") || document.getElementById("imeiInput");
@@ -277,37 +314,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   checkForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-    const rawValue = imeiInput.value.trim();
-    if (!rawValue) {
-      notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
-      return;
-    }
-
-    const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
-    const submitBtn = checkForm.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
-
-    try {
-      const localResult = await resolveLocalDevice(rawValue);
-      if (localResult) {
-        await displayFreeCheckResult(localResult);
-        notifyFreeCheckMessage("تم العثور على مطابقة في الكتالوج المحلي.", "ok");
-        return;
-      }
-
-      if (!ENABLE_REMOTE_WORKER) {
-        notifyFreeCheckMessage("Not found — لم يتم العثور على مطابقة في الكتالوج المحلي.", "warn");
-        return;
-      }
-
-      const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
-      await displayFreeCheckResult(remoteResult);
-      notifyFreeCheckMessage("تم إتمام الفحص بنجاح.", "ok");
-    } catch (error) {
-      console.error(error);
-      notifyFreeCheckMessage(error && error.message ? error.message : "حدث خطأ أثناء الفحص.", "err");
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
+    await executeFreeCheck(imeiInput.value.trim());
   });
 });
