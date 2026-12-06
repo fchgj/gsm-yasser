@@ -38,7 +38,9 @@
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -51,7 +53,18 @@
       line-height: 1.72;
       min-height: 100vh;
       padding: 20px 14px 48px;
+      text-align: start;
+      overflow-x: hidden;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body,
+      .chip-btn,
+      .btn-primary,
+      .btn-wa {
+        transition: none;
+      }
     }
 
     .ltr-num {
@@ -126,6 +139,10 @@
     }
 
     .chip-btn:hover { border-color: var(--accent); }
+    .chip-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
     .chip-btn.active {
       background: var(--accent);
       color: #ffffff;
@@ -271,7 +288,7 @@
 
       <div class="cta-row">
         <a href="index.html#imeiCheckSection" class="btn-primary" id="startFreeCta">ابدأ الفحص المجاني</a>
-        <a href="https://wa.me/213657241710" target="_blank" rel="noopener" class="btn-wa" id="waCta">تواصل عبر واتساب (+213657241710)</a>
+        <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn-wa" id="waCta">تواصل عبر واتساب (+213657241710)</a>
       </div>
     </main>
   </div>
@@ -370,7 +387,22 @@
       }
     };
 
-    let lang = localStorage.getItem("gsm_yasser_lang") || "ar";
+    function readStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    let lang = readStorage("gsm_yasser_lang") || "ar";
+    if (!I18N[lang]) lang = "ar";
 
     function renderSteps() {
       const t = I18N[lang] || I18N.ar;
@@ -406,8 +438,10 @@
 
     document.querySelectorAll("[data-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        lang = btn.dataset.lang;
-        localStorage.setItem("gsm_yasser_lang", lang);
+        const nextLang = btn.dataset.lang;
+        if (!I18N[nextLang]) return;
+        lang = nextLang;
+        writeStorage("gsm_yasser_lang", lang);
         renderSteps();
       });
     });
@@ -415,11 +449,11 @@
     document.getElementById("themeBtn").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("gsm_yasser_theme", next);
+      writeStorage("gsm_yasser_theme", next);
       renderSteps();
     });
 
-    const savedTheme = localStorage.getItem("gsm_yasser_theme");
+    const savedTheme = readStorage("gsm_yasser_theme");
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", savedTheme);
     }
