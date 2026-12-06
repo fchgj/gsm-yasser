@@ -136,6 +136,11 @@
       background: var(--accent-soft);
     }
 
+    .btn-pill:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .btn-pill.active {
       background: var(--accent);
       color: #ffffff;
@@ -272,7 +277,7 @@
       font-weight: 800;
     }
 
-    [data-theme="light"] .news-tag { color: var(--accent); }
+    [data-theme="light"] .news-tag { color: #0369a1; }
 
     .news-title {
       font-size: 1.04rem;
@@ -407,6 +412,7 @@
     (() => {
       const PRIMARY_FEED = "https://9to5mac.com/feed/";
       const FALLBACK_FEED = "https://feeds.macrumors.com/MacRumors-All";
+      const FEED_TIMEOUT_MS = 9000;
 
       const newsGrid = document.getElementById("newsGrid");
       const newsSearch = document.getElementById("newsSearch");
@@ -418,6 +424,7 @@
       let allNews = [];
       let activeCategory = "all";
       let searchTerm = "";
+      let isLoadingFeed = false;
 
       function escapeHtml(str) {
         return String(str || "").replace(/[&<>"']/g, (m) => ({
@@ -449,8 +456,12 @@
 
       function extractImageFromItem(item) {
         if (!item || typeof item !== "object") return "";
-        if (item.thumbnail && String(item.thumbnail).startsWith("http")) return item.thumbnail;
-        if (item.enclosure && item.enclosure.link && String(item.enclosure.link).startsWith("http")) return item.enclosure.link;
+        if (item.thumbnail && /^https?:\/\//i.test(String(item.thumbnail).trim())) {
+          return String(item.thumbnail).trim();
+        }
+        if (item.enclosure && item.enclosure.link && /^https?:\/\//i.test(String(item.enclosure.link).trim())) {
+          return String(item.enclosure.link).trim();
+        }
         const html = String(item.content || item.description || "");
         const match = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
         return match ? match[1] : "";
@@ -476,6 +487,17 @@
         if (themeBtn) {
           themeBtn.textContent = next === "dark" ? "🌙 داكن" : "☀️ نهاري";
         }
+      }
+
+      function bindImageFallbacks() {
+        newsGrid.querySelectorAll("img.news-thumb[data-fallback]").forEach((img) => {
+          img.addEventListener("error", () => {
+            const fallback = img.getAttribute("data-fallback");
+            if (fallback && img.src !== fallback) {
+              img.src = fallback;
+            }
+          }, { once: true });
+        });
       }
 
       function renderNews() {
@@ -506,10 +528,10 @@
               <a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer">
                 <img
                   src="${escapeHtml(imgSrc)}"
+                  data-fallback="${escapeHtml(fallbackImg)}"
                   alt="${escapeHtml(item.title || "")}"
                   class="news-thumb"
                   loading="lazy"
-                  onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}';"
                 />
               </a>
               <div class="news-body">
@@ -529,47 +551,68 @@
             </article>
           `;
         }).join("");
+
+        bindImageFallbacks();
       }
 
       async function fetchFeedViaRss2Json(feedUrl, sourceLabel) {
         const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
-        const res = await fetch(apiUrl, { cache: "no-store" });
-        if (!res || !res.ok) throw new Error("Feed request failed");
-        const data = await res.json();
-        if (!data || data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
-          throw new Error("Empty feed");
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), FEED_TIMEOUT_MS) : null;
+
+        try {
+          const res = await fetch(apiUrl, {
+            cache: "no-store",
+            signal: controller ? controller.signal : undefined
+          });
+          if (!res || !res.ok) throw new Error("Feed request failed");
+          const data = await res.json();
+          if (!data || data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
+            throw new Error("Empty feed");
+          }
+          return data.items.map((it, idx) => {
+            const title = it.title || "iPhone Update";
+            const summary = stripHtmlToText(it.description || it.content || "");
+            return {
+              id: `ext-${idx}`,
+              title,
+              category: detectCategory(title, summary, sourceLabel),
+              date: String(it.pubDate || "").slice(0, 10),
+              summary,
+              url: it.link || "https://9to5mac.com/",
+              image: extractImageFromItem(it),
+              sourceName: sourceLabel
+            };
+          });
+        } finally {
+          if (timer) clearTimeout(timer);
         }
-        return data.items.map((it, idx) => {
-          const title = it.title || "iPhone Update";
-          const summary = stripHtmlToText(it.description || it.content || "");
-          return {
-            id: `ext-${idx}`,
-            title,
-            category: detectCategory(title, summary, sourceLabel),
-            date: String(it.pubDate || "").slice(0, 10),
-            summary,
-            url: it.link || "https://9to5mac.com/",
-            image: extractImageFromItem(it),
-            sourceName: sourceLabel
-          };
-        });
       }
 
       async function loadGlobalNews() {
+        if (isLoadingFeed) return;
+        isLoadingFeed = true;
+        if (refreshNewsBtn) refreshNewsBtn.disabled = true;
         if (newsSourceLabel) newsSourceLabel.textContent = "جاري جلب الأخبار من المصدر العالمي...";
+
         try {
-          allNews = await fetchFeedViaRss2Json(PRIMARY_FEED, "9to5Mac");
-          if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: 9to5Mac";
-        } catch (_) {
           try {
-            allNews = await fetchFeedViaRss2Json(FALLBACK_FEED, "MacRumors");
-            if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: MacRumors";
-          } catch (__) {
-            allNews = [];
-            if (newsSourceLabel) newsSourceLabel.textContent = "تعذر الاتصال بالمصدر الخارجي حالياً";
+            allNews = await fetchFeedViaRss2Json(PRIMARY_FEED, "9to5Mac");
+            if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: 9to5Mac";
+          } catch (_) {
+            try {
+              allNews = await fetchFeedViaRss2Json(FALLBACK_FEED, "MacRumors");
+              if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: MacRumors";
+            } catch (__) {
+              allNews = [];
+              if (newsSourceLabel) newsSourceLabel.textContent = "تعذر الاتصال بالمصدر الخارجي حالياً";
+            }
           }
+          renderNews();
+        } finally {
+          isLoadingFeed = false;
+          if (refreshNewsBtn) refreshNewsBtn.disabled = false;
         }
-        renderNews();
       }
 
       if (themeBtn) {
@@ -611,4 +654,4 @@
     })();
   </script>
 </body>
-        </html>
+                                                                                  </html>
