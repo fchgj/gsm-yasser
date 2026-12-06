@@ -324,6 +324,40 @@
       color: var(--muted);
     }
 
+    /* تنسيقات قسم الأسئلة والأجوبة */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-top: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .page-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .page-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .brand-tag {
+      background: var(--accent-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      font-family: var(--mono);
+    }
+
+    [data-theme="light"] .brand-tag { color: #0369a1; }
+
     .site-footer {
       margin-top: 20px;
       background: var(--surface);
@@ -394,6 +428,27 @@
 
     <main class="news-grid" id="newsGrid" aria-live="polite"></main>
 
+    <section class="card" id="qaSection" aria-labelledby="qaTitle">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 class="page-title" id="qaTitle" style="margin-bottom:4px;">أسئلة وأجوبة تقنية وأخبار آبل</h2>
+          <p class="page-sub" id="qaSub" style="margin-bottom:0;">ملخصات محدّثة تلقائياً من خلاصات الأخبار التقنية</p>
+        </div>
+        <span class="brand-tag" id="qaCountBadge">0 سؤال</span>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <input
+          type="search"
+          id="qaSearchInput"
+          placeholder="ابحث في الأسئلة والأجوبة (مثال: iOS، iPhone، تحديث...)"
+          style="width:100%; min-height:46px; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:0.96rem;"
+        />
+      </div>
+
+      <div id="qaList" style="display:grid; gap:12px;"></div>
+    </section>
+
     <footer class="site-footer" id="siteFooter">
       <div class="footer-links">
         <a href="index.html">الرئيسية</a>
@@ -421,7 +476,12 @@
       const newsSourceLabel = document.getElementById("newsSourceLabel");
       const themeBtn = document.getElementById("themeBtn");
 
+      const qaListEl = document.getElementById("qaList");
+      const qaSearchEl = document.getElementById("qaSearchInput");
+      const qaBadgeEl = document.getElementById("qaCountBadge");
+
       let allNews = [];
+      let allQaItems = [];
       let activeCategory = "all";
       let searchTerm = "";
       let isLoadingFeed = false;
@@ -432,10 +492,10 @@
         }[m]));
       }
 
-      function safeExternalUrl(u) {
+      function safeExternalUrl(u, fallbackUrl = "https://9to5mac.com/") {
         const raw = String(u || "").trim();
         if (raw.startsWith("https://") || raw.startsWith("http://")) return raw;
-        return "https://9to5mac.com/";
+        return fallbackUrl;
       }
 
       function buildFallbackBannerSvg(label) {
@@ -615,6 +675,87 @@
         }
       }
 
+      function renderQaItems(items) {
+        if (!qaListEl || !qaBadgeEl) return;
+        qaBadgeEl.textContent = `${items.length} سؤال`;
+        qaListEl.innerHTML = "";
+
+        if (!items.length) {
+          const empty = document.createElement("p");
+          empty.style.color = "var(--muted)";
+          empty.textContent = "لا توجد نتائج مطابقة لبحثك حالياً.";
+          qaListEl.appendChild(empty);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        items.slice(0, 30).forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const details = document.createElement("details");
+          details.style.background = "var(--surface-2)";
+          details.style.border = "1px solid var(--border)";
+          details.style.borderRadius = "14px";
+          details.style.padding = "14px 16px";
+
+          const summary = document.createElement("summary");
+          summary.style.cursor = "pointer";
+          summary.style.fontWeight = "800";
+          summary.style.fontSize = "1.02rem";
+          summary.textContent = String(item.question || "");
+
+          const answer = document.createElement("p");
+          answer.style.color = "var(--muted)";
+          answer.style.marginTop = "10px";
+          answer.style.fontSize = "0.95rem";
+          answer.textContent = String(item.answer || "");
+
+          details.appendChild(summary);
+          details.appendChild(answer);
+
+          const rawSource = String(item.source || "").trim();
+          if (rawSource.startsWith("https://") || rawSource.startsWith("http://")) {
+            const meta = document.createElement("div");
+            meta.style.marginTop = "10px";
+            meta.style.fontSize = "0.85rem";
+
+            const link = document.createElement("a");
+            link.href = rawSource;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.style.color = "var(--accent)";
+            link.style.fontWeight = "700";
+            link.style.textDecoration = "none";
+            link.textContent = `المصدر: ${String(item.source_name || "رابط الخبر")} ↗`;
+
+            meta.appendChild(link);
+            details.appendChild(meta);
+          }
+
+          fragment.appendChild(details);
+        });
+
+        qaListEl.appendChild(fragment);
+      }
+
+      async function loadQaFeed() {
+        if (!qaListEl || !qaBadgeEl) return;
+        try {
+          const res = await fetch("qa_100.json", { cache: "no-store" });
+          if (!res || !res.ok) throw new Error("QA feed unavailable");
+          const data = await res.json();
+          allQaItems = Array.isArray(data) ? data : [];
+          renderQaItems(allQaItems);
+        } catch (_) {
+          qaBadgeEl.textContent = "0 سؤال";
+          qaListEl.innerHTML = "";
+          const errMsg = document.createElement("p");
+          errMsg.style.color = "var(--muted)";
+          errMsg.textContent = "تعذر تحميل الأسئلة حالياً. تأكد من وجود ملف qa_100.json في نفس المسار.";
+          qaListEl.appendChild(errMsg);
+        }
+      }
+
       if (themeBtn) {
         themeBtn.addEventListener("click", () => {
           const cur = document.documentElement.getAttribute("data-theme");
@@ -647,11 +788,30 @@
         });
       }
 
+      if (qaSearchEl) {
+        qaSearchEl.addEventListener("input", function () {
+          const q = this.value.trim().toLowerCase();
+          if (!q) {
+            renderQaItems(allQaItems);
+            return;
+          }
+          const filtered = allQaItems.filter((item) => {
+            if (!item || typeof item !== "object") return false;
+            const question = String(item.question || "").toLowerCase();
+            const answer = String(item.answer || "").toLowerCase();
+            const src = String(item.source_name || "").toLowerCase();
+            return question.includes(q) || answer.includes(q) || src.includes(q);
+          });
+          renderQaItems(filtered);
+        });
+      }
+
       let savedTheme = "dark";
       try { savedTheme = localStorage.getItem("gsm_yasser_theme") || "dark"; } catch (_) {}
       applyTheme(savedTheme);
       loadGlobalNews();
+      loadQaFeed();
     })();
   </script>
 </body>
-                                                                                  </html>
+  </html>
