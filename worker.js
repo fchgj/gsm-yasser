@@ -1,4 +1,3 @@
-
 const ALLOWED_ORIGIN = "https://fchgj.github.io";
 
 const CORS_HEADERS = {
@@ -28,22 +27,32 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+function sanitizePlainText(value, maxLen = 120) {
+  return String(value || "")
+    .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
 function randomCode(length = 5) {
   const bytes = new Uint8Array(length);
   crypto.getRandomValues(bytes);
 
-  return Array.from(bytes, b =>
+  return Array.from(bytes, (b) =>
     CAPTCHA_CHARS[b % CAPTCHA_CHARS.length]
   ).join("");
 }
 
-function base64url(bytes) {
+function bytesToBase64(bytes) {
   let binary = "";
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
   }
+  return btoa(binary);
+}
 
-  return btoa(binary)
+function base64url(bytes) {
+  return bytesToBase64(bytes)
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
@@ -55,11 +64,11 @@ function decodeBase64url(value) {
     .replace(/_/g, "/");
 
   const padded = normalized +
-    "=".repeat((4 - normalized.length % 4) % 4);
+    "=".repeat((4 - (normalized.length % 4)) % 4);
 
   const binary = atob(padded);
 
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 }
 
 async function sha256(value) {
@@ -201,8 +210,8 @@ async function createCaptcha(env, secret) {
   const signature = await signPayload(payload, secret);
 
   const svg = createCaptchaSVG(code);
-
-  const image = "data:image/svg+xml;base64," + btoa(svg);
+  const svgBytes = new TextEncoder().encode(svg);
+  const image = "data:image/svg+xml;base64," + bytesToBase64(svgBytes);
 
   return {
     ok: true,
@@ -216,7 +225,8 @@ async function verifyCaptcha(token, input, env, secret) {
   if (
     typeof token !== "string" ||
     typeof input !== "string" ||
-    token.length > 2000
+    token.length > 2000 ||
+    input.length > 32
   ) {
     return false;
   }
@@ -250,6 +260,8 @@ async function verifyCaptcha(token, input, env, secret) {
     return false;
   }
 
+  const now = Date.now();
+
   const result = await env.DB.prepare(`
     UPDATE captcha_challenges
     SET used = 1
@@ -257,7 +269,7 @@ async function verifyCaptcha(token, input, env, secret) {
       AND used = 0
       AND expires_at > ?
     RETURNING code_hash
-  `).bind(data.id, Date.now()).first();
+  `).bind(data.id, now).first();
 
   if (!result) return false;
 
@@ -269,7 +281,7 @@ async function verifyCaptcha(token, input, env, secret) {
 }
 
 async function handleFreeCheck(body, env) {
-  const imei = String(body.imei || "").trim();
+  const imei = sanitizePlainText(body.imei, 20);
 
   if (!validIMEI(imei)) {
     return jsonResponse({
@@ -301,7 +313,7 @@ async function handleFreeCheck(body, env) {
   `).bind(
     imei,
     tac,
-    deviceInfo?.model || "Unknown iPhone",
+    sanitizePlainText(deviceInfo?.model, 100) || "Unknown iPhone",
     new Date().toISOString(),
     "completed"
   ).run();
@@ -319,9 +331,10 @@ async function handleFreeCheck(body, env) {
 }
 
 async function handlePaidRequest(body, env) {
-  const imei = String(body.imei || "").trim();
-  const service = String(body.service || "").trim();
-  const email = String(body.email || "").trim().toLowerCase();
+  const imei = sanitizePlainText(body.imei, 20);
+  const service = sanitizePlainText(body.service, 40);
+  const email = sanitizePlainText(body.email, 254).toLowerCase();
+  const customerName = sanitizePlainText(body.customerName, 100);
 
   if (!validIMEI(imei)) {
     return jsonResponse({
@@ -338,6 +351,7 @@ async function handlePaidRequest(body, env) {
   }
 
   if (
+    !email ||
     email.length > 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   ) {
@@ -358,7 +372,7 @@ async function handlePaidRequest(body, env) {
     imei,
     service,
     email,
-    String(body.customerName || "").slice(0, 100),
+    customerName,
     "pending",
     new Date().toISOString()
   ).run();
@@ -386,7 +400,7 @@ export default {
       });
     }
 
-    if (!env.CAPTCHA_SECRET || env.CAPTCHA_SECRET.length < 32) {
+    if (!env.CAPTCHA_SECRET || typeof env.CAPTCHA_SECRET !== "string" || env.CAPTCHA_SECRET.length < 32) {
       return jsonResponse({
         ok: false,
         error: "SERVER_SECRET_NOT_CONFIGURED"
@@ -414,7 +428,7 @@ export default {
       }
 
       if (request.method === "GET" && path === "/api/captcha") {
-        if (!await checkRateLimit(request, env, secret, 20)) {
+        if (!(await checkRateLimit(request, env, secret, 20))) {
           return jsonResponse({
             ok: false,
             error: "RATE_LIMIT_EXCEEDED"
@@ -431,7 +445,7 @@ export default {
         (path === "/api/imei-check" ||
          path === "/api/service-request")
       ) {
-        if (!await checkRateLimit(request, env, secret, 10)) {
+        if (!(await checkRateLimit(request, env, secret, 10))) {
           return jsonResponse({
             ok: false,
             error: "RATE_LIMIT_EXCEEDED"
@@ -460,6 +474,13 @@ export default {
           }, 400);
         }
 
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return jsonResponse({
+            ok: false,
+            error: "INVALID_BODY"
+          }, 400);
+        }
+
         const captchaValid = await verifyCaptcha(
           body.captchaToken,
           body.captchaCode,
@@ -485,7 +506,6 @@ export default {
         ok: false,
         error: "NOT_FOUND"
       }, 404);
-
     } catch (error) {
       console.error("Worker error:", error);
 
