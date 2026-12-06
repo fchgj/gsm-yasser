@@ -1,3 +1,10 @@
+/* ==========================================================================
+   GSM Yasser Server — model-resolver.js (الملف المدمج والموحد لمطابقة الطرازات)
+   مطابقة وتحليل مدخلات الاستعلام (IMEI / TAC / رقم الطراز Axxxx / اسم الجهاز)
+   يتكامل مع generator.js و catalog-sync.js و window.GSMServer
+   منصة استعلام مستقلة — طلب التقارير PDF عبر WhatsApp (الدفع بعد الاستلام)
+   ========================================================================== */
+
 (function (global) {
   "use strict";
 
@@ -5,8 +12,22 @@
     return;
   }
 
+  function getGenerator() {
+    if (global.GSMServer && global.GSMServer.services && global.GSMServer.services.generator) {
+      return global.GSMServer.services.generator;
+    }
+    return global.GSMGenerator || null;
+  }
+
+  function getCatalogSync() {
+    if (global.GSMServer && global.GSMServer.services && global.GSMServer.services.catalogSync) {
+      return global.GSMServer.services.catalogSync;
+    }
+    return global.GSMCatalogSync || null;
+  }
+
   function sanitizeString(val, maxLen = 200) {
-    return String(val || "")
+    return String(val ?? "")
       .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .trim()
       .slice(0, maxLen);
@@ -52,6 +73,22 @@
     return inc.length > cur.length ? inc : cur;
   }
 
+  function fallbackLuhnCheck(imei) {
+    const digits = normalizeDigits(imei, 20);
+    if (!/^\d{15}$/.test(digits)) return false;
+
+    let sum = 0;
+    for (let i = 0; i < 15; i++) {
+      let d = Number(digits[i]);
+      if (i % 2 === 1) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+    }
+    return sum % 10 === 0;
+  }
+
   function buildCleanItem(item) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
 
@@ -88,9 +125,10 @@
   function dedupeCatalogList(list) {
     if (!Array.isArray(list)) return [];
 
-    if (global.GSMCatalogSync && typeof global.GSMCatalogSync.mergeModels === "function") {
+    const sync = getCatalogSync();
+    if (sync && typeof sync.mergeModels === "function") {
       try {
-        const merged = global.GSMCatalogSync.mergeModels(list.slice(0, 1000));
+        const merged = sync.mergeModels(list.slice(0, 1000));
         if (Array.isArray(merged)) {
           return merged.map(buildCleanItem).filter(Boolean);
         }
@@ -134,10 +172,17 @@
 
   async function getUnifiedModels(forceRefresh = false) {
     let rawList = [];
+    const sync = getCatalogSync();
+    const gen = getGenerator();
 
     try {
-      if (global.GSMCatalogSync && typeof global.GSMCatalogSync.syncUnifiedCatalog === "function") {
-        const synced = await global.GSMCatalogSync.syncUnifiedCatalog({ force: Boolean(forceRefresh) });
+      if (sync && typeof sync.syncUnifiedCatalog === "function") {
+        const synced = await sync.syncUnifiedCatalog({ force: Boolean(forceRefresh) });
+        if (Array.isArray(synced) && synced.length > 0) {
+          rawList = synced;
+        }
+      } else if (sync && typeof sync.syncCatalog === "function") {
+        const synced = await sync.syncCatalog();
         if (Array.isArray(synced) && synced.length > 0) {
           rawList = synced;
         }
@@ -157,6 +202,10 @@
       } catch (_) {}
     }
 
+    if ((!rawList || rawList.length === 0) && gen && typeof gen.getModelsCatalog === "function") {
+      rawList = gen.getModelsCatalog();
+    }
+
     if (
       (!rawList || rawList.length === 0) &&
       Array.isArray(global.modelsCatalog) &&
@@ -165,9 +214,21 @@
       rawList = global.modelsCatalog;
     }
 
+    if (
+      (!rawList || rawList.length === 0) &&
+      global.GSMServer &&
+      global.GSMServer.state &&
+      Array.isArray(global.GSMServer.state.catalog)
+    ) {
+      rawList = global.GSMServer.state.catalog;
+    }
+
     const cleanList = dedupeCatalogList(rawList);
     if (cleanList.length > 0) {
       global.modelsCatalog = cleanList;
+      if (global.GSMServer && global.GSMServer.state) {
+        global.GSMServer.state.catalog = cleanList.slice();
+      }
     }
 
     return Array.isArray(global.modelsCatalog) ? global.modelsCatalog : cleanList;
@@ -188,7 +249,11 @@
     const cleanList =
       Array.isArray(catalog) && catalog.length > 0
         ? dedupeCatalogList(catalog)
-        : dedupeCatalogList(global.modelsCatalog || []);
+        : dedupeCatalogList(
+            global.modelsCatalog ||
+              (global.GSMServer && global.GSMServer.state && global.GSMServer.state.catalog) ||
+              []
+          );
 
     if (cleanList.length === 0) return null;
 
@@ -196,9 +261,10 @@
     const cleanTac = normalizeDigits(opts.tac || (cleanImei ? cleanImei.slice(0, 8) : ""), 10);
     const q = normalizeText(opts.query, 80);
 
-    if (global.GSMCatalogSync && typeof global.GSMCatalogSync.findModelInCatalog === "function") {
+    const sync = getCatalogSync();
+    if (sync && typeof sync.findModelInCatalog === "function") {
       try {
-        const syncedHit = global.GSMCatalogSync.findModelInCatalog(cleanList, {
+        const syncedHit = sync.findModelInCatalog(cleanList, {
           imei: cleanImei,
           tac: cleanTac,
           query: q
@@ -226,7 +292,9 @@
         const byPartialText = cleanList.find((item) => {
           const name = normalizeText(item.model, 80);
           const nums = toArray(item.model_number, 25, 30).map((n) => normalizeText(n, 30));
-          const nameMatch = Boolean(name && (name.indexOf(q) !== -1 || (q.length >= 4 && q.indexOf(name) !== -1)));
+          const nameMatch = Boolean(
+            name && (name.indexOf(q) !== -1 || (q.length >= 4 && q.indexOf(name) !== -1))
+          );
           const numMatch = nums.some((n) => Boolean(n && n.indexOf(q) !== -1));
           return Boolean(nameMatch || numMatch);
         });
@@ -237,14 +305,114 @@
     return null;
   }
 
+  function resolveInput(rawInput, customCatalog) {
+    const raw = sanitizeString(rawInput, 80);
+    const digits = normalizeDigits(raw, 30);
+    const catalog =
+      Array.isArray(customCatalog) && customCatalog.length > 0
+        ? dedupeCatalogList(customCatalog)
+        : dedupeCatalogList(
+            global.modelsCatalog ||
+              (global.GSMServer && global.GSMServer.state && global.GSMServer.state.catalog) ||
+              []
+          );
+
+    const gen = getGenerator();
+    const isValidLuhn =
+      gen && typeof gen.isValidLuhn === "function" ? gen.isValidLuhn : fallbackLuhnCheck;
+
+    const is15Digits = /^\d{15}$/.test(digits);
+    const luhnValid = is15Digits ? isValidLuhn(digits) : false;
+    const tac = digits.length >= 8 ? digits.slice(0, 8) : "";
+
+    let inputType = "unknown";
+    if (is15Digits) {
+      inputType = "imei15";
+    } else if (/^\d{8,14}$|^\d{16,}$/.test(digits)) {
+      inputType = "digits_partial_or_other";
+    } else if (/^A\d{4}$/i.test(raw)) {
+      inputType = "model_number";
+    } else if (/^\d{1,7}$/.test(digits) && digits.length === raw.length) {
+      inputType = "short_tac_or_code";
+    } else if (raw) {
+      inputType = "model_name_or_query";
+    }
+
+    const matchedModel = resolveModelMatch(catalog, {
+      imei: is15Digits ? digits : "",
+      tac: tac,
+      query: raw
+    });
+
+    let matchReason = "none";
+    if (matchedModel) {
+      if (tac && matchesTac(matchedModel, tac)) {
+        matchReason = "tac_match";
+      } else if (/^A\d{4}$/i.test(raw)) {
+        matchReason = "model_number";
+      } else {
+        matchReason = "model_name";
+      }
+    }
+
+    const report =
+      gen && typeof gen.buildReport === "function"
+        ? gen.buildReport(raw, matchedModel ? matchedModel.model : raw)
+        : {
+            query: raw,
+            imei: is15Digits ? digits : digits.slice(0, 15),
+            tac,
+            luhnValid,
+            modelName: matchedModel ? matchedModel.model : "موديل غير محدد",
+            modelNumber:
+              matchedModel && Array.isArray(matchedModel.model_number)
+                ? matchedModel.model_number.join(" / ")
+                : "—"
+          };
+
+    const resolved = {
+      rawInput: raw,
+      digits,
+      inputType,
+      is15Digits,
+      luhnValid,
+      tac,
+      matched: Boolean(matchedModel),
+      matchReason,
+      model: matchedModel,
+      report,
+      resolvedAt: new Date().toISOString()
+    };
+
+    if (global.GSMServer && global.GSMServer.state) {
+      global.GSMServer.state.lastResolved = resolved;
+    }
+
+    if (global.GSMServer && global.GSMServer.events) {
+      global.GSMServer.events.dispatchEvent(
+        new CustomEvent("gsm:model-resolved", { detail: resolved })
+      );
+    }
+
+    return resolved;
+  }
+
+  const resolverApi = {
+    __initialized: true,
+    dedupeCatalogList: dedupeCatalogList,
+    getUnifiedModels: getUnifiedModels,
+    resolveModelMatch: resolveModelMatch,
+    resolveInput: resolveInput
+  };
+
   if (global && typeof global === "object") {
     global.getUnifiedModels = getUnifiedModels;
     global.resolveModelMatch = resolveModelMatch;
-    global.GSMModelResolver = {
-      __initialized: true,
-      dedupeCatalogList: dedupeCatalogList,
-      getUnifiedModels: getUnifiedModels,
-      resolveModelMatch: resolveModelMatch
-    };
+    global.GSMModelResolver = resolverApi;
+
+    const GSMServer = (global.GSMServer = global.GSMServer || {});
+    GSMServer.services = GSMServer.services || {};
+    GSMServer.services.modelResolver = resolverApi;
+    GSMServer.events = GSMServer.events || new EventTarget();
   }
 })(typeof window !== "undefined" ? window : this);
