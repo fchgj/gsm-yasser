@@ -1,6 +1,7 @@
 const FREE_CHECK_WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check";
 const ENABLE_REMOTE_WORKER = false; // يظل معطلاً حتى الانتهاء من الفحص المحلي
 const REMOTE_TIMEOUT_MS = 9000;
+const WHATSAPP_NUMBER = "213657241710";
 
 let templateLoadingPromise = null;
 
@@ -16,17 +17,38 @@ function normalizeDigitsLocal(val, maxLen = 20) {
 }
 
 function isValidLuhnImei(imeiDigits) {
-  if (!/^\d{15}$/.test(imeiDigits)) return false;
+  const digits = normalizeDigitsLocal(imeiDigits, 15);
+  if (digits.length !== 15) return false;
+
   let sum = 0;
   for (let i = 0; i < 15; i++) {
-    let digit = Number(imeiDigits[14 - i]);
+    let n = Number(digits[i]);
+    if (Number.isNaN(n)) return false;
+    // في IMEI المكون من 15 رقماً، المواقع الزوجية من اليسار (0, 2, 4...) تُضاعف في Luhn
     if (i % 2 === 1) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
+      n *= 2;
+      if (n > 9) n -= 9;
     }
-    sum += digit;
+    sum += n;
   }
   return sum % 10 === 0;
+}
+
+function notifyFreeCheckMessage(message, type = "warn") {
+  const text = String(message || "").trim();
+  if (!text) return;
+
+  if (typeof window.showToast === "function") {
+    window.showToast(text, type);
+  }
+
+  const statusEl = document.getElementById("statusMsg");
+  if (statusEl) {
+    statusEl.textContent = text;
+    statusEl.className = `msg ${type}`;
+  } else if (typeof window.showToast !== "function") {
+    alert(text);
+  }
 }
 
 async function mountFreeCheckTemplate(mountId = "free-check-mount") {
@@ -43,7 +65,7 @@ async function mountFreeCheckTemplate(mountId = "free-check-mount") {
   }
 
   templateLoadingPromise = (async () => {
-    const response = await fetch("free-check.html", { cache: "no-store" });
+    const response = await fetch("./free-check.html", { cache: "no-store" });
     if (!response.ok) {
       throw new Error("تعذر تحميل ملف free-check.html");
     }
@@ -78,34 +100,78 @@ async function mountFreeCheckTemplate(mountId = "free-check-mount") {
 }
 
 async function displayFreeCheckResult(data = {}) {
-  const container = await mountFreeCheckTemplate("free-check-mount");
-  if (!container) return;
-
   const brand = String(data.brand || "").trim();
   const model = String(data.model || "").trim();
   const deviceName = [brand, model].filter(Boolean).join(" — ") || "-";
   const imeiOrQuery = String(data.imei || "-").trim() || "-";
+  const codeName = data.codeName || "-";
+  const releaseYear = data.releaseYear || "-";
+  const os = data.os || "-";
+  const chipset = data.chipset || "-";
+  const msg = `مرحباً، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 
-  const setText = (selector, text) => {
-    const el = container.querySelector(selector);
-    if (el) el.textContent = text;
-  };
-
-  setText("#fc-device-name", deviceName);
-  setText("#fc-imei-display", `IMEI / Query: ${imeiOrQuery}`);
-  setText("#fc-code-name", data.codeName || "-");
-  setText("#fc-release-year", data.releaseYear || "-");
-  setText("#fc-os", data.os || "-");
-  setText("#fc-chipset", data.chipset || "-");
-
-  const waLink = container.querySelector("#fc-wa-order");
-  if (waLink) {
-    const msg = `مرحباً، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
-    waLink.href = `https://wa.me/213657241710?text=${encodeURIComponent(msg)}`;
+  let container = null;
+  try {
+    container = await mountFreeCheckTemplate("free-check-mount");
+  } catch (_) {
+    container = null;
   }
 
-  container.style.display = "block";
-  container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (container) {
+    const setText = (selector, text) => {
+      const el = container.querySelector(selector);
+      if (el) el.textContent = text;
+    };
+
+    setText("#fc-device-name", deviceName);
+    setText("#fc-imei-display", `IMEI / Query: ${imeiOrQuery}`);
+    setText("#fc-code-name", codeName);
+    setText("#fc-release-year", releaseYear);
+    setText("#fc-os", os);
+    setText("#fc-chipset", chipset);
+
+    const waLink = container.querySelector("#fc-wa-order");
+    if (waLink) {
+      waLink.href = waUrl;
+    }
+
+    container.style.display = "block";
+    container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+
+  // بديل متوافق مع عناصر #resultPanel في index.html إذا لم يوجد free-check-mount
+  const resultPanel = document.getElementById("resultPanel");
+  const resultSummary = document.getElementById("resultSummary");
+  const sixSpecsCard = document.getElementById("sixSpecsCard");
+  const reportBox = document.getElementById("reportBox");
+
+  if (resultPanel) {
+    resultPanel.classList.add("visible");
+  }
+  if (resultSummary) {
+    resultSummary.textContent = `${deviceName} | ${imeiOrQuery}`;
+  }
+  if (sixSpecsCard) {
+    sixSpecsCard.style.display = "grid";
+    sixSpecsCard.innerHTML = `
+      <div class="six-spec-item"><span class="six-spec-label">الجهاز / الطراز</span><span class="six-spec-val">${deviceName}</span></div>
+      <div class="six-spec-item"><span class="six-spec-label">Model / TAC</span><span class="six-spec-val ltr-num">${codeName}</span></div>
+      <div class="six-spec-item"><span class="six-spec-label">سنة الإصدار</span><span class="six-spec-val ltr-num">${releaseYear}</span></div>
+      <div class="six-spec-item"><span class="six-spec-label">النظام</span><span class="six-spec-val">${os}</span></div>
+      <div class="six-spec-item"><span class="six-spec-label">المعالج</span><span class="six-spec-val">${chipset}</span></div>
+    `;
+  }
+  if (reportBox) {
+    reportBox.style.display = "block";
+    reportBox.innerHTML = `
+      <h3>ملخص الفحص المختصر</h3>
+      <p><strong>الجهاز:</strong> ${deviceName}</p>
+      <p><strong>الاستعلام / IMEI:</strong> <span class="ltr-num">${imeiOrQuery}</span></p>
+      <p><a href="${waUrl}" target="_blank" rel="noopener noreferrer">طلب تقرير PDF عبر WhatsApp</a></p>
+    `;
+  }
 }
 
 async function resolveLocalDevice(rawInput) {
@@ -203,14 +269,19 @@ async function fetchRemoteFreeCheck(rawValue, normalizedDigits) {
   }
 }
 
-const checkForm = document.getElementById("check-form");
-const imeiInput = document.getElementById("imei-input");
+document.addEventListener("DOMContentLoaded", () => {
+  const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
+  const imeiInput = document.getElementById("imei-input") || document.getElementById("imeiInput");
 
-if (checkForm && imeiInput) {
+  if (!checkForm || !imeiInput) return;
+
   checkForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const rawValue = imeiInput.value.trim();
-    if (!rawValue) return;
+    if (!rawValue) {
+      notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
+      return;
+    }
 
     const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
     const submitBtn = checkForm.querySelector('button[type="submit"]');
@@ -220,21 +291,23 @@ if (checkForm && imeiInput) {
       const localResult = await resolveLocalDevice(rawValue);
       if (localResult) {
         await displayFreeCheckResult(localResult);
+        notifyFreeCheckMessage("تم العثور على مطابقة في الكتالوج المحلي.", "ok");
         return;
       }
 
       if (!ENABLE_REMOTE_WORKER) {
-        alert("Not found — لم يتم العثور على مطابقة في الكتالوج المحلي.");
+        notifyFreeCheckMessage("Not found — لم يتم العثور على مطابقة في الكتالوج المحلي.", "warn");
         return;
       }
 
       const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
       await displayFreeCheckResult(remoteResult);
+      notifyFreeCheckMessage("تم إتمام الفحص بنجاح.", "ok");
     } catch (error) {
       console.error(error);
-      alert(error && error.message ? error.message : "حدث خطأ أثناء الفحص.");
+      notifyFreeCheckMessage(error && error.message ? error.message : "حدث خطأ أثناء الفحص.", "err");
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
-}
+});
