@@ -1,160 +1,150 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GSM Yasser</title>
 <style>
-  * { box-sizing: border-box; font-family: Arial, sans-serif; }
-  body { margin: 0; background: #0f172a; color: #fff; text-align: center; padding: 20px; }
-  .container { max-width: 500px; margin: auto; }
-  h1 { font-size: 28px; margin-top: 24px; }
-  p { color: #cbd5e1; line-height: 1.6; }
-  .card { background: #1e293b; padding: 20px; border-radius: 16px; margin: 15px 0; }
-  .card h3 { margin: 0 0 10px 0; }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+
+  html {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0f172a;
+    color: #f8fafc;
+    text-align: center;
+    padding: 20px 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 28px;
+    margin: 24px 0 10px;
+    line-height: 1.3;
+  }
+
+  p {
+    color: #cbd5e1;
+    line-height: 1.65;
+    margin: 0 0 14px;
+  }
+
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 20px;
+    border-radius: 16px;
+    margin: 15px 0;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+
   input {
     width: 100%;
-    padding: 12px;
+    padding: 12px 14px;
     border-radius: 10px;
     border: 1px solid #334155;
     background: #0f172a;
-    color: #fff;
+    color: #f8fafc;
     font-size: 15px;
     margin-bottom: 10px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .code-box { background: #0f172a; padding: 12px; border-radius: 10px; word-break: break-all; font-size: 14px; margin: 10px 0; }
+
+  input:focus,
+  input:focus-visible {
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+  }
+
+  .code-box {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    padding: 12px;
+    border-radius: 10px;
+    word-break: break-all;
+    font-size: 14px;
+    margin: 10px 0;
+    direction: ltr;
+    font-family: Consolas, "Courier New", monospace;
+  }
+
   button {
     width: 100%;
-    padding: 14px;
+    padding: 13px 16px;
     border: 0;
     border-radius: 12px;
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 700;
     cursor: pointer;
     margin-top: 10px;
+    transition: transform 0.12s ease, filter 0.18s ease, opacity 0.18s ease;
   }
-  .btn-primary { background: #06b6d4; color: #000; }
-  .btn-copy { background: #22c55e; color: #fff; }
-  .btn-share { background: #3b82f6; color: #fff; }
-  .btn-top { background: #f59e0b; color: #000; }
-  .btn-download { background: #fff; color: #000; }
-  .status { font-size: 13px; color: #fbbf24; margin-top: 8px; min-height: 18px; }
+
+  button:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button:focus-visible {
+    outline: 3px solid #f8fafc;
+    outline-offset: 2px;
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: #06b6d4;
+    color: #04131c;
+  }
+
+  .btn-copy {
+    background: #22c55e;
+    color: #052e16;
+  }
+
+  .btn-share {
+    background: #3b82f6;
+    color: #ffffff;
+  }
+
+  .btn-top {
+    background: #f59e0b;
+    color: #1c1202;
+  }
+
+  .btn-download {
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .status {
+    font-size: 13px;
+    color: #fbbf24;
+    margin-top: 8px;
+    min-height: 20px;
+  }
 </style>
-</head>
-<body>
-
-<div class="container">
-  <h1>GSM YASSER</h1>
-  <p>iPhone IMEI lookup &amp; instant report tools.</p>
-
-  <!-- IMEI LOOKUP BOX -->
-  <div class="card">
-    <h3>IMEI Lookup</h3>
-    <input type="text" id="imeiInput" inputmode="numeric" maxlength="15" placeholder="Enter 15-digit IMEI">
-    <button class="btn-primary" onclick="handleLookup()">Check IMEI</button>
-    <div class="status" id="imeiStatus"></div>
-  </div>
-
-  <!-- COPY LINK -->
-  <div class="card">
-    <h3>Website Link</h3>
-    <div class="code-box" id="siteLink">https://fchgj.github.io/gsm-yasser/</div>
-    <button class="btn-copy" onclick="copyText('https://fchgj.github.io/gsm-yasser/', this)">Copy Link</button>
-  </div>
-
-  <!-- COPY WHATSAPP -->
-  <div class="card">
-    <h3>WhatsApp Number</h3>
-    <div class="code-box">+213 00 00 00 00</div>
-    <button class="btn-copy" onclick="copyText('+213000000000', this)">Copy Number</button>
-  </div>
-
-  <!-- SHARE + DOWNLOAD -->
-  <div class="card">
-    <h3>Share &amp; Info</h3>
-    <button class="btn-share" onclick="shareSite(this)">Share</button>
-    <button class="btn-download" onclick="downloadFile()">Download Info</button>
-  </div>
-
-  <button class="btn-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">Back To Top ↑</button>
-  <p style="font-size:12px; margin-top:20px;">
-    © 2026 GSM Yasser — <a href="legal.html" style="color:#94a3b8;">Legal</a>
-  </p>
-</div>
-
-<script>
-function isValidIMEI(imei) {
-  if (!/^\d{15}$/.test(imei)) return false;
-  let sum = 0;
-  for (let i = 0; i < 15; i++) {
-    let digit = parseInt(imei[i], 10);
-    if (i % 2 === 1) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
-    }
-    sum += digit;
-  }
-  return sum % 10 === 0;
-}
-
-function handleLookup() {
-  const imei = document.getElementById("imeiInput").value.trim();
-  const statusEl = document.getElementById("imeiStatus");
-  if (!isValidIMEI(imei)) {
-    statusEl.textContent = "Please enter a valid 15-digit IMEI.";
-    return;
-  }
-  // Connect this to your api.js / report.html flow
-  statusEl.textContent = "Valid IMEI format. Connect api.js to fetch live report.";
-}
-
-function copyText(text, btn) {
-  const originalText = btn.innerText;
-  function showDone() {
-    btn.innerText = "Copied ✓";
-    setTimeout(() => { btn.innerText = originalText; }, 1500);
-  }
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(showDone).catch(() => fallbackCopy(text, showDone));
-  } else {
-    fallbackCopy(text, showDone);
-  }
-}
-
-function fallbackCopy(text, callback) {
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand("copy"); } catch (e) {}
-  document.body.removeChild(ta);
-  callback();
-}
-
-function shareSite(btn) {
-  const url = "https://fchgj.github.io/gsm-yasser/";
-  if (navigator.share) {
-    navigator.share({ title: "GSM Yasser", text: "Check this website", url: url }).catch(() => {});
-  } else {
-    copyText(url, btn);
-  }
-}
-
-function downloadFile() {
-  const content = "GSM YASSER\nWebsite: https://fchgj.github.io/gsm-yasser/\nWhatsApp: +213 00 00 00 00\n";
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "gsm-yasser.txt";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-</script>
-
-</body>
-</html>
