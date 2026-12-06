@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' https://fchgj.github.io https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https:; font-src 'self' data: https://fonts.gstatic.com https:;"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;"
   />
   <title>GSM Yasser Server — منصة استعلام مستقلة لـ iPhone IMEI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -62,10 +62,13 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    body, button, input, select, textarea, a {
       font-family: var(--font-ar);
     }
 
-    [dir="ltr"], [dir="ltr"] * {
+    [dir="ltr"], [dir="ltr"] body, [dir="ltr"] button, [dir="ltr"] input, [dir="ltr"] a {
       font-family: var(--font-lat);
     }
 
@@ -2024,7 +2027,7 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a href="index.html" class="brand-mini" aria-label="GSM Yasser Server">
+      <a href="./index.html" class="brand-mini" aria-label="GSM Yasser Server">
         <span class="brand-mini-icon" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="6" y="2.5" width="16" height="23" rx="4" stroke="#facc15" stroke-width="2"/>
@@ -2070,22 +2073,22 @@
               <span>→</span>
             </a>
 
-            <a href="news.html" class="drawer-item" id="menuNews">
+            <a href="./news.html" data-smart-route="news" class="drawer-item" id="menuNews">
               <span>📰 أخبار <span class="en-term">iPhone</span></span>
               <span>→</span>
             </a>
 
-            <a href="steps.html" data-smart-route="steps" class="drawer-item" id="menuSteps">
+            <a href="./steps.html" data-smart-route="steps" class="drawer-item" id="menuSteps">
               <span>❓ خطوات الاستخدام</span>
               <span>→</span>
             </a>
 
-            <a href="ads.html" class="drawer-item" id="menuAds">
+            <a href="./ads.html" data-smart-route="ads" class="drawer-item" id="menuAds">
               <span>📣 الإعلانات</span>
               <span>→</span>
             </a>
 
-            <a href="report.html" data-smart-route="report" class="drawer-item" id="menuReportPage">
+            <a href="./report.html" data-smart-route="report" class="drawer-item" id="menuReportPage">
               <span>📑 صفحة التقرير</span>
               <span>→</span>
             </a>
@@ -2105,7 +2108,7 @@
               <span class="ltr-num" id="menuHistoryCount">0</span>
             </button>
 
-            <a href="legal.html#disclaimer" data-smart-route="legal" class="drawer-item" id="menuLegal">
+            <a href="./legal.html#disclaimer" data-smart-route="legal" class="drawer-item" id="menuLegal">
               <span>⚖️ إخلاء المسؤولية والشروط</span>
               <span>→</span>
             </a>
@@ -2363,8 +2366,8 @@
             <div class="result-actions">
               <button type="button" class="copy-btn" id="copyImeiBtn">📋 <span id="copyText">نسخ رقم <span class="en-term">IMEI</span></span></button>
               <button type="button" class="chip-btn active" id="viewReportBtn">عرض التقرير</button>
-              <a href="report.html" data-smart-route="report" class="chip-btn" id="openReportPageBtn">صفحة التقرير</a>
-              <a href="steps.html" data-smart-route="steps" class="chip-btn" id="viewStepsBtn">خطوات الاستخدام</a>
+              <a href="./report.html" data-smart-route="report" class="chip-btn" id="openReportPageBtn">صفحة التقرير</a>
+              <a href="./steps.html" data-smart-route="steps" class="chip-btn" id="viewStepsBtn">خطوات الاستخدام</a>
             </div>
             <div id="reportBox" class="report-box" aria-live="polite"></div>
           </div>
@@ -2372,7 +2375,7 @@
           <div class="help-line">
             <span id="imeiHelpText">لا تعرف رقم <span class="en-term">IMEI</span>؟ اطلب</span>
             <code class="ltr-num">*#06#</code> ·
-            <a href="steps.html" data-smart-route="steps" id="whereImeiLink">أين أجد رقم <span class="en-term">IMEI</span>؟</a>
+            <a href="./steps.html" data-smart-route="steps" id="whereImeiLink">أين أجد رقم <span class="en-term">IMEI</span>؟</a>
           </div>
         </section>
       </div>
@@ -2486,17 +2489,17 @@
 
         <div class="footer-pills">
           <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="footer-pill ltr-num">+213657241710</a>
-          <a href="steps.html" data-smart-route="steps" class="footer-pill" title="خطوات الاستخدام">📖</a>
+          <a href="./steps.html" data-smart-route="steps" class="footer-pill" title="خطوات الاستخدام">📖</a>
         </div>
       </div>
 
       <div class="footer-bottom-row">
         <div class="legal-links">
-          <a href="legal.html#privacy" data-smart-route="legal" id="linkPrivacy">Privacy Policy</a>
+          <a href="./legal.html#privacy" data-smart-route="legal" id="linkPrivacy">Privacy Policy</a>
           <span class="legal-sep">|</span>
-          <a href="legal.html#terms" data-smart-route="legal" id="linkTerms">Terms of Use</a>
+          <a href="./legal.html#terms" data-smart-route="legal" id="linkTerms">Terms of Use</a>
           <span class="legal-sep">|</span>
-          <a href="legal.html#disclaimer" data-smart-route="legal" id="linkDisclaimer">Disclaimer</a>
+          <a href="./legal.html#disclaimer" data-smart-route="legal" id="linkDisclaimer">Disclaimer</a>
         </div>
 
         <div class="copyright-line">© <span class="ltr-num">2026</span> <span class="bidi-isolate">GSM YASSER SERVER</span>. All Rights Reserved.</div>
@@ -2535,7 +2538,7 @@
       <div class="info-links-row">
         <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="chip-btn active">WhatsApp</a>
         <a href="mailto:yasserkhelifi125@gmail.com" class="chip-btn">Gmail</a>
-        <a href="legal.html#terms" data-smart-route="legal" class="chip-btn" id="paymentTermsLink">شروط الاستخدام</a>
+        <a href="./legal.html#terms" data-smart-route="legal" class="chip-btn" id="paymentTermsLink">شروط الاستخدام</a>
       </div>
     </div>
   </div>
