@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://api.rss2json.com; script-src 'self' 'unsafe-inline' https://api.rss2json.com; connect-src 'self' https://api.rss2json.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
+    content="default-src 'self' https://fchgj.github.io https://api.rss2json.com https://9to5mac.com https://www.macrumors.com; script-src 'self' 'unsafe-inline' https://api.rss2json.com; connect-src 'self' https://api.rss2json.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
   />
   <title>أخبار iPhone وإعلانات الصور — GSM Yasser Server</title>
   <style>
@@ -133,17 +133,17 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
 
-    .btn-link:hover, .btn-pill:hover {
+    .btn-link:hover, .btn-pill:hover:not(:disabled) {
       border-color: var(--accent);
       background: var(--accent-soft);
     }
 
-    .btn-pill.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
+    .btn-pill:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .hero-card {
@@ -269,6 +269,28 @@
 
     .ext-link:hover { text-decoration: underline; }
 
+    .skeleton-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      height: 290px;
+      position: relative;
+    }
+
+    .skeleton-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.14), transparent);
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
     .ads-img-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -392,7 +414,7 @@
     <section class="section-block" id="globalImageAdsSection">
       <div class="section-head">
         <h2 class="section-title">🖼️ إعلانات مصوّرة من مواقع مشهورة</h2>
-        <span class="section-note">صور وإعلانات مرتبطة بمصادر عالمية (9to5Mac / MacRumors / Apple)</span>
+        <span class="section-note">صور وإعلانات مرتبطة بمصادر عالمية (9to5Mac / MacRumors)</span>
       </div>
 
       <div class="ads-img-grid" id="imageAdsGrid" aria-live="polite"></div>
@@ -418,6 +440,7 @@
     (() => {
       const PRIMARY_FEED = "https://9to5mac.com/feed/";
       const FALLBACK_FEED = "https://feeds.macrumors.com/MacRumors-All";
+      const FETCH_TIMEOUT_MS = 8000;
 
       const DEFAULT_IMAGE_ADS = [
         {
@@ -448,7 +471,12 @@
 
       function safeExternalUrl(u) {
         const raw = String(u || "").trim();
-        if (raw.startsWith("https://") || raw.startsWith("http://")) return raw;
+        try {
+          const parsed = new URL(raw);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed.href;
+          }
+        } catch (_) {}
         return "https://9to5mac.com/";
       }
 
@@ -470,8 +498,15 @@
 
       function extractImageFromItem(item) {
         if (!item || typeof item !== "object") return "";
-        if (item.thumbnail && String(item.thumbnail).startsWith("http")) return item.thumbnail;
-        if (item.enclosure && item.enclosure.link && String(item.enclosure.link).startsWith("http")) return item.enclosure.link;
+        const candidates = [
+          item.thumbnail,
+          item.enclosure && item.enclosure.link
+        ];
+        for (const c of candidates) {
+          if (typeof c === "string" && /^https?:\/\//i.test(c.trim())) {
+            return c.trim();
+          }
+        }
         const html = String(item.content || item.description || "");
         const match = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
         return match ? match[1] : "";
@@ -483,6 +518,16 @@
         return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim().slice(0, 150);
       }
 
+      function formatPubDate(rawDate) {
+        const str = String(rawDate || "").trim();
+        if (!str) return "";
+        const parsed = new Date(str.replace(" ", "T"));
+        if (!Number.isNaN(parsed.getTime())) {
+          return parsed.toISOString().slice(0, 10);
+        }
+        return str.slice(0, 10);
+      }
+
       function applyTheme(theme) {
         const next = theme === "light" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
@@ -490,11 +535,29 @@
         if (themeBtn) themeBtn.textContent = next === "dark" ? "🌙 داكن" : "☀️ نهاري";
       }
 
+      function renderSkeletons(count = 6) {
+        globalNewsGrid.innerHTML = Array.from({ length: count }, () =>
+          `<div class="skeleton-card" aria-hidden="true"></div>`
+        ).join("");
+      }
+
+      function bindImageFallbacks(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll("img[data-fallback]").forEach((img) => {
+          img.addEventListener("error", () => {
+            const fb = img.getAttribute("data-fallback");
+            if (fb && img.src !== fb) {
+              img.src = fb;
+            }
+          }, { once: true });
+        });
+      }
+
       function renderImageAds(articles) {
         const dynamicAds = (articles || [])
           .filter((a) => a.image)
           .slice(0, 2)
-          .map((a, idx) => ({
+          .map((a) => ({
             title: a.title,
             partner: a.sourceName,
             image: a.image,
@@ -514,10 +577,10 @@
               <a href="${escapeHtml(safeExternalUrl(ad.url))}" target="_blank" rel="noopener noreferrer" class="ad-banner-link">
                 <img
                   src="${escapeHtml(imgSrc)}"
+                  data-fallback="${escapeHtml(fallbackImg)}"
                   alt="${escapeHtml(ad.title)}"
                   class="ad-banner-img"
                   loading="lazy"
-                  onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}';"
                 />
                 <div class="ad-banner-caption">
                   <span style="direction:ltr;text-align:left;">${escapeHtml(ad.title)}</span>
@@ -527,6 +590,8 @@
             </article>
           `;
         }).join("");
+
+        bindImageFallbacks(imageAdsGrid);
       }
 
       function renderGlobalNews(articles) {
@@ -544,10 +609,10 @@
               <a href="${escapeHtml(safeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer">
                 <img
                   src="${escapeHtml(imgSrc)}"
+                  data-fallback="${escapeHtml(fallbackImg)}"
                   alt="${escapeHtml(item.title)}"
                   class="news-thumb"
                   loading="lazy"
-                  onerror="this.onerror=null;this.src='${escapeHtml(fallbackImg)}';"
                 />
               </a>
               <div class="news-body">
@@ -563,29 +628,43 @@
           `;
         }).join("");
 
+        bindImageFallbacks(globalNewsGrid);
         renderImageAds(articles);
       }
 
       async function fetchFeedViaRss2Json(feedUrl, sourceLabel) {
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
-        const res = await fetch(apiUrl, { cache: "no-store" });
-        if (!res || !res.ok) throw new Error("Feed request failed");
-        const data = await res.json();
-        if (!data || data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
-          throw new Error("Empty feed");
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+        try {
+          const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+          const res = await fetch(apiUrl, { cache: "no-store", signal: controller.signal });
+          if (!res || !res.ok) throw new Error("Feed request failed");
+          const data = await res.json();
+          if (!data || data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
+            throw new Error("Empty feed");
+          }
+          return data.items.map((it) => ({
+            title: it.title || "iPhone Update",
+            summary: stripHtmlToText(it.description || it.content || ""),
+            link: it.link || "https://9to5mac.com/",
+            image: extractImageFromItem(it),
+            pubDate: formatPubDate(it.pubDate),
+            sourceName: sourceLabel
+          }));
+        } finally {
+          clearTimeout(timer);
         }
-        return data.items.map((it) => ({
-          title: it.title || "iPhone Update",
-          summary: stripHtmlToText(it.description || it.content || ""),
-          link: it.link || "https://9to5mac.com/",
-          image: extractImageFromItem(it),
-          pubDate: String(it.pubDate || "").slice(0, 10),
-          sourceName: sourceLabel
-        }));
       }
 
+      let isLoadingFeeds = false;
+
       async function loadGlobalFeeds() {
-        if (newsFeedStatus) newsFeedStatus.textContent = "جاري جلب الأخبار من مصدر عالمي...";
+        if (isLoadingFeeds) return;
+        isLoadingFeeds = true;
+        if (reloadFeedBtn) reloadFeedBtn.disabled = true;
+        if (newsFeedStatus) newsFeedStatus.textContent = "جاري جلب الأخبار من المصدر العالمي...";
+        renderSkeletons(6);
+
         try {
           const articles = await fetchFeedViaRss2Json(PRIMARY_FEED, "9to5Mac");
           renderGlobalNews(articles);
@@ -599,6 +678,9 @@
             renderGlobalNews([]);
             if (newsFeedStatus) newsFeedStatus.textContent = "تعذر الاتصال بالمصدر الخارجي حالياً";
           }
+        } finally {
+          isLoadingFeeds = false;
+          if (reloadFeedBtn) reloadFeedBtn.disabled = false;
         }
       }
 
@@ -620,4 +702,4 @@
     })();
   </script>
 </body>
-        </html>
+  </html>
