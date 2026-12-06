@@ -1,5 +1,8 @@
 const FREE_CHECK_WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check";
 const ENABLE_REMOTE_WORKER = false; // يظل معطلاً حتى الانتهاء من الفحص المحلي
+const REMOTE_TIMEOUT_MS = 9000;
+
+let templateLoadingPromise = null;
 
 function normalizeDigitsLocal(val, maxLen = 20) {
   const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
@@ -30,7 +33,16 @@ async function mountFreeCheckTemplate(mountId = "free-check-mount") {
   const mountEl = document.getElementById(mountId);
   if (!mountEl) return null;
 
-  if (!mountEl.dataset.loaded) {
+  if (mountEl.dataset.loaded === "true") {
+    return mountEl.querySelector("#free-check-container");
+  }
+
+  if (templateLoadingPromise) {
+    await templateLoadingPromise;
+    return mountEl.querySelector("#free-check-container");
+  }
+
+  templateLoadingPromise = (async () => {
     const response = await fetch("free-check.html", { cache: "no-store" });
     if (!response.ok) {
       throw new Error("تعذر تحميل ملف free-check.html");
@@ -43,26 +55,36 @@ async function mountFreeCheckTemplate(mountId = "free-check-mount") {
     const styleEl = doc.querySelector("style");
     const wrapperEl = doc.getElementById("free-check-container");
 
-    mountEl.innerHTML = "";
+    mountEl.replaceChildren();
     if (styleEl) {
       mountEl.appendChild(styleEl.cloneNode(true));
     }
     if (wrapperEl) {
-      wrapperEl.style.display = "none";
-      mountEl.appendChild(wrapperEl.cloneNode(true));
+      const cloned = wrapperEl.cloneNode(true);
+      cloned.style.display = "none";
+      mountEl.appendChild(cloned);
     }
 
     mountEl.dataset.loaded = "true";
+  })();
+
+  try {
+    await templateLoadingPromise;
+  } finally {
+    templateLoadingPromise = null;
   }
 
   return mountEl.querySelector("#free-check-container");
 }
 
-async function displayFreeCheckResult(data) {
+async function displayFreeCheckResult(data = {}) {
   const container = await mountFreeCheckTemplate("free-check-mount");
   if (!container) return;
 
-  const deviceName = [data.brand, data.model].filter(Boolean).join(" — ") || "-";
+  const brand = String(data.brand || "").trim();
+  const model = String(data.model || "").trim();
+  const deviceName = [brand, model].filter(Boolean).join(" — ") || "-";
+  const imeiOrQuery = String(data.imei || "-").trim() || "-";
 
   const setText = (selector, text) => {
     const el = container.querySelector(selector);
@@ -70,11 +92,17 @@ async function displayFreeCheckResult(data) {
   };
 
   setText("#fc-device-name", deviceName);
-  setText("#fc-imei-display", `IMEI / Query: ${data.imei || "-"}`);
+  setText("#fc-imei-display", `IMEI / Query: ${imeiOrQuery}`);
   setText("#fc-code-name", data.codeName || "-");
   setText("#fc-release-year", data.releaseYear || "-");
   setText("#fc-os", data.os || "-");
   setText("#fc-chipset", data.chipset || "-");
+
+  const waLink = container.querySelector("#fc-wa-order");
+  if (waLink) {
+    const msg = `مرحباً، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
+    waLink.href = `https://wa.me/213657241710?text=${encodeURIComponent(msg)}`;
+  }
 
   container.style.display = "block";
   container.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -113,8 +141,12 @@ async function resolveLocalDevice(rawInput) {
     return null;
   }
 
-  const modelNums = Array.isArray(matched.model_number) ? matched.model_number.join(" / ") : "-";
-  const tacs = Array.isArray(matched.tac_prefixes) ? matched.tac_prefixes.join(" / ") : "";
+  const modelNums = Array.isArray(matched.model_number) && matched.model_number.length
+    ? matched.model_number.join(" / ")
+    : "-";
+  const tacs = Array.isArray(matched.tac_prefixes) && matched.tac_prefixes.length
+    ? matched.tac_prefixes.join(" / ")
+    : "";
 
   return {
     brand: "APPLE",
@@ -128,6 +160,49 @@ async function resolveLocalDevice(rawInput) {
   };
 }
 
+async function fetchRemoteFreeCheck(rawValue, normalizedDigits) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
+  const imeiToSend = normalizedDigits || rawValue;
+
+  try {
+    const response = await fetch(FREE_CHECK_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ imei: imeiToSend, rawQuery: rawValue }),
+      signal: controller.signal
+    });
+
+    let payload = {};
+    try {
+      payload = await response.json();
+    } catch (_) {
+      payload = {};
+    }
+
+    if (!response.ok || payload.ok === false) {
+      throw new Error(payload.error || payload.message || "تعذر إتمام الفحص المختصر.");
+    }
+
+    return {
+      brand: payload.brand || "APPLE",
+      model: payload.model || "iPhone",
+      imei: payload.imei || imeiToSend,
+      codeName: payload.codeName || payload.tac || "-",
+      releaseYear: payload.releaseYear || "-",
+      os: payload.os || "iOS",
+      chipset: payload.chipset || "-"
+    };
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      throw new Error("انتهت مهلة الاتصال بخادم الفحص المختصر.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const checkForm = document.getElementById("check-form");
 const imeiInput = document.getElementById("imei-input");
 
@@ -136,6 +211,10 @@ if (checkForm && imeiInput) {
     event.preventDefault();
     const rawValue = imeiInput.value.trim();
     if (!rawValue) return;
+
+    const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
+    const submitBtn = checkForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     try {
       const localResult = await resolveLocalDevice(rawValue);
@@ -149,29 +228,13 @@ if (checkForm && imeiInput) {
         return;
       }
 
-      const response = await fetch(FREE_CHECK_WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imei: rawValue })
-      });
-
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) {
-        throw new Error(payload.error || "تعذر إتمام الفحص المختصر.");
-      }
-
-      await displayFreeCheckResult({
-        brand: payload.brand || "APPLE",
-        model: payload.model || "iPhone",
-        imei: payload.imei || rawValue,
-        codeName: payload.codeName || payload.tac || "-",
-        releaseYear: payload.releaseYear || "-",
-        os: payload.os || "iOS",
-        chipset: payload.chipset || "-"
-      });
+      const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
+      await displayFreeCheckResult(remoteResult);
     } catch (error) {
       console.error(error);
-      alert(error.message || "حدث خطأ أثناء الفحص.");
+      alert(error && error.message ? error.message : "حدث خطأ أثناء الفحص.");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 }
