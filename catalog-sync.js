@@ -7,6 +7,8 @@
     "gsm_manual_models"
   ]);
 
+  const FETCH_TIMEOUT_MS = 8000;
+
   const FALLBACK_BUILTIN_MODELS = [
     {
       model: "iPhone 17 Pro Max",
@@ -433,7 +435,7 @@
 
   function toDigitsArray(val, maxItems = 25) {
     return toArray(val, maxItems, 20)
-      .map((x) => x.replace(/\D/g, "").slice(0, 15))
+      .map((x) => x.replace(/\D+/g, "").slice(0, 15))
       .filter(Boolean);
   }
 
@@ -557,12 +559,22 @@
   async function fetchJsonCatalog(jsonUrl) {
     const safeUrl = sanitizeCatalogUrl(jsonUrl);
     const sep = safeUrl.includes("?") ? "&" : "?";
-    const res = await fetch(`${safeUrl}${sep}v=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (Array.isArray(data)) return data.slice(0, 1000);
-    if (data && Array.isArray(data.models)) return data.models.slice(0, 1000);
-    return [];
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
+
+    try {
+      const res = await fetch(`${safeUrl}${sep}v=${Date.now()}`, {
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (Array.isArray(data)) return data.slice(0, 1000);
+      if (data && Array.isArray(data.models)) return data.models.slice(0, 1000);
+      return [];
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   async function syncUnifiedCatalog(options = {}) {
@@ -577,70 +589,93 @@
       return activeSyncPromise;
     }
 
-    activeSyncPromise = (async () => {
-      let jsonModels = [];
-      let toolModels = [];
-
+    const currentPromise = (async () => {
       try {
-        jsonModels = await fetchJsonCatalog(jsonUrl);
-      } catch (_) {
-        jsonModels = [];
-      }
+        let jsonModels = [];
+        let toolModels = [];
 
-      if (global.GSMManualModelTool && typeof global.GSMManualModelTool.syncCatalog === "function") {
         try {
-          const synced = await global.GSMManualModelTool.syncCatalog();
-          if (Array.isArray(synced) && synced.length > 0) {
-            toolModels = synced.slice(0, 1000);
-          }
-        } catch (_) {}
+          jsonModels = await fetchJsonCatalog(jsonUrl);
+        } catch (_) {
+          jsonModels = [];
+        }
+
+        if (global.GSMManualModelTool && typeof global.GSMManualModelTool.syncCatalog === "function") {
+          try {
+            const synced = await global.GSMManualModelTool.syncCatalog();
+            if (Array.isArray(synced) && synced.length > 0) {
+              toolModels = synced.slice(0, 1000);
+            }
+          } catch (_) {}
+        }
+
+        const manualModels = getManualModelsFromStorage();
+        const baseSource = jsonModels.length > 0
+          ? jsonModels
+          : (toolModels.length > 0 ? toolModels : FALLBACK_BUILTIN_MODELS);
+
+        const merged = mergeModels(baseSource, toolModels, manualModels);
+        cachedCatalog = merged;
+        return merged;
+      } finally {
+        if (activeSyncPromise === currentPromise) {
+          activeSyncPromise = null;
+        }
       }
-
-      const manualModels = getManualModelsFromStorage();
-      const baseSource = jsonModels.length > 0
-        ? jsonModels
-        : (toolModels.length > 0 ? toolModels : FALLBACK_BUILTIN_MODELS);
-
-      const merged = mergeModels(baseSource, toolModels, manualModels);
-      cachedCatalog = merged;
-      activeSyncPromise = null;
-      return merged;
     })();
 
-    return activeSyncPromise;
+    activeSyncPromise = currentPromise;
+    return currentPromise;
   }
 
   function findModelInCatalog(catalog, { imei = "", tac = "", query = "" } = {}) {
     const list = Array.isArray(catalog) && catalog.length > 0 ? catalog : FALLBACK_BUILTIN_MODELS;
-    const cleanImei = sanitizeText(imei, 25).replace(/\D/g, "").slice(0, 15);
-    const cleanTac = sanitizeText(tac || cleanImei.slice(0, 8), 15).replace(/\D/g, "").slice(0, 10);
+    const cleanImei = sanitizeText(imei, 25).replace(/\D+/g, "").slice(0, 15);
+    const cleanTac = sanitizeText(tac || cleanImei.slice(0, 8), 15).replace(/\D+/g, "").slice(0, 10);
     const q = sanitizeText(query, 80).toLowerCase();
 
     if (cleanTac) {
-      const byTac = list.find((item) =>
+      const exactOrPrefixTac = list.find((item) =>
         item && Array.isArray(item.tac_prefixes) && item.tac_prefixes.some((prefix) => {
-          const p = sanitizeText(prefix, 20).replace(/\D/g, "");
-          return p && (cleanTac.startsWith(p) || p.startsWith(cleanTac));
+          const p = sanitizeText(prefix, 20).replace(/\D+/g, "");
+          if (!p) return false;
+          if (cleanTac === p || cleanTac.startsWith(p)) return true;
+          return cleanTac.length >= 6 && p.startsWith(cleanTac);
         })
       );
-      if (byTac) return byTac;
+      if (exactOrPrefixTac) return exactOrPrefixTac;
     }
 
     if (q && q !== "iphone") {
+      // 1. مطابقة تامة لرقم الطراز (مثل A2848)
       const exactNum = list.find((item) =>
-        item && Array.isArray(item.model_number) && item.model_number.some((n) => sanitizeText(n, 30).toLowerCase() === q)
+        item && Array.isArray(item.model_number) && item.model_number.some(
+          (n) => sanitizeText(n, 30).toLowerCase() === q
+        )
       );
       if (exactNum) return exactNum;
 
-      const byName = list.find((item) => {
+      // 2. مطابقة تامة لاسم الطراز (مثل iPhone 16)
+      const exactName = list.find((item) =>
+        item && sanitizeText(item.model, 80).toLowerCase() === q
+      );
+      if (exactName) return exactName;
+
+      // 3. احتواء الاسم
+      const byNameIncludes = list.find((item) => {
         if (!item) return false;
         const name = sanitizeText(item.model, 80).toLowerCase();
-        const nums = Array.isArray(item.model_number)
-          ? item.model_number.map((n) => sanitizeText(n, 30).toLowerCase())
-          : [];
-        return (name && (name === q || name.includes(q) || q.includes(name))) || nums.some((n) => n && n.includes(q));
+        return Boolean(name && (name.includes(q) || (q.length >= 4 && q.includes(name))));
       });
-      if (byName) return byName;
+      if (byNameIncludes) return byNameIncludes;
+
+      // 4. احتواء رقم الطراز
+      const byModelNumIncludes = list.find((item) =>
+        item && Array.isArray(item.model_number) && item.model_number.some(
+          (n) => sanitizeText(n, 30).toLowerCase().includes(q)
+        )
+      );
+      if (byModelNumIncludes) return byModelNumIncludes;
     }
 
     return null;
