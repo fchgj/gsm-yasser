@@ -452,11 +452,20 @@ export default {
           }, 429);
         }
 
-        const contentLength = Number(
+        const headerLen = Number(
           request.headers.get("Content-Length") || 0
         );
 
-        if (contentLength > 10000) {
+        if (headerLen > 10000) {
+          return jsonResponse({
+            ok: false,
+            error: "REQUEST_TOO_LARGE"
+          }, 413);
+        }
+
+        const rawBody = await request.text();
+
+        if (rawBody.length > 10000) {
           return jsonResponse({
             ok: false,
             error: "REQUEST_TOO_LARGE"
@@ -466,7 +475,7 @@ export default {
         let body;
 
         try {
-          body = await request.json();
+          body = JSON.parse(rawBody);
         } catch {
           return jsonResponse({
             ok: false,
@@ -481,9 +490,13 @@ export default {
           }, 400);
         }
 
+        const captchaCode = typeof body.captchaCode === "string"
+          ? body.captchaCode
+          : "";
+
         const captchaValid = await verifyCaptcha(
           body.captchaToken,
-          body.captchaCode,
+          captchaCode,
           env,
           secret
         );
