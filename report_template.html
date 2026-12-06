@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقرير فحص معتمد - GSM Yasser Server</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #eef2f7;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px 14px;
+      line-height: 1.55;
+    }
+    .report {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #0b1f3a 0%, #163a6b 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: #dbeafe;
+    }
+    .status-pill {
+      background: #16a34a;
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .meta-bar {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 13px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .meta-item strong {
+      color: #0f172a;
+    }
+    .section {
+      padding: 20px 28px;
+      border-bottom: 1px solid #eef2f6;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #0f294a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 18px;
+      border-radius: 4px;
+      background: #2563eb;
+      display: inline-block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 10px 13px;
+      border: 1px solid #e2e8f0;
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      width: 35%;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+    }
+    td {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .tag-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tag-info {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .services-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 6px;
+    }
+    .services-box h3 {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      color: #0f294a;
+    }
+    .services-box p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .services-list {
+      margin: 0;
+      padding-right: 18px;
+      font-size: 13px;
+      color: #1e293b;
+    }
+    .services-list li {
+      margin-bottom: 5px;
+    }
+    .cta-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border-right: 4px solid #2563eb;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+    .footer {
+      background: #f8fafc;
+      padding: 14px 28px;
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .report {
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="report">
+    <div class="header">
+      <div>
+        <h1 class="brand-title">GSM Yasser Server</h1>
+        <p class="brand-sub">منصة استعلام مستقلة — تقرير فحص تفصيلي معتمد</p>
+      </div>
+      <div class="status-pill">تم الإنجاز • VERIFIED REPORT</div>
+    </div>
+
+    <div class="meta-bar">
+      <div class="meta-item"><strong>رقم الطلب:</strong> <span class="ltr">{{ORDER_ID}}</span></div>
+      <div class="meta-item"><strong>تاريخ الإصدار:</strong> <span class="ltr">{{REPORT_DATE}}</span></div>
+      <div class="meta-item"><strong>نوع الفحص:</strong> <span class="ltr">{{SERVICE_TYPE}}</span></div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">بيانات الجهاز الأساسية</h2>
+      <table>
+        <tr>
+          <th>الطراز (Model Description)</th>
+          <td>{{MODEL_NAME}}</td>
+        </tr>
+        <tr>
+          <th>رقم IMEI</th>
+          <td class="ltr">{{IMEI}}</td>
+        </tr>
+        <tr>
+          <th>الرقم التسلسلي (Serial Number)</th>
+          <td class="ltr">{{SERIAL_NUMBER}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">نتائج فحص GSX</h2>
+      <table>
+        <tr>
+          <th>Find My iPhone / Activation Lock</th>
+          <td><span class="ltr tag-info">{{FMI_STATUS}}</span></td>
+        </tr>
+        <tr>
+          <th>حالة الشبكة / SIM-Lock</th>
+          <td><span class="ltr tag-ok">{{SIMLOCK_STATUS}}</span></td>
+        </tr>
+        <tr>
+          <th>حالة القائمة السوداء (GSMA)</th>
+          <td><span class="ltr tag-ok">{{BLACKLIST_STATUS}}</span></td>
+        </tr>
+        <tr>
+          <th>الدولة / السوق (Country)</th>
+          <td>{{COUNTRY}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">جهة البيع وتاريخ الشراء (Sold By)</h2>
+      <table>
+        <tr>
+          <th>Sold By</th>
+          <td>{{SOLD_BY}}</td>
+        </tr>
+        <tr>
+          <th>تاريخ الشراء المقدر / الفعلي</th>
+          <td class="ltr">{{PURCHASE_DATE}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">سجل الصيانة والإصلاحات (Repairs)</h2>
+      <table>
+        <tr>
+          <th>حالة سجل الصيانة</th>
+          <td>{{REPAIRS_STATUS}}</td>
+        </tr>
+        <tr>
+          <th>تفاصيل الإصلاحات</th>
+          <td>{{REPAIRS_DETAILS}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">حالة الضمان والتغطية (Warranty)</h2>
+      <table>
+        <tr>
+          <th>حالة الضمان</th>
+          <td class="ltr">{{WARRANTY_STATUS}}</td>
+        </tr>
+        <tr>
+          <th>تاريخ انتهاء الضمان</th>
+          <td class="ltr">{{WARRANTY_EXPIRY}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">خدمات إضافية متوفرة لدينا</h2>
+      <div class="services-box">
+        <h3>هل تحتاج إلى فحص جهاز آخر أو خدمة رقمية إضافية؟</h3>
+        <p>نسعد بخدمتك بسرعة وموثوقية عبر واتساب في المجالات التالية:</p>
+        <ul class="services-list">
+          <li><strong>فحوصات تفصيلية للأجهزة:</strong> استعلامات GSX وSold By وحالة الشبكة والضمان قبل الشراء أو البيع.</li>
+          <li><strong>برامج وتراخيص:</strong> توفير وتفعيل برامج نظام Windows وOffice والبرمجيات المطلوبة.</li>
+          <li><strong>شحن وفتح خدمات:</strong> شحن الألعاب والمنصات الرقمية وفتح القنوات حسب التوفر.</li>
+        </ul>
+        <div class="cta-note">
+          للحصول على فحص جديد أو طلب أي خدمة إضافية، تواصل معنا مباشرة عبر واتساب وأرسل رقم الطلب أو الخدمة المطلوبة.
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      صادر عن منصة GSM Yasser Server (منصة استعلام مستقلة) — يعكس هذا التقرير حالة الفحص وقت إصداره.
+    </div>
+  </div>
+</body>
+</html>
