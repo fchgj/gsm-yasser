@@ -3,6 +3,7 @@
 
   const CATALOG_URL = "./iphone_models.json";
   const CATALOG_TIMEOUT = 10000;
+  const WHATSAPP_NUMBER = "213657241710";
 
   function sanitizeText(value, maxLen = 260) {
     return String(value || "")
@@ -139,19 +140,15 @@
 
   function isValidLuhn(value) {
     const imei = cleanDigits(value, 20);
-
     if (!/^\d{15}$/.test(imei)) return false;
 
     let sum = 0;
-
     for (let i = 0; i < 15; i++) {
       let digit = Number(imei[i]);
-
       if (i % 2 === 1) {
         digit *= 2;
         if (digit > 9) digit -= 9;
       }
-
       sum += digit;
     }
 
@@ -164,7 +161,7 @@
         new Set(
           value
             .slice(0, 25)
-            .map(x => sanitizeText(x, 30).toUpperCase())
+            .map((x) => sanitizeText(x, 30).toUpperCase())
             .filter(Boolean)
         )
       );
@@ -176,7 +173,7 @@
           sanitizeText(value, 120)
             .split(/[\/,|]+/)
             .slice(0, 25)
-            .map(x => sanitizeText(x, 30).toUpperCase())
+            .map((x) => sanitizeText(x, 30).toUpperCase())
             .filter(Boolean)
         )
       );
@@ -200,7 +197,7 @@
           new Set(
             item.tac_prefixes
               .slice(0, 25)
-              .map(p => cleanDigits(p, 15))
+              .map((p) => cleanDigits(p, 15))
               .filter(Boolean)
           )
         )
@@ -245,7 +242,6 @@
 
   function setModelsCatalog(models) {
     const list = normalizeCatalog(models);
-
     if (!list.length) return false;
 
     cachedModels = list;
@@ -255,18 +251,14 @@
 
   async function loadModelsFromJson(url) {
     const target = sanitizeCatalogUrl(url);
-    const controller = new AbortController();
-
-    const timeout = setTimeout(
-      () => controller.abort(),
-      CATALOG_TIMEOUT
-    );
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), CATALOG_TIMEOUT) : null;
 
     try {
       const response = await fetch(target, {
         method: "GET",
         cache: "no-store",
-        signal: controller.signal
+        signal: controller ? controller.signal : undefined
       });
 
       if (!response.ok) {
@@ -282,19 +274,18 @@
 
       cachedModels = models;
       catalogLoaded = true;
-
       return cachedModels;
-
     } catch (error) {
       console.warn(
         "GSM YASSER: تعذر تحميل iphone_models.json:",
         error && error.message ? error.message : String(error)
       );
-
+      if (!catalogLoaded) {
+        cachedModels = FALLBACK_MODELS.slice();
+      }
       return cachedModels;
-
     } finally {
-      clearTimeout(timeout);
+      if (timeout) clearTimeout(timeout);
     }
   }
 
@@ -302,61 +293,59 @@
     const cleanTac = cleanDigits(tac, 10);
     if (!/^\d{8}$/.test(cleanTac)) return null;
 
-    const list = Array.isArray(catalog)
-      ? catalog
-      : cachedModels;
+    const list = Array.isArray(catalog) ? catalog : cachedModels;
 
-    return list.find(item => {
+    return list.find((item) => {
       if (!item || item.tac_verified !== true) return false;
-
-      const prefixes = Array.isArray(item.tac_prefixes)
-        ? item.tac_prefixes
-        : [];
-
-      return prefixes.some(prefix =>
-        cleanDigits(prefix, 15) === cleanTac
-      );
+      const prefixes = Array.isArray(item.tac_prefixes) ? item.tac_prefixes : [];
+      return prefixes.some((prefix) => cleanDigits(prefix, 15) === cleanTac);
     }) || null;
   }
 
   function lookupModelByTacOrName(value, hint, catalog) {
-    const list = Array.isArray(catalog)
-      ? catalog
-      : cachedModels;
-
+    const list = Array.isArray(catalog) ? catalog : cachedModels;
     const digits = cleanDigits(value, 20);
-    const tac = digits.length >= 8
-      ? digits.slice(0, 8)
-      : digits;
+    const tac = digits.length >= 8 ? digits.slice(0, 8) : digits;
 
     const tacMatch = findVerifiedTacMatch(tac, list);
-
     if (tacMatch) return tacMatch;
 
     const search = sanitizeText(hint, 80).toLowerCase();
-
     if (!search || search === "iphone") return null;
 
-    return list.find(item => {
+    const exactMatch = list.find((item) => {
       if (!item) return false;
       const numbers = normalizeModelNumbers(item.model_number);
+      if (numbers.some((number) => number.toLowerCase() === search)) return true;
+      return sanitizeText(item.model, 80).toLowerCase() === search;
+    });
+    if (exactMatch) return exactMatch;
 
-      if (numbers.some(number =>
-        number.toLowerCase() === search
-      )) {
-        return true;
-      }
-
+    return list.find((item) => {
+      if (!item) return false;
       const name = sanitizeText(item.model, 80).toLowerCase();
-
-      return name === search;
+      return Boolean(name && name.includes(search));
     }) || null;
   }
 
+  function buildWhatsAppOrderUrl(report, serviceLabel = "GSX + Sold By + Repairs (PDF)") {
+    const r = report && typeof report === "object" ? report : {};
+    const lines = [
+      "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):",
+      `المرجع: ${r.ref || "GY-00000000"}`,
+      `الخدمة: ${sanitizeText(serviceLabel, 80)}`,
+      `الطراز: ${r.modelName || "موديل غير محدد"}`,
+      `IMEI: ${r.imei || "—"}`
+    ];
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
   function buildReport(rawImei, modelHint) {
-    const original = cleanDigits(rawImei, 30);
+    const rawStr = sanitizeText(rawImei, 80);
+    const original = cleanDigits(rawStr, 30);
     const imei = original.slice(0, 15);
 
+    const hasAnyDigits = original.length > 0;
     const formatValid = /^\d{15}$/.test(original);
     const luhnValid = formatValid && isValidLuhn(imei);
 
@@ -364,33 +353,26 @@
     const serialTail = imei.slice(8, 14);
     const checkDigit = imei.slice(14, 15);
 
-    // لا نستخدم TAC عند IMEI غير صالح
-    const tacMatch = luhnValid
-      ? findVerifiedTacMatch(tac, cachedModels)
-      : null;
+    const tacMatch = luhnValid ? findVerifiedTacMatch(tac, cachedModels) : null;
 
-    // البحث برقم الموديل أو الاسم لا يثبت هوية الجهاز
-    const hintMatch = !tacMatch && formatValid
-      ? lookupModelByTacOrName("", modelHint, cachedModels)
+    const effectiveHint = sanitizeText(modelHint, 80) || (!hasAnyDigits ? rawStr : "");
+    const hintMatch = !tacMatch && effectiveHint
+      ? lookupModelByTacOrName("", effectiveHint, cachedModels)
       : null;
 
     const spec = tacMatch || hintMatch || null;
+    const modelName = spec ? spec.model : "موديل غير محدد";
+    const modelNumbers = spec ? normalizeModelNumbers(spec.model_number) : [];
 
-    const modelName = spec
-      ? spec.model
-      : "موديل غير محدد";
-
-    const modelNumbers = spec
-      ? normalizeModelNumbers(spec.model_number)
-      : [];
-
-    const ref = "GY-" +
+    const ref =
+      "GY-" +
       (tac || "00000000").slice(-4) +
       (serialTail || "000000").slice(-4);
 
     let lookupStatus = "not_found";
-
-    if (!formatValid) {
+    if (!hasAnyDigits && hintMatch) {
+      lookupStatus = "model_hint_only";
+    } else if (!formatValid) {
       lookupStatus = "invalid_format";
     } else if (!luhnValid) {
       lookupStatus = "invalid_check_digit";
@@ -400,7 +382,7 @@
       lookupStatus = "model_hint_only";
     }
 
-    return {
+    const report = {
       ref,
       imei,
       tac,
@@ -417,25 +399,25 @@
       device: modelName,
       modelName,
 
-      modelNumber: formatModelNumbers(
-        spec && spec.model_number
-      ),
-
+      modelNumber: formatModelNumbers(spec && spec.model_number),
       modelNumbersList: modelNumbers,
 
       releaseYear: spec && spec.release_year ? spec.release_year : "—",
       operatingSystem: spec && spec.os ? spec.os : "—",
       processor: spec && spec.chip ? spec.chip : "—",
 
-      basicInfo: (spec && spec.basic_info) ||
+      basicInfo:
+        (spec && spec.basic_info) ||
         "لم يتم تحديد موديل الجهاز بشكل مؤكد. يمكن طلب فحص تفصيلي عبر واتساب واستلام تقرير PDF ثم الدفع.",
 
-      paidDeliveryNote:
-        "إرسال تقرير PDF عبر واتساب — ادفع بعد استلام التقرير",
+      paidDeliveryNote: "إرسال تقرير PDF عبر واتساب — ادفع بعد استلام التقرير",
 
       spec: spec || null,
       generatedAt: new Date().toISOString()
     };
+
+    report.whatsappUrl = buildWhatsAppOrderUrl(report);
+    return report;
   }
 
   // تحميل قاعدة البيانات عند تشغيل الملف
@@ -450,6 +432,7 @@
       setModelsCatalog,
       loadModelsFromJson,
       lookupModelByTacOrName,
+      buildWhatsAppOrderUrl,
       buildReport,
 
       getModelsCatalog() {
@@ -461,5 +444,4 @@
       }
     };
   }
-
 })(typeof window !== "undefined" ? window : this);
