@@ -365,6 +365,25 @@
       const printPdfBtn = document.getElementById("printPdfBtn");
       if (!sheet) return;
 
+      const initialHtml = sheet.innerHTML;
+
+      function readStorage(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function normalizeDigits(raw) {
+        const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
+        const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
+        return String(raw || "")
+          .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+          .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
+          .replace(/\D/g, "");
+      }
+
       const setField = (id, val) => {
         const el = document.getElementById(id);
         if (el && val !== undefined && val !== null && String(val).trim() !== "") {
@@ -374,7 +393,7 @@
 
       const applyStorageData = () => {
         try {
-          const raw = localStorage.getItem("gsm_yasser_report_data");
+          const raw = readStorage("gsm_yasser_report_data");
           if (!raw) return;
           const data = JSON.parse(raw);
           if (!data || typeof data !== "object") return;
@@ -386,7 +405,7 @@
             setField("modelNumberField", data.modelNumber);
           }
 
-          const cleanImei = String(data.imei || "").replace(/\D/g, "");
+          const cleanImei = normalizeDigits(data.imei);
           if (cleanImei) {
             setField("imeiField", cleanImei);
             setField("refCodeField", "GY-" + cleanImei.slice(-6));
@@ -395,7 +414,7 @@
             }
           }
 
-          const cleanTac = String(data.tac || "").replace(/\D/g, "");
+          const cleanTac = normalizeDigits(data.tac);
           if (cleanTac) {
             setField("tacField", cleanTac.slice(0, 8));
           }
@@ -412,24 +431,42 @@
 
       const updateDocumentTitle = () => {
         const imeiEl = document.getElementById("imeiField");
-        const imeiText = imeiEl ? imeiEl.textContent.replace(/\D/g, "") : "";
+        const imeiText = imeiEl ? normalizeDigits(imeiEl.textContent) : "";
         document.title = imeiText
           ? `IMEI-${imeiText}-Report`
           : "تقرير فحص جهاز — منصة استعلام مستقلة";
       };
 
-      // تطبيق بيانات الفحص المحفوظة أولاً، ثم أخذ لقطة الحالة الأولية لإعادة التعيين
+      function insertPlainTextAtCaret(container, text) {
+        const cleanText = String(text || "").replace(/[\r\n]+/g, " ");
+        const sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.rangeCount === 0) {
+          container.textContent = (container.textContent || "") + cleanText;
+          return;
+        }
+        const range = sel.getRangeAt(0);
+        if (!container.contains(range.commonAncestorContainer)) {
+          container.textContent = (container.textContent || "") + cleanText;
+          return;
+        }
+        range.deleteContents();
+        const textNode = document.createTextNode(cleanText);
+        range.insertNode(textNode);
+        range.setStartAfter(textNode);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
       applyStorageData();
       updateDocumentTitle();
-      const initialHtml = sheet.innerHTML;
 
-      // لصق نص نظيف بدون تنسيقات خارجية مزعجة
       sheet.addEventListener("paste", function (e) {
         const target = e.target && e.target.closest ? e.target.closest(".editable") : null;
         if (!target) return;
         e.preventDefault();
         const plain = (e.clipboardData || window.clipboardData).getData("text/plain") || "";
-        document.execCommand("insertText", false, plain);
+        insertPlainTextAtCaret(target, plain);
         if (target.id === "imeiField") {
           updateDocumentTitle();
         }
@@ -459,4 +496,4 @@
     })();
   </script>
 </body>
-  </html>
+                                                                                                                                             </html>
