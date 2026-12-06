@@ -1,6 +1,9 @@
 // chatbot.js — Hybrid Chatbot Engine (Local FAQ + Cloudflare Worker AI fallback)
 (function () {
+  "use strict";
+
   const STORAGE_KEY = "gsm_yasser_hybrid_chat_v1";
+  const WORKER_TIMEOUT_MS = 10000;
 
   // يمكنك وضع رابط Cloudflare Worker هنا لتفعيل الرد عبر AI API عند التبديل أو عند عدم تطابق سؤال محلي
   // مثال: const WORKER_CHAT_URL = "https://gsm-yasser-chat.your-subdomain.workers.dev/api/chat";
@@ -139,16 +142,25 @@
   };
 
   function getLang() {
-    const lang = document.documentElement.lang || localStorage.getItem("gsm_yasser_lang") || "ar";
+    let saved = "";
+    try {
+      saved = localStorage.getItem("gsm_yasser_lang") || "";
+    } catch (_) {}
+    const lang = String(document.documentElement.lang || saved || "ar").trim().toLowerCase();
     return KNOWLEDGE_BASE[lang] ? lang : "ar";
   }
 
   function getActiveImei() {
     const inputEl = document.getElementById("imeiInput");
-    const fromInput = inputEl ? inputEl.value.replace(/\D/g, "") : "";
+    const fromInput = inputEl ? String(inputEl.value || "").replace(/\D+/g, "").slice(0, 15) : "";
     if (fromInput.length === 15) return fromInput;
-    const saved = localStorage.getItem("gsm_yasser_last_imei") || "";
-    return saved.replace(/\D/g, "");
+
+    try {
+      const saved = String(localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D+/g, "").slice(0, 15);
+      return saved.length === 15 ? saved : "";
+    } catch (_) {
+      return "";
+    }
   }
 
   function appendImeiContext(html, lang) {
@@ -161,7 +173,7 @@
 
   function matchLocalKnowledge(prompt, lang) {
     const pack = KNOWLEDGE_BASE[lang] || KNOWLEDGE_BASE.ar;
-    const normalized = prompt.toLowerCase();
+    const normalized = String(prompt || "").toLowerCase();
     let bestEntry = null;
     let bestScore = 0;
 
@@ -182,31 +194,41 @@
 
   async function askCloudflareWorker(message, history, lang) {
     const pack = KNOWLEDGE_BASE[lang] || KNOWLEDGE_BASE.ar;
-    if (!WORKER_CHAT_URL) {
-      return { ok: false, text: pack.workerNotConfigured };
+    const cleanUrl = String(WORKER_CHAT_URL || "").trim();
+
+    if (!cleanUrl) {
+      return { ok: false, isHtml: true, text: pack.workerNotConfigured };
     }
 
-    const res = await fetch(WORKER_CHAT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message,
-        lang,
-        imei: getActiveImei() || null,
-        history: history.slice(-6)
-      })
-    });
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), WORKER_TIMEOUT_MS) : null;
 
-    if (!res.ok) {
-      throw new Error(`Worker HTTP ${res.status}`);
+    try {
+      const res = await fetch(cleanUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          message: String(message || "").slice(0, 800),
+          lang,
+          imei: getActiveImei() || null,
+          history: history.slice(-6)
+        }),
+        signal: controller ? controller.signal : undefined
+      });
+
+      if (!res.ok) {
+        throw new Error(`Worker HTTP ${res.status}`);
+      }
+
+      const data = await res.json().catch(() => ({}));
+      const replyText = data && typeof data.reply === "string" && data.reply.trim()
+        ? data.reply.trim()
+        : pack.workerError;
+
+      return { ok: true, isHtml: false, text: replyText };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-
-    const data = await res.json();
-    const replyText = typeof data.reply === "string" && data.reply.trim()
-      ? data.reply.trim()
-      : pack.workerError;
-
-    return { ok: true, text: replyText };
   }
 
   function injectStyles() {
@@ -390,6 +412,10 @@
         font-size: 0.88rem;
         cursor: pointer;
       }
+      .gsm-chat-send:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
       @media (max-width: 480px) {
         .gsm-fab-btn {
           bottom: 14px;
@@ -461,13 +487,18 @@
     const chatInput = document.getElementById("gsmChatInput");
     const chatSendBtn = document.getElementById("gsmChatSendBtn");
 
+    if (!fab || !popup || !closeBtn || !aiToggleBtn || !modeBadge || !quickBar || !chatBody || !chatForm || !chatInput || !chatSendBtn) {
+      return;
+    }
+
     let useAiWorker = false;
     let history = [];
+    let isBusy = false;
 
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
       if (saved && Array.isArray(saved.history)) {
-        history = saved.history;
+        history = saved.history.slice(-12);
         useAiWorker = Boolean(saved.useAiWorker);
       }
     } catch (_) {}
@@ -494,7 +525,7 @@
     function renderMessages() {
       const lang = getLang();
       const pack = KNOWLEDGE_BASE[lang] || KNOWLEDGE_BASE.ar;
-      chatBody.innerHTML = "";
+      chatBody.replaceChildren();
       if (history.length === 0) {
         renderBubble({ sender: "bot", content: pack.welcome, isHtml: true });
       } else {
@@ -511,19 +542,22 @@
       aiToggleBtn.classList.toggle("active", useAiWorker);
       modeBadge.textContent = useAiWorker ? pack.modeAiBadge : pack.modeLocalBadge;
 
-      quickBar.innerHTML = pack.quickQuestions
-        .map(
-          (q, idx) =>
-            `<button type="button" class="gsm-q-chip" data-q-idx="${idx}">${q.label}</button>`
-        )
-        .join("");
+      quickBar.replaceChildren();
+      pack.quickQuestions.forEach((q, idx) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "gsm-q-chip";
+        chip.dataset.qIdx = String(idx);
+        chip.textContent = q.label;
+        quickBar.appendChild(chip);
+      });
 
       renderMessages();
     }
 
     async function handleUserQuestion(text) {
-      const clean = text.trim();
-      if (!clean) return;
+      const clean = String(text || "").trim();
+      if (!clean || isBusy) return;
 
       const lang = getLang();
       const pack = KNOWLEDGE_BASE[lang] || KNOWLEDGE_BASE.ar;
@@ -533,8 +567,10 @@
       renderBubble(userItem);
       persistState();
 
-      // 1) البحث المحلي السريع أولاً (بدون تكلفة API)
       const localMatch = matchLocalKnowledge(clean, lang);
+      const hasWorkerUrl = Boolean(String(WORKER_CHAT_URL || "").trim());
+
+      // إذا لم يطلب المستخدم وضع AI صراحةً ووجد تطابقاً محلياً، نرد محلياً فوراً بدون تكلفة
       if (localMatch && !useAiWorker) {
         const botItem = { sender: "bot", content: localMatch, isHtml: true };
         history.push(botItem);
@@ -543,16 +579,28 @@
         return;
       }
 
-      // 2) في الوضع الهجين: إذا لم يتطابق محلياً وكان Worker مضبوطاً، أو إذا فعّل المستخدم وضع AI
-      if (useAiWorker || WORKER_CHAT_URL) {
+      // إذا فُعِّل وضع AI أو لم يوجد تطابق محلي وهناك رابط Worker
+      if (useAiWorker || hasWorkerUrl) {
+        isBusy = true;
+        chatSendBtn.disabled = true;
         const pendingEl = renderBubble({ sender: "bot", content: pack.thinking, isHtml: false });
+
         try {
           const workerRes = await askCloudflareWorker(clean, history, lang);
           pendingEl.remove();
+
+          if (!workerRes.ok && localMatch) {
+            const localFallbackItem = { sender: "bot", content: localMatch, isHtml: true };
+            history.push(localFallbackItem);
+            renderBubble(localFallbackItem);
+            persistState();
+            return;
+          }
+
           const botItem = {
             sender: "bot",
             content: appendImeiContext(workerRes.text, lang),
-            isHtml: false
+            isHtml: Boolean(workerRes.isHtml)
           };
           history.push(botItem);
           renderBubble(botItem);
@@ -561,9 +609,9 @@
         } catch (_) {
           pendingEl.remove();
           if (localMatch) {
-            const botItem = { sender: "bot", content: localMatch, isHtml: true };
-            history.push(botItem);
-            renderBubble(botItem);
+            const errLocalItem = { sender: "bot", content: localMatch, isHtml: true };
+            history.push(errLocalItem);
+            renderBubble(errLocalItem);
             persistState();
             return;
           }
@@ -572,10 +620,13 @@
           renderBubble(errItem);
           persistState();
           return;
+        } finally {
+          isBusy = false;
+          chatSendBtn.disabled = false;
         }
       }
 
-      // 3) رد محلي افتراضي بدون تكلفة
+      // رد محلي افتراضي بدون تكلفة
       const fallbackItem = { sender: "bot", content: pack.fallbackLocal, isHtml: true };
       history.push(fallbackItem);
       renderBubble(fallbackItem);
@@ -613,7 +664,7 @@
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const val = chatInput.value;
-      if (!val.trim()) return;
+      if (!val.trim() || isBusy) return;
       chatInput.value = "";
       handleUserQuestion(val);
     });
@@ -622,7 +673,6 @@
       if (e.key === "Escape") popup.classList.remove("open");
     });
 
-    // مزامنة تلقائية عند تغيير لغة الصفحة من أزرار EN / FR / العربية
     const observer = new MutationObserver(() => {
       if (popup.classList.contains("open")) syncLocale();
     });
@@ -632,7 +682,7 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initHybridChatbot);
+    document.addEventListener("DOMContentLoaded", initHybridChatbot, { once: true });
   } else {
     initHybridChatbot();
   }
