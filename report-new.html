@@ -39,6 +39,18 @@
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);
@@ -407,7 +419,7 @@
 
       <div class="sheet-footer">
         <span class="sheet-disclaimer">منصة استعلام مستقلة — الفحوصات التفصيلية وتقارير PDF عبر واتساب +213657241710</span>
-        <a id="waDetailedOrderBtn" href="https://wa.me/213657241710" target="_blank" rel="noopener" class="wa-order-link">
+        <a id="waDetailedOrderBtn" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="wa-order-link">
           طلب تقرير PDF عبر واتساب
         </a>
       </div>
@@ -544,6 +556,30 @@
         network: document.getElementById("valNetwork")
       };
 
+      function readStorage(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (_) {}
+      }
+
+      function normalizeDigits(raw, maxLen = 15) {
+        const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
+        const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
+        return String(raw || "")
+          .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+          .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
+          .replace(/\D/g, "")
+          .slice(0, maxLen);
+      }
+
       function isValidLuhn(digits) {
         if (!/^\d{15}$/.test(digits)) return false;
         let sum = 0;
@@ -568,7 +604,7 @@
         const byTac = catalog.find((item) => {
           const prefixes = Array.isArray(item.tac_prefixes) ? item.tac_prefixes : [];
           return prefixes.some((p) => {
-            const cleanP = String(p || "").replace(/\D/g, "");
+            const cleanP = normalizeDigits(p, 15);
             return cleanP && (tac.startsWith(cleanP) || cleanP.startsWith(tac));
           });
         });
@@ -595,7 +631,7 @@
       }
 
       function updateReportPreview() {
-        const cleanImei = (imeiInput.value || "").replace(/\D/g, "").slice(0, 15);
+        const cleanImei = normalizeDigits(imeiInput.value, 15);
         imeiInput.value = cleanImei;
 
         if (!cleanImei) {
@@ -610,13 +646,13 @@
 
         let savedReport = null;
         try {
-          savedReport = JSON.parse(localStorage.getItem("gsm_yasser_report_data") || "null");
+          savedReport = JSON.parse(readStorage("gsm_yasser_report_data") || "null");
         } catch (_) {}
 
-        const savedSpec = savedReport && savedReport.imei === cleanImei ? savedReport.spec : null;
+        const savedSpec = savedReport && normalizeDigits(savedReport.imei, 15) === cleanImei ? savedReport.spec : null;
         const spec = findSpecByImei(cleanImei, savedSpec);
 
-        localStorage.setItem("gsm_yasser_last_imei", cleanImei);
+        writeStorage("gsm_yasser_last_imei", cleanImei);
 
         els.imei.textContent = cleanImei;
         els.model.textContent = (spec && spec.model) || (savedReport && savedReport.device) || "iPhone";
@@ -653,14 +689,14 @@
         } catch (_) {}
 
         const params = new URLSearchParams(window.location.search);
-        const queryImei = (params.get("imei") || "").replace(/\D/g, "").slice(0, 15);
-        const storageImei = (localStorage.getItem("gsm_yasser_last_imei") || "").replace(/\D/g, "").slice(0, 15);
+        const queryImei = normalizeDigits(params.get("imei"), 15);
+        const storageImei = normalizeDigits(readStorage("gsm_yasser_last_imei"), 15);
 
         let reportDataImei = "";
         try {
-          const parsed = JSON.parse(localStorage.getItem("gsm_yasser_report_data") || "null");
+          const parsed = JSON.parse(readStorage("gsm_yasser_report_data") || "null");
           if (parsed && parsed.imei) {
-            reportDataImei = String(parsed.imei).replace(/\D/g, "").slice(0, 15);
+            reportDataImei = normalizeDigits(parsed.imei, 15);
           }
         } catch (_) {}
 
@@ -679,7 +715,7 @@
       });
 
       imeiInput.addEventListener("input", () => {
-        imeiInput.value = (imeiInput.value || "").replace(/\D/g, "").slice(0, 15);
+        imeiInput.value = normalizeDigits(imeiInput.value, 15);
         if (imeiInput.value.length === 15) {
           updateReportPreview();
         }
@@ -695,14 +731,14 @@
       });
 
       downloadPdfBtn.addEventListener("click", () => {
-        if (!isValidLuhn(imeiInput.value.replace(/\D/g, ""))) {
+        if (!isValidLuhn(normalizeDigits(imeiInput.value, 15))) {
           updateReportPreview();
           return;
         }
         window.print();
       });
 
-      const savedTheme = localStorage.getItem("gsm_yasser_theme");
+      const savedTheme = readStorage("gsm_yasser_theme");
       if (savedTheme === "light" || savedTheme === "dark") {
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
@@ -715,7 +751,7 @@
       themeBtn.addEventListener("click", () => {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("gsm_yasser_theme", next);
+        writeStorage("gsm_yasser_theme", next);
         syncThemeBtn();
       });
 
@@ -724,4 +760,4 @@
     })();
   </script>
 </body>
-  </html>
+            </html>
