@@ -3,7 +3,7 @@
  * تحكم مستقل ومؤمّن في أزرار الهيدر للملف الرئيسي (index.html):
  * - تبديل اللغة (AR / FR / EN) وتحديث الاتجاه (RTL / LTR) والنصوص
  * - تبديل السمة (داكن / فاتح) وحفظها في localStorage
- * - فتح وإغلاق القائمة المنسدلة (#headerDropdownMenu) بأمان
+ * - فتح وإغلاق القائمة المنسدلة (#headerDropdownMenu) بأمان على الهاتف والحاسوب
  */
 (function () {
   "use strict";
@@ -36,7 +36,7 @@
       freePlaceholder: "أدخل رقم IMEI أو TAC أو رقم الطراز (مثال: A2848)",
       freeBtn: "فحص مجاني",
       paidTitle: "خدمات الفحص المدفوعة",
-      paidSub: "اطلب الفحص المدفوع عبر WhatsApp مع إرسال تقرير PDF — ادفع بعد استلام التقرير",
+      paidSubText: "اطلب الفحص المدفوع عبر WhatsApp مع إرسال تقرير PDF — ادفع بعد استلام التقرير",
       sampleTitle: "📄 نموذج تقرير",
       sampleBadge: "مثال توضيحي",
       sampleSub: "معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل GSX + Sold By + Repairs المرسل بصيغة PDF — ادفع بعد استلام التقرير.",
@@ -68,7 +68,7 @@
       freePlaceholder: "Entrez IMEI, TAC ou modèle (ex. : A2848)",
       freeBtn: "Vérification gratuite",
       paidTitle: "Services de vérification payants",
-      paidSub: "Commandez via WhatsApp avec envoi du rapport PDF — paiement après réception du rapport",
+      paidSubText: "Commandez via WhatsApp avec envoi du rapport PDF — paiement après réception du rapport",
       sampleTitle: "📄 Exemple de rapport",
       sampleBadge: "Aperçu",
       sampleSub: "Aperçu des données couvertes par la vérification initiale et le rapport détaillé GSX + Sold By + Repairs au format PDF — paiement après réception du rapport.",
@@ -100,7 +100,7 @@
       freePlaceholder: "Enter IMEI, TAC, or Model (e.g., A2848)",
       freeBtn: "Free Check",
       paidTitle: "Paid Check Services",
-      paidSub: "Order via WhatsApp with PDF report delivery — pay after receiving the report",
+      paidSubText: "Order via WhatsApp with PDF report delivery — pay after receiving the report",
       sampleTitle: "📄 Sample Report",
       sampleBadge: "Demo Preview",
       sampleSub: "Preview of data covered by the initial check and detailed GSX + Sold By + Repairs PDF report — pay after receiving the report.",
@@ -171,6 +171,21 @@
     syncThemeVisuals(theme, getSavedLang());
   }
 
+  function updatePaidSubText(text) {
+    const paidSub = document.getElementById("paidSub");
+    if (!paidSub) return;
+
+    const firstSpan = paidSub.querySelector("span:not(.ltr-num)");
+    if (firstSpan) {
+      firstSpan.textContent = text;
+      return;
+    }
+
+    const ltrSpan = paidSub.querySelector(".ltr-num");
+    const phoneText = ltrSpan ? ltrSpan.textContent : "+213657241710";
+    paidSub.textContent = `${text} ${phoneText}`.trim();
+  }
+
   function applyLanguage(lang) {
     const normalizedLang = I18N[lang] ? lang : "ar";
     const isRtl = normalizedLang === "ar";
@@ -212,10 +227,7 @@
     setText("sampleReportNote", dict.sampleNote);
     setText("sampleOrderBtnLabel", dict.sampleOrder);
 
-    const paidSub = document.getElementById("paidSub");
-    if (paidSub) {
-      paidSub.innerHTML = `<span>${dict.paidSub}</span> <span class="ltr-num">+213657241710</span>`;
-    }
+    updatePaidSubText(dict.paidSubText);
 
     document.querySelectorAll(".mini-order-label").forEach((el) => {
       el.textContent = dict.orderBtn;
@@ -248,56 +260,84 @@
     const drawerBtn = document.getElementById("drawerOpenBtn");
     const menu = document.getElementById("headerDropdownMenu");
     if (!drawerBtn || !menu) return;
+
     const openState = Boolean(isOpen);
     menu.classList.toggle("open", openState);
+    menu.style.display = openState ? "flex" : "none";
     drawerBtn.setAttribute("aria-expanded", String(openState));
   }
 
   function attachListeners() {
-    // زر السمة (داكن / فاتح)
+    // 1) زر السمة (داكن / فاتح)
     const themeBtn = document.getElementById("themeToggle");
     if (themeBtn && !themeBtn.dataset.hcBound) {
       themeBtn.dataset.hcBound = "1";
-      themeBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const nextTheme = getSavedTheme() === "light" ? "dark" : "light";
-        applyTheme(nextTheme);
-      });
+      themeBtn.addEventListener(
+        "click",
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const nextTheme = getSavedTheme() === "light" ? "dark" : "light";
+          applyTheme(nextTheme);
+        },
+        true
+      );
     }
 
-    // أزرار اللغة (EN / FR / AR)
+    // 2) أزرار اللغة (EN / FR / AR)
     document.querySelectorAll(".lang-pill-btn[data-lang]").forEach((btn) => {
       if (btn.dataset.hcBound) return;
       btn.dataset.hcBound = "1";
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const targetLang = btn.getAttribute("data-lang") || "ar";
-        applyLanguage(targetLang);
-      });
+      btn.addEventListener(
+        "click",
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const targetLang = btn.getAttribute("data-lang") || "ar";
+          applyLanguage(targetLang);
+        },
+        true
+      );
     });
 
-    // زر القائمة المنسدلة والقائمة نفسها
+    // 3) زر القائمة المنسدلة والقائمة نفسها
     const drawerBtn = document.getElementById("drawerOpenBtn");
     const menu = document.getElementById("headerDropdownMenu");
 
-    if (drawerBtn && menu && !drawerBtn.dataset.hcBound) {
-      drawerBtn.dataset.hcBound = "1";
-      drawerBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setDrawerOpen(!menu.classList.contains("open"));
-      });
+    if (drawerBtn && menu) {
+      // تهيئة الحالة المغلقة مبدئياً
+      if (!menu.dataset.hcInit) {
+        menu.dataset.hcInit = "1";
+        setDrawerOpen(false);
+      }
 
-      menu.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) {
-          setDrawerOpen(false);
-        }
-      });
+      if (!drawerBtn.dataset.hcBound) {
+        drawerBtn.dataset.hcBound = "1";
+        drawerBtn.addEventListener(
+          "click",
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const isCurrentlyOpen = menu.classList.contains("open");
+            setDrawerOpen(!isCurrentlyOpen);
+          },
+          true
+        );
+      }
+
+      if (!menu.dataset.hcMenuBound) {
+        menu.dataset.hcMenuBound = "1";
+        menu.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const item = e.target.closest("a, button");
+          if (item) {
+            window.setTimeout(() => setDrawerOpen(false), 60);
+          }
+        });
+      }
     }
 
-    // إغلاق القائمة عند النقر خارجها أو الضغط على Escape
+    // 4) إغلاق القائمة عند النقر خارجها أو الضغط على Escape
     if (!document.documentElement.dataset.hcDocBound) {
       document.documentElement.dataset.hcDocBound = "1";
       document.addEventListener("click", (e) => {
