@@ -37,7 +37,9 @@
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -50,7 +52,16 @@
       line-height: 1.75;
       min-height: 100vh;
       padding: 20px 14px 48px;
+      text-align: start;
+      overflow-x: hidden;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body,
+      .chip-btn {
+        transition: none;
+      }
     }
 
     .ltr-num {
@@ -124,7 +135,15 @@
       transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .chip-btn:hover { border-color: var(--accent); }
+    .chip-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .chip-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .chip-btn.active {
       background: var(--accent);
       color: #ffffff;
@@ -197,10 +216,10 @@
       </div>
     </div>
 
-    <div class="nav-tabs">
-      <a href="#privacy" class="chip-btn active" id="tabPrivacy">سياسة الخصوصية</a>
-      <a href="#terms" class="chip-btn" id="tabTerms">شروط الاستخدام</a>
-      <a href="#disclaimer" class="chip-btn" id="tabDisclaimer">إخلاء المسؤولية</a>
+    <div class="nav-tabs" role="navigation" aria-label="الأقسام القانونية">
+      <a href="#privacy" class="chip-btn active" id="tabPrivacy" data-tab="privacy">سياسة الخصوصية</a>
+      <a href="#terms" class="chip-btn" id="tabTerms" data-tab="terms">شروط الاستخدام</a>
+      <a href="#disclaimer" class="chip-btn" id="tabDisclaimer" data-tab="disclaimer">إخلاء المسؤولية</a>
     </div>
 
     <section class="card" id="privacy">
@@ -334,7 +353,29 @@
       }
     };
 
-    let lang = localStorage.getItem("gsm_yasser_lang") || "ar";
+    function readStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    let lang = readStorage("gsm_yasser_lang") || "ar";
+    if (!LEGAL_I18N[lang]) lang = "ar";
+
+    function syncActiveTab(sectionId) {
+      const target = sectionId || (location.hash ? location.hash.replace(/^#/, "") : "privacy");
+      document.querySelectorAll("[data-tab]").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.tab === target);
+      });
+    }
 
     function renderLegal() {
       const t = LEGAL_I18N[lang] || LEGAL_I18N.ar;
@@ -367,28 +408,40 @@
       document.querySelectorAll("[data-lang]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === lang);
       });
+
+      syncActiveTab();
     }
 
     document.querySelectorAll("[data-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        lang = btn.dataset.lang;
-        localStorage.setItem("gsm_yasser_lang", lang);
+        const nextLang = btn.dataset.lang;
+        if (!LEGAL_I18N[nextLang]) return;
+        lang = nextLang;
+        writeStorage("gsm_yasser_lang", lang);
         renderLegal();
       });
     });
 
+    document.querySelectorAll("[data-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        syncActiveTab(tab.dataset.tab);
+      });
+    });
+
+    window.addEventListener("hashchange", () => syncActiveTab());
+
     document.getElementById("themeBtn").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("gsm_yasser_theme", next);
+      writeStorage("gsm_yasser_theme", next);
       renderLegal();
     });
 
-    const savedTheme = localStorage.getItem("gsm_yasser_theme");
+    const savedTheme = readStorage("gsm_yasser_theme");
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.setAttribute("data-theme", savedTheme);
     }
     renderLegal();
   </script>
 </body>
-  </html>
+                                                                                                             </html>
