@@ -1,12 +1,45 @@
+/* ==========================================================================
+   GSM Yasser Server — generator.js (الملف الرئيسي للمولد والبيانات الأولية)
+   تأسيس المساحة المشتركة window.GSMServer + window.GSMGenerator
+   منصة استعلام مستقلة — طلب التقارير PDF عبر WhatsApp (الدفع بعد الاستلام)
+   ========================================================================== */
+
 (function (global) {
   "use strict";
 
   const CATALOG_URL = "./iphone_models.json";
   const CATALOG_TIMEOUT = 10000;
   const WHATSAPP_NUMBER = "213657241710";
+  const WHATSAPP_DISPLAY = "+213657241710";
+
+  const STORAGE_KEYS = {
+    lang: "gsm_lang",
+    theme: "gsm_theme",
+    lastImei: "gsm_last_imei",
+    history: "gsm_lookup_history_v1"
+  };
+
+  function safeGetStorage(key, fallback = "") {
+    try {
+      const val = global.localStorage ? global.localStorage.getItem(key) : null;
+      return val === null ? fallback : val;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(key, value);
+      }
+    } catch (_) {
+      // تجاهل أخطاء التخزين في أوضاع التصفح المقيدة
+    }
+  }
 
   function sanitizeText(value, maxLen = 260) {
-    return String(value || "")
+    return String(value ?? "")
       .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .trim()
       .slice(0, maxLen);
@@ -138,6 +171,9 @@
   let cachedModels = FALLBACK_MODELS.slice();
   let catalogLoaded = false;
 
+  /**
+   * التحقق من صحة رقم IMEI المكون من 15 رقماً عبر خوارزمية Luhn
+   */
   function isValidLuhn(value) {
     const imei = cleanDigits(value, 20);
     if (!/^\d{15}$/.test(imei)) return false;
@@ -153,6 +189,30 @@
     }
 
     return sum % 10 === 0;
+  }
+
+  /**
+   * توليد رقم IMEI تجريبي صالح وفق خوارزمية Luhn من بادئة TAC (8 أرقام)
+   */
+  function generateSampleImeiFromTac(tac = "35482910") {
+    const cleanTac = cleanDigits(tac, 10).slice(0, 8).padEnd(8, "0");
+    let body14 = cleanTac;
+    while (body14.length < 14) {
+      body14 += Math.floor(Math.random() * 10);
+    }
+
+    let sum = 0;
+    for (let i = 0; i < 14; i++) {
+      let num = Number(body14.charAt(13 - i));
+      if (i % 2 === 0) {
+        num *= 2;
+        if (num > 9) num -= 9;
+      }
+      sum += num;
+    }
+
+    const checkDigit = (10 - (sum % 10)) % 10;
+    return body14 + String(checkDigit);
   }
 
   function normalizeModelNumbers(value) {
@@ -240,12 +300,27 @@
     return CATALOG_URL;
   }
 
+  function syncSharedCatalog(models, loadedFlag) {
+    if (global.GSMServer && global.GSMServer.state) {
+      global.GSMServer.state.catalog = models.slice();
+      global.GSMServer.state.catalogLoaded = Boolean(loadedFlag);
+    }
+    if (global.GSMServer && global.GSMServer.events) {
+      global.GSMServer.events.dispatchEvent(
+        new CustomEvent("gsm:catalog-updated", {
+          detail: { count: models.length, loaded: Boolean(loadedFlag) }
+        })
+      );
+    }
+  }
+
   function setModelsCatalog(models) {
     const list = normalizeCatalog(models);
     if (!list.length) return false;
 
     cachedModels = list;
     catalogLoaded = true;
+    syncSharedCatalog(cachedModels, true);
     return true;
   }
 
@@ -274,6 +349,7 @@
 
       cachedModels = models;
       catalogLoaded = true;
+      syncSharedCatalog(cachedModels, true);
       return cachedModels;
     } catch (error) {
       console.warn(
@@ -283,6 +359,7 @@
       if (!catalogLoaded) {
         cachedModels = FALLBACK_MODELS.slice();
       }
+      syncSharedCatalog(cachedModels, catalogLoaded);
       return cachedModels;
     } finally {
       if (timeout) clearTimeout(timeout);
@@ -328,8 +405,43 @@
     }) || null;
   }
 
-  function buildWhatsAppOrderUrl(report, serviceLabel = "GSX + Sold By + Repairs (PDF)") {
-    const r = report && typeof report === "object" ? report : {};
+  function buildWhatsAppOrderUrl(reportOrOptions, serviceLabel = "GSX + Sold By + Repairs (PDF)") {
+    if (reportOrOptions && typeof reportOrOptions === "object" && !reportOrOptions.ref && (reportOrOptions.service || reportOrOptions.query || reportOrOptions.modelName || reportOrOptions.lang)) {
+      const opts = reportOrOptions;
+      const serviceName = sanitizeText(opts.service || "GSX + Sold By + Repairs", 80);
+      const query = sanitizeText(opts.query || "", 80);
+      const modelName = sanitizeText(opts.modelName || "", 80);
+      const lang = sanitizeText(opts.lang || "ar", 10);
+
+      const linesByLang = {
+        ar: [
+          "السلام عليكم، أود طلب خدمة من منصة GSM Yasser Server:",
+          `الخدمة: ${serviceName}`,
+          query ? `الاستعلام / IMEI / الطراز: ${query}` : "",
+          modelName ? `الجهاز: ${modelName}` : "",
+          "ملاحظة: إرسال التقرير بصيغة PDF عبر WhatsApp — الدفع بعد استلام التقرير."
+        ],
+        fr: [
+          "Bonjour, je souhaite commander un service sur GSM Yasser Server :",
+          `Service : ${serviceName}`,
+          query ? `Requête / IMEI / Modèle : ${query}` : "",
+          modelName ? `Appareil : ${modelName}` : "",
+          "Note : Rapport PDF envoyé via WhatsApp — Paiement après réception du rapport."
+        ],
+        en: [
+          "Hello, I would like to request a service from GSM Yasser Server:",
+          `Service: ${serviceName}`,
+          query ? `Query / IMEI / Model: ${query}` : "",
+          modelName ? `Device: ${modelName}` : "",
+          "Note: PDF report delivered via WhatsApp — Pay after receiving the report."
+        ]
+      };
+
+      const lines = (linesByLang[lang] || linesByLang.ar).filter(Boolean);
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    const r = reportOrOptions && typeof reportOrOptions === "object" ? reportOrOptions : {};
     const lines = [
       "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):",
       `المرجع: ${r.ref || "GY-00000000"}`,
@@ -417,31 +529,72 @@
     };
 
     report.whatsappUrl = buildWhatsAppOrderUrl(report);
+
+    if (global.GSMServer && global.GSMServer.state) {
+      global.GSMServer.state.lastResult = report;
+      if (imei) {
+        global.GSMServer.state.lastImei = imei;
+        safeSetStorage(STORAGE_KEYS.lastImei, imei);
+      }
+    }
+
     return report;
   }
 
+  // تهيئة المساحة العامة الموحدة للمشروع وربطها بالملف الرئيسي
+  const GSMServer = (global.GSMServer = global.GSMServer || {});
+  GSMServer.config = Object.assign({}, GSMServer.config || {}, {
+    catalogUrl: CATALOG_URL,
+    whatsappNumber: WHATSAPP_NUMBER,
+    whatsappDisplay: WHATSAPP_DISPLAY,
+    storageKeys: STORAGE_KEYS
+  });
+
+  GSMServer.state = Object.assign(
+    {
+      lang: safeGetStorage(STORAGE_KEYS.lang, "ar"),
+      theme: safeGetStorage(STORAGE_KEYS.theme, "dark"),
+      lastImei: safeGetStorage(STORAGE_KEYS.lastImei, ""),
+      turnstileToken: "",
+      catalog: cachedModels.slice(),
+      catalogLoaded: false,
+      lastResult: null
+    },
+    GSMServer.state || {}
+  );
+
+  GSMServer.events = GSMServer.events || new EventTarget();
+  GSMServer.services = GSMServer.services || {};
+
+  const apiObj = {
+    isValidLuhn,
+    normalizeModelNumbers,
+    formatModelNumbers,
+    generateSampleImeiFromTac,
+    setModelsCatalog,
+    loadModelsFromJson,
+    lookupModelByTacOrName,
+    buildWhatsAppOrderUrl,
+    buildReport,
+    getModelsCatalog() {
+      return cachedModels.slice();
+    },
+    isCatalogLoaded() {
+      return catalogLoaded;
+    }
+  };
+
+  GSMServer.services.generator = apiObj;
+
   // تحميل قاعدة البيانات عند تشغيل الملف
   const ready = loadModelsFromJson();
+  apiObj.ready = ready;
 
   if (global && typeof global === "object") {
-    global.GSMGenerator = {
-      ready,
-      isValidLuhn,
-      normalizeModelNumbers,
-      formatModelNumbers,
-      setModelsCatalog,
-      loadModelsFromJson,
-      lookupModelByTacOrName,
-      buildWhatsAppOrderUrl,
-      buildReport,
-
-      getModelsCatalog() {
-        return cachedModels.slice();
-      },
-
-      isCatalogLoaded() {
-        return catalogLoaded;
-      }
-    };
+    global.GSMGenerator = apiObj;
   }
+
+  GSMServer.events.dispatchEvent(
+    new CustomEvent("gsm:generator-ready", { detail: { ready: true, mainFile: "generator.js" } })
+  );
 })(typeof window !== "undefined" ? window : this);
