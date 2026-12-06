@@ -397,7 +397,7 @@
       order: 1;
       position: relative;
       background:
-        radial-gradient(circle at 16% 50%, rgba(0, 196, 255, 0.24), transparent 36%),
+        radial-gradient(circle at 16% 50%, rgba(250, 204, 21, 0.14), transparent 36%),
         radial-gradient(circle at 80% 25%, rgba(37, 99, 235, 0.24), transparent 45%),
         linear-gradient(135deg, #040d1e 0%, #091d42 52%, #051126 100%);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -415,7 +415,7 @@
 
     @media (min-width: 900px) {
       .hero-showcase {
-        grid-template-columns: 250px minmax(0, 1fr);
+        grid-template-columns: 260px minmax(0, 1fr);
         padding: 20px 26px;
       }
     }
@@ -431,21 +431,25 @@
     .hero-phone-photo-wrap {
       position: relative;
       width: 100%;
-      max-width: 240px;
-      height: 175px;
-      border-radius: 15px;
+      max-width: 245px;
+      height: 190px;
+      border-radius: 22px;
       overflow: hidden;
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      background: #051226;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(250, 204, 21, 0.65);
+      background: #040c1a;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(56, 189, 248, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .hero-phone-photo-wrap img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: center;
       display: block;
+      padding: 4px;
     }
 
     .hero-content {
@@ -1943,7 +1947,7 @@
         padding: 7px 10px;
         font-size: 0.88rem;
       }
-      .hero-phone-photo-wrap { max-width: 210px; height: 152px; }
+      .hero-phone-photo-wrap { max-width: 220px; height: 170px; }
       .hero-content h1 { font-size: 1.58rem; }
       .card-title { font-size: 1.08rem; }
       .main-layout { gap: 11px; }
@@ -2021,8 +2025,9 @@
       <a href="index.html" class="brand-mini" aria-label="GSM Yasser Server">
         <span class="brand-mini-icon" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 2.5L23.5 6.2V14C23.5 20.4 19.4 24.8 14 26.8C8.6 24.8 4.5 20.4 4.5 14V6.2L14 2.5Z" stroke="#00c4ff" stroke-width="2"/>
-            <path d="M9.5 9.5L14 15.2L18.5 9.5M14 15.2V20.5" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="6" y="2.5" width="16" height="23" rx="4" stroke="#facc15" stroke-width="2"/>
+            <circle cx="14" cy="11.5" r="3" stroke="#38bdf8" stroke-width="1.8"/>
+            <path d="M14 14.5V20.5M14 17.5H16.5M14 20H16.5" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </span>
         <span class="brand-mini-title">GSM <span>Yasser</span> Server</span>
@@ -2117,8 +2122,8 @@
         <div class="hero-phone-photo-wrap">
           <img
             id="heroPhonePhoto"
-            src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27520%27%20height%3D%27400%27%20viewBox%3D%270%200%20520%20400%27%3E%3Crect%20width%3D%27520%27%20height%3D%27400%27%20rx%3D%2724%27%20fill%3D%27%23071b3b%27/%3E%3Crect%20x%3D%27172%27%20y%3D%2726%27%20width%3D%27176%27%20height%3D%27348%27%20rx%3D%2732%27%20fill%3D%27%230f2954%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27/%3E%3Ctext%20x%3D%27260%27%20y%3D%27190%27%20fill%3D%27%2338bdf8%27%20font-family%3D%27sans-serif%27%20font-size%3D%2728%27%20font-weight%3D%27bold%27%20text-anchor%3D%27middle%27%3EGSM%20Yasser%3C/text%3E%3Ctext%20x%3D%27260%27%20y%3D%27225%27%20fill%3D%27%23e2e8f0%27%20font-family%3D%27sans-serif%27%20font-size%3D%2716%27%20text-anchor%3D%27middle%27%3EiPhone%20IMEI%20Lookup%3C/text%3E%3C/svg%3E"
-            alt="GSM Yasser iPhone Lookup"
+            src=""
+            alt="GSM Yasser Phone Logo"
             loading="eager"
           />
         </div>
@@ -3097,7 +3102,7 @@
 
   <!-- 3) الكود الرئيسي للصفحة -->
   <script type="module">
-    const APP_BUILD_VERSION = "2026.12.06-v28-mobile-header-menu-hero";
+    const APP_BUILD_VERSION = "2026.12.06-v29-phone-logo-frame-updated";
     const CHECK_CONFIG = Object.freeze({
       enableRemoteWorker: true,
       workerUrl: "https://gsm-yasser-api.yasserkhelifi125.workers.dev"
@@ -3150,45 +3155,42 @@
       });
     }
 
-    function buildIphone18OpenDataUrl() {
+    function buildGsmPhoneLogoDataUrl() {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="400" viewBox="0 0 520 400">
         <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#05132b"/>
-            <stop offset="100%" stop-color="#0b2a5c"/>
+          <radialGradient id="glowBg" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#0c2858"/>
+            <stop offset="65%" stop-color="#06142d"/>
+            <stop offset="100%" stop-color="#030a18"/>
+          </radialGradient>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="45%" stop-color="#eab308"/>
+            <stop offset="100%" stop-color="#b45309"/>
           </linearGradient>
-          <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0ea5e9"/>
-            <stop offset="50%" stop-color="#1d4ed8"/>
-            <stop offset="100%" stop-color="#0f172a"/>
+          <linearGradient id="badgeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#020617"/>
           </linearGradient>
         </defs>
-        <rect width="520" height="400" rx="24" fill="url(#bg)"/>
-        <rect x="166" y="28" width="188" height="344" rx="34" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
-        <rect x="176" y="38" width="168" height="324" rx="27" fill="url(#scr)"/>
-        <rect x="234" y="48" width="52" height="12" rx="6" fill="#020617"/>
-        <circle cx="274" cy="54" r="3" fill="#0ea5e9"/>
-        <text x="260" y="96" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle">09:41</text>
-        <text x="260" y="116" fill="#e0f2fe" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">GSM Yasser Server • iPhone IMEI</text>
-        <rect x="196" y="138" width="32" height="32" rx="8" fill="#22c55e"/>
-        <rect x="244" y="138" width="32" height="32" rx="8" fill="#f59e0b"/>
-        <rect x="292" y="138" width="32" height="32" rx="8" fill="#ef4444"/>
-        <rect x="196" y="184" width="32" height="32" rx="8" fill="#06b6d4"/>
-        <rect x="244" y="184" width="32" height="32" rx="8" fill="#8b5cf6"/>
-        <rect x="292" y="184" width="32" height="32" rx="8" fill="#ec4899"/>
-        <rect x="196" y="230" width="32" height="32" rx="8" fill="#3b82f6"/>
-        <rect x="244" y="230" width="32" height="32" rx="8" fill="#10b981"/>
-        <rect x="292" y="230" width="32" height="32" rx="8" fill="#f97316"/>
-        <rect x="190" y="310" width="140" height="42" rx="14" fill="rgba(15,23,42,0.55)"/>
-        <rect x="200" y="317" width="28" height="28" rx="7" fill="#22c55e"/>
-        <rect x="234" y="317" width="28" height="28" rx="7" fill="#38bdf8"/>
-        <rect x="268" y="317" width="28" height="28" rx="7" fill="#3b82f6"/>
-        <rect x="302" y="317" width="20" height="28" rx="7" fill="#a855f7"/>
+        <rect width="520" height="400" rx="28" fill="url(#glowBg)"/>
+        <ellipse cx="260" cy="348" rx="120" ry="18" fill="rgba(56,189,248,0.18)"/>
+        <rect x="164" y="34" width="192" height="332" rx="40" fill="none" stroke="url(#goldGrad)" stroke-width="11"/>
+        <rect x="176" y="46" width="168" height="308" rx="30" fill="rgba(7,23,52,0.55)" stroke="rgba(253,224,71,0.35)" stroke-width="2"/>
+        <circle cx="260" cy="118" r="32" fill="none" stroke="url(#goldGrad)" stroke-width="11"/>
+        <rect x="247" y="148" width="26" height="148" rx="6" fill="url(#goldGrad)"/>
+        <path d="M273 206 H302 V224 H273 Z M273 244 H302 V262 H273 Z M273 280 H294 V296 H273 Z" fill="url(#goldGrad)"/>
+        <rect x="136" y="146" width="248" height="66" rx="18" fill="url(#badgeGrad)" stroke="url(#goldGrad)" stroke-width="5"/>
+        <text x="260" y="191" fill="url(#goldGrad)" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="900" letter-spacing="3" text-anchor="middle">GSM</text>
+        <circle cx="362" cy="114" r="9" fill="url(#goldGrad)"/>
+        <path d="M362 84 A30 30 0 0 1 392 114" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M362 60 A54 54 0 0 1 416 114" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M124 260 C190 315, 345 315, 412 225" fill="none" stroke="url(#goldGrad)" stroke-width="7" stroke-linecap="round" opacity="0.88"/>
       </svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
-    window.buildIphone18OpenDataUrl = buildIphone18OpenDataUrl;
+    window.buildIphone18OpenDataUrl = buildGsmPhoneLogoDataUrl;
 
     function getCleanModelNumbers(val) {
       if (Array.isArray(val)) return val.map((x) => String(x || "").trim()).filter(Boolean);
@@ -4510,7 +4512,7 @@
     });
   </script>
 
-  <!-- تبديل الشاشات الثلاث تلقائياً كل 30 ثانية مع بديل فوري عند عدم توفر الصورة -->
+  <!-- عرض الشعار داخل إطار الهاتف مع بديل فوري عند عدم توفر ملف خارجي -->
   <script>
     (() => {
       const heroImg = document.getElementById("heroPhonePhoto");
@@ -4520,34 +4522,16 @@
         ? window.buildIphone18OpenDataUrl()
         : "";
 
-      const heroScreens = [
-        { src: "./screen-home.jpg", alt: "Unlocked Home Screen - 09:41" },
-        { src: "./screen-passcode.jpg", alt: "Enter Passcode Screen" },
-        { src: "./screen-hello.jpg", alt: "Hello Setup Screen" }
-      ];
-
-      let screenIndex = 0;
-
-      function applyScreen(idx) {
-        const item = heroScreens[idx % heroScreens.length];
-        heroImg.alt = item.alt;
-        const probe = new Image();
-        probe.onload = () => {
-          heroImg.src = item.src;
-        };
-        probe.onerror = () => {
-          if (fallbackSvg) heroImg.src = fallbackSvg;
-        };
-        probe.src = item.src;
-      }
-
       if (fallbackSvg) heroImg.src = fallbackSvg;
-      applyScreen(0);
 
-      setInterval(() => {
-        screenIndex = (screenIndex + 1) % heroScreens.length;
-        applyScreen(screenIndex);
-      }, 30000);
+      const probe = new Image();
+      probe.onload = () => {
+        heroImg.src = "./gsm-phone-logo.png";
+      };
+      probe.onerror = () => {
+        if (fallbackSvg) heroImg.src = fallbackSvg;
+      };
+      probe.src = "./gsm-phone-logo.png";
     })();
   </script>
 
@@ -4907,18 +4891,20 @@
       if (quickBar) quickBar.addEventListener("click", (e) => {
         const chip = e.target && e.target.closest ? e.target.closest(".gsm-q-chip") : null;
         if (!chip) return;
-        const item = (KB[chatLang] || KB.ar).quick[Number(chip.dataset.q)];
+        const idx = Number(chip.dataset.q);
+        const item = (KB[chatLang] || KB.ar).quick[idx];
         if (item) onAsk(item.q);
       });
       chatBody.addEventListener("click", (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest(".gsm-bubble-tr-btn") : null;
-        if (!btn) return;
-        translateMessageAt(Number(btn.dataset.msgIdx), btn.dataset.toLang);
+        const trBtn = e.target && e.target.closest ? e.target.closest(".gsm-bubble-tr-btn") : null;
+        if (!trBtn) return;
+        translateMessageAt(Number(trBtn.dataset.msgIdx), trBtn.dataset.toLang);
       });
-      chatForm.addEventListener("submit", (e) => { e.preventDefault(); const q = chatInput.value; chatInput.value = ""; onAsk(q); });
-      document.querySelectorAll("[data-lang]").forEach((btn) => {
-        btn.addEventListener("click", () => { if (KB[btn.dataset.lang]) { chatLang = btn.dataset.lang; saveState(); renderUi(); } });
+      chatForm.addEventListener("submit", (e) => { e.preventDefault(); const v = chatInput.value; chatInput.value = ""; onAsk(v); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { popup.classList.remove("open"); if (translateMenu) translateMenu.classList.remove("open"); }
       });
+
       renderUi();
     })();
   </script>
