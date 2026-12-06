@@ -1,0 +1,12 @@
+Options -Indexes
+
+# منع الوصول المباشر لملفات السجل وملفات القفل والملفات المؤقتة
+<FilesMatch "^(whatsapp_orders|processed_messages)\.json(\.tmp(\.[0-9]+)?)?$|\.lock$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
