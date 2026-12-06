@@ -307,7 +307,13 @@
         if (hit && typeof hit === "object") return hit;
       }
       if (tac) {
-        const byTac = catalog.find((m) => Array.isArray(m.tac_prefixes) && m.tac_prefixes.some((p) => tac.startsWith(normDigits(p))));
+        const byTac = catalog.find((m) =>
+          Array.isArray(m.tac_prefixes) &&
+          m.tac_prefixes.some((p) => {
+            const cleanP = normDigits(p);
+            return cleanP && (tac.startsWith(cleanP) || (tac.length >= 6 && cleanP.startsWith(tac)));
+          })
+        );
         if (byTac) return byTac;
       }
       const q = cleanStr.toLowerCase();
@@ -320,6 +326,24 @@
       return null;
     }
 
+    async function copyTextSafe(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (!ok) throw new Error("Copy failed");
+      return true;
+    }
+
     async function renderReport(rawInput) {
       const catalog = await loadCatalog();
       const savedImei = normDigits(safeGet("gsm_yasser_last_imei") || "").slice(0, 15);
@@ -328,6 +352,10 @@
       reportImeiInput.value = inputVal;
 
       const digits = normDigits(inputVal).slice(0, 15);
+      if (digits.length === 15) {
+        safeSet("gsm_yasser_last_imei", digits);
+      }
+
       const tac = digits.slice(0, 8) || "—";
       const match = findMatch(catalog, inputVal);
 
@@ -399,7 +427,7 @@
     copyReportBtn.addEventListener("click", async () => {
       if (!lastPlainReport) return;
       try {
-        await navigator.clipboard.writeText(lastPlainReport);
+        await copyTextSafe(lastPlainReport);
         copyReportBtn.textContent = lang === "ar" ? "✅ تم النسخ" : "✅ Copied";
         setTimeout(() => applyLang(lang), 1500);
       } catch (_) {}
