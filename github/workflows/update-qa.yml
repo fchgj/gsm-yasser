@@ -1,0 +1,46 @@
+name: Update QA Feed (qa_100.json)
+
+on:
+  schedule:
+    # Run automatically every 12 hours (03:00 and 15:00 UTC)
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+    # Allow manual triggering from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-qa:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run QA generator script
+        run: |
+          # Update the script filename or path if yours differs
+          python3 generate_qa.py
+
+      - name: Validate qa_100.json syntax
+        run: |
+          python3 -c "import json; data = json.load(open('qa_100.json', encoding='utf-8')); assert isinstance(data, list), 'qa_100.json must be a JSON array'; print(f'Valid JSON list with {len(data)} items')"
+
+      - name: Commit and push if qa_100.json changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet -- qa_100.json; then
+            echo "No changes in qa_100.json"
+          else
+            git add qa_100.json
+            git commit -m "chore: update qa_100.json from RSS feeds"
+            git push
+          fi
