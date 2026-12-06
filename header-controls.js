@@ -452,6 +452,11 @@
   function init() {
     attachListeners();
     applyLanguage(getSavedLang());
+    window.addEventListener("load", function () {
+      attachListeners();
+      applyLanguage(getSavedLang());
+      applyTheme(getSavedTheme());
+    });
   }
 
   if (document.readyState === "loading") {
