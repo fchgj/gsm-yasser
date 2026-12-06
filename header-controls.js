@@ -3,7 +3,7 @@
  * تحكم مستقل ومؤمّن في أزرار الهيدر للملف الرئيسي (index.html):
  * - تبديل اللغة (AR / FR / EN) وتحديث الاتجاه (RTL / LTR) والنصوص
  * - تبديل السمة (داكن / فاتح) وحفظها في localStorage
- * - فتح وإغلاق القائمة المنسدلة (#headerDropdownMenu) بأمان على الهاتف والحاسوب
+ * - فتح وإغلاق القائمة المنسدلة (#headerDropdownMenu) بأمان ومباشرة على الهاتف والحاسوب
  */
 (function () {
   "use strict";
@@ -267,6 +267,46 @@
     drawerBtn.setAttribute("aria-expanded", String(openState));
   }
 
+  function bindDirectDrawer() {
+    const drawerBtn = document.getElementById("drawerOpenBtn");
+    const menu = document.getElementById("headerDropdownMenu");
+    if (!drawerBtn || !menu) return;
+
+    if (!menu.dataset.hcDrawerInit) {
+      menu.dataset.hcDrawerInit = "1";
+      setDrawerOpen(false);
+    }
+
+    if (!drawerBtn.dataset.drawerDirect) {
+      drawerBtn.dataset.drawerDirect = "1";
+      drawerBtn.addEventListener(
+        "pointerdown",
+        function (e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const open = !menu.classList.contains("open");
+          setDrawerOpen(open);
+        },
+        true
+      );
+    }
+
+    if (!menu.dataset.drawerMenuDirect) {
+      menu.dataset.drawerMenuDirect = "1";
+      menu.addEventListener("pointerdown", function (e) {
+        e.stopPropagation();
+      });
+
+      menu.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const item = e.target.closest("a, button");
+        if (item) {
+          window.setTimeout(() => setDrawerOpen(false), 70);
+        }
+      });
+    }
+  }
+
   function attachListeners() {
     // 1) زر السمة (داكن / فاتح)
     const themeBtn = document.getElementById("themeToggle");
@@ -300,47 +340,13 @@
       );
     });
 
-    // 3) زر القائمة المنسدلة والقائمة نفسها
-    const drawerBtn = document.getElementById("drawerOpenBtn");
-    const menu = document.getElementById("headerDropdownMenu");
-
-    if (drawerBtn && menu) {
-      // تهيئة الحالة المغلقة مبدئياً
-      if (!menu.dataset.hcInit) {
-        menu.dataset.hcInit = "1";
-        setDrawerOpen(false);
-      }
-
-      if (!drawerBtn.dataset.hcBound) {
-        drawerBtn.dataset.hcBound = "1";
-        drawerBtn.addEventListener(
-          "click",
-          (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const isCurrentlyOpen = menu.classList.contains("open");
-            setDrawerOpen(!isCurrentlyOpen);
-          },
-          true
-        );
-      }
-
-      if (!menu.dataset.hcMenuBound) {
-        menu.dataset.hcMenuBound = "1";
-        menu.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const item = e.target.closest("a, button");
-          if (item) {
-            window.setTimeout(() => setDrawerOpen(false), 60);
-          }
-        });
-      }
-    }
+    // 3) ربط القائمة المباشر
+    bindDirectDrawer();
 
     // 4) إغلاق القائمة عند النقر خارجها أو الضغط على Escape
     if (!document.documentElement.dataset.hcDocBound) {
       document.documentElement.dataset.hcDocBound = "1";
-      document.addEventListener("click", (e) => {
+      document.addEventListener("pointerdown", (e) => {
         const currentMenu = document.getElementById("headerDropdownMenu");
         const currentBtn = document.getElementById("drawerOpenBtn");
         if (!currentMenu || !currentMenu.classList.contains("open")) return;
