@@ -1,7 +1,7 @@
 /**
- * assistant.js (محدّث)
- * مساعد GSM Assistant مع دعم الوضع المحلي ووضع AI عبر Cloudflare Worker
- * مع منع العودة غير المبررة للرد المحلي عند نجاح الاتصال.
+ * assistant.js
+ * مساعد GSM Assistant المحدّث في الجذر الرئيسي للمستودع
+ * يدعم وضع AI عبر Cloudflare Worker مع العودة التلقائية للرد المحلي عند الحاجة.
  */
 (function () {
   "use strict";
@@ -10,21 +10,27 @@
   const WA_NUMBER = "213657241710";
   const AI_TIMEOUT_MS = 12000;
 
-  let isAiEnabled = false;
+  let isAiEnabled = true;
   let chatLang = "ar";
   let isFontLarge = false;
+  let lastUserQuery = "";
+
+  function normalizeLang(lang) {
+    const val = String(lang || "").trim().toLowerCase();
+    return ["ar", "fr", "en"].includes(val) ? val : null;
+  }
 
   function getStoredLang() {
     try {
-      const saved = window.localStorage.getItem("gsm_yasser_lang");
-      if (saved === "ar" || saved === "fr" || saved === "en") return saved;
+      const saved = normalizeLang(window.localStorage.getItem("gsm_yasser_lang"));
+      if (saved) return saved;
     } catch (_) {}
-    const docLang = (document.documentElement.getAttribute("lang") || "ar").toLowerCase();
-    return ["ar", "fr", "en"].includes(docLang) ? docLang : "ar";
+    const docLang = normalizeLang(document.documentElement.getAttribute("lang"));
+    return docLang || "ar";
   }
 
   function buildWhatsAppOrderUrl(queryText) {
-    const clean = String(queryText || "").trim();
+    const clean = String(queryText || lastUserQuery || "").trim();
     const header =
       chatLang === "fr"
         ? "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (GSX + Sold By + Repairs) — paiement après réception du rapport :"
@@ -48,22 +54,22 @@
     }
 
     document.querySelectorAll(".gsm-tr-opt").forEach((opt) => {
-      const optLang = opt.getAttribute("data-chat-lang");
+      const optLang = normalizeLang(opt.getAttribute("data-chat-lang"));
       opt.classList.toggle("active", optLang === chatLang);
     });
 
     if (aiBtn) {
       aiBtn.classList.toggle("active", isAiEnabled);
-      aiBtn.textContent = isAiEnabled ? "AI نشط" : "AI";
+      aiBtn.textContent = isAiEnabled ? "AI نشط" : "محلي";
     }
 
     if (badge) {
       if (chatLang === "fr") {
-        badge.textContent = isAiEnabled ? "AI actif" : "Local (gratuit)";
+        badge.textContent = isAiEnabled ? "AI + Local" : "Local (gratuit)";
       } else if (chatLang === "en") {
-        badge.textContent = isAiEnabled ? "AI active" : "Local (free)";
+        badge.textContent = isAiEnabled ? "AI + Local" : "Local (free)";
       } else {
-        badge.textContent = isAiEnabled ? "AI نشط" : "محلي (مجاني)";
+        badge.textContent = isAiEnabled ? "AI + محلي" : "محلي (مجاني)";
       }
     }
 
@@ -128,12 +134,13 @@
     bubble.className = `gsm-bubble ${role === "user" ? "user" : "bot"}`;
 
     const textNode = document.createElement("div");
-    textNode.textContent = text;
+    textNode.className = "gsm-bubble-text";
+    textNode.textContent = String(text || "");
     bubble.appendChild(textNode);
 
     if (role === "bot") {
       const waLink = document.createElement("a");
-      waLink.href = buildWhatsAppOrderUrl(rawQueryForWa || text);
+      waLink.href = buildWhatsAppOrderUrl(rawQueryForWa || lastUserQuery);
       waLink.target = "_blank";
       waLink.rel = "noopener noreferrer";
       waLink.className = "wa-btn";
@@ -152,33 +159,62 @@
     return bubble;
   }
 
+  function updateBubbleText(bubble, nextText, rawQueryForWa) {
+    const body = document.getElementById("gsmChatBody");
+    if (!bubble) {
+      appendBubble("bot", nextText, rawQueryForWa);
+      return;
+    }
+
+    const textEl = bubble.querySelector(".gsm-bubble-text") || bubble.firstElementChild;
+    if (textEl) {
+      textEl.textContent = String(nextText || "");
+    }
+
+    const waLink = bubble.querySelector("a.wa-btn");
+    if (waLink) {
+      waLink.href = buildWhatsAppOrderUrl(rawQueryForWa || lastUserQuery);
+    }
+
+    if (body) {
+      body.scrollTop = body.scrollHeight;
+    }
+  }
+
   function getLocalReply(rawText) {
     const clean = String(rawText || "").trim();
     const q = clean.toLowerCase();
     const imeiMatch = clean.match(/\b\d{15}\b/);
+    const modelMatch = clean.match(/\ba\d{4}\b/i);
 
     if (chatLang === "fr") {
       if (imeiMatch) {
         return `Réponse locale : Numéro IMEI détecté (${imeiMatch[0]}). Vous pouvez lancer la vérification initiale sur la page ou commander un rapport PDF complet (GSX + Sold By + Repairs) sur WhatsApp (+213657241710) — paiement après réception.`;
       }
-      if (q.includes("a2848")) {
-        return "Réponse locale : Le modèle A2848 correspond à l'iPhone 15 Pro. Vous pouvez aussi le tester dans la vérification initiale ou commander un rapport PDF complet sur WhatsApp (+213657241710) — paiement après réception.";
+      if (modelMatch) {
+        return `Réponse locale : Le code modèle ${modelMatch[0].toUpperCase()} correspond à un identifiant matériel iPhone. Vous pouvez le saisir dans le champ de vérification initiale sur la page ou commander un rapport PDF complet sur WhatsApp (+213657241710) — paiement après réception.`;
       }
       if (q.includes("imei")) {
         return "Réponse locale : Composez *#06# sur votre téléphone ou consultez Réglages > Général > Informations pour afficher l'IMEI (15 chiffres).";
+      }
+      if (q.includes("iphone") || q.includes("apple")) {
+        return "Réponse locale : Pour vérifier un iPhone ou identifier un modèle (comme A2848), utilisez la vérification initiale sur la page ou demandez un rapport PDF (GSX + Sold By + Repairs) sur WhatsApp (+213657241710) — paiement après réception.";
       }
       return `Réponse locale : Pour "${clean}", utilisez la vérification initiale sur la page ou commandez un rapport PDF (GSX + Sold By + Repairs) via WhatsApp (+213657241710) — paiement après réception.`;
     }
 
     if (chatLang === "en") {
       if (imeiMatch) {
-        return `Local reply: IMEI detected (${imeiMatch[0]}). You can use the free check on the page or order a detailed PDF report (GSX + Sold By + Repairs) via WhatsApp (+213657241710) — pay after receiving the report.`;
+        return `Local reply: IMEI detected (${imeiMatch[0]}). You can run the free check on the page or order a detailed PDF report (GSX + Sold By + Repairs) via WhatsApp (+213657241710) — pay after receiving the report.`;
       }
-      if (q.includes("a2848")) {
-        return "Local reply: Model A2848 refers to iPhone 15 Pro. You can also check it in the free check box or order a full PDF report via WhatsApp (+213657241710) — pay after receiving the report.";
+      if (modelMatch) {
+        return `Local reply: Model code ${modelMatch[0].toUpperCase()} can be entered in the initial check box on the page, or you can order a detailed PDF report via WhatsApp (+213657241710) — pay after receiving the report.`;
       }
       if (q.includes("imei")) {
         return "Local reply: Dial *#06# or go to Settings > General > About to find your 15-digit IMEI.";
+      }
+      if (q.includes("iphone") || q.includes("apple")) {
+        return "Local reply: To check an iPhone or look up a model number (like A2848), use the free check on the page or order a PDF report (GSX + Sold By + Repairs) via WhatsApp (+213657241710) — pay after receiving the report.";
       }
       return `Local reply: Regarding "${clean}", run the initial check on the page or order a PDF report (GSX + Sold By + Repairs) via WhatsApp (+213657241710) — pay after receiving the report.`;
     }
@@ -186,11 +222,17 @@
     if (imeiMatch) {
       return `رد محلي: تم رصد رقم IMEI (${imeiMatch[0]}). يمكنك استخدام الفحص الأولي في الصفحة أو طلب تقرير PDF مفصل (GSX + Sold By + Repairs) عبر WhatsApp (+213657241710) — ادفع بعد استلام التقرير.`;
     }
-    if (q.includes("a2848")) {
-      return "رد محلي: رقم الطراز A2848 يعود لهاتف iPhone 15 Pro. يمكنك أيضاً إدخاله في نموذج الفحص الأولي أو طلب تقرير PDF مفصل عبر WhatsApp (+213657241710) — ادفع بعد استلام التقرير.";
+    if (modelMatch) {
+      return `رد محلي: رقم الطراز ${modelMatch[0].toUpperCase()} يمكن إدخاله في نموذج الفحص الأولي في الصفحة، أو يمكنك طلب تقرير PDF مفصل (GSX + Sold By + Repairs) عبر WhatsApp (+213657241710) — ادفع بعد استلام التقرير.`;
     }
     if (q.includes("imei")) {
       return "رد محلي: اطلب *#06# من هاتفك أو ادخل إلى الإعدادات > عام > حول لمعرفة رقم IMEI المكون من 15 رقماً.";
+    }
+    if (q.includes("ايفون") || q.includes("آيفون") || q.includes("iphone")) {
+      return "رد محلي: هاتف iPhone هو سلسلة هواتف ذكية من Apple. يمكنك إدخال رقم IMEI أو رقم الطراز (مثل A2848) في الفحص الأولي بالصفحة، أو طلب تقرير PDF (GSX + Sold By + Repairs) عبر WhatsApp (+213657241710) — ادفع بعد استلام التقرير.";
+    }
+    if (q.includes("تقرير") || q.includes("pdf") || q.includes("دفع") || q.includes("سعر")) {
+      return "رد محلي: يتم طلب تقرير PDF المفصل (GSX + Sold By + Repairs) عبر WhatsApp (+213657241710) ويُرسل التقرير إلى العميل — ادفع بعد استلام التقرير.";
     }
     return `رد محلي: بخصوص "${clean}"، يمكنك الفحص الأولي في الصفحة أو طلب تقرير PDF مفصل (GSX + Sold By + Repairs) عبر WhatsApp (+213657241710) — ادفع بعد استلام التقرير.`;
   }
@@ -261,6 +303,8 @@
     const clean = String(rawText || "").trim();
     if (!clean) return;
 
+    lastUserQuery = clean;
+
     const input = document.getElementById("gsmChatInput");
     if (input) input.value = "";
 
@@ -281,18 +325,9 @@
 
     try {
       const aiReply = await fetchWorkerAiReply(clean);
-      if (thinkingBubble && thinkingBubble.firstChild) {
-        thinkingBubble.firstChild.textContent = aiReply;
-      } else {
-        appendBubble("bot", aiReply, clean);
-      }
+      updateBubbleText(thinkingBubble, aiReply, clean);
     } catch (_) {
-      const fallbackText = getLocalReply(clean);
-      if (thinkingBubble && thinkingBubble.firstChild) {
-        thinkingBubble.firstChild.textContent = fallbackText;
-      } else {
-        appendBubble("bot", fallbackText, clean);
-      }
+      updateBubbleText(thinkingBubble, getLocalReply(clean), clean);
     }
   }
 
@@ -316,15 +351,16 @@
       if (body && body.children.length === 0) {
         const welcome =
           chatLang === "fr"
-            ? "Bienvenue sur GSM Assistant. Posez votre question ou saisissez un IMEI ou modèle (ex: A2848)."
+            ? "Bienvenue sur GSM Assistant (AI + Local). Posez votre question ou saisissez un IMEI ou modèle (ex: A2848)."
             : chatLang === "en"
-            ? "Welcome to GSM Assistant. Ask a question or enter an IMEI or model (e.g. A2848)."
-            : "مرحباً بك في GSM Assistant. اكتب سؤالك أو أدخل رقم IMEI أو رقم طراز مثل A2848.";
+            ? "Welcome to GSM Assistant (AI + Local). Ask a question or enter an IMEI or model (e.g. A2848)."
+            : "مرحباً بك في GSM Assistant (AI + محلي). اكتب سؤالك أو أدخل رقم IMEI أو رقم طراز مثل A2848.";
         appendBubble("bot", welcome, "A2848");
       }
     }
 
-    if (fab) {
+    if (fab && !fab.dataset.gsmBound) {
+      fab.dataset.gsmBound = "1";
       fab.addEventListener("click", () => {
         if (!popup) return;
         if (popup.classList.contains("open")) {
@@ -335,7 +371,8 @@
       });
     }
 
-    if (menuFaq) {
+    if (menuFaq && !menuFaq.dataset.gsmBound) {
+      menuFaq.dataset.gsmBound = "1";
       menuFaq.addEventListener("click", () => {
         const dd = document.getElementById("headerDropdownMenu");
         if (dd) dd.classList.remove("open");
@@ -343,18 +380,21 @@
       });
     }
 
-    if (closeBtn && popup) {
+    if (closeBtn && popup && !closeBtn.dataset.gsmBound) {
+      closeBtn.dataset.gsmBound = "1";
       closeBtn.addEventListener("click", () => popup.classList.remove("open"));
     }
 
-    if (aiBtn) {
+    if (aiBtn && !aiBtn.dataset.gsmBound) {
+      aiBtn.dataset.gsmBound = "1";
       aiBtn.addEventListener("click", () => {
         isAiEnabled = !isAiEnabled;
         updateModeUi();
       });
     }
 
-    if (zoomBtn && popup) {
+    if (zoomBtn && popup && !zoomBtn.dataset.gsmBound) {
+      zoomBtn.dataset.gsmBound = "1";
       zoomBtn.addEventListener("click", () => {
         isFontLarge = !isFontLarge;
         popup.classList.toggle("font-xl", isFontLarge);
@@ -362,16 +402,19 @@
       });
     }
 
-    if (trBtn && trMenu) {
+    if (trBtn && trMenu && !trBtn.dataset.gsmBound) {
+      trBtn.dataset.gsmBound = "1";
       trBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         trMenu.classList.toggle("open");
       });
 
       document.querySelectorAll(".gsm-tr-opt").forEach((opt) => {
+        if (opt.dataset.gsmBound) return;
+        opt.dataset.gsmBound = "1";
         opt.addEventListener("click", () => {
-          const selected = opt.getAttribute("data-chat-lang");
-          if (selected === "ar" || selected === "fr" || selected === "en") {
+          const selected = normalizeLang(opt.getAttribute("data-chat-lang"));
+          if (selected) {
             chatLang = selected;
             trMenu.classList.remove("open");
             updateModeUi();
@@ -386,7 +429,8 @@
       });
     }
 
-    if (form) {
+    if (form && !form.dataset.gsmBound) {
+      form.dataset.gsmBound = "1";
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const input = document.getElementById("gsmChatInput");
@@ -394,6 +438,18 @@
         submitUserMessage(input.value);
       });
     }
+
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      if (btn.dataset.gsmLangSync) return;
+      btn.dataset.gsmLangSync = "1";
+      btn.addEventListener("click", () => {
+        const pageLang = normalizeLang(btn.getAttribute("data-lang"));
+        if (pageLang) {
+          chatLang = pageLang;
+          updateModeUi();
+        }
+      });
+    });
 
     updateModeUi();
   }
