@@ -1,8 +1,9 @@
 /**
- * auto-free-check.js
+ * auto-free-check.js (محدّث)
  * تحسين الفحص الأولي ليكون تلقائياً وسلساً للعميل:
  * - تحليل الإدخال تلقائياً (IMEI 15 رقم / TAC 8 أرقام / طراز مثل A2848)
  * - إطلاق الفحص التلقائي عند اكتمال 15 رقماً لـ IMEI (مع منع التكرار لنفس الرقم)
+ * - إنهاء رسالة "جاري الفحص التلقائي..." فور انتهاء الفحص وتحديث حالة التلميح
  * - تحديث روابط WhatsApp في الصفحة تلقائياً بالرقم أو الطراز الذي أدخله العميل
  */
 (function () {
@@ -11,6 +12,7 @@
   const WA_NUMBER = "213657241710";
   let lastAutoCheckedValue = "";
   let autoCheckTimer = null;
+  let fallbackFinishTimer = null;
 
   function getLang() {
     try {
@@ -62,6 +64,63 @@
       return { kind: "partial_digits", value: cleaned, valid: false };
     }
     return { kind: "query", value: cleaned, valid: true };
+  }
+
+  function finishAutoCheckHint(stateType, customText) {
+    if (fallbackFinishTimer) {
+      window.clearTimeout(fallbackFinishTimer);
+      fallbackFinishTimer = null;
+    }
+
+    const input = document.getElementById("imeiInput");
+    const hint = document.getElementById("imeiHint");
+    if (!hint) return;
+
+    const lang = getLang();
+    hint.classList.remove("ok", "err");
+
+    if (customText && String(customText).trim()) {
+      hint.textContent = String(customText).trim();
+      if (stateType === "found") hint.classList.add("ok");
+      if (stateType === "error") hint.classList.add("err");
+      return;
+    }
+
+    if (stateType === "found") {
+      hint.classList.add("ok");
+      hint.textContent =
+        lang === "fr"
+          ? "Vérification terminée (correspondance locale)."
+          : lang === "en"
+          ? "Check completed (local match)."
+          : "اكتمل الفحص التلقائي (مطابقة محلية).";
+      return;
+    }
+
+    if (stateType === "not_found") {
+      hint.textContent =
+        lang === "fr"
+          ? "Vérification terminée — aucune correspondance locale."
+          : lang === "en"
+          ? "Check completed — no local match."
+          : "اكتمل الفحص التلقائي — لا توجد مطابقة محلية.";
+      return;
+    }
+
+    if (stateType === "error") {
+      hint.classList.add("err");
+      hint.textContent =
+        lang === "fr"
+          ? "Vérification terminée avec erreur."
+          : lang === "en"
+          ? "Check completed with error."
+          : "اكتمل الفحص التلقائي مع تنبيه.";
+      return;
+    }
+
+    if (input && input.classList.contains("invalid")) {
+      hint.classList.add("err");
+    }
   }
 
   function updateHint(info) {
@@ -161,9 +220,39 @@
     });
   }
 
-  function triggerFormSubmission() {
-    const form = document.getElementById("imeiForm");
+  function triggerFormSubmission(rawVal) {
+    const form = document.getElementById("imeiForm") || document.getElementById("check-form");
     const btn = document.getElementById("freeCheckBtn");
+
+    fallbackFinishTimer = window.setTimeout(() => {
+      const statusEl = document.getElementById("statusMsg");
+      const statusText = statusEl ? (statusEl.textContent || "").trim() : "";
+      if (/not found|لم يتم العثور/i.test(statusText)) {
+        finishAutoCheckHint("not_found");
+      } else if (statusText) {
+        finishAutoCheckHint("found");
+      } else {
+        finishAutoCheckHint("not_found");
+      }
+    }, 3500);
+
+    if (typeof window.runFreeCheck === "function") {
+      Promise.resolve(window.runFreeCheck(rawVal)).then(() => {
+        const statusEl = document.getElementById("statusMsg");
+        const statusText = statusEl ? (statusEl.textContent || "").trim() : "";
+        if (/not found|لم يتم العثور/i.test(statusText)) {
+          finishAutoCheckHint("not_found");
+        } else if (statusEl && statusEl.classList.contains("err")) {
+          finishAutoCheckHint("error");
+        } else {
+          finishAutoCheckHint("found");
+        }
+      }).catch(() => {
+        finishAutoCheckHint("error");
+      });
+      return;
+    }
+
     if (form && typeof form.requestSubmit === "function") {
       form.requestSubmit();
     } else if (btn) {
@@ -172,7 +261,7 @@
   }
 
   function handleInputChange() {
-    const input = document.getElementById("imeiInput");
+    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
     if (!input) return;
 
     const info = analyzeInputValue(input.value);
@@ -187,13 +276,33 @@
     if (info.kind === "imei15" && info.valid && info.value !== lastAutoCheckedValue) {
       autoCheckTimer = window.setTimeout(() => {
         lastAutoCheckedValue = info.value;
-        triggerFormSubmission();
+        triggerFormSubmission(info.value);
       }, 280);
     }
   }
 
+  function observeStatusChanges() {
+    const statusEl = document.getElementById("statusMsg");
+    if (!statusEl || statusEl.dataset.autoCheckObserved) return;
+    statusEl.dataset.autoCheckObserved = "1";
+
+    const observer = new MutationObserver(() => {
+      const txt = (statusEl.textContent || "").trim();
+      if (!txt) return;
+      if (/not found|لم يتم العثور/i.test(txt)) {
+        finishAutoCheckHint("not_found");
+      } else if (statusEl.classList.contains("err")) {
+        finishAutoCheckHint("error");
+      } else if (statusEl.classList.contains("ok")) {
+        finishAutoCheckHint("found");
+      }
+    });
+
+    observer.observe(statusEl, { childList: true, characterData: true, subtree: true, attributes: true });
+  }
+
   function initAutoFreeCheck() {
-    const input = document.getElementById("imeiInput");
+    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
     if (!input || input.dataset.autoFreeBound) return;
     input.dataset.autoFreeBound = "1";
 
@@ -202,6 +311,8 @@
     input.addEventListener("paste", function () {
       window.setTimeout(handleInputChange, 30);
     });
+
+    observeStatusChanges();
   }
 
   if (document.readyState === "loading") {
@@ -212,6 +323,7 @@
 
   window.GsmAutoFreeCheck = {
     analyze: analyzeInputValue,
-    refresh: handleInputChange
+    refresh: handleInputChange,
+    finishHint: finishAutoCheckHint
   };
 })();
