@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const AI_WORKER_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+  const AI_WORKER_URL = "https://gsm-yasser-ai.yasserkhelifi125.workers.dev";
   const WA_NUMBER = "213657241710";
   const AI_TIMEOUT_MS = 12000;
 
@@ -203,6 +203,9 @@
     if (typeof payload.message === "string" && payload.message.trim()) return payload.message.trim();
     if (payload.data && typeof payload.data.reply === "string" && payload.data.reply.trim()) {
       return payload.data.reply.trim();
+    }
+    if (payload.result && typeof payload.result.reply === "string" && payload.result.reply.trim()) {
+      return payload.result.reply.trim();
     }
     return "";
   }
