@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071326">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>404 — GSM Yasser Server</title>
+<style>
+:root{color-scheme:dark;--bg:#040b18;--text:#f8fafc;--muted:#a8b6ca;--blue:#0284c7;--line:rgba(56,189,248,.28);--shadow:0 24px 70px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 15% 15%,rgba(2,132,199,.16),transparent 38%),radial-gradient(ellipse at 85% 85%,rgba(30,64,175,.16),transparent 40%),var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
+.card{width:min(100%,490px);padding:clamp(26px,6vw,42px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,rgba(15,32,58,.97),rgba(7,18,36,.97));box-shadow:var(--shadow)}
+.brand{margin-bottom:24px;color:#38bdf8;font-size:.92rem;font-weight:800;letter-spacing:.08em}
+.code{margin:0;color:#38bdf8;font-size:clamp(5rem,22vw,7rem);font-weight:900;line-height:1;letter-spacing:-.06em;direction:ltr;text-shadow:0 0 34px rgba(56,189,248,.2)}
+h1{margin:18px 0 10px;font-size:clamp(1.25rem,5vw,1.6rem)}
+.message{max-width:36ch;margin:0 auto 24px;color:var(--muted);line-height:1.8}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border:1px solid transparent;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .18s,background .18s}
+.button:hover{background:#0369a1;transform:translateY(-2px)}
+.button.secondary{background:transparent;border-color:rgba(56,189,248,.5);color:var(--text)}
+.button.secondary:hover{background:rgba(56,189,248,.1)}
+.redirect{min-height:24px;margin:22px 0 0;color:var(--muted);font-size:.88rem;line-height:1.7}
+.redirect button{padding:0;border:0;background:none;color:#38bdf8;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+:focus-visible{outline:3px solid #facc15;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#eef4fb;--text:#091120;--muted:#52647a;--shadow:0 24px 70px rgba(15,35,60,.12)}body{background:radial-gradient(ellipse at 15% 15%,rgba(2,132,199,.1),transparent 38%),#eef4fb}.card{background:rgba(255,255,255,.94)}}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="page-title">
+  <div class="brand">GSM YASSER SERVER</div>
+  <p class="code" aria-label="Error 404">404</p>
+  <h1 id="page-title">الصفحة غير موجودة</h1>
+  <p class="message" id="page-message">الرابط الذي فتحته غير صحيح أو أن الصفحة نُقلت إلى مكان آخر.</p>
+  <nav class="actions" aria-label="روابط المساعدة">
+    <a class="button" href="./index.html" id="home-link">← الرئيسية</a>
+    <a class="button secondary" href="./steps.html" id="steps-link">خطوات الاستخدام</a>
+    <button class="button secondary" type="button" id="back-button">رجوع</button>
+  </nav>
+  <p class="redirect" id="redirect-note" aria-live="polite">
+    ستتم العودة إلى الصفحة الرئيسية تلقائياً خلال <span id="countdown">10</span> ثوانٍ.
+    <button type="button" id="cancel-redirect">إلغاء</button>
+  </p>
+</main>
+<script>
+(function(){
+"use strict";
+var translations={
+ ar:{title:"الصفحة غير موجودة",message:"الرابط الذي فتحته غير صحيح أو أن الصفحة نُقلت إلى مكان آخر.",home:"← الرئيسية",steps:"خطوات الاستخدام",back:"رجوع",redirect:"ستتم العودة إلى الصفحة الرئيسية تلقائياً خلال",seconds:"ثوانٍ.",cancel:"إلغاء",cancelled:"تم إلغاء العودة التلقائية."},
+ fr:{title:"Page introuvable",message:"Le lien est incorrect ou la page a été déplacée.",home:"← Accueil",steps:"Guide d'utilisation",back:"Retour",redirect:"Retour automatique à l’accueil dans",seconds:"secondes.",cancel:"Annuler",cancelled:"Le retour automatique a été annulé."},
+ en:{title:"Page not found",message:"The link is incorrect or the page may have been moved.",home:"← Home",steps:"Usage guide",back:"Go back",redirect:"You will be redirected to the home page in",seconds:"seconds.",cancel:"Cancel",cancelled:"Automatic redirect cancelled."}
+};
+var lang="ar";
+try{var saved=localStorage.getItem("gsm_yasser_lang");if(saved&&translations[saved])lang=saved;}catch(e){}
+var t=translations[lang],root=document.documentElement;
+root.lang=lang;root.dir=lang==="ar"?"rtl":"ltr";
+document.getElementById("page-title").textContent=t.title;
+document.getElementById("page-message").textContent=t.message;
+document.getElementById("home-link").textContent=t.home;
+document.getElementById("steps-link").textContent=t.steps;
+document.getElementById("back-button").textContent=t.back;
+var note=document.getElementById("redirect-note"),count=document.getElementById("countdown"),cancel=document.getElementById("cancel-redirect");
+var remaining=10,timer=null,stopped=false;
+function update(){note.firstChild.textContent=t.redirect+" ";count.textContent=String(remaining);cancel.textContent=t.cancel;note.lastChild.textContent=" "+t.seconds+" ";}
+function stop(){if(stopped)return;stopped=true;if(timer)clearInterval(timer);note.textContent=t.cancelled;}
+document.getElementById("back-button").addEventListener("click",function(){if(timer)clearInterval(timer);if(history.length>1)history.back();else location.href="./index.html";});
+cancel.addEventListener("click",stop);
+update();
+timer=setInterval(function(){if(stopped)return;remaining--;if(remaining<=0){clearInterval(timer);location.replace("./index.html");return;}update();},1000);
+})();
+</script>
+</body>
+  </html>
