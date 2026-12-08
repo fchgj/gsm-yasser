@@ -80,6 +80,7 @@
     let sum = 0;
     for (let i = 0; i < 15; i++) {
       let d = Number(digits[i]);
+      if (Number.isNaN(n)) return false;
       if (i % 2 === 1) {
         d *= 2;
         if (d > 9) d -= 9;
@@ -327,7 +328,7 @@
 
     let inputType = "unknown";
     if (is15Digits) {
-      inputType = "imei15";
+      inputType = luhnValid ? "imei15" : "invalid_imei15";
     } else if (/^\d{8,14}$|^\d{16,}$/.test(digits)) {
       inputType = "digits_partial_or_other";
     } else if (/^A\d{4}$/i.test(raw)) {
@@ -338,11 +339,14 @@
       inputType = "model_name_or_query";
     }
 
-    const matchedModel = resolveModelMatch(catalog, {
-      imei: is15Digits ? digits : "",
-      tac: tac,
-      query: raw
-    });
+    const matchedModel =
+      inputType === "invalid_imei15"
+        ? null
+        : resolveModelMatch(catalog, {
+            imei: is15Digits ? digits : "",
+            tac: tac,
+            query: raw
+          });
 
     let matchReason = "none";
     if (matchedModel) {
