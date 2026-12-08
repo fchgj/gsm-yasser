@@ -9,6 +9,21 @@
 
   let templateLoadingPromise = null;
 
+  function getFreeCheckElements() {
+    return {
+      form: document.getElementById("check-form") || document.getElementById("imeiForm"),
+      input: document.getElementById("imei-input") || document.getElementById("imeiInput")
+    };
+  }
+
+  function resetCaptchaAfterCheck() {
+    if (typeof window.gsmResetTurnstile === "function") {
+      try {
+        window.gsmResetTurnstile();
+      } catch (_) {}
+    }
+  }
+
   function normalizeDigitsLocal(val, maxLen = 20) {
     const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
     const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
@@ -153,7 +168,7 @@
     const releaseYear = data.releaseYear || "-";
     const os = data.os || "-";
     const chipset = data.chipset || "-";
-    const msg = `مرحباً، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
+    const msg = `مرحباً، أرغب بطلب تقرير PDF مفصل عبر واتساب (الدفع بعد الاستلام):\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 
     let container = null;
@@ -210,14 +225,14 @@
     if (reportBox) {
       reportBox.style.display = "block";
       const heading = document.createElement("h3");
-      heading.textContent = "ملخص الفحص المختصر";
+      heading.textContent = "ملخص الفحص المختصر — منصة استعلام مستقلة";
 
       const linkPara = document.createElement("p");
       const waAnchor = document.createElement("a");
       waAnchor.href = waUrl;
       waAnchor.target = "_blank";
       waAnchor.rel = "noopener noreferrer";
-      waAnchor.textContent = "طلب تقرير PDF عبر WhatsApp";
+      waAnchor.textContent = "طلب تقرير PDF مفصل عبر واتساب (الدفع بعد الاستلام)";
       linkPara.appendChild(waAnchor);
 
       reportBox.replaceChildren(
@@ -325,10 +340,11 @@
   }
 
   async function executeFreeCheck(rawInput) {
-    const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
+    const { form: checkForm } = getFreeCheckElements();
     const rawValue = String(rawInput || "").trim();
     if (!rawValue) {
       notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
+      resetCaptchaAfterCheck();
       return;
     }
 
@@ -357,15 +373,14 @@
       notifyFreeCheckMessage(error && error.message ? error.message : "حدث خطأ أثناء الفحص.", "err");
     } finally {
       if (submitBtn) submitBtn.disabled = false;
+      resetCaptchaAfterCheck();
     }
   }
 
   window.runFreeCheck = executeFreeCheck;
 
   document.addEventListener("DOMContentLoaded", () => {
-    const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
-    const imeiInput = document.getElementById("imei-input") || document.getElementById("imeiInput");
-
+    const { form: checkForm, input: imeiInput } = getFreeCheckElements();
     if (!checkForm || !imeiInput) return;
 
     checkForm.addEventListener("submit", async function (event) {
