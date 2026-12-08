@@ -1,5 +1,10 @@
+
 (function () {
   "use strict";
+
+  /* GSM Yasser Server — Bridge
+     UI synchronization, local history and report-link helper.
+     This file does not perform IMEI lookups or store customer reports. */
 
   var WA_NUMBER = "213657241710";
   var KEYS = {
@@ -10,40 +15,65 @@
   };
 
   var channel = null;
+  var initialized = false;
+  var reportLinksWired = false;
+  var historyCaptureWired = false;
+  var storageSyncWired = false;
+  var channelSyncWired = false;
+
   try {
     if ("BroadcastChannel" in window) {
       channel = new BroadcastChannel("gsm_yasser_sync");
     }
-  } catch (e) {}
-
-  function readStorage(k) {
-    try { return localStorage.getItem(k); } catch (e) { return null; }
+  } catch (e) {
+    channel = null;
   }
 
-  function writeStorage(k, v) {
-    try { localStorage.setItem(k, v); } catch (e) {}
+  function readStorage(key) {
+    try { return window.localStorage.getItem(key); }
+    catch (e) { return null; }
   }
 
-  function normalizeDigits(v) {
-    var ar = "٠١٢٣٤٥٦٧٨٩";
-    var fa = "۰۱۲۳۴۵۶۷۸۹";
-    return String(v || "")
+  function writeStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, String(value));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function removeStorage(key) {
+    try {
+      window.localStorage.removeItem(key);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function normalizeDigits(value) {
+    var arabic = "٠١٢٣٤٥٦٧٨٩";
+    var persian = "۰۱۲۳۴۵۶۷۸۹";
+
+    return String(value == null ? "" : value)
       .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
-      .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
-      .replace(/[۰-۹]/g, function (d) { return String(fa.indexOf(d)); })
+      .replace(/[٠-٩]/g, function (digit) {
+        return String(arabic.indexOf(digit));
+      })
+      .replace(/[۰-۹]/g, function (digit) {
+        return String(persian.indexOf(digit));
+      })
       .replace(/\D+/g, "");
   }
 
-  function isValidLuhn(imei15) {
-    if (!/^\d{15}$/.test(imei15)) return false;
+  function isValidLuhn(imei) {
+    if (!/^\d{15}$/.test(String(imei || ""))) return false;
+
     var sum = 0;
     for (var i = 0; i < 15; i++) {
-      var d = Number(imei15[14 - i]);
+      var digit = Number(imei.charAt(14 - i));
       if (i % 2 === 1) {
-        d *= 2;
-        if (d > 9) d -= 9;
+        digit *= 2;
+        if (digit > 9) digit -= 9;
       }
-      sum += d;
+      sum += digit;
     }
     return sum % 10 === 0;
   }
@@ -52,93 +82,201 @@
     try {
       var raw = readStorage(KEYS.history);
       var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+
+      return parsed.filter(function (item) {
+        return item && typeof item === "object" &&
+          typeof item.q === "string" && item.q.trim().length > 0;
+      }).slice(0, 25);
     } catch (e) {
       return [];
     }
   }
 
+  function announceChange(key, value) {
+    if (!channel) return;
+    try {
+      channel.postMessage({
+        key: key,
+        value: value == null ? null : String(value)
+      });
+    } catch (e) {}
+  }
+
   function pushHistory(query, modelName) {
-    var clean = String(query || "").trim().slice(0, 40);
+    var clean = String(query == null ? "" : query)
+      .replace(/[\u0000-\u001F\u007F]/g, "")
+      .trim().slice(0, 40);
+
     if (!clean) return getHistory();
-    var list = getHistory().filter(function (item) {
-      return item && item.q !== clean;
+
+    var previous = null;
+    var history = getHistory().filter(function (item) {
+      if (item.q === clean) {
+        previous = item;
+        return false;
+      }
+      return true;
     });
-    list.unshift({
+
+    var model = String(modelName || (previous && previous.model) || "")
+      .replace(/[\u0000-\u001F\u007F]/g, "")
+      .trim().slice(0, 80);
+
+    history.unshift({
       q: clean,
-      model: modelName || "",
+      model: model,
       ts: new Date().toISOString()
     });
-    var trimmed = list.slice(0, 25);
-    writeStorage(KEYS.history, JSON.stringify(trimmed));
-    return trimmed;
+
+    history = history.slice(0, 25);
+
+    if (writeStorage(KEYS.history, JSON.stringify(history))) {
+      syncBadges();
+      wireReportLinks();
+      announceChange(KEYS.history, "updated");
+    }
+    return history;
   }
 
   function syncBadges() {
-    var count = getHistory().length;
-    var badge = document.getElementById("menuHistoryCount");
-    if (badge) badge.textContent = String(count);
+    var history = getHistory();
+    var count = document.getElementById("menuHistoryCount");
+    var lastImeiElement = document.getElementById("accountLastImeiValue");
 
-    var lastImeiEl = document.getElementById("accountLastImeiValue");
-    if (lastImeiEl) {
-      var last = readStorage(KEYS.lastImei) || getHistory()[0]?.q || "—";
-      lastImeiEl.textContent = last;
+    if (count) count.textContent = String(history.length);
+
+    if (lastImeiElement) {
+      var last = readStorage(KEYS.lastImei) ||
+        (history[0] && /^\d{15}$/.test(history[0].q) ? history[0].q : "") ||
+        "\u2014";
+      lastImeiElement.textContent = last;
     }
   }
 
-  function buildReportUrl(val) {
-    var q = String(val || "").trim();
-    if (!q) return "./report.html";
-    return "./report.html?imei=" + encodeURIComponent(q);
+  function buildReportUrl(value) {
+    var digits = normalizeDigits(value);
+    return digits.length === 15 && isValidLuhn(digits)
+      ? "./report.html?imei=" + encodeURIComponent(digits)
+      : "./report.html";
   }
 
   function wireReportLinks() {
-    var inputEl = document.getElementById("imeiInput");
-    var openReportBtn = document.getElementById("openReportPageBtn");
+    var input = document.getElementById("imeiInput");
+    var openReportButton = document.getElementById("openReportPageBtn");
     var menuReportLink = document.getElementById("menuReportPage");
 
     function updateLinks() {
-      var raw = (inputEl && inputEl.value.trim()) || readStorage(KEYS.lastImei) || "";
+      var raw = (input && input.value ? input.value.trim() : "") ||
+        readStorage(KEYS.lastImei) || "";
       var url = buildReportUrl(raw);
-      if (openReportBtn) openReportBtn.setAttribute("href", url);
+
+      if (openReportButton) openReportButton.setAttribute("href", url);
       if (menuReportLink) menuReportLink.setAttribute("href", url);
     }
 
-    if (inputEl) {
-      inputEl.addEventListener("input", function () {
-        var digits = normalizeDigits(inputEl.value);
+    if (!reportLinksWired) {
+      reportLinksWired = true;
+
+      document.addEventListener("input", function (event) {
+        var target = event.target;
+        if (!target || target.id !== "imeiInput") return;
+
+        var digits = normalizeDigits(target.value);
         if (digits.length === 15 && isValidLuhn(digits)) {
           writeStorage(KEYS.lastImei, digits);
+          announceChange(KEYS.lastImei, digits);
+          syncBadges();
         }
         updateLinks();
-      });
+      }, true);
+
+      /* Take priority over app.js data-smart-route for these two links. */
+      document.addEventListener("click", function (event) {
+        var target = event.target;
+        var link = target && target.closest
+          ? target.closest("#openReportPageBtn, #menuReportPage")
+          : null;
+
+        if (!link) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        updateLinks();
+        window.location.assign(link.getAttribute("href") || "./report.html");
+      }, true);
     }
 
     updateLinks();
   }
 
-  function wireCrossTabSync() {
-    function applyExternalChange(key, newVal) {
-      if (key === KEYS.lang && newVal && ["ar", "fr", "en"].indexOf(newVal) !== -1) {
-        var langBtn = document.querySelector('.lang-pill-btn[data-lang="' + newVal + '"]');
-        if (langBtn) langBtn.click();
-      } else if (key === KEYS.theme && (newVal === "dark" || newVal === "light")) {
-        document.documentElement.setAttribute("data-theme", newVal);
-      } else if (key === KEYS.history || key === KEYS.lastImei) {
-        syncBadges();
-        wireReportLinks();
-      }
+  function wireHistoryCapture() {
+    if (historyCaptureWired) return;
+
+    var form = document.getElementById("imeiForm");
+    if (!form) return;
+
+    historyCaptureWired = true;
+    form.addEventListener("submit", function () {
+      var input = document.getElementById("imeiInput");
+      if (!input) return;
+
+      var raw = String(input.value || "").trim();
+      if (raw.length < 3) return;
+
+      var digits = normalizeDigits(raw);
+      var isImei = digits.length === 15;
+      if (isImei && !isValidLuhn(digits)) return;
+
+      pushHistory(isImei ? digits : raw, "");
+    }, true);
+  }
+
+  function applyExternalChange(key, newValue) {
+    if (key === KEYS.lang && newValue &&
+        ["ar", "fr", "en"].indexOf(newValue) !== -1) {
+      var languageButton = document.querySelector(
+        '.lang-pill-btn[data-lang="' + newValue + '"]'
+      );
+      if (languageButton) languageButton.click();
+      return;
     }
 
-    window.addEventListener("storage", function (e) {
-      if (!e || !e.key) return;
-      applyExternalChange(e.key, e.newValue);
-    });
+    if (key === KEYS.theme &&
+        (newValue === "dark" || newValue === "light")) {
+      document.documentElement.setAttribute("data-theme", newValue);
+      return;
+    }
 
-    if (channel) {
-      channel.onmessage = function (ev) {
-        if (!ev || !ev.data) return;
-        applyExternalChange(ev.data.key, ev.data.value);
+    if (key === KEYS.history || key === KEYS.lastImei) {
+      syncBadges();
+      wireReportLinks();
+    }
+  }
+
+  function wireCrossTabSync() {
+    if (!storageSyncWired) {
+      storageSyncWired = true;
+      window.addEventListener("storage", function (event) {
+        if (!event) return;
+
+        if (event.key === null) {
+          syncBadges();
+          wireReportLinks();
+          return;
+        }
+        applyExternalChange(event.key, event.newValue);
+      });
+    }
+
+    if (channel && !channelSyncWired) {
+      channelSyncWired = true;
+      channel.onmessage = function (event) {
+        if (!event || !event.data ||
+            typeof event.data.key !== "string") return;
+        applyExternalChange(event.data.key, event.data.value);
       };
     }
   }
@@ -153,25 +291,38 @@
       pushHistory: pushHistory,
       buildReportUrl: buildReportUrl,
       syncBadges: syncBadges,
+
       notifySync: function (key, value) {
-        writeStorage(key, value);
-        if (channel) {
-          try { channel.postMessage({ key: key, value: value }); } catch (e) {}
+        if (typeof key !== "string" || !key) return false;
+
+        var saved = value === null
+          ? removeStorage(key)
+          : writeStorage(key, value);
+
+        if (saved) {
+          announceChange(key, value);
+          applyExternalChange(key, value);
         }
+        return saved;
       }
     };
   }
 
-  exposeBridge();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      syncBadges();
-      wireReportLinks();
-      wireCrossTabSync();
-    });
-  } else {
+  function init() {
+    if (initialized) return;
+    initialized = true;
+
     syncBadges();
     wireReportLinks();
+    wireHistoryCapture();
     wireCrossTabSync();
+  }
+
+  exposeBridge();
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
   }
 })();
