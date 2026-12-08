@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070d19" />
+  <title>لوحة الإدارة الاحترافية - GSM Yasser Server</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --input: #ffffff;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    body.dark {
+      --bg: #070d19;
+      --card: #111827;
+      --card-2: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263244;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --input: #0b1220;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; line-height: 1.5; }
+
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .brand-pill {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .login-card h2 { margin: 0 0 6px; font-size: 22px; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+    #appScreen {
+      display: none;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .header-title h1 { margin: 0; font-size: 20px; }
+    .header-title small { color: var(--muted); font-size: 12px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-title { margin: 0 0 16px; font-size: 16px; font-weight: 700; }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .order-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+    .order-submit-wrap {
+      display: flex;
+      align-items: stretch;
+    }
+    .order-submit-wrap button {
+      width: 100%;
+      min-height: 44px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input);
+      color: var(--text);
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    button, a.nav-link-btn {
+      min-height: 40px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+    }
+    button:hover, a.nav-link-btn:hover { background: var(--primary-hover); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { filter: brightness(1.08); background: var(--success); }
+    .btn-warning { background: var(--warning); }
+    .btn-warning:hover { filter: brightness(1.08); background: var(--warning); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { filter: brightness(1.08); background: var(--danger); }
+    .btn-outline {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--border); }
+    .btn-sm { min-height: 32px; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .stat span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat strong { font-size: 22px; font-weight: 800; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tab-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
+    th { background: var(--card-2); color: var(--muted); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(59, 130, 246, 0.04); }
+
+    .paid-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.14);
+      color: #16a34a;
+    }
+    .free-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      color: var(--muted);
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-bar.warn {
+      background: rgba(180, 83, 9, 0.14);
+      color: #f59e0b;
+    }
+    .status-bar.err {
+      background: rgba(185, 28, 28, 0.14);
+      color: #ef4444;
+    }
+    .imei-chip {
+      font-family: var(--mono);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      direction: ltr;
+      display: inline-block;
+    }
+    .imei-chip:hover { border-color: var(--primary); }
+    .dirty-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(180, 83, 9, 0.18);
+      color: #f59e0b;
+    }
+
+    @media (max-width: 1024px) {
+      .order-form-grid,
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      #appScreen {
+        padding: 16px 14px 40px;
+      }
+      .card,
+      .header {
+        padding: 16px;
+      }
+      .order-form-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="brand-pill">GSM YASSER SERVER</div>
+      <h2>لوحة الإدارة</h2>
+      <p>أدخل كلمة المرور للوصول إلى إدارة الطلبات والخدمات</p>
+      <form id="loginForm">
+        <input id="passInput" type="password" placeholder="كلمة المرور" autocomplete="current-password" required style="margin-bottom:12px; text-align:center;" />
+        <button type="submit" style="width:100%;">دخول اللوحة</button>
+      </form>
+      <div id="loginErr" style="color:#ef4444; font-size:13px; margin-top:10px; font-weight:600;" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- لوحة الإدارة -->
+  <div id="appScreen">
+    <div class="header">
+      <div class="header-title">
+        <h1>لوحة الإدارة — GSM Yasser Server</h1>
+        <small>إدارة طلبات IMEI، العملاء، والخدمات المدفوعة ومزامنة D1</small>
+      </div>
+      <div class="header-actions">
+        <a href="./index.html" class="nav-link-btn btn-outline">الرئيسية</a>
+        <button type="button" class="btn-outline" id="themeBtn">الوضع الليلي / النهاري</button>
+        <button type="button" id="pullBtn">جلب البيانات</button>
+        <button type="button" class="btn-success" id="syncBtn">مزامنة إلى D1</button>
+        <button type="button" class="btn-danger" id="logoutBtn">خروج</button>
+      </div>
+    </div>
+
+    <!-- إعدادات الاتصال -->
+    <div class="card">
+      <div class="grid-form" style="margin-bottom:0;">
+        <div class="field">
+          <label for="workerUrl">رابط Cloudflare Worker</label>
+          <input id="workerUrl" type="url" placeholder="https://gsm-yasser-api.yasserkhelifi125.workers.dev" />
+        </div>
+        <div class="field">
+          <label for="adminToken">ADMIN_TOKEN (اختياري)</label>
+          <input id="adminToken" type="password" placeholder="أدخل التوكن إذا كان مفعّلاً" autocomplete="off" />
+        </div>
+      </div>
+      <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+        <span id="statusText">جاهز للعمل — تحقق من رابط الـ Worker واضغط "جلب البيانات".</span>
+        <span id="dirtyIndicator" class="dirty-badge" style="display:none;">تغييرات غير مزامَنة</span>
+      </div>
+    </div>
+
+    <!-- الإحصائيات -->
+    <div class="stats-grid">
+      <div class="stat"><span>إجمالي الطلبات</span><strong id="stTotal">0</strong></div>
+      <div class="stat"><span>قيد الانتظار / التنفيذ</span><strong id="stPending">0</strong></div>
+      <div class="stat"><span>الطلبات المكتملة</span><strong id="stCompleted">0</strong></div>
+      <div class="stat"><span>إجمالي المداخيل (المكتملة)</span><strong id="stRevenue">0</strong></div>
+    </div>
+
+    <!-- التبويبات -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="orders" role="tab" aria-selected="true">الطلبات (Orders)</button>
+      <button type="button" class="tab-btn" data-tab="services" role="tab" aria-selected="false">الخدمات المدفوعة (Services)</button>
+      <button type="button" class="tab-btn" data-tab="clients" role="tab" aria-selected="false">العملاء (Clients)</button>
+    </div>
+
+    <!-- تبويب الطلبات -->
+    <div id="tab-orders" class="tab-panel active">
+      <div class="card">
+        <h3 class="card-title">إضافة طلب جديد (IMEI)</h3>
+        <form id="orderForm">
+          <div class="order-form-grid">
+            <div class="field">
+              <label for="oClient">اسم العميل *</label>
+              <input id="oClient" type="text" placeholder="مثال: ياسر" required />
+            </div>
+            <div class="field">
+              <label for="oPhone">رقم الهاتف</label>
+              <input id="oPhone" type="text" placeholder="0550xxxxxx" dir="ltr" />
+            </div>
+            <div class="field">
+              <label for="oImei">رقم IMEI (15 رقم) *</label>
+              <input id="oImei" type="text" placeholder="35xxxxxxxxxxxxx" maxlength="15" inputmode="numeric" dir="ltr" required />
+            </div>
+            <div class="field">
+              <label for="oPaidPreset">خيارات الخدمات المدفوعة</label>
+              <select id="oPaidPreset">
+                <option value="">-- اختر خدمة مدفوعة جاهزة --</option>
+                <option value="GSX + Sold By + Repairs" data-price="10">1. GSX + Sold By + Repairs (مدفوع)</option>
+                <option value="iCloud & FMI Deep Check (Paid)" data-price="5">2. iCloud & FMI Deep Check (مدفوع - 5)</option>
+                <option value="Carrier & SIMLock Official Check (Paid)" data-price="8">3. Carrier & SIMLock Official Check (مدفوع - 8)</option>
+                <option value="Blacklist & GSMA Status Check (Paid)" data-price="7">4. Blacklist & GSMA Status Check (مدفوع - 7)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="oService">اسم الخدمة (قابل للتعديل) *</label>
+              <input id="oService" type="text" placeholder="اسم الخدمة" required />
+            </div>
+            <div class="field">
+              <label for="oPrice">السعر</label>
+              <input id="oPrice" type="number" min="0" step="any" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="oStatus">حالة الطلب</label>
+              <select id="oStatus">
+                <option value="pending">قيد الانتظار</option>
+                <option value="processing">قيد التنفيذ</option>
+                <option value="completed">مكتمل</option>
+                <option value="rejected">مرفوض</option>
+              </select>
+            </div>
+            <div class="order-submit-wrap">
+              <button type="submit">+ إضافة الطلب إلى القائمة</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <h3 class="card-title" style="margin:0;">سجل الطلبات</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="statusFilter" style="width:auto; min-height:38px; padding:6px 10px;">
+              <option value="all">كل الحالات</option>
+              <option value="pending">قيد الانتظار</option>
+              <option value="processing">قيد التنفيذ</option>
+              <option value="completed">مكتمل</option>
+              <option value="rejected">مرفوض</option>
+            </select>
+            <input id="searchBox" type="search" placeholder="بحث بالعميل، الهاتف، IMEI، أو الخدمة..." style="max-width:300px; min-height:38px;" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>العميل</th>
+                <th>الهاتف</th>
+                <th>IMEI</th>
+                <th>الخدمة</th>
+                <th>السعر</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- تبويب الخدمات -->
+    <div id="tab-services" class="tab-panel">
+      <div class="card">
+        <h3 class="card-title">إضافة خدمة جديدة</h3>
+        <form id="serviceForm">
+          <div class="grid-form">
+            <div class="field">
+              <label for="sName">اسم الخدمة *</label>
+              <input id="sName" type="text" placeholder="مثال: GSX + Sold By + Repairs" required />
+            </div>
+            <div class="field">
+              <label for="sPaid">نوع الخدمة</label>
+              <select id="sPaid">
+                <option value="1">مدفوعة (Paid)</option>
+                <option value="0">مجانية (Free)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sPrice">السعر</label>
+              <input id="sPrice" type="number" min="0" step="any" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="sActive">الحالة</label>
+              <select id="sActive">
+                <option value="1">مفعلة</option>
+                <option value="0">معطلة</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit">+ إضافة الخدمة</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">قائمة الخدمات</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>الخدمة</th><th>النوع</th><th>السعر</th><th>الحالة</th><th>تحكم</th></tr>
+            </thead>
+            <tbody id="servicesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- تبويب العملاء -->
+    <div id="tab-clients" class="tab-panel">
+      <div class="card">
+        <h3 class="card-title">إضافة عميل</h3>
+        <form id="clientForm">
+          <div class="grid-form">
+            <div class="field">
+              <label for="cName">اسم العميل *</label>
+              <input id="cName" type="text" placeholder="الاسم" required />
+            </div>
+            <div class="field">
+              <label for="cPhone">رقم الهاتف *</label>
+              <input id="cPhone" type="text" placeholder="رقم الهاتف" dir="ltr" required />
+            </div>
+            <div class="field">
+              <label for="cNote">ملاحظة</label>
+              <input id="cNote" type="text" placeholder="ملاحظات إضافية" />
+            </div>
+          </div>
+          <button type="submit">+ إضافة العميل</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">قائمة العملاء</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>الاسم</th><th>الهاتف</th><th>ملاحظة</th><th>حذف</th></tr>
+            </thead>
+            <tbody id="clientsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASSCODE = "khelifi Y123.";
+    const DEFAULT_WORKER_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+    const THEME_KEYS = ["gsm_theme", "gsm_yasser_theme", "gsm_dark_mode"];
+
+    const DEFAULT_PAID_SERVICES = [
+      { id: 101, name: "GSX + Sold By + Repairs", isPaid: true, price: 10, active: true },
+      { id: 102, name: "iCloud & FMI Deep Check (Paid)", isPaid: true, price: 5, active: true },
+      { id: 103, name: "Carrier & SIMLock Official Check (Paid)", isPaid: true, price: 8, active: true },
+      { id: 104, name: "Blacklist & GSMA Status Check (Paid)", isPaid: true, price: 7, active: true }
+    ];
+
+    let state = {
+      orders: [],
+      clients: [],
+      services: DEFAULT_PAID_SERVICES.map(s => ({ ...s }))
+    };
+    let hasUnsyncedChanges = false;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeImeiDigits(val) {
+      return String(val || "").replace(/\D/g, "").slice(0, 15);
+    }
+
+    function isValidLuhnImei(imei) {
+      const clean = normalizeImeiDigits(imei);
+      if (!/^\d{15}$/.test(clean)) return false;
+      let sum = 0;
+      for (let i = 0; i < 15; i++) {
+        let d = Number(clean[i]);
+        if (i % 2 === 1) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        sum += d;
+      }
+      return sum % 10 === 0;
+    }
+
+    function detectDarkTheme() {
+      for (const k of THEME_KEYS) {
+        const v = localStorage.getItem(k);
+        if (v === "light" || v === "0") return false;
+        if (v === "dark" || v === "1") return true;
+      }
+      return true;
+    }
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", Boolean(isDark));
+      const mode = isDark ? "dark" : "light";
+      localStorage.setItem("gsm_theme", mode);
+      localStorage.setItem("gsm_yasser_theme", mode);
+      localStorage.setItem("gsm_dark_mode", isDark ? "1" : "0");
+    }
+
+    function markDirty(dirty = true) {
+      hasUnsyncedChanges = Boolean(dirty);
+      const badge = document.getElementById("dirtyIndicator");
+      if (badge) badge.style.display = hasUnsyncedChanges ? "inline-block" : "none";
+    }
+
+    function setStatus(msg, level = "info") {
+      const bar = document.getElementById("statusBar");
+      const txt = document.getElementById("statusText");
+      if (txt) txt.textContent = msg;
+      if (bar) {
+        bar.classList.toggle("warn", level === "warn");
+        bar.classList.toggle("err", level === "err");
+      }
+    }
+
+    function nextId(arr) {
+      return arr.length ? Math.max(...arr.map(item => Number(item.id) || 0)) + 1 : 1;
+    }
+
+    function normalizeIncomingState(data) {
+      const rawOrders = Array.isArray(data?.orders) ? data.orders : [];
+      const rawClients = Array.isArray(data?.clients) ? data.clients : [];
+      const rawServices = Array.isArray(data?.services) ? data.services : [];
+
+      const orders = rawOrders.map((o, idx) => ({
+        id: Number(o.id) || (idx + 1),
+        clientName: String(o.clientName ?? o.client_name ?? "").trim(),
+        clientPhone: String(o.clientPhone ?? o.client_phone ?? "").trim(),
+        imei: normalizeImeiDigits(o.imei ?? ""),
+        serviceName: String(o.serviceName ?? o.service_name ?? o.service ?? "").trim(),
+        price: Number(o.price ?? 0) || 0,
+        status: ["pending", "processing", "completed", "rejected"].includes(o.status) ? o.status : "pending",
+        createdAt: o.createdAt || o.created_at || new Date().toISOString()
+      }));
+
+      const clients = rawClients.map((c, idx) => ({
+        id: Number(c.id) || (idx + 1),
+        name: String(c.name ?? "").trim(),
+        phone: String(c.phone ?? "").trim(),
+        note: String(c.note ?? "").trim()
+      }));
+
+      const services = rawServices.length
+        ? rawServices.map((s, idx) => ({
+            id: Number(s.id) || (idx + 1),
+            name: String(s.name ?? "").trim(),
+            isPaid: s.isPaid !== undefined ? Boolean(s.isPaid) : Boolean(s.is_paid ?? 1),
+            price: Number(s.price ?? 0) || 0,
+            active: s.active !== undefined ? Boolean(s.active) : Boolean(s.is_active ?? 1)
+          }))
+        : DEFAULT_PAID_SERVICES.map(s => ({ ...s }));
+
+      return { orders, clients, services };
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyTheme(detectDarkTheme());
+
+      const savedUrl = (localStorage.getItem("gsm_worker_url") || "").trim();
+      document.getElementById("workerUrl").value = savedUrl || DEFAULT_WORKER_URL;
+      document.getElementById("adminToken").value = localStorage.getItem("gsm_admin_token") || "";
+
+      document.getElementById("loginForm").addEventListener("submit", handleLogin);
+      document.getElementById("themeBtn").addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+      document.getElementById("pullBtn").addEventListener("click", pullState);
+      document.getElementById("syncBtn").addEventListener("click", pushSync);
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+
+      document.getElementById("workerUrl").addEventListener("change", saveConfig);
+      document.getElementById("adminToken").addEventListener("change", saveConfig);
+
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab, btn));
+      });
+
+      document.getElementById("oImei").addEventListener("input", (e) => {
+        e.target.value = normalizeImeiDigits(e.target.value);
+      });
+      document.getElementById("oPaidPreset").addEventListener("change", applyPaidPreset);
+      document.getElementById("orderForm").addEventListener("submit", handleAddOrder);
+      document.getElementById("searchBox").addEventListener("input", renderAll);
+      document.getElementById("statusFilter").addEventListener("change", renderAll);
+
+      document.getElementById("serviceForm").addEventListener("submit", handleAddService);
+      document.getElementById("clientForm").addEventListener("submit", handleAddClient);
+
+      document.getElementById("ordersBody").addEventListener("change", (e) => {
+        const sel = e.target.closest("select.order-status-select");
+        if (sel) changeOrderStatus(Number(sel.dataset.id), sel.value);
+      });
+
+      document.getElementById("ordersBody").addEventListener("click", (e) => {
+        const chip = e.target.closest(".imei-chip");
+        if (chip) {
+          copyText(chip.dataset.imei || chip.textContent.trim());
+          return;
+        }
+        const delBtn = e.target.closest("button.del-order-btn");
+        if (delBtn) removeOrder(Number(delBtn.dataset.id));
+      });
+
+      document.getElementById("servicesBody").addEventListener("click", (e) => {
+        const toggleBtn = e.target.closest("button.toggle-srv-btn");
+        if (toggleBtn) toggleServiceActive(Number(toggleBtn.dataset.id));
+      });
+
+      document.getElementById("clientsBody").addEventListener("click", (e) => {
+        const delBtn = e.target.closest("button.del-client-btn");
+        if (delBtn) removeClient(Number(delBtn.dataset.id));
+      });
+
+      if (sessionStorage.getItem("gsm_logged_in") === "1") {
+        openDashboard();
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (hasUnsyncedChanges) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById("passInput").value;
+      if (input === PASSCODE) {
+        sessionStorage.setItem("gsm_logged_in", "1");
+        document.getElementById("loginErr").textContent = "";
+        openDashboard();
+      } else {
+        document.getElementById("loginErr").textContent = "كلمة المرور غير صحيحة.";
+      }
+    }
+
+    function openDashboard() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      renderAll();
+      const url = document.getElementById("workerUrl").value.trim();
+      if (url) pullState();
+    }
+
+    function logout() {
+      if (hasUnsyncedChanges && !confirm("لديك تغييرات لم تتم مزامنتها إلى D1. هل تريد الخروج رغم ذلك؟")) {
+        return;
+      }
+      sessionStorage.removeItem("gsm_logged_in");
+      location.reload();
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      document.getElementById("tab-" + tabName).classList.add("active");
+    }
+
+    function saveConfig() {
+      const cleanUrl = document.getElementById("workerUrl").value.trim().replace(/\/+$/, "");
+      localStorage.setItem("gsm_worker_url", cleanUrl);
+      localStorage.setItem("gsm_admin_token", document.getElementById("adminToken").value.trim());
+    }
+
+    function applyPaidPreset() {
+      const sel = document.getElementById("oPaidPreset");
+      const opt = sel.options[sel.selectedIndex];
+      if (opt && opt.value) {
+        document.getElementById("oService").value = opt.value;
+        document.getElementById("oPrice").value = opt.dataset.price || 0;
+      }
+    }
+
+    function handleAddOrder(e) {
+      e.preventDefault();
+      const clientName = document.getElementById("oClient").value.trim();
+      const clientPhone = document.getElementById("oPhone").value.trim();
+      const imei = normalizeImeiDigits(document.getElementById("oImei").value);
+      const serviceName = document.getElementById("oService").value.trim();
+      const price = Math.max(0, Number(document.getElementById("oPrice").value || 0));
+      const status = document.getElementById("oStatus").value;
+
+      if (!clientName || !serviceName) {
+        return setStatus("يرجى إدخال اسم العميل واسم الخدمة.", "err");
+      }
+      if (!isValidLuhnImei(imei)) {
+        return setStatus("يرجى إدخال رقم IMEI صحيح مكوّن من 15 رقماً (Luhn).", "err");
+      }
+
+      state.orders.unshift({
+        id: nextId(state.orders),
+        clientName,
+        clientPhone,
+        imei,
+        serviceName,
+        price,
+        status,
+        createdAt: new Date().toISOString()
+      });
+
+      document.getElementById("oImei").value = "";
+      markDirty(true);
+      renderAll();
+      setStatus("تمت إضافة الطلب محلياً — اضغط 'مزامنة إلى D1' لحفظه في قاعدة البيانات.", "warn");
+    }
+
+    function changeOrderStatus(id, status) {
+      const row = state.orders.find(o => Number(o.id) === id);
+      if (row && ["pending", "processing", "completed", "rejected"].includes(status)) {
+        row.status = status;
+        markDirty(true);
+        renderAll();
+        setStatus("تم تحديث حالة الطلب محلياً — اضغط 'مزامنة إلى D1' لاعتماد التغيير.", "warn");
+      }
+    }
+
+    function removeOrder(id) {
+      if (!confirm("هل تريد حذف هذا الطلب من القائمة؟")) return;
+      state.orders = state.orders.filter(o => Number(o.id) !== id);
+      markDirty(true);
+      renderAll();
+      setStatus("تم حذف الطلب من القائمة المحلية — اضغط 'مزامنة إلى D1' لحفظ الحذف.", "warn");
+    }
+
+    function handleAddService(e) {
+      e.preventDefault();
+      const name = document.getElementById("sName").value.trim();
+      const isPaid = document.getElementById("sPaid").value === "1";
+      const price = isPaid ? Math.max(0, Number(document.getElementById("sPrice").value || 0)) : 0;
+      const active = document.getElementById("sActive").value === "1";
+      if (!name) return setStatus("يرجى إدخال اسم الخدمة.", "err");
+
+      state.services.push({ id: nextId(state.services), name, isPaid, price, active });
+      document.getElementById("sName").value = "";
+      document.getElementById("sPrice").value = "";
+      markDirty(true);
+      renderAll();
+      setStatus("تمت إضافة الخدمة — اضغط 'مزامنة إلى D1' لحفظها.", "warn");
+    }
+
+    function toggleServiceActive(id) {
+      const s = state.services.find(item => Number(item.id) === id);
+      if (s) {
+        s.active = !s.active;
+        markDirty(true);
+        renderAll();
+        setStatus("تم تغيير حالة الخدمة — اضغط 'مزامنة إلى D1' لحفظها.", "warn");
+      }
+    }
+
+    function handleAddClient(e) {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const note = document.getElementById("cNote").value.trim();
+      if (!name || !phone) return setStatus("يرجى إدخال اسم العميل ورقم الهاتف.", "err");
+
+      state.clients.unshift({ id: nextId(state.clients), name, phone, note });
+      document.getElementById("cName").value = "";
+      document.getElementById("cPhone").value = "";
+      document.getElementById("cNote").value = "";
+      markDirty(true);
+      renderAll();
+      setStatus("تمت إضافة العميل — اضغط 'مزامنة إلى D1' لحفظه.", "warn");
+    }
+
+    function removeClient(id) {
+      if (!confirm("حذف هذا العميل؟")) return;
+      state.clients = state.clients.filter(c => Number(c.id) !== id);
+      markDirty(true);
+      renderAll();
+      setStatus("تم حذف العميل محلياً — اضغط 'مزامنة إلى D1' لحفظ الحذف.", "warn");
+    }
+
+    async function copyText(txt) {
+      if (!txt) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(txt);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        setStatus("تم نسخ IMEI: " + txt);
+      } catch (_) {
+        setStatus("تعذر النسخ تلقائياً، الرقم هو: " + txt, "warn");
+      }
+    }
+
+    function renderAll() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const stFilter = document.getElementById("statusFilter").value || "all";
+
+      const orders = state.orders.filter(o => {
+        const matchesStatus = stFilter === "all" || o.status === stFilter;
+        const matchesQuery = !q ||
+          (o.clientName || "").toLowerCase().includes(q) ||
+          (o.clientPhone || "").toLowerCase().includes(q) ||
+          (o.imei || "").toLowerCase().includes(q) ||
+          (o.serviceName || "").toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      document.getElementById("ordersBody").innerHTML = orders.length ? orders.map(o => {
+        const safeImei = escapeHtml(o.imei || "");
+        const safeId = Number(o.id) || 0;
+        return `
+        <tr>
+          <td>${safeId}</td>
+          <td><strong>${escapeHtml(o.clientName || "")}</strong></td>
+          <td dir="ltr">${escapeHtml(o.clientPhone || "-")}</td>
+          <td dir="ltr"><span class="imei-chip" data-imei="${safeImei}" title="انقر للنسخ">${safeImei}</span></td>
+          <td>${escapeHtml(o.serviceName || "")}</td>
+          <td><strong>${Number(o.price || 0)}</strong></td>
+          <td>
+            <select class="order-status-select" data-id="${safeId}" style="min-height:34px; padding:5px 8px; font-size:12px; width:auto;">
+              <option value="pending" ${o.status === "pending" ? "selected" : ""}>قيد الانتظار</option>
+              <option value="processing" ${o.status === "processing" ? "selected" : ""}>قيد التنفيذ</option>
+              <option value="completed" ${o.status === "completed" ? "selected" : ""}>مكتمل</option>
+              <option value="rejected" ${o.status === "rejected" ? "selected" : ""}>مرفوض</option>
+            </select>
+          </td>
+          <td><button type="button" class="btn-danger btn-sm del-order-btn" data-id="${safeId}">حذف</button></td>
+        </tr>
+      `;
+      }).join("") : `<tr><td colspan="8" style="text-align:center; color:var(--muted);">لا توجد طلبات مطابقة</td></tr>`;
+
+      document.getElementById("servicesBody").innerHTML = state.services.map(s => {
+        const safeId = Number(s.id) || 0;
+        return `
+        <tr>
+          <td>${safeId}</td>
+          <td><strong>${escapeHtml(s.name || "")}</strong></td>
+          <td><span class="${s.isPaid ? "paid-tag" : "free-tag"}">${s.isPaid ? "مدفوعة" : "مجانية"}</span></td>
+          <td>${Number(s.price || 0)}</td>
+          <td>${s.active ? "مفعلة" : "معطلة"}</td>
+          <td><button type="button" class="btn-warning btn-sm toggle-srv-btn" data-id="${safeId}">${s.active ? "تعطيل" : "تفعيل"}</button></td>
+        </tr>
+      `;
+      }).join("");
+
+      document.getElementById("clientsBody").innerHTML = state.clients.length ? state.clients.map(c => {
+        const safeId = Number(c.id) || 0;
+        return `
+        <tr>
+          <td>${safeId}</td>
+          <td>${escapeHtml(c.name || "")}</td>
+          <td dir="ltr">${escapeHtml(c.phone || "")}</td>
+          <td>${escapeHtml(c.note || "-")}</td>
+          <td><button type="button" class="btn-danger btn-sm del-client-btn" data-id="${safeId}">حذف</button></td>
+        </tr>
+      `;
+      }).join("") : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">لا يوجد عملاء بعد</td></tr>`;
+
+      const pending = state.orders.filter(o => o.status === "pending" || o.status === "processing").length;
+      const completedOrders = state.orders.filter(o => o.status === "completed");
+      const revenue = completedOrders.reduce((sum, o) => sum + Number(o.price || 0), 0);
+
+      document.getElementById("stTotal").textContent = state.orders.length;
+      document.getElementById("stPending").textContent = pending;
+      document.getElementById("stCompleted").textContent = completedOrders.length;
+      document.getElementById("stRevenue").textContent = revenue.toLocaleString();
+    }
+
+    function authHeaders(withJson = false) {
+      saveConfig();
+      const h = {};
+      if (withJson) h["Content-Type"] = "application/json";
+      const token = document.getElementById("adminToken").value.trim();
+      if (token) h["Authorization"] = `Bearer ${token}`;
+      return h;
+    }
+
+    async function pullState() {
+      const base = document.getElementById("workerUrl").value.trim().replace(/\/+$/, "");
+      if (!base) return setStatus("يرجى إدخال رابط Cloudflare Worker أولاً.", "err");
+
+      const pullBtn = document.getElementById("pullBtn");
+      pullBtn.disabled = true;
+      setStatus("جاري جلب البيانات من قاعدة D1...");
+      try {
+        const res = await fetch(`${base}/api/state`, { headers: authHeaders() });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        state = normalizeIncomingState(data);
+        markDirty(false);
+        renderAll();
+        setStatus("تم تحديث البيانات من D1 بنجاح.");
+      } catch (err) {
+        setStatus("فشل جلب البيانات: " + err.message, "err");
+      } finally {
+        pullBtn.disabled = false;
+      }
+    }
+
+    async function pushSync() {
+      const base = document.getElementById("workerUrl").value.trim().replace(/\/+$/, "");
+      if (!base) return setStatus("يرجى إدخال رابط Cloudflare Worker أولاً.", "err");
+
+      const syncBtn = document.getElementById("syncBtn");
+      syncBtn.disabled = true;
+      setStatus("جاري مزامنة البيانات إلى D1...");
+      try {
+        const res = await fetch(`${base}/api/sync`, {
+          method: "POST",
+          headers: authHeaders(true),
+          body: JSON.stringify(state)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        markDirty(false);
+        setStatus("تمت المزامنة وحفظ البيانات في D1 بنجاح.");
+      } catch (err) {
+        setStatus("فشلت المزامنة: " + err.message, "err");
+      } finally {
+        syncBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+  </html>
