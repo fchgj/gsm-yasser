@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
-<meta name="description" content="سياسة الخصوصية وشروط الاستخدام وإخلاء المسؤولية لمنصة GSM Yasser Server." />
+<meta name="description" content="سياسة الخصوصية وشروط الاستخدام وإخلاء المسؤولية — منصة استعلام مستقلة GSM Yasser Server." />
 <meta name="robots" content="index,follow" />
 <meta name="theme-color" content="#070d1a" />
 <title>المعلومات القانونية — GSM Yasser Server</title>
@@ -76,9 +76,13 @@ button{font:inherit}
   <main id="content" tabindex="-1"></main>
   <footer class="footer-note">© <span id="year"></span> GSM Yasser Server — <span id="footerText">جميع الحقوق محفوظة</span></footer>
 </div>
+<script src="./gsm-bridge.js"></script>
 <script>
 (function(){
-var TEL='<span class="ltr">+213657241710</span>',MAIL='<a href="mailto:yasserkhelifi125@gmail.com">yasserkhelifi125@gmail.com</a>',WA='<a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer">WhatsApp</a>';
+"use strict";
+var TEL_TEXT="+213657241710";
+var MAIL_ADDR="yasserkhelifi125@gmail.com";
+var WA_URL="https://wa.me/213657241710?text=" + encodeURIComponent("مرحباً، أرغب بطلب تقرير PDF عبر واتساب (+213657241710 — الدفع بعد الاستلام).");
 var D={
 ar:{dir:'rtl',tag:'منصة استعلام مستقلة',dark:'🌙 داكن',light:'☀️ نهاري',home:'← الرئيسية',steps:'خطوات الاستخدام',upd:'آخر تحديث: ديسمبر 2026',
 S:[
@@ -97,7 +101,7 @@ S:[
 {id:'disclaimer',tab:'إخلاء المسؤولية',t:'إخلاء المسؤولية',i:'تعمل المنصة كخدمة استعلام مستقلة.',
  b:[['حدود المعلومات',['المعلومات مأخوذة من مصادر متاحة وقت الفحص، وقد تتغير حالة الجهاز أو قفل المشغل أو iCloud بعد صدور التقرير.','نتيجة Clean في Blacklist لا تضمن خلو الجهاز من القيود لدى كل المشغلين في كل الدول.','بيانات الفحص المجاني تقديرية ويُنصح بالتقرير المدفوع قبل الشراء.']],
  ['المسؤولية',['لا نتحمل مسؤولية قرارات الشراء أو البيع المبنية على التقارير، ولا أضراراً غير مباشرة ناتجة عن الاستخدام.','يتحمل المستخدم مسؤولية استخدام المعلومات استخداماً مشروعاً.']]]}
-],cT:'التواصل',cP:'للاستفسار أو طلب حذف بيانات: '},
+],cT:'التواصل',cP:'للاستفسار أو طلب حذف بيانات: ',waLabel:'WhatsApp'},
 fr:{dir:'ltr',tag:'Plateforme de requête indépendante',dark:'🌙 Sombre',light:'☀️ Clair',home:'← Accueil',steps:"Étapes d'utilisation",upd:'Dernière mise à jour : décembre 2026',
 S:[
 {id:'privacy',tab:'Confidentialité',t:'Politique de confidentialité',i:'Nous collectons le minimum de données nécessaire au service.',
@@ -115,7 +119,7 @@ S:[
 {id:'disclaimer',tab:'Avertissement',t:'Avis de non-responsabilité',i:"La plateforme fonctionne comme un service de requête indépendant.",
  b:[['Limites des informations',["Les informations proviennent de sources disponibles lors du contrôle ; l'état de l'appareil, du verrouillage opérateur ou d'iCloud peut changer après le rapport.","Un statut Clean sur Blacklist ne garantit pas l'absence de restriction chez tous les opérateurs.","Les résultats gratuits sont indicatifs ; un rapport payant est conseillé avant tout achat."]],
  ['Responsabilité',["Nous déclinons toute responsabilité pour les décisions d'achat ou de vente fondées sur les rapports et pour les dommages indirects.","L'utilisateur est responsable d'un usage légitime des informations."]]]}
-],cT:'Contact',cP:'Pour toute question ou demande de suppression : '},
+],cT:'Contact',cP:'Pour toute question ou demande de suppression : ',waLabel:'WhatsApp'},
 en:{dir:'ltr',tag:'Independent Query Platform',dark:'🌙 Dark',light:'☀️ Light',home:'← Home',steps:'Usage Steps',upd:'Last updated: December 2026',
 S:[
 {id:'privacy',tab:'Privacy',t:'Privacy Policy',i:'We collect the minimum data needed to provide the service.',
@@ -133,7 +137,7 @@ S:[
 {id:'disclaimer',tab:'Disclaimer',t:'Disclaimer',i:'The platform operates as an independent query service.',
  b:[['Limits of information',['Information comes from sources available at check time; device, carrier lock or iCloud status may change after the report.','A Clean Blacklist result does not guarantee no restrictions with every carrier worldwide.','Free results are indicative; a paid report is advised before purchase.']],
  ['Liability',['We are not liable for buying or selling decisions based on reports, nor for indirect damages.','Users are responsible for lawful use of the information.']]]}
-],cT:'Contact',cP:'For questions or deletion requests: '}
+],cT:'Contact',cP:'For questions or deletion requests: ',waLabel:'WhatsApp'}
 };
 function rs(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ws(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -141,27 +145,103 @@ var lang=rs('gsm_yasser_lang');if(!D[lang])lang='ar';
 var root=document.documentElement;
 var th=rs('gsm_yasser_theme');if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
 function el(id){return document.getElementById(id)}
-function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function makeEl(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=String(text);return n}
+function buildContactBox(t){
+ var box=makeEl('div','contact');
+ box.appendChild(document.createTextNode(t.cP));
+ var mailLink=document.createElement('a');
+ mailLink.href='mailto:'+MAIL_ADDR;
+ mailLink.textContent=MAIL_ADDR;
+ var waLink=document.createElement('a');
+ waLink.href=WA_URL;
+ waLink.target='_blank';
+ waLink.rel='noopener noreferrer';
+ waLink.textContent=t.waLabel;
+ var telSpan=makeEl('span','ltr',TEL_TEXT);
+ box.appendChild(mailLink);
+ box.appendChild(document.createTextNode(' · '));
+ box.appendChild(waLink);
+ box.appendChild(document.createTextNode(' · '));
+ box.appendChild(telSpan);
+ return box;
+}
 function render(){
  var t=D[lang];root.lang=lang;root.dir=t.dir;
- document.title=D.en.S[0].t.split(' ')[0]&&(lang==='ar'?'المعلومات القانونية':lang==='fr'?'Informations légales':'Legal')+' — GSM Yasser Server';
+ document.title=(lang==='ar'?'المعلومات القانونية':lang==='fr'?'Informations légales':'Legal')+' — GSM Yasser Server';
  el('brandTag').textContent=t.tag;el('homeBtn').textContent=t.home;el('stepsBtn').textContent=t.steps;
  el('themeBtn').textContent=root.getAttribute('data-theme')==='dark'?t.dark:t.light;
  document.querySelectorAll('[data-lang]').forEach(function(b){b.classList.toggle('active',b.dataset.lang===lang)});
- el('tabs').innerHTML=t.S.map(function(s){return '<a class="chip" href="#'+esc(s.id)+'" data-tab="'+esc(s.id)+'">'+esc(s.tab)+'</a>'}).join('');
- var h=t.S.map(function(s){
-  return '<section class="card" id="'+esc(s.id)+'"><h2>'+esc(s.t)+'</h2><p class="meta">'+esc(t.upd)+'</p><p>'+esc(s.i)+'</p>'+
-  s.b.map(function(b){return '<h3>'+esc(b[0])+'</h3><ul>'+b[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}).join('')+'</section>';
- }).join('')+'<section class="card"><h2>'+t.cT+'</h2><div class="contact">'+t.cP+MAIL+' · '+WA+' · '+TEL+'</div></section>';
- el('content').innerHTML=h;el('year').textContent=String(new Date().getFullYear());el('footerText').textContent=lang==='ar'?'جميع الحقوق محفوظة':lang==='fr'?'Tous droits réservés':'All rights reserved';sync();
+
+ var tabFrag=document.createDocumentFragment();
+ t.S.forEach(function(s){
+  var a=document.createElement('a');
+  a.className='chip';
+  a.href='#'+s.id;
+  a.dataset.tab=s.id;
+  a.textContent=s.tab;
+  tabFrag.appendChild(a);
+ });
+ el('tabs').replaceChildren(tabFrag);
+
+ var mainFrag=document.createDocumentFragment();
+ t.S.forEach(function(s){
+  var sec=makeEl('section','card');
+  sec.id=s.id;
+  sec.appendChild(makeEl('h2','',s.t));
+  sec.appendChild(makeEl('p','meta',t.upd));
+  sec.appendChild(makeEl('p','',s.i));
+  s.b.forEach(function(b){
+   sec.appendChild(makeEl('h3','',b[0]));
+   var ul=document.createElement('ul');
+   b[1].forEach(function(x){
+    ul.appendChild(makeEl('li','',x));
+   });
+   sec.appendChild(ul);
+  });
+  mainFrag.appendChild(sec);
+ });
+
+ var contactSec=makeEl('section','card');
+ contactSec.appendChild(makeEl('h2','',t.cT));
+ contactSec.appendChild(buildContactBox(t));
+ mainFrag.appendChild(contactSec);
+
+ el('content').replaceChildren(mainFrag);
+ el('year').textContent=String(new Date().getFullYear());
+ el('footerText').textContent=lang==='ar'?'جميع الحقوق محفوظة':lang==='fr'?'Tous droits réservés':'All rights reserved';
+ sync();
 }
 function sync(){var id=(location.hash||'#privacy').slice(1);document.querySelectorAll('[data-tab]').forEach(function(a){a.classList.toggle('active',a.dataset.tab===id)})}
-document.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang;ws('gsm_yasser_lang',lang);render()})});
-el('themeBtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n);render()});
+document.querySelectorAll('[data-lang]').forEach(function(b){
+ b.addEventListener('click',function(){
+  lang=b.dataset.lang;
+  if(window.GSMBridge&&typeof window.GSMBridge.setLanguage==='function'){window.GSMBridge.setLanguage(lang)}
+  else{ws('gsm_yasser_lang',lang)}
+  render();
+ });
+});
+el('themeBtn').addEventListener('click',function(){
+ var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
+ if(window.GSMBridge&&typeof window.GSMBridge.setTheme==='function'){window.GSMBridge.setTheme(n)}
+ else{root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n)}
+ render();
+});
+window.addEventListener('gsm:langchange',function(ev){
+ var nextLang=ev&&ev.detail&&ev.detail.lang;
+ if(nextLang&&D[nextLang]&&nextLang!==lang){lang=nextLang;render()}
+});
+window.addEventListener('gsm:themechange',function(){render()});
+window.addEventListener('storage',function(ev){
+ if(!ev||!ev.key||ev.key==='gsm_yasser_lang'||ev.key==='gsm_yasser_theme'){
+  var sl=rs('gsm_yasser_lang');if(D[sl])lang=sl;
+  var st=rs('gsm_yasser_theme');if(st==='light'||st==='dark')root.setAttribute('data-theme',st);
+  render();
+ }
+});
 window.addEventListener('hashchange',sync);
 render();
 if(location.hash){var target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target)target.scrollIntoView({behavior:'smooth',block:'start'})}
 })();
 </script>
 </body>
-</html>
+ </html>
