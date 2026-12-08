@@ -131,6 +131,7 @@ button{font:inherit}
 <script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
 <script>
 (function(){
+"use strict";
 var WA='213657241710';
 var FALLBACK=(Array.isArray(window.__GSM_FALLBACK_MODELS__)&&window.__GSM_FALLBACK_MODELS__.length)?window.__GSM_FALLBACK_MODELS__:[
 {model:'iPhone X',model_number:['A1865','A1901'],tac_prefixes:['35677108','35673608','35673708','35673808'],release_year:'2017',os:'iOS 11.1.1',chip:'Apple A11 Bionic',basic_info:'5.8" Super Retina OLED, Face ID'},
@@ -144,24 +145,25 @@ ar:{dir:'rtl',dark:'🌙 داكن',light:'☀️ نهاري',home:'← الرئ�
  notfound:'لم نجد هذا الجهاز في القاعدة المجانية. اطلب فحصاً تفصيلياً عبر واتساب.',found:'تمت مطابقة الجهاز في القاعدة المجانية.',unknown:'غير محدد',
  L:{imei:'رقم IMEI / الإدخال',tac:'بادئة TAC',model:'الموديل',num:'رقم الطراز',year:'سنة الإصدار',os:'نظام التشغيل',chip:'المعالج',info:'معلومات أساسية',date:'تاريخ التقرير'},
  note:'ملاحظة: هذه معلومات أولية تقديرية مستنتجة من بادئة TAC ولا تعكس حالة قفل المشغل أو iCloud أو Blacklist. الفحوصات التفصيلية تُنفذ عبر واتساب مع إرسال تقرير PDF — والدفع بعد الاستلام.',
- msg:'مرحباً، أرغب بطلب تقرير PDF مفصل (الدفع بعد الاستلام)'},
+ msg:'مرحباً، أرغب بطلب تقرير PDF مفصل (+213657241710 — الدفع بعد الاستلام)'},
 fr:{dir:'ltr',dark:'🌙 Sombre',light:'☀️ Clair',home:'← Accueil',title:'Rapport de requête IMEI iPhone',sub:'Plateforme de requête indépendante — infos initiales et rapport PDF via WhatsApp',tag:'Plateforme de requête indépendante',ph:'Saisissez IMEI (15 chiffres), TAC ou n° de modèle ex. A2846',go:'Actualiser',copy:'📋 Copier le rapport',copied:'✅ Copié',print:'🖨️ Imprimer / PDF',wa:'Commander un rapport PDF détaillé sur WhatsApp (paiement après réception)',legal:'Avis de non-responsabilité',steps:"Étapes d'utilisation",
  empty:'Saisissez un IMEI, TAC ou numéro de modèle pour afficher le rapport.',short:'Saisissez au moins 3 caractères.',luhnOk:'IMEI valide (contrôle Luhn réussi).',luhnBad:'IMEI invalide (échec du contrôle Luhn). Vérifiez les chiffres.',partial:'Préfixe TAC (8 chiffres).',more:'Complétez : ',
  notfound:"Appareil absent de la base gratuite. Demandez une vérification détaillée via WhatsApp.",found:'Appareil identifié dans la base gratuite.',unknown:'Non déterminé',
  L:{imei:'IMEI / Saisie',tac:'Préfixe TAC',model:'Modèle',num:'N° de modèle',year:'Année',os:'Système',chip:'Puce',info:'Infos de base',date:'Date du rapport'},
  note:"Remarque : informations initiales indicatives déduites du préfixe TAC ; elles ne reflètent ni le verrouillage opérateur, ni iCloud, ni la Blacklist. Les vérifications détaillées se font via WhatsApp avec envoi d'un rapport PDF et paiement après réception.",
- msg:'Bonjour, je souhaite un rapport PDF détaillé (paiement après réception)'},
+ msg:'Bonjour, je souhaite un rapport PDF détaillé (+213657241710 — paiement après réception)'},
 en:{dir:'ltr',dark:'🌙 Dark',light:'☀️ Light',home:'← Home',title:'iPhone IMEI Query Report',sub:'Independent query platform — initial info & PDF report via WhatsApp',tag:'Independent Query Platform',ph:'Enter IMEI (15 digits), TAC or model no. e.g. A2846',go:'Update Report',copy:'📋 Copy Report',copied:'✅ Copied',print:'🖨️ Print / Save PDF',wa:'Request detailed PDF report on WhatsApp (pay after receipt)',legal:'Disclaimer',steps:'Usage Steps',
  empty:'Enter an IMEI, TAC or model number to show the report.',short:'Enter at least 3 characters.',luhnOk:'Valid IMEI (Luhn check passed).',luhnBad:'Invalid IMEI (Luhn check failed). Re-check the digits.',partial:'TAC prefix (8 digits).',more:'Keep typing: ',
  notfound:'Device not found in the free catalog. Request a detailed check on WhatsApp.',found:'Device matched in the free catalog.',unknown:'Not determined',
  L:{imei:'IMEI / Input',tac:'TAC Prefix',model:'Model',num:'Model Number',year:'Release Year',os:'OS',chip:'Chip',info:'Basic Info',date:'Report date'},
  note:'Note: initial estimated information inferred from the TAC prefix; it does not reflect carrier lock, iCloud or Blacklist status. Detailed checks are fulfilled via WhatsApp with a PDF report delivered and payment after receipt.',
- msg:'Hello, I would like a detailed PDF report (pay after receipt)'}
+ msg:'Hello, I would like a detailed PDF report (+213657241710 — pay after receipt)'}
 };
 function rs(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ws(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function $(id){return document.getElementById(id)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function makeEl(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined&&text!==null)el.textContent=String(text);return el}
+function setEmptyState(c,text){c.replaceChildren(makeEl('div','empty',text))}
 var B=window.GSMBridge||{};
 var digitsOf=B.normalizeDigits||function(v){var a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/[٠-٩]/g,function(d){return a.indexOf(d)}).replace(/[۰-۹]/g,function(d){return b.indexOf(d)}).replace(/\D+/g,'')};
 var luhn=B.isValidLuhn||function(n){if(!/^\d{15}$/.test(n))return false;var s=0;for(var i=0;i<15;i++){var d=+n[14-i];if(i%2===1){d*=2;if(d>9)d-=9}s+=d}return s%10===0};
@@ -206,8 +208,8 @@ function render(raw){
  var digits=digitsOf(raw);
  lastText='';
  $('waLink').href='https://wa.me/'+WA;
- if(!raw){setHint('');c.innerHTML='<div class="empty">'+esc(t.empty)+'</div>';return Promise.resolve()}
- if(raw.length<3){setHint(t.short,'bad');c.innerHTML='<div class="empty">'+esc(t.empty)+'</div>';return Promise.resolve()}
+ if(!raw){setHint('');setEmptyState(c,t.empty);return Promise.resolve()}
+ if(raw.length<3){setHint(t.short,'bad');setEmptyState(c,t.empty);return Promise.resolve()}
  var imeiInput=raw.replace(/[٠-٩۰-۹]/g,'0').replace(/[\s\-]/g,'');
  var isImei=digits.length===15&&/^\d+$/.test(imeiInput);
  var valid=isImei&&luhn(digits);
@@ -218,15 +220,30 @@ function render(raw){
  return loadCatalog().then(function(cat){
   var m=(isImei&&!valid)?null:findMatch(cat,raw,digits);
   var dash='—';
-  var model=m&&m.model||t.unknown;
+  var model=(m&&m.model)||t.unknown;
   var nums=(m&&Array.isArray(m.model_number)&&m.model_number.length)?m.model_number.join(' / '):dash;
-  var year=m&&m.release_year||dash,os=m&&m.os||dash,chip=m&&m.chip||dash,info=m&&m.basic_info||dash;
+  var year=(m&&m.release_year)||dash,os=(m&&m.os)||dash,chip=(m&&m.chip)||dash,info=(m&&m.basic_info)||dash;
   var shown=digits.length>=8?digits:raw;
   var tac=digits.length>=8?digits.slice(0,8):dash;
   var now=new Date();var date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  var st=m?'<div class="status ok">'+esc(t.found)+'</div>':'<div class="status bad">'+esc(t.notfound)+'</div>';
-  function box(l,v,ltr){return '<div class="box"><span class="label">'+esc(l)+'</span><span class="val'+(ltr?' ltr':'')+'">'+esc(v)+'</span></div>'}
-  c.innerHTML=st+'<div class="grid">'+box(L.imei,shown,1)+box(L.tac,tac,1)+box(L.model,model)+box(L.num,nums,1)+box(L.year,year)+box(L.os,os)+box(L.chip,chip)+box(L.info,info)+box(L.date,date,1)+'</div><div class="note">'+esc(t.note)+'</div>';
+  var st=makeEl('div','status '+(m?'ok':'bad'),m?t.found:t.notfound);
+  function makeBox(l,v,ltr){
+   var b=makeEl('div','box');
+   b.appendChild(makeEl('span','label',l));
+   b.appendChild(makeEl('span','val'+(ltr?' ltr':''),v));
+   return b;
+  }
+  var grid=makeEl('div','grid');
+  grid.appendChild(makeBox(L.imei,shown,1));
+  grid.appendChild(makeBox(L.tac,tac,1));
+  grid.appendChild(makeBox(L.model,model));
+  grid.appendChild(makeBox(L.num,nums,1));
+  grid.appendChild(makeBox(L.year,year));
+  grid.appendChild(makeBox(L.os,os));
+  grid.appendChild(makeBox(L.chip,chip));
+  grid.appendChild(makeBox(L.info,info));
+  grid.appendChild(makeBox(L.date,date,1));
+  c.replaceChildren(st,grid,makeEl('div','note',t.note));
   lastText=['GSM Yasser Server — IMEI Report',L.imei+': '+shown,L.tac+': '+tac,L.model+': '+model,L.num+': '+nums,L.year+': '+year,L.os+': '+os,L.chip+': '+chip,L.info+': '+info,L.date+': '+date].join('\n');
   $('waLink').href='https://wa.me/'+WA+'?text='+encodeURIComponent(t.msg+':\n• IMEI: '+shown+'\n• Model: '+model+'\n• Model No: '+nums);
  });
@@ -236,8 +253,26 @@ function copyText(txt){
  return new Promise(function(res,rej){var ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);ok?res():rej()});
 }
 $('form').addEventListener('submit',function(e){e.preventDefault();render($('q').value)});
-$('themeBtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n);applyStatic()});
-document.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang;ws('gsm_yasser_lang',lang);applyStatic();render($('q').value)})});
+$('themeBtn').addEventListener('click',function(){
+ var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
+ if(window.GSMBridge&&typeof window.GSMBridge.setTheme==='function'){window.GSMBridge.setTheme(n)}
+ else{root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n)}
+ applyStatic();
+});
+document.querySelectorAll('[data-lang]').forEach(function(b){
+ b.addEventListener('click',function(){
+  lang=b.dataset.lang;
+  if(window.GSMBridge&&typeof window.GSMBridge.setLanguage==='function'){window.GSMBridge.setLanguage(lang)}
+  else{ws('gsm_yasser_lang',lang)}
+  applyStatic();
+  render($('q').value);
+ });
+});
+window.addEventListener('gsm:langchange',function(ev){
+ var nextLang=ev&&ev.detail&&ev.detail.lang;
+ if(nextLang&&T[nextLang]&&nextLang!==lang){lang=nextLang;applyStatic();render($('q').value)}
+});
+window.addEventListener('gsm:themechange',function(){applyStatic()});
 $('copyBtn').addEventListener('click',function(){
  if(!lastText)return;
  copyText(lastText).then(function(){$('copyBtn').textContent=T[lang].copied;setTimeout(function(){$('copyBtn').textContent=T[lang].copy},1500)}).catch(function(){setHint(lang==='ar'?'تعذر النسخ تلقائياً. حاول مرة أخرى.':lang==='fr'?'Copie impossible. Réessayez.':'Copy failed. Please try again.','bad')});
@@ -251,4 +286,4 @@ render(start);
 })();
 </script>
 </body>
- </html>
+                                                                        </html>
