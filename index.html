@@ -420,7 +420,7 @@
 
     @media (min-width: 900px) {
       .hero-showcase {
-        grid-template-columns: 260px minmax(0, 1fr);
+        grid-template-columns: 270px minmax(0, 1fr);
         padding: 20px 26px;
       }
     }
@@ -436,8 +436,8 @@
     .hero-phone-photo-wrap {
       position: relative;
       width: 100%;
-      max-width: 245px;
-      height: 190px;
+      max-width: 260px;
+      height: 196px;
       border-radius: 22px;
       overflow: hidden;
       border: 2px solid rgba(250, 204, 21, 0.65);
@@ -455,7 +455,6 @@
       object-fit: contain;
       object-position: center;
       display: block;
-      padding: 4px;
     }
 
     .hero-content {
@@ -1927,7 +1926,7 @@
         padding: 7px 10px;
         font-size: 0.88rem;
       }
-      .hero-phone-photo-wrap { max-width: 220px; height: 170px; }
+      .hero-phone-photo-wrap { max-width: 230px; height: 174px; }
       .hero-content h1 { font-size: 1.58rem; }
       .card-title { font-size: 1.08rem; }
       .main-layout { gap: 11px; }
@@ -2104,77 +2103,210 @@
         <div class="hero-phone-photo-wrap">
           <svg
             id="heroPhoneLogoSvg"
+            xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 520 400"
             width="100%"
             height="100%"
             role="img"
-            aria-label="GSM Yasser Phone Logo"
-            xmlns="http://www.w3.org/2000/svg"
+            aria-label="GSM Yasser Server — global iPhone IMEI platform"
           >
             <defs>
-              <radialGradient id="gsmBgGlow" cx="50%" cy="50%" r="58%">
+              <radialGradient id="gsmGlobeBg" cx="50%" cy="50%" r="65%">
                 <stop offset="0%" stop-color="#0d2b5e"/>
-                <stop offset="60%" stop-color="#06142d"/>
+                <stop offset="65%" stop-color="#06142d"/>
                 <stop offset="100%" stop-color="#030916"/>
               </radialGradient>
-              <linearGradient id="gsmGoldShine" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fffbeb"/>
-                <stop offset="22%" stop-color="#fde047"/>
-                <stop offset="55%" stop-color="#eab308"/>
-                <stop offset="85%" stop-color="#ca8a04"/>
-                <stop offset="100%" stop-color="#854d0e"/>
+              <linearGradient id="gsmGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff7c2"/>
+                <stop offset="35%" stop-color="#fde047"/>
+                <stop offset="75%" stop-color="#eab308"/>
+                <stop offset="100%" stop-color="#a16207"/>
               </linearGradient>
-              <linearGradient id="gsmDarkPlate" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1e293b"/>
-                <stop offset="55%" stop-color="#0f172a"/>
-                <stop offset="100%" stop-color="#020617"/>
+              <linearGradient id="gsmSkyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="100%" stop-color="#0284c7"/>
               </linearGradient>
-              <filter id="gsmGoldShadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#facc15" flood-opacity="0.3"/>
+              <linearGradient id="gsmScreenGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b2147"/>
+                <stop offset="100%" stop-color="#040b18"/>
+              </linearGradient>
+              <clipPath id="gsmGlobeClip">
+                <circle cx="260" cy="196" r="144"/>
+              </clipPath>
+              <clipPath id="gsmScreenClip">
+                <rect x="198" y="88" width="124" height="208" rx="16"/>
+              </clipPath>
+              <filter id="gsmSoftGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
               </filter>
             </defs>
 
-            <rect width="520" height="400" rx="28" fill="url(#gsmBgGlow)"/>
-            <ellipse cx="260" cy="360" rx="115" ry="14" fill="rgba(56, 189, 248, 0.16)"/>
+            <style>
+              #heroPhoneLogoSvg .mer {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: gsmTurn 9s linear infinite;
+              }
+              #heroPhoneLogoSvg .m2 { animation-delay: -3s; }
+              #heroPhoneLogoSvg .m3 { animation-delay: -6s; }
+              @keyframes gsmTurn {
+                0%   { transform: scaleX(1); }
+                50%  { transform: scaleX(0.03); }
+                100% { transform: scaleX(1); }
+              }
+              #heroPhoneLogoSvg .scan {
+                animation: gsmScan 3.2s ease-in-out infinite;
+              }
+              @keyframes gsmScan {
+                0%, 100% { transform: translateY(0); }
+                50%      { transform: translateY(184px); }
+              }
+              #heroPhoneLogoSvg .pulse {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: gsmPulse 2.4s ease-in-out infinite;
+              }
+              @keyframes gsmPulse {
+                0%, 100% { transform: scale(1); opacity: 1; }
+                50%      { transform: scale(1.16); opacity: 0.85; }
+              }
+              #heroPhoneLogoSvg .wave {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: gsmWave 3s ease-out infinite;
+                opacity: 0;
+              }
+              #heroPhoneLogoSvg .w2 { animation-delay: 1s; }
+              #heroPhoneLogoSvg .w3 { animation-delay: 2s; }
+              @keyframes gsmWave {
+                0%   { transform: scale(0.55); opacity: 0.7; }
+                100% { transform: scale(1.22); opacity: 0; }
+              }
+              #heroPhoneLogoSvg .orb {
+                animation: gsmOrb 10s linear infinite;
+              }
+              @keyframes gsmOrb {
+                0.00%   { transform: translate(198.0px, 0.0px); }
+                6.25%   { transform: translate(183.0px, 22.9px); }
+                12.50%  { transform: translate(140.0px, 42.4px); }
+                18.75%  { transform: translate(75.8px, 55.4px); }
+                25.00%  { transform: translate(0.0px, 60.0px); }
+                31.25%  { transform: translate(-75.8px, 55.4px); }
+                37.50%  { transform: translate(-140.0px, 42.4px); }
+                43.75%  { transform: translate(-183.0px, 22.9px); }
+                50.00%  { transform: translate(-198.0px, 0.0px); }
+                56.25%  { transform: translate(-183.0px, -22.9px); }
+                62.50%  { transform: translate(-140.0px, -42.4px); }
+                68.75%  { transform: translate(-75.8px, -55.4px); }
+                75.00%  { transform: translate(0.0px, -60.0px); }
+                81.25%  { transform: translate(75.8px, -55.4px); }
+                87.50%  { transform: translate(140.0px, -42.4px); }
+                93.75%  { transform: translate(183.0px, -22.9px); }
+                100.00% { transform: translate(198.0px, 0.0px); }
+              }
+              #heroPhoneLogoSvg .float {
+                animation: gsmFloat 5s ease-in-out infinite;
+              }
+              @keyframes gsmFloat {
+                0%, 100% { transform: translateY(0); }
+                50%      { transform: translateY(-6px); }
+              }
+              #heroPhoneLogoSvg .blink {
+                animation: gsmBlink 1.6s steps(2, jump-none) infinite;
+              }
+              @keyframes gsmBlink {
+                0%   { opacity: 1; }
+                50%  { opacity: 0.35; }
+                100% { opacity: 1; }
+              }
+              #heroPhoneLogoSvg .stars circle {
+                animation: gsmBlink 3s ease-in-out infinite;
+              }
+              @media (prefers-reduced-motion: reduce) {
+                #heroPhoneLogoSvg * { animation: none !important; }
+                #heroPhoneLogoSvg .wave { opacity: 0.25; }
+              }
+            </style>
 
-            <g filter="url(#gsmGoldShadow)">
-              <rect x="166" y="28" width="188" height="344" rx="38" fill="none" stroke="url(#gsmGoldShine)" stroke-width="11"/>
-              <rect x="177" y="39" width="166" height="322" rx="29" fill="rgba(4, 15, 36, 0.62)" stroke="rgba(254, 240, 138, 0.42)" stroke-width="2"/>
+            <rect width="520" height="400" rx="26" fill="url(#gsmGlobeBg)"/>
+
+            <g class="stars" fill="#bae6fd">
+              <circle cx="48" cy="52" r="1.6"/>
+              <circle cx="470" cy="70" r="1.8" style="animation-delay:-1s"/>
+              <circle cx="90" cy="336" r="1.4" style="animation-delay:-2s"/>
+              <circle cx="440" cy="326" r="1.6" style="animation-delay:-.5s"/>
+              <circle cx="30" cy="190" r="1.2"/>
+              <circle cx="494" cy="210" r="1.3" style="animation-delay:-1.5s"/>
             </g>
 
-            <g filter="url(#gsmGoldShadow)" transform="translate(260, 86)">
-              <path d="M2 -24 C2 -33, 10 -39, 17 -38 C17 -30, 11 -23, 2 -24 Z" fill="url(#gsmGoldShine)"/>
-              <path d="M0 -18 C-9 -18, -19 -12, -19 2 C-19 14, -10 24, -4 24 C-1.5 24, -0.5 22.5, 0 22.5 C0.5 22.5, 1.5 24, 4 24 C10 24, 19 14, 19 2 C19 -7, 13 -13, 7 -15 C3.5 -16, 1.5 -18, 0 -18 Z" fill="url(#gsmGoldShine)"/>
+            <!-- radar waves -->
+            <g fill="none" stroke="#38bdf8" stroke-width="2">
+              <circle class="wave" cx="260" cy="196" r="144"/>
+              <circle class="wave w2" cx="260" cy="196" r="144"/>
+              <circle class="wave w3" cx="260" cy="196" r="144"/>
             </g>
 
-            <g filter="url(#gsmGoldShadow)">
-              <rect x="248" y="182" width="24" height="126" rx="6" fill="url(#gsmGoldShine)"/>
-              <path d="M272 232 H301 V249 H272 Z" fill="url(#gsmGoldShine)"/>
-              <path d="M272 266 H301 V283 H272 Z" fill="url(#gsmGoldShine)"/>
-              <path d="M272 296 H292 V312 H272 Z" fill="url(#gsmGoldShine)"/>
+            <!-- globe -->
+            <circle cx="260" cy="196" r="144" fill="#071a38" stroke="url(#gsmSkyGrad)" stroke-width="3" opacity="0.95"/>
+            <g clip-path="url(#gsmGlobeClip)" fill="none" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.6">
+              <line x1="106" y1="196" x2="414" y2="196"/>
+              <ellipse cx="260" cy="196" rx="144" ry="44"/>
+              <ellipse cx="260" cy="196" rx="144" ry="96"/>
+              <line x1="106" y1="124" x2="414" y2="124"/>
+              <line x1="106" y1="268" x2="414" y2="268"/>
+              <ellipse class="mer" cx="260" cy="196" rx="144" ry="144"/>
+              <ellipse class="mer m2" cx="260" cy="196" rx="144" ry="144"/>
+              <ellipse class="mer m3" cx="260" cy="196" rx="144" ry="144"/>
             </g>
 
-            <g filter="url(#gsmGoldShadow)">
-              <rect x="134" y="156" width="252" height="62" rx="18" fill="url(#gsmDarkPlate)" stroke="url(#gsmGoldShine)" stroke-width="5"/>
-              <text
-                x="260"
-                y="198"
-                fill="url(#gsmGoldShine)"
-                font-family="Segoe UI, Roboto, Arial, sans-serif"
-                font-size="42"
-                font-weight="900"
-                letter-spacing="4"
-                text-anchor="middle"
-              >GSM</text>
+            <!-- signal nodes -->
+            <g fill="#facc15" filter="url(#gsmSoftGlow)" opacity="0.9">
+              <circle class="blink" cx="192" cy="148" r="3"/>
+              <circle class="blink" cx="328" cy="128" r="3" style="animation-delay:-.6s"/>
+              <circle class="blink" cx="348" cy="236" r="3" style="animation-delay:-1s"/>
+              <circle class="blink" cx="176" cy="250" r="3" style="animation-delay:-.3s"/>
             </g>
 
-            <g filter="url(#gsmGoldShadow)" fill="none" stroke="url(#gsmGoldShine)" stroke-linecap="round">
-              <circle cx="364" cy="94" r="7.5" fill="url(#gsmGoldShine)" stroke="none"/>
-              <path d="M364 68 A26 26 0 0 1 390 94" stroke-width="7.5"/>
-              <path d="M364 46 A48 48 0 0 1 412 94" stroke-width="7.5"/>
+            <!-- phone -->
+            <g class="float">
+              <rect x="182" y="74" width="156" height="240" rx="34" fill="#050d1f" stroke="url(#gsmGoldGrad)" stroke-width="7" filter="url(#gsmSoftGlow)"/>
+              <rect x="198" y="88" width="124" height="208" rx="16" fill="url(#gsmScreenGrad)"/>
+              <g clip-path="url(#gsmScreenClip)">
+                <rect class="scan" x="198" y="94" width="124" height="24" fill="#38bdf8" opacity="0.22"/>
+                <rect class="scan" x="198" y="94" width="124" height="2.5" fill="#7dd3fc"/>
+              </g>
+              <rect x="239" y="96" width="42" height="11" rx="5.5" fill="#000"/>
+              <text x="260" y="150" fill="url(#gsmGoldGrad)" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="900" letter-spacing="3" text-anchor="middle">GSM</text>
+              <text x="260" y="174" fill="#bae6fd" font-family="Consolas, monospace" font-size="11" letter-spacing="2" text-anchor="middle">IMEI CHECK</text>
+              <text x="260" y="206" font-family="Consolas, monospace" font-size="11.5" fill="#e0f2fe" text-anchor="middle">35 482930 104827 3</text>
+              <rect x="214" y="220" width="92" height="6" rx="3" fill="#38bdf8" opacity="0.35"/>
+              <rect x="214" y="234" width="66" height="6" rx="3" fill="#38bdf8" opacity="0.22"/>
+              <g class="pulse">
+                <circle cx="260" cy="272" r="16" fill="#16a34a"/>
+                <path d="M251 272l7 7 12-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
             </g>
 
-            <path d="M126 274 C192 326, 344 326, 410 236" fill="none" stroke="url(#gsmGoldShine)" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+            <!-- orbiting satellite -->
+            <g transform="translate(260 196) rotate(-18)">
+              <ellipse rx="198" ry="60" fill="none" stroke="#facc15" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 6"/>
+              <g class="orb">
+                <circle r="7" fill="url(#gsmGoldGrad)" filter="url(#gsmSoftGlow)"/>
+              </g>
+            </g>
+
+            <!-- signal arcs -->
+            <g fill="none" stroke="url(#gsmGoldGrad)" stroke-width="6" stroke-linecap="round" filter="url(#gsmSoftGlow)">
+              <path class="blink" d="M372 90a30 30 0 0 1 30 30"/>
+              <path class="blink" style="animation-delay:-.5s" d="M372 64a56 56 0 0 1 56 56"/>
+            </g>
+            <circle cx="372" cy="120" r="6" fill="url(#gsmGoldGrad)"/>
+
+            <text x="260" y="376" fill="#e0f2fe" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" text-anchor="middle">GLOBAL iPHONE IMEI PLATFORM</text>
           </svg>
         </div>
       </div>
@@ -2593,7 +2725,6 @@
       const WA_NUMBER = "213657241710";
       const MANIFEST_PATH = "./manifest.json";
 
-      // التأكد من وجود رابط manifest.json وتحديثه ديناميكياً عند تغيير السمة أو اللغة
       function syncManifestLink(theme, lang) {
         let link = document.querySelector('link[rel="manifest"]');
         if (!link) {
@@ -2611,14 +2742,12 @@
         }
       }
 
-      // تسجيل Service Worker إن وُجد في نفس المسار لدعم PWA مع manifest.json
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("./sw.js").catch(function () {});
         });
       }
 
-      // تحديث روابط واتساب لتضمين اسم الخدمة أو رقم IMEI الحالي مع وضوح آلية إرسال PDF والدفع بعد الاستلام
       function bindWhatsAppLinks() {
         document.querySelectorAll("a.wa-btn[data-service]").forEach(function (el) {
           el.addEventListener("click", function (e) {
@@ -2635,13 +2764,11 @@
             }
             const href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
             el.setAttribute("href", href);
-            // لا نمنع الفتح الافتراضي في تبويب جديد
             void e;
           });
         });
       }
 
-      // إغلاق أو فتح قائمة النصائح السريعة
       const tipsBtn = document.getElementById("tipsIconBtn");
       const tipsPopover = document.getElementById("tipsPopover");
       const tipsClose = document.getElementById("tipsPopoverClose");
@@ -2658,7 +2785,6 @@
         });
       }
 
-      // مزامنة السمة واللغة مع manifest و Turnstile
       const themeToggle = document.getElementById("themeToggle");
       function applyThemeSync() {
         const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
