@@ -4,814 +4,267 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://api.rss2json.com; script-src 'self' 'unsafe-inline' https://api.rss2json.com; connect-src 'self' https://api.rss2json.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
-  />
-  <title>أخبار iPhone العالمية — GSM Yasser Server</title>
-  <style>
-    :root {
-      --bg: #040b18;
-      --surface: #091730;
-      --surface-2: #0d2144;
-      --text: #ffffff;
-      --muted: #cbd5e1;
-      --accent: #00b8ff;
-      --accent-soft: rgba(0, 184, 255, 0.16);
-      --border: rgba(56, 189, 248, 0.42);
-      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      --mono: "Consolas", "Courier New", monospace;
-    }
-
-    [data-theme="light"] {
-      --bg: #eef4fb;
-      --surface: #ffffff;
-      --surface-2: #f4f8fd;
-      --text: #091120;
-      --muted: #334155;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.14);
-      --border: #64748b;
-      --shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    }
-
-    html {
-      font-size: 16.5px;
-      scroll-behavior: smooth;
-      overflow-x: hidden;
-      max-width: 100%;
-    }
-
-    body {
-      background:
-        radial-gradient(circle at 18% 20%, rgba(0, 184, 255, 0.14), transparent 36%),
-        radial-gradient(circle at 82% 16%, rgba(37, 99, 235, 0.18), transparent 42%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
-      overflow-x: hidden;
-      max-width: 100%;
-    }
-
-    .ltr-num, .en-term, [lang="en"] {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-    }
-
-    .ltr-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-    .wrap {
-      width: 100%;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 12px 16px 56px;
-      min-width: 0;
-    }
-
-    .topbar {
-      background: linear-gradient(90deg, #030a17 0%, #071b3b 50%, #030a17 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      color: #ffffff;
-    }
-
-    [data-theme="light"] .topbar {
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .brand-link {
-      text-decoration: none;
-      color: inherit;
-      font-weight: 900;
-      font-size: 1.06rem;
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
-    .brand-link span { color: #38bdf8; }
-    [data-theme="light"] .brand-link span { color: var(--accent); }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn-link, .btn-pill {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-link:hover, .btn-pill:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .btn-pill:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-pill.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .hero-card {
-      background: linear-gradient(135deg, #040d1e 0%, #091d42 55%, #051126 100%);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      color: #ffffff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .hero-card h1 { font-size: 1.55rem; font-weight: 900; margin-bottom: 4px; }
-    .hero-card p { color: #e2e8f0; font-size: 0.96rem; max-width: 760px; }
-
-    .status-note {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .toolbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      box-shadow: var(--shadow);
-    }
-
-    .filter-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .search-box {
-      min-width: 240px;
-      flex: 1;
-      max-width: 360px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.94rem;
-      outline: none;
-    }
-
-    .search-box:focus { border-color: var(--accent); }
-
-    .news-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-    }
-
-    @media (min-width: 720px) {
-      .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (min-width: 1080px) {
-      .news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-
-    .news-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-width: 0;
-    }
-
-    .news-card:hover { border-color: var(--accent); }
-
-    .news-thumb {
-      width: 100%;
-      height: 170px;
-      object-fit: cover;
-      display: block;
-      background: var(--surface-2);
-    }
-
-    .news-body {
-      padding: 14px 15px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .news-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .news-tag {
-      background: var(--accent-soft);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-weight: 800;
-    }
-
-    [data-theme="light"] .news-tag { color: #0369a1; }
-
-    .news-title {
-      font-size: 1.04rem;
-      font-weight: 900;
-      line-height: 1.4;
-      direction: ltr;
-      text-align: left;
-    }
-
-    .news-summary {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.6;
-      direction: ltr;
-      text-align: left;
-    }
-
-    .news-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 15px 13px;
-      border-top: 1px solid var(--border);
-      font-size: 0.86rem;
-    }
-
-    .news-read-link {
-      color: #7dd3fc;
-      text-decoration: none;
-      font-weight: 800;
-    }
-
-    [data-theme="light"] .news-read-link { color: var(--accent); }
-    .news-read-link:hover { text-decoration: underline; }
-
-    .empty-box {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 28px 16px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      color: var(--muted);
-    }
-
-    /* تنسيقات قسم الأسئلة والأجوبة */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-top: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .page-title {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .page-sub {
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .brand-tag {
-      background: var(--accent-soft);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      font-family: var(--mono);
-    }
-
-    [data-theme="light"] .brand-tag { color: #0369a1; }
-
-    .site-footer {
-      margin-top: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .footer-links {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .footer-links a {
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .footer-links a:hover { text-decoration: underline; }
-  </style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.rss2json.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="description" content="أحدث أخبار iPhone وiOS من مصادر تقنية معروفة — GSM Yasser Server" />
+  <meta name="theme-color" content="#040b18" />
+  <meta name="color-scheme" content="dark light" />
+  <title>أخبار iPhone — GSM Yasser Server</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b18'/%3E%3Ctext x='32' y='40' font-size='18' font-weight='900' fill='%23facc15' text-anchor='middle' font-family='Arial'%3EGSM%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./feed.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <a href="index.html" class="brand-link">GSM <span>Yasser</span> Server</a>
-
-      <div class="top-actions">
-        <a href="index.html" class="btn-link">🏠 الرئيسية</a>
-        <a href="index.html#imeiCheckSection" class="btn-link">🔍 فحص IMEI</a>
-        <a href="ads.html" class="btn-link">📣 الإعلانات والصور</a>
-        <button type="button" class="btn-pill" id="themeBtn">🌙 داكن</button>
-      </div>
-    </header>
-
-    <section class="hero-card">
-      <div>
-        <h1>📰 أخبار <span class="en-term">iPhone</span> العالمية</h1>
-        <p>متابعة مباشرة لمستجدات <span class="en-term">iPhone</span> و<span class="en-term">iOS</span> من مصادر عالمية مشهورة (<span class="en-term">9to5Mac</span> / <span class="en-term">MacRumors</span>).</p>
-      </div>
-    </section>
-
-    <div class="status-note" id="newsStatusNote">
-      <span id="newsSourceLabel">جاري جلب الأخبار من المصدر العالمي...</span>
-      <button type="button" class="btn-pill" id="refreshNewsBtn">🔄 تحديث الأخبار</button>
+<div class="wrap">
+  <header class="topbar">
+    <a href="index.html" class="brand" aria-label="GSM Yasser Server">GSM <span>Yasser</span> Server</a>
+    <nav class="grp" aria-label="التنقل الرئيسي">
+      <a href="index.html" class="btn" data-i18n="home"></a>
+      <a href="index.html#imeiCheckSection" class="btn" data-i18n="check"></a>
+      <a href="ads.html" class="btn" data-i18n="other"></a>
+      <button type="button" class="btn" id="themeBtn" aria-label="تغيير المظهر"></button>
+    </nav>
+    <div class="grp" role="group" aria-label="Language">
+      <button type="button" class="btn" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="btn" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" class="btn" data-lang="ar" aria-pressed="true">العربية</button>
     </div>
+  </header>
 
-    <div class="toolbar">
-      <div class="filter-group" id="categoryFilters">
-        <button type="button" class="btn-pill active" data-cat="all">الكل</button>
-        <button type="button" class="btn-pill" data-cat="iOS">iOS</button>
-        <button type="button" class="btn-pill" data-cat="iPhone">iPhone</button>
-        <button type="button" class="btn-pill" data-cat="Apple">Apple</button>
-      </div>
+  <section class="hero" aria-labelledby="pageTitle">
+    <h1 id="pageTitle" data-i18n="h1"></h1>
+    <p data-i18n="sub"></p>
+  </section>
 
-      <input type="search" id="newsSearch" class="search-box" placeholder="Search titles or topics..." />
-    </div>
-
-    <main class="news-grid" id="newsGrid" aria-live="polite"></main>
-
-    <section class="card" id="qaSection" aria-labelledby="qaTitle">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <div>
-          <h2 class="page-title" id="qaTitle" style="margin-bottom:4px;">أسئلة وأجوبة تقنية وأخبار آبل</h2>
-          <p class="page-sub" id="qaSub" style="margin-bottom:0;">ملخصات محدّثة تلقائياً من خلاصات الأخبار التقنية</p>
-        </div>
-        <span class="brand-tag" id="qaCountBadge">0 سؤال</span>
-      </div>
-
-      <div style="margin-bottom:16px;">
-        <input
-          type="search"
-          id="qaSearchInput"
-          placeholder="ابحث في الأسئلة والأجوبة (مثال: iOS، iPhone، تحديث...)"
-          style="width:100%; min-height:46px; padding:10px 14px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:0.96rem;"
-        />
-      </div>
-
-      <div id="qaList" style="display:grid; gap:12px;"></div>
-    </section>
-
-    <footer class="site-footer" id="siteFooter">
-      <div class="footer-links">
-        <a href="index.html">الرئيسية</a>
-        <span>|</span>
-        <a href="ads.html">الإعلانات والصور</a>
-        <span>|</span>
-        <a href="https://9to5mac.com" target="_blank" rel="noopener noreferrer">9to5Mac</a>
-        <span>|</span>
-        <a href="https://www.macrumors.com" target="_blank" rel="noopener noreferrer">MacRumors</a>
-      </div>
-      <span>© <span class="ltr-num">2026</span> GSM Yasser Server</span>
-    </footer>
+  <div class="bar">
+    <span id="status" role="status" aria-live="polite" data-i18n="loading"></span>
+    <button type="button" class="btn" id="refresh" data-i18n="refresh"></button>
   </div>
 
-  <script>
-    (() => {
-      const PRIMARY_FEED = "https://9to5mac.com/feed/";
-      const FALLBACK_FEED = "https://feeds.macrumors.com/MacRumors-All";
-      const FEED_TIMEOUT_MS = 9000;
+  <div class="bar" aria-label="تصفية الأخبار">
+    <div class="grp" id="cats" role="group" aria-label="News categories">
+      <button type="button" class="btn active" data-cat="all" data-i18n="all" aria-pressed="true"></button>
+      <button type="button" class="btn" data-cat="iOS" aria-pressed="false">iOS</button>
+      <button type="button" class="btn" data-cat="iPhone" aria-pressed="false">iPhone</button>
+      <button type="button" class="btn" data-cat="Apple" aria-pressed="false">Apple</button>
+    </div>
+    <input type="search" id="q" class="search" data-ph="ph" autocomplete="off" aria-label="Search news" />
+  </div>
 
-      const newsGrid = document.getElementById("newsGrid");
-      const newsSearch = document.getElementById("newsSearch");
-      const categoryFilters = document.getElementById("categoryFilters");
-      const refreshNewsBtn = document.getElementById("refreshNewsBtn");
-      const newsSourceLabel = document.getElementById("newsSourceLabel");
-      const themeBtn = document.getElementById("themeBtn");
+  <main class="grid" id="grid" aria-live="polite" aria-busy="true">
+    <div class="empty" data-i18n="loading"></div>
+  </main>
 
-      const qaListEl = document.getElementById("qaList");
-      const qaSearchEl = document.getElementById("qaSearchInput");
-      const qaBadgeEl = document.getElementById("qaCountBadge");
+  <section class="sec" id="qa" aria-labelledby="qaTitle">
+    <h2 id="qaTitle" data-i18n="qaT"></h2>
+    <p class="note" id="qaNote" style="text-align:start"></p>
+    <input type="search" id="qaQ" class="search" style="max-width:100%;margin-top:10px;width:100%" data-ph="qaPh" autocomplete="off" aria-label="Search questions" />
+    <div id="qaList"></div>
+  </section>
 
-      let allNews = [];
-      let allQaItems = [];
-      let activeCategory = "all";
-      let searchTerm = "";
-      let isLoadingFeed = false;
+  <p class="note" data-i18n="copy"></p>
+  <footer class="footer">
+    <div>
+      <a href="index.html" data-i18n="home"></a>
+      <a href="legal.html#disclaimer" data-i18n="legal"></a>
+      <a href="https://9to5mac.com" target="_blank" rel="noopener noreferrer">9to5Mac</a>
+      <a href="https://www.macrumors.com" target="_blank" rel="noopener noreferrer">MacRumors</a>
+    </div>
+    <span>© <span class="ltr">2026</span> GSM Yasser Server</span>
+  </footer>
+</div>
 
-      function escapeHtml(str) {
-        return String(str || "").replace(/[&<>"']/g, (m) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[m]));
+<script src="./gsm-bridge.js"></script>
+<script src="./feed.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DICT = {
+    ar: {dir:'rtl',dark:'🌙 داكن',light:'☀️ نهاري',home:'🏠 الرئيسية',check:'🔍 فحص IMEI',legal:'إخلاء المسؤولية',empty:'تعذر جلب الأخبار حالياً. أعد المحاولة بعد قليل.',nomatch:'لا توجد نتائج مطابقة.',src:'المصدر',read:'المصدر الأصلي ↗',loading:'جاري جلب الأخبار...',live:'المصدر: ',cached:' (محفوظ مؤقتاً)',stale:' (نسخة قديمة — تعذر التحديث)',docTitle:'أخبار iPhone — GSM Yasser Server',h1:'📰 أخبار iPhone العالمية',sub:'مستجدات iPhone وiOS من 9to5Mac وMacRumors. المقالات ملك لأصحابها ونعرض ملخصات قصيرة مع رابط المصدر.',other:'🖼️ مقالات مصورة',refresh:'🔄 تحديث',all:'الكل',ph:'ابحث في العناوين...',qaT:'❓ أسئلة وأجوبة',qaPh:'ابحث في الأسئلة...',qaNone:'ملف الأسئلة غير متوفر حالياً.',copy:'جميع العلامات التجارية ملك لأصحابها، والموقع غير تابع لـ Apple.'},
+    fr: {dir:'ltr',dark:'🌙 Sombre',light:'☀️ Clair',home:'🏠 Accueil',check:'🔍 Vérifier IMEI',legal:'Avis de non-responsabilité',empty:'Impossible de charger les actualités. Réessayez bientôt.',nomatch:'Aucun résultat.',src:'Source',read:'Source originale ↗',loading:'Chargement...',live:'Source : ',cached:' (en cache)',stale:' (ancienne version — mise à jour impossible)',docTitle:'Actualités iPhone — GSM Yasser Server',h1:'📰 Actualités iPhone',sub:'Nouveautés iPhone et iOS de 9to5Mac et MacRumors. Les articles appartiennent à leurs auteurs ; nous affichons de courts résumés avec le lien source.',other:'🖼️ Articles illustrés',refresh:'🔄 Actualiser',all:'Tout',ph:'Rechercher dans les titres...',qaT:'❓ Questions / Réponses',qaPh:'Rechercher...',qaNone:'Fichier de questions indisponible.',copy:'Marques déposées appartenant à leurs propriétaires ; site non affilié à Apple.'},
+    en: {dir:'ltr',dark:'🌙 Dark',light:'☀️ Light',home:'🏠 Home',check:'🔍 IMEI Check',legal:'Disclaimer',empty:'Could not load the news right now. Please retry shortly.',nomatch:'No matching results.',src:'Source',read:'Original source ↗',loading:'Loading news...',live:'Source: ',cached:' (cached)',stale:' (older version — refresh failed)',docTitle:'iPhone News — GSM Yasser Server',h1:'📰 Global iPhone News',sub:'iPhone and iOS updates from 9to5Mac and MacRumors. Articles belong to their authors; we show short summaries with a source link.',other:'🖼️ Featured Articles',refresh:'🔄 Refresh',all:'All',ph:'Search titles...',qaT:'❓ Q&A',qaPh:'Search questions...',qaNone:'Q&A file is currently unavailable.',copy:'All trademarks belong to their owners; this site is not affiliated with Apple.'}
+  };
+
+  var grid = document.getElementById('grid');
+  var status = document.getElementById('status');
+  var refreshBtn = document.getElementById('refresh');
+  var searchInput = document.getElementById('q');
+  var qaSearch = document.getElementById('qaQ');
+  var qaList = document.getElementById('qaList');
+  var qaNote = document.getElementById('qaNote');
+  var items = [], qa = [], category = 'all', searchTerm = '', statusText = null;
+  var feed = window.GSMFeed;
+  var ui = null;
+  var currentLang = 'ar';
+
+  function text(value) { return String(value == null ? '' : value); }
+  function escapeHtml(value) {
+    return text(value).replace(/[&<>"']/g, function (ch) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+  function safeUrl(value) {
+    try {
+      var url = new URL(text(value), window.location.href);
+      return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '';
+    } catch (_) { return ''; }
+  }
+  function translateStatus(t) {
+    if (typeof statusText === 'function') status.textContent = statusText(t);
+    else status.textContent = t.loading;
+  }
+  function draw(t) {
+    if (!feed || typeof feed.esc !== 'function' || typeof feed.fallbackSvg !== 'function') {
+      grid.innerHTML = '<div class="empty">' + escapeHtml(t.empty) + '</div>';
+      return;
+    }
+    var query = searchTerm.trim().toLocaleLowerCase();
+    var filtered = items.filter(function (item) {
+      item = item || {};
+      var categoryMatch = category === 'all' || text(item.category) === category;
+      var searchable = [item.title, item.summary, item.source].map(text).join(' ').toLocaleLowerCase();
+      return categoryMatch && (!query || searchable.indexOf(query) !== -1);
+    }).slice(0, 12);
+
+    if (!filtered.length) {
+      var message = items.length ? t.nomatch : t.empty;
+      grid.innerHTML = '<div class="empty">' + feed.esc(message) + '</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(function (item) {
+      var title = text(item.title || 'Untitled');
+      var link = safeUrl(item.link);
+      var image = safeUrl(item.image);
+      var fallback = feed.fallbackSvg(text(item.source || 'News'));
+      var imageSrc = image || fallback;
+      var safeTitle = feed.esc(title);
+      var safeLink = feed.esc(link || '#');
+      var safeImage = feed.esc(imageSrc);
+      var safeFallback = feed.esc(fallback);
+      var source = feed.esc(text(item.source || ''));
+      var date = feed.esc(text(item.date || ''));
+      var cat = feed.esc(text(item.category || 'Apple'));
+      var summary = feed.esc(text(item.summary || ''));
+      var readLink = link
+        ? '<a href="' + safeLink + '" target="_blank" rel="noopener noreferrer nofollow">' + feed.esc(t.read) + '</a>'
+        : '<span>' + feed.esc(t.read) + '</span>';
+      var imageLink = link
+        ? '<a href="' + safeLink + '" target="_blank" rel="noopener noreferrer nofollow" aria-label="' + safeTitle + '">'
+          + '<img class="thumb" loading="lazy" decoding="async" src="' + safeImage + '" data-fb="' + safeFallback + '" alt="' + safeTitle + '"></a>'
+        : '<img class="thumb" loading="lazy" decoding="async" src="' + safeImage + '" data-fb="' + safeFallback + '" alt="' + safeTitle + '">';
+      return '<article class="card">' + imageLink
+        + '<div class="body"><div class="meta"><span class="pill">' + cat + '</span><span class="ltr">' + date + '</span></div>'
+        + '<h2 class="title">' + safeTitle + '</h2><p class="sum">' + summary + '</p></div>'
+        + '<div class="foot"><span>' + source + '</span>' + readLink + '</div></article>';
+    }).join('');
+
+    if (typeof feed.bindFallbacks === 'function') feed.bindFallbacks(grid);
+    grid.querySelectorAll('img.thumb').forEach(function (img) {
+      img.addEventListener('error', function () {
+        var fallback = img.getAttribute('data-fb');
+        if (fallback && img.src !== fallback) img.src = fallback;
+      }, {once:true});
+    });
+  }
+
+  function drawQa(t) {
+    var query = text(qaSearch.value).trim().toLocaleLowerCase();
+    qaNote.textContent = qa.length ? '' : t.qaNone;
+    qaList.textContent = '';
+    qa.filter(function (entry) {
+      if (!entry || typeof entry !== 'object') return false;
+      var haystack = (text(entry.question) + ' ' + text(entry.answer)).toLocaleLowerCase();
+      return !query || haystack.indexOf(query) !== -1;
+    }).slice(0, 30).forEach(function (entry) {
+      var details = document.createElement('details');
+      var summary = document.createElement('summary');
+      var answer = document.createElement('p');
+      summary.textContent = text(entry.question);
+      answer.textContent = text(entry.answer);
+      details.appendChild(summary);
+      details.appendChild(answer);
+      var sourceUrl = safeUrl(entry.source);
+      if (sourceUrl) {
+        var link = document.createElement('a');
+        link.href = sourceUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer nofollow';
+        link.textContent = text(entry.source_name || '↗');
+        link.style.cssText = 'display:block;margin-top:6px;color:var(--accent)';
+        details.appendChild(link);
       }
+      qaList.appendChild(details);
+    });
+  }
 
-      function safeExternalUrl(u, fallbackUrl = "https://9to5mac.com/") {
-        const raw = String(u || "").trim();
-        if (raw.startsWith("https://") || raw.startsWith("http://")) return raw;
-        return fallbackUrl;
-      }
+  if (feed && typeof feed.setup === 'function') {
+    ui = feed.setup(DICT, function (t) {
+      currentLang = (document.documentElement.lang in DICT) ? document.documentElement.lang : currentLang;
+      translateStatus(t);
+      draw(t);
+      drawQa(t);
+    });
+  } else {
+    status.textContent = DICT.ar.empty;
+    grid.innerHTML = '<div class="empty">تعذر تحميل ملف feed.js. تحقق من وجود الملف بجانب news.html.</div>';
+  }
 
-      function buildFallbackBannerSvg(label) {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
-          <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#071a38"/>
-              <stop offset="100%" stop-color="#0f346b"/>
-            </linearGradient>
-          </defs>
-          <rect width="640" height="320" fill="url(#g)"/>
-          <rect x="24" y="24" width="592" height="272" rx="16" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
-          <text x="320" y="152" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle">${escapeHtml(label || "Global Apple News")}</text>
-          <text x="320" y="188" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="16" text-anchor="middle">iPhone • iOS • Global Feed</text>
-        </svg>`;
-        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-      }
+  function load(force) {
+    if (!feed || typeof feed.load !== 'function' || !ui) {
+      refreshBtn.disabled = true;
+      return;
+    }
+    refreshBtn.disabled = true;
+    grid.setAttribute('aria-busy', 'true');
+    statusText = null;
+    translateStatus(ui.t());
+    Promise.resolve().then(function () { return feed.load(!!force); }).then(function (result) {
+      if (!result || !Array.isArray(result.items)) throw new Error('Invalid news response');
+      items = result.items;
+      statusText = function (t) {
+        return t.live + text(result.source || 'RSS') + (result.stale ? t.stale : result.cached ? t.cached : '');
+      };
+    }).catch(function () {
+      statusText = function (t) { return t.empty; };
+      if (!items.length) items = [];
+    }).then(function () {
+      refreshBtn.disabled = false;
+      grid.setAttribute('aria-busy', 'false');
+      var t = ui.t();
+      translateStatus(t);
+      draw(t);
+    });
+  }
 
-      function extractImageFromItem(item) {
-        if (!item || typeof item !== "object") return "";
-        if (item.thumbnail && /^https?:\/\//i.test(String(item.thumbnail).trim())) {
-          return String(item.thumbnail).trim();
-        }
-        if (item.enclosure && item.enclosure.link && /^https?:\/\//i.test(String(item.enclosure.link).trim())) {
-          return String(item.enclosure.link).trim();
-        }
-        const html = String(item.content || item.description || "");
-        const match = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-        return match ? match[1] : "";
-      }
+  refreshBtn.addEventListener('click', function () { load(true); });
+  document.getElementById('cats').addEventListener('click', function (event) {
+    var button = event.target.closest('[data-cat]');
+    if (!button) return;
+    category = button.getAttribute('data-cat') || 'all';
+    document.querySelectorAll('#cats [data-cat]').forEach(function (item) {
+      var active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (ui) draw(ui.t());
+  });
+  searchInput.addEventListener('input', function () {
+    searchTerm = searchInput.value;
+    if (ui) draw(ui.t());
+  });
+  qaSearch.addEventListener('input', function () { if (ui) drawQa(ui.t()); });
 
-      function stripHtmlToText(html) {
-        const div = document.createElement("div");
-        div.innerHTML = String(html || "");
-        return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim().slice(0, 165);
-      }
+  fetch('./qa_100.json', {cache:'no-cache', credentials:'same-origin'})
+    .then(function (response) {
+      if (!response.ok) throw new Error('Q&A file unavailable');
+      return response.json();
+    })
+    .then(function (data) { qa = Array.isArray(data) ? data : []; })
+    .catch(function () { qa = []; })
+    .then(function () { if (ui) drawQa(ui.t()); });
 
-      function detectCategory(title, summary, sourceName) {
-        const text = `${title} ${summary}`.toLowerCase();
-        if (text.includes("ios") || text.includes("ipados") || text.includes("update")) return "iOS";
-        if (text.includes("iphone")) return "iPhone";
-        return sourceName || "Apple";
-      }
-
-      function applyTheme(theme) {
-        const next = theme === "light" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem("gsm_yasser_theme", next); } catch (_) {}
-        if (themeBtn) {
-          themeBtn.textContent = next === "dark" ? "🌙 داكن" : "☀️ نهاري";
-        }
-      }
-
-      function bindImageFallbacks() {
-        newsGrid.querySelectorAll("img.news-thumb[data-fallback]").forEach((img) => {
-          img.addEventListener("error", () => {
-            const fallback = img.getAttribute("data-fallback");
-            if (fallback && img.src !== fallback) {
-              img.src = fallback;
-            }
-          }, { once: true });
-        });
-      }
-
-      function renderNews() {
-        const q = searchTerm.trim().toLowerCase();
-        const filtered = allNews.filter((item) => {
-          const catOk = activeCategory === "all" ||
-            String(item.category || "").toLowerCase().includes(activeCategory.toLowerCase()) ||
-            String(item.title || "").toLowerCase().includes(activeCategory.toLowerCase()) ||
-            String(item.summary || "").toLowerCase().includes(activeCategory.toLowerCase());
-          const textOk = !q ||
-            String(item.title || "").toLowerCase().includes(q) ||
-            String(item.summary || "").toLowerCase().includes(q) ||
-            String(item.category || "").toLowerCase().includes(q) ||
-            String(item.sourceName || "").toLowerCase().includes(q);
-          return catOk && textOk;
-        });
-
-        if (!filtered.length) {
-          newsGrid.innerHTML = `<div class="empty-box">${allNews.length ? "لا توجد أخبار مطابقة للبحث أو التصنيف المحدد." : "تعذر جلب الأخبار الخارجية حالياً. أعد المحاولة بعد قليل."}</div>`;
-          return;
-        }
-
-        newsGrid.innerHTML = filtered.slice(0, 12).map((item) => {
-          const fallbackImg = buildFallbackBannerSvg(item.sourceName);
-          const imgSrc = item.image || fallbackImg;
-          return `
-            <article class="news-card">
-              <a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer">
-                <img
-                  src="${escapeHtml(imgSrc)}"
-                  data-fallback="${escapeHtml(fallbackImg)}"
-                  alt="${escapeHtml(item.title || "")}"
-                  class="news-thumb"
-                  loading="lazy"
-                />
-              </a>
-              <div class="news-body">
-                <div class="news-meta">
-                  <span class="news-tag">${escapeHtml(item.category || "Apple")}</span>
-                  <span class="ltr-num">${escapeHtml(item.date || "")}</span>
-                </div>
-                <h2 class="news-title">${escapeHtml(item.title || "")}</h2>
-                <p class="news-summary">${escapeHtml(item.summary || "")}</p>
-              </div>
-              <div class="news-foot">
-                <span>${escapeHtml(item.sourceName || "Global Source")}</span>
-                <a href="${escapeHtml(safeExternalUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="news-read-link">
-                  المصدر الأصلي ↗
-                </a>
-              </div>
-            </article>
-          `;
-        }).join("");
-
-        bindImageFallbacks();
-      }
-
-      async function fetchFeedViaRss2Json(feedUrl, sourceLabel) {
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
-        const controller = typeof AbortController === "function" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), FEED_TIMEOUT_MS) : null;
-
-        try {
-          const res = await fetch(apiUrl, {
-            cache: "no-store",
-            signal: controller ? controller.signal : undefined
-          });
-          if (!res || !res.ok) throw new Error("Feed request failed");
-          const data = await res.json();
-          if (!data || data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
-            throw new Error("Empty feed");
-          }
-          return data.items.map((it, idx) => {
-            const title = it.title || "iPhone Update";
-            const summary = stripHtmlToText(it.description || it.content || "");
-            return {
-              id: `ext-${idx}`,
-              title,
-              category: detectCategory(title, summary, sourceLabel),
-              date: String(it.pubDate || "").slice(0, 10),
-              summary,
-              url: it.link || "https://9to5mac.com/",
-              image: extractImageFromItem(it),
-              sourceName: sourceLabel
-            };
-          });
-        } finally {
-          if (timer) clearTimeout(timer);
-        }
-      }
-
-      async function loadGlobalNews() {
-        if (isLoadingFeed) return;
-        isLoadingFeed = true;
-        if (refreshNewsBtn) refreshNewsBtn.disabled = true;
-        if (newsSourceLabel) newsSourceLabel.textContent = "جاري جلب الأخبار من المصدر العالمي...";
-
-        try {
-          try {
-            allNews = await fetchFeedViaRss2Json(PRIMARY_FEED, "9to5Mac");
-            if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: 9to5Mac";
-          } catch (_) {
-            try {
-              allNews = await fetchFeedViaRss2Json(FALLBACK_FEED, "MacRumors");
-              if (newsSourceLabel) newsSourceLabel.textContent = "المصدر المباشر: MacRumors";
-            } catch (__) {
-              allNews = [];
-              if (newsSourceLabel) newsSourceLabel.textContent = "تعذر الاتصال بالمصدر الخارجي حالياً";
-            }
-          }
-          renderNews();
-        } finally {
-          isLoadingFeed = false;
-          if (refreshNewsBtn) refreshNewsBtn.disabled = false;
-        }
-      }
-
-      function renderQaItems(items) {
-        if (!qaListEl || !qaBadgeEl) return;
-        qaBadgeEl.textContent = `${items.length} سؤال`;
-        qaListEl.innerHTML = "";
-
-        if (!items.length) {
-          const empty = document.createElement("p");
-          empty.style.color = "var(--muted)";
-          empty.textContent = "لا توجد نتائج مطابقة لبحثك حالياً.";
-          qaListEl.appendChild(empty);
-          return;
-        }
-
-        const fragment = document.createDocumentFragment();
-
-        items.slice(0, 30).forEach((item) => {
-          if (!item || typeof item !== "object") return;
-          const details = document.createElement("details");
-          details.style.background = "var(--surface-2)";
-          details.style.border = "1px solid var(--border)";
-          details.style.borderRadius = "14px";
-          details.style.padding = "14px 16px";
-
-          const summary = document.createElement("summary");
-          summary.style.cursor = "pointer";
-          summary.style.fontWeight = "800";
-          summary.style.fontSize = "1.02rem";
-          summary.textContent = String(item.question || "");
-
-          const answer = document.createElement("p");
-          answer.style.color = "var(--muted)";
-          answer.style.marginTop = "10px";
-          answer.style.fontSize = "0.95rem";
-          answer.textContent = String(item.answer || "");
-
-          details.appendChild(summary);
-          details.appendChild(answer);
-
-          const rawSource = String(item.source || "").trim();
-          if (rawSource.startsWith("https://") || rawSource.startsWith("http://")) {
-            const meta = document.createElement("div");
-            meta.style.marginTop = "10px";
-            meta.style.fontSize = "0.85rem";
-
-            const link = document.createElement("a");
-            link.href = rawSource;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.style.color = "var(--accent)";
-            link.style.fontWeight = "700";
-            link.style.textDecoration = "none";
-            link.textContent = `المصدر: ${String(item.source_name || "رابط الخبر")} ↗`;
-
-            meta.appendChild(link);
-            details.appendChild(meta);
-          }
-
-          fragment.appendChild(details);
-        });
-
-        qaListEl.appendChild(fragment);
-      }
-
-      async function loadQaFeed() {
-        if (!qaListEl || !qaBadgeEl) return;
-        try {
-          const res = await fetch("qa_100.json", { cache: "no-store" });
-          if (!res || !res.ok) throw new Error("QA feed unavailable");
-          const data = await res.json();
-          allQaItems = Array.isArray(data) ? data : [];
-          renderQaItems(allQaItems);
-        } catch (_) {
-          qaBadgeEl.textContent = "0 سؤال";
-          qaListEl.innerHTML = "";
-          const errMsg = document.createElement("p");
-          errMsg.style.color = "var(--muted)";
-          errMsg.textContent = "تعذر تحميل الأسئلة حالياً. تأكد من وجود ملف qa_100.json في نفس المسار.";
-          qaListEl.appendChild(errMsg);
-        }
-      }
-
-      if (themeBtn) {
-        themeBtn.addEventListener("click", () => {
-          const cur = document.documentElement.getAttribute("data-theme");
-          applyTheme(cur === "dark" ? "light" : "dark");
-        });
-      }
-
-      if (categoryFilters) {
-        categoryFilters.addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-cat]");
-          if (!btn) return;
-          activeCategory = btn.getAttribute("data-cat") || "all";
-          categoryFilters.querySelectorAll("[data-cat]").forEach((el) => {
-            el.classList.toggle("active", el === btn);
-          });
-          renderNews();
-        });
-      }
-
-      if (newsSearch) {
-        newsSearch.addEventListener("input", (e) => {
-          searchTerm = e.target.value || "";
-          renderNews();
-        });
-      }
-
-      if (refreshNewsBtn) {
-        refreshNewsBtn.addEventListener("click", () => {
-          loadGlobalNews();
-        });
-      }
-
-      if (qaSearchEl) {
-        qaSearchEl.addEventListener("input", function () {
-          const q = this.value.trim().toLowerCase();
-          if (!q) {
-            renderQaItems(allQaItems);
-            return;
-          }
-          const filtered = allQaItems.filter((item) => {
-            if (!item || typeof item !== "object") return false;
-            const question = String(item.question || "").toLowerCase();
-            const answer = String(item.answer || "").toLowerCase();
-            const src = String(item.source_name || "").toLowerCase();
-            return question.includes(q) || answer.includes(q) || src.includes(q);
-          });
-          renderQaItems(filtered);
-        });
-      }
-
-      let savedTheme = "dark";
-      try { savedTheme = localStorage.getItem("gsm_yasser_theme") || "dark"; } catch (_) {}
-      applyTheme(savedTheme);
-      loadGlobalNews();
-      loadQaFeed();
-    })();
-  </script>
+  load(false);
+})();
+</script>
 </body>
-  </html>
+</html>
