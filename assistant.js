@@ -20,6 +20,11 @@
     return ["ar", "fr", "en"].includes(val) ? val : null;
   }
 
+  function sanitizePhone(num) {
+    const digits = String(num || "").replace(/\D+/g, "");
+    return digits || "213657241710";
+  }
+
   function getStoredLang() {
     try {
       const saved = normalizeLang(window.localStorage.getItem("gsm_yasser_lang"));
@@ -30,7 +35,12 @@
   }
 
   function buildWhatsAppOrderUrl(queryText) {
-    const clean = String(queryText || lastUserQuery || "").trim();
+    const safePhone = sanitizePhone(WA_NUMBER);
+    const clean = String(queryText || lastUserQuery || "")
+      .replace(/[\u0000-\u001F\u007F]/g, "")
+      .trim()
+      .slice(0, 120);
+
     const header =
       chatLang === "fr"
         ? "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (GSX + Sold By + Repairs) — paiement après réception du rapport :"
@@ -39,7 +49,7 @@
         : "مرحباً GSM Yasser Server، أود طلب تقرير PDF (GSX + Sold By + Repairs) — ادفع بعد استلام التقرير:";
 
     const text = clean ? `${header}\n${clean}` : header;
-    return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${safePhone}?text=${encodeURIComponent(text)}`;
   }
 
   function updateModeUi() {
@@ -113,7 +123,7 @@
             { label: "مثال A2848", q: "A2848" }
           ];
 
-    quickBar.innerHTML = "";
+    const fragment = document.createDocumentFragment();
     chips.forEach((item) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -122,8 +132,10 @@
       btn.addEventListener("click", () => {
         submitUserMessage(item.q);
       });
-      quickBar.appendChild(btn);
+      fragment.appendChild(btn);
     });
+
+    quickBar.replaceChildren(fragment);
   }
 
   function appendBubble(role, text, rawQueryForWa) {
