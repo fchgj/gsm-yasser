@@ -391,6 +391,7 @@
       <div class="top-actions">
         <a href="./index.html" class="btn-link">🏠 الرئيسية</a>
         <a href="./index.html#imeiCheckSection" class="btn-link">🔍 فحص IMEI</a>
+        <a href="https://wa.me/213657241710?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B7%D9%84%D8%A8%20%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%20PDF%20%D8%B9%D8%A8%D8%B1%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20(%2B213657241710%20%E2%80%94%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%20%D8%A8%D8%B9%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85)." target="_blank" rel="noopener noreferrer" class="btn-link">📄 طلب تقرير PDF عبر واتساب</a>
         <button type="button" class="btn-pill" id="themeBtn">🌙 داكن</button>
       </div>
     </header>
@@ -439,6 +440,7 @@
 
   <script>
     (() => {
+      "use strict";
       const PRIMARY_FEED = "https://9to5mac.com/feed/";
       const FALLBACK_FEED = "https://feeds.macrumors.com/MacRumors-All";
       const FETCH_TIMEOUT_MS = 8000;
@@ -464,10 +466,11 @@
       const reloadFeedBtn = document.getElementById("reloadFeedBtn");
       const themeBtn = document.getElementById("themeBtn");
 
-      function escapeHtml(str) {
-        return String(str || "").replace(/[&<>"']/g, (m) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[m]));
+      function makeEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined && text !== null) el.textContent = String(text);
+        return el;
       }
 
       function safeExternalUrl(u) {
@@ -481,7 +484,23 @@
         return "https://9to5mac.com/";
       }
 
+      function safeImageUrl(u) {
+        const raw = String(u || "").trim();
+        if (!raw) return "";
+        if (/^data:image\/svg\+xml/i.test(raw)) return raw;
+        try {
+          const parsed = new URL(raw);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed.href;
+          }
+        } catch (_) {}
+        return "";
+      }
+
       function buildFallbackBannerSvg(label) {
+        const cleanLabel = String(label || "Global Apple Source")
+          .replace(/[<>&"']/g, "")
+          .slice(0, 40);
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
           <defs>
             <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -491,7 +510,7 @@
           </defs>
           <rect width="640" height="320" fill="url(#g)"/>
           <rect x="24" y="24" width="592" height="272" rx="16" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
-          <text x="320" y="152" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle">${escapeHtml(label || "Global Apple Source")}</text>
+          <text x="320" y="152" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle">${cleanLabel}</text>
           <text x="320" y="188" fill="#bae6fd" font-family="Segoe UI, Arial, sans-serif" font-size="16" text-anchor="middle">iPhone • iOS • Tech News</text>
         </svg>`;
         return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -514,9 +533,10 @@
       }
 
       function stripHtmlToText(html) {
-        const div = document.createElement("div");
-        div.innerHTML = String(html || "");
-        return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim().slice(0, 150);
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(String(html || ""), "text/html");
+        const text = (doc.body && doc.body.textContent) || "";
+        return text.replace(/\s+/g, " ").trim().slice(0, 150);
       }
 
       function formatPubDate(rawDate) {
@@ -536,22 +556,34 @@
         if (themeBtn) themeBtn.textContent = next === "dark" ? "🌙 داكن" : "☀️ نهاري";
       }
 
-      function renderSkeletons(count = 6) {
-        globalNewsGrid.innerHTML = Array.from({ length: count }, () =>
-          `<div class="skeleton-card" aria-hidden="true"></div>`
-        ).join("");
-      }
-
-      function bindImageFallbacks(rootEl) {
-        if (!rootEl) return;
-        rootEl.querySelectorAll("img[data-fallback]").forEach((img) => {
+      function createSafeImg(src, fallbackSrc, altText, className) {
+        const img = document.createElement("img");
+        img.className = className;
+        img.loading = "lazy";
+        img.decoding = "async";
+        const fb = safeImageUrl(fallbackSrc);
+        const primary = safeImageUrl(src) || fb;
+        img.src = primary;
+        img.alt = String(altText || "");
+        if (fb) {
+          img.dataset.fallback = fb;
           img.addEventListener("error", () => {
-            const fb = img.getAttribute("data-fallback");
-            if (fb && img.src !== fb) {
-              img.src = fb;
+            if (img.dataset.fallback && img.src !== img.dataset.fallback) {
+              img.src = img.dataset.fallback;
             }
           }, { once: true });
-        });
+        }
+        return img;
+      }
+
+      function renderSkeletons(count = 6) {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const sk = makeEl("div", "skeleton-card");
+          sk.setAttribute("aria-hidden", "true");
+          frag.appendChild(sk);
+        }
+        globalNewsGrid.replaceChildren(frag);
       }
 
       function renderImageAds(articles) {
@@ -570,66 +602,80 @@
           image: (dynamicAds[i] && dynamicAds[i].image) || buildFallbackBannerSvg(item.partner)
         }));
 
-        imageAdsGrid.innerHTML = list.map((ad) => {
+        const frag = document.createDocumentFragment();
+        list.forEach((ad) => {
           const fallbackImg = buildFallbackBannerSvg(ad.partner);
-          const imgSrc = ad.image || fallbackImg;
-          return `
-            <article class="ad-banner-card">
-              <a href="${escapeHtml(safeExternalUrl(ad.url))}" target="_blank" rel="noopener noreferrer" class="ad-banner-link">
-                <img
-                  src="${escapeHtml(imgSrc)}"
-                  data-fallback="${escapeHtml(fallbackImg)}"
-                  alt="${escapeHtml(ad.title)}"
-                  class="ad-banner-img"
-                  loading="lazy"
-                />
-                <div class="ad-banner-caption">
-                  <span style="direction:ltr;text-align:left;">${escapeHtml(ad.title)}</span>
-                  <span class="ad-partner-tag">${escapeHtml(ad.partner)}</span>
-                </div>
-              </a>
-            </article>
-          `;
-        }).join("");
+          const card = makeEl("article", "ad-banner-card");
+          const link = document.createElement("a");
+          link.href = safeExternalUrl(ad.url);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "ad-banner-link";
 
-        bindImageFallbacks(imageAdsGrid);
+          const img = createSafeImg(ad.image || fallbackImg, fallbackImg, ad.title, "ad-banner-img");
+          const cap = makeEl("div", "ad-banner-caption");
+          const titleSpan = makeEl("span", "", ad.title);
+          titleSpan.style.direction = "ltr";
+          titleSpan.style.textAlign = "left";
+          const partnerSpan = makeEl("span", "ad-partner-tag", ad.partner);
+
+          cap.appendChild(titleSpan);
+          cap.appendChild(partnerSpan);
+          link.appendChild(img);
+          link.appendChild(cap);
+          card.appendChild(link);
+          frag.appendChild(card);
+        });
+
+        imageAdsGrid.replaceChildren(frag);
       }
 
       function renderGlobalNews(articles) {
         if (!articles || !articles.length) {
-          globalNewsGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);">تعذر جلب الأخبار الخارجية حالياً. أعد المحاولة بعد قليل.</div>`;
+          const empty = makeEl("div", "", "تعذر جلب الأخبار الخارجية حالياً. أعد المحاولة بعد قليل.");
+          empty.style.gridColumn = "1/-1";
+          empty.style.textAlign = "center";
+          empty.style.padding = "20px";
+          empty.style.color = "var(--muted)";
+          globalNewsGrid.replaceChildren(empty);
           renderImageAds([]);
           return;
         }
 
-        globalNewsGrid.innerHTML = articles.slice(0, 6).map((item) => {
+        const frag = document.createDocumentFragment();
+        articles.slice(0, 6).forEach((item) => {
           const fallbackImg = buildFallbackBannerSvg(item.sourceName);
-          const imgSrc = item.image || fallbackImg;
-          return `
-            <article class="news-card">
-              <a href="${escapeHtml(safeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer">
-                <img
-                  src="${escapeHtml(imgSrc)}"
-                  data-fallback="${escapeHtml(fallbackImg)}"
-                  alt="${escapeHtml(item.title)}"
-                  class="news-thumb"
-                  loading="lazy"
-                />
-              </a>
-              <div class="news-body">
-                <span class="news-source">${escapeHtml(item.sourceName)}</span>
-                <h3 class="news-title">${escapeHtml(item.title)}</h3>
-                <p class="news-summary">${escapeHtml(item.summary)}</p>
-              </div>
-              <div class="news-foot">
-                <span class="ltr-num">${escapeHtml(item.pubDate || "")}</span>
-                <a href="${escapeHtml(safeExternalUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="ext-link">المصدر الأصلي ↗</a>
-              </div>
-            </article>
-          `;
-        }).join("");
+          const safeHref = safeExternalUrl(item.link);
+          const card = makeEl("article", "news-card");
 
-        bindImageFallbacks(globalNewsGrid);
+          const imgLink = document.createElement("a");
+          imgLink.href = safeHref;
+          imgLink.target = "_blank";
+          imgLink.rel = "noopener noreferrer";
+          imgLink.appendChild(createSafeImg(item.image || fallbackImg, fallbackImg, item.title, "news-thumb"));
+          card.appendChild(imgLink);
+
+          const body = makeEl("div", "news-body");
+          body.appendChild(makeEl("span", "news-source", item.sourceName));
+          body.appendChild(makeEl("h3", "news-title", item.title));
+          body.appendChild(makeEl("p", "news-summary", item.summary));
+          card.appendChild(body);
+
+          const foot = makeEl("div", "news-foot");
+          foot.appendChild(makeEl("span", "ltr-num", item.pubDate || ""));
+          const readLink = document.createElement("a");
+          readLink.href = safeHref;
+          readLink.target = "_blank";
+          readLink.rel = "noopener noreferrer";
+          readLink.className = "ext-link";
+          readLink.textContent = "المصدر الأصلي ↗";
+          foot.appendChild(readLink);
+          card.appendChild(foot);
+
+          frag.appendChild(card);
+        });
+
+        globalNewsGrid.replaceChildren(frag);
         renderImageAds(articles);
       }
 
