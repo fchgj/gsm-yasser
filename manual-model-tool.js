@@ -12,6 +12,18 @@
     return;
   }
 
+  const DEFAULT_A2848_MODEL = {
+    model: "iPhone 15 Pro",
+    model_number: ["A2848"],
+    tac_prefixes: ["35482910"],
+    release_year: "2023",
+    os: "iOS 17+",
+    chip: "Apple A17 Pro",
+    basic_info:
+      "طراز iPhone 15 Pro (A2848) — فحص أولي ضمن منصة استعلام مستقلة؛ وللتقرير المفصل PDF اطلب عبر WhatsApp (+213657241710 — الدفع بعد الاستلام).",
+    verified: true
+  };
+
   function getGenerator() {
     if (global.GSMServer && global.GSMServer.services && global.GSMServer.services.generator) {
       return global.GSMServer.services.generator;
@@ -80,7 +92,7 @@
     let sum = 0;
     for (let i = 0; i < 15; i++) {
       let d = Number(digits[i]);
-      if (Number.isNaN(n)) return false;
+      if (Number.isNaN(d)) return false;
       if (i % 2 === 1) {
         d *= 2;
         if (d > 9) d -= 9;
@@ -123,22 +135,42 @@
     };
   }
 
+  function injectDefaultModels(list) {
+    const base = Array.isArray(list) ? list.slice() : [];
+    const fallbackItem = buildCleanItem(DEFAULT_A2848_MODEL);
+    if (!fallbackItem) return base;
+
+    const hasA2848 = base.some((item) => {
+      if (!item || typeof item !== "object") return false;
+      const nums = toArray(item.model_number || item.modelNumber || item.a_number, 25, 30).map((n) =>
+        normalizeText(n, 30)
+      );
+      return nums.indexOf("a2848") !== -1;
+    });
+
+    if (!hasA2848) {
+      base.unshift(fallbackItem);
+    }
+    return base;
+  }
+
   function dedupeCatalogList(list) {
-    if (!Array.isArray(list)) return [];
+    const withDefaults = injectDefaultModels(list);
+    if (!Array.isArray(withDefaults) || withDefaults.length === 0) return [];
 
     const sync = getCatalogSync();
     if (sync && typeof sync.mergeModels === "function") {
       try {
-        const merged = sync.mergeModels(list.slice(0, 1000));
+        const merged = sync.mergeModels(withDefaults.slice(0, 1000));
         if (Array.isArray(merged)) {
-          return merged.map(buildCleanItem).filter(Boolean);
+          return injectDefaultModels(merged.map(buildCleanItem).filter(Boolean));
         }
       } catch (_) {}
     }
 
     const byKey = new Map();
 
-    list.slice(0, 1000).forEach((item) => {
+    withDefaults.slice(0, 1000).forEach((item) => {
       const cleanItem = buildCleanItem(item);
       if (!cleanItem) return;
 
@@ -247,14 +279,13 @@
 
   function resolveModelMatch(catalog, options) {
     const opts = options && typeof options === "object" ? options : {};
-    const cleanList =
+    const sourceCatalog =
       Array.isArray(catalog) && catalog.length > 0
-        ? dedupeCatalogList(catalog)
-        : dedupeCatalogList(
-            global.modelsCatalog ||
-              (global.GSMServer && global.GSMServer.state && global.GSMServer.state.catalog) ||
-              []
-          );
+        ? catalog
+        : global.modelsCatalog ||
+          (global.GSMServer && global.GSMServer.state && global.GSMServer.state.catalog) ||
+          [];
+    const cleanList = dedupeCatalogList(sourceCatalog);
 
     if (cleanList.length === 0) return null;
 
@@ -309,14 +340,13 @@
   function resolveInput(rawInput, customCatalog) {
     const raw = sanitizeString(rawInput, 80);
     const digits = normalizeDigits(raw, 30);
-    const catalog =
+    const sourceCatalog =
       Array.isArray(customCatalog) && customCatalog.length > 0
-        ? dedupeCatalogList(customCatalog)
-        : dedupeCatalogList(
-            global.modelsCatalog ||
-              (global.GSMServer && global.GSMServer.state && global.GSMServer.state.catalog) ||
-              []
-          );
+        ? customCatalog
+        : global.modelsCatalog ||
+          (global.GSMServer && global.GSMServer.state && global.GSMServer.state.catalog) ||
+          [];
+    const catalog = dedupeCatalogList(sourceCatalog);
 
     const gen = getGenerator();
     const isValidLuhn =
