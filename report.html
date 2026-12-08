@@ -1,445 +1,276 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:;"
-  />
-  <title>GSM Yasser Server — تقرير IMEI</title>
-  <style>
-    :root {
-      --bg: #070d1a;
-      --surface: #0f172a;
-      --surface-2: #162033;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --gold: #eab308;
-      --border: #24324a;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --mono: "Consolas", "Courier New", monospace;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<meta name="description" content="تقرير معلومات أولية عن أجهزة iPhone بواسطة IMEI أو TAC — GSM Yasser Server" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="color-scheme" content="dark light" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#070d1a" />
+<title>تقرير IMEI — GSM Yasser Server</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b18'/%3E%3Ctext x='32' y='40' font-size='18' font-weight='900' fill='%23facc15' text-anchor='middle' font-family='Arial'%3EGSM%3C/text%3E%3C/svg%3E" />
+<style>
+:root{--bg:#070d1a;--surface:#0f172a;--surface-2:#162033;--text:#f8fafc;--muted:#cbd5e1;--accent:#2563eb;--accent-h:#1d4ed8;--gold:#eab308;--border:#24324a;--ok:#22c55e;--err:#f87171;--mono:Consolas,"Courier New",monospace}
+[data-theme="light"]{--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;--text:#0f172a;--muted:#334155;--gold:#b45309;--border:#cbd5e1;--ok:#15803d;--err:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;padding:20px 14px 48px;overflow-x:hidden}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:var(--mono)}
+.container{max-width:860px;margin:0 auto}
+.topbar{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.grp{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:9px 14px;font-size:.94rem;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.active,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-h)}
+.btn.wa{background:#16a34a;color:#fff;border-color:#16a34a}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.tag{background:rgba(234,179,8,.15);color:var(--gold);border:1px solid rgba(234,179,8,.35);border-radius:999px;padding:4px 12px;font-size:.84rem;font-weight:800}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font-size:1rem;font-family:var(--mono);direction:ltr;text-align:left}
+.input::placeholder{font-family:"Segoe UI",Tahoma,sans-serif;direction:inherit}
+.input.ok{border-color:var(--ok)}.input.bad{border-color:var(--err)}
+.hint{min-height:1.4em;margin:6px 0 12px;font-size:.88rem;font-weight:700;color:var(--muted)}
+.hint.ok{color:var(--ok)}.hint.bad{color:var(--err)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}
+.box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
+.label{display:block;font-size:.82rem;color:var(--muted);font-weight:700;margin-bottom:4px}
+.val{font-size:1rem;font-weight:800;word-break:break-word}
+.status{margin-top:12px;border-radius:12px;padding:10px 14px;font-size:.92rem;font-weight:700;border:1px solid var(--border);background:var(--surface-2)}
+.status.ok{border-color:var(--ok)}.status.bad{border-color:var(--err)}
+.note{margin-top:14px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:12px 14px;font-size:.9rem;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;border:1px dashed var(--border);border-radius:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.foot{margin-top:16px;text-align:center;font-size:.86rem;color:var(--muted)}
+.foot a{color:var(--text);font-weight:700}
+@media print{.topbar,.search,.hint,.actions,.foot{display:none!important}body{background:#fff;color:#000;padding:0}.card,.box{background:#fff;color:#000;border-color:#ccc}}
 
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #334155;
-      --border: #cbd5e1;
-    }
+/* Responsive and accessibility refinements */
+:root{color-scheme:dark}
+[data-theme="light"]{color-scheme:light}
+html{scroll-behavior:smooth}
+button,input,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+.btn{transition:background .18s ease,border-color .18s ease,transform .18s ease;min-height:42px}
+.btn:active{transform:translateY(1px)}
+.card{box-shadow:0 18px 50px rgba(0,0,0,.16)}
+.head h1{line-height:1.35}
+.search{align-items:stretch}
+.input{min-height:48px}
+.input:focus{outline:3px solid color-mix(in srgb,var(--accent) 30%,transparent);border-color:var(--accent)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box{overflow-wrap:anywhere}
+.val{line-height:1.55}
+.empty{line-height:1.9}
+.status{line-height:1.7}
+.note{line-height:1.9}
+@media(min-width:900px){body{padding-top:34px}.container{max-width:980px}.card{padding:28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ body{padding:10px 9px 28px}
+ .topbar{padding:10px;border-radius:13px}
+ .topbar .grp{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .topbar .grp .btn{justify-content:center;padding:8px 5px;font-size:.82rem}
+ .card{padding:15px;border-radius:14px}
+ .head{align-items:flex-start}
+ .head h1{font-size:1.15rem!important}
+ .search{flex-direction:column}
+ .input{min-width:0;width:100%;font-size:16px}
+ .search .btn{width:100%;justify-content:center}
+ .grid{grid-template-columns:1fr;gap:9px}
+ .box{padding:11px 12px}
+ .actions{display:grid;grid-template-columns:1fr}
+ .actions .btn{justify-content:center;width:100%;text-align:center}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{padding:0!important;background:#fff!important;color:#111!important;font-size:10.5pt}
+ .container{max-width:none}
+ .card{padding:0;border:0;box-shadow:none;background:#fff!important;color:#111!important}
+ .head{margin-bottom:10px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .box,.status,.note{break-inside:avoid;background:#fff!important;color:#111!important;border-color:#bbb!important}
+ .label{color:#444!important}
+ .val{color:#111!important}
+ .tag{color:#805b00!important;background:#fff8df!important}
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-      min-height: 100vh;
-      padding: 20px 14px 48px;
-    }
-
-    .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: var(--mono); }
-
-    .container { max-width: 860px; margin: 0 auto; }
-
-    .topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 14px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn:hover { border-color: var(--accent); }
-    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn.primary:hover { background: var(--accent-hover); }
-    .btn.wa { background: #16a34a; color: #fff; border-color: #16a34a; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 18px;
-    }
-
-    .head-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tag {
-      background: rgba(234, 179, 8, 0.15);
-      color: var(--gold);
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-
-    .search-bar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .input {
-      flex: 1;
-      min-width: 220px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 1rem;
-      font-family: var(--mono);
-      direction: ltr;
-      text-align: left;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .label { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
-    .val { font-size: 1rem; font-weight: 800; word-break: break-word; }
-
-    .note {
-      margin-top: 14px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    @media print {
-      .topbar, .search-bar, .actions { display: none !important; }
-      body { background: #fff; color: #000; padding: 0; }
-      .card, .box { background: #fff; color: #000; border-color: #ccc; }
-    }
-  </style>
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <a href="index.html" class="btn">← الرئيسية</a>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn" id="themeBtn">🌙 داكن</button>
-        <button type="button" class="btn" id="langBtn">EN</button>
-      </div>
+<div class="container">
+  <header class="topbar">
+    <a href="index.html" class="btn" id="homeBtn"></a>
+    <div class="grp">
+      <button type="button" class="btn" id="themeBtn"></button>
+      <button type="button" class="btn" data-lang="en">EN</button>
+      <button type="button" class="btn" data-lang="fr">FR</button>
+      <button type="button" class="btn" data-lang="ar">العربية</button>
+    </div>
+  </header>
+
+  <main class="card">
+    <div class="head">
+      <div><h1 id="pageTitle" style="font-size:1.35rem;font-weight:900"></h1><p id="pageSub" style="color:var(--muted);font-size:.95rem"></p></div>
+      <span class="tag" id="platformTag"></span>
     </div>
 
-    <section class="card">
-      <div class="head-row">
-        <div>
-          <h1 id="pageTitle" style="font-size:1.35rem;font-weight:900;">تقرير استعلام iPhone IMEI</h1>
-          <p id="pageSub" style="color:var(--muted);font-size:0.95rem;">منصة استعلام مستقلة — معلومات أولية وطلب تقرير PDF عبر واتساب</p>
-        </div>
-        <span class="tag" id="platformTag">منصة استعلام مستقلة</span>
-      </div>
+    <form class="search" id="form" novalidate>
+      <label for="q" class="sr" style="position:absolute;left:-9999px" id="qLabel">IMEI</label>
+      <input type="text" id="q" class="input" maxlength="40" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="hint" />
+      <button type="submit" class="btn primary" id="goBtn"></button>
+    </form>
+    <div id="hint" class="hint" role="status" aria-live="polite" aria-atomic="true"></div>
 
-      <form class="search-bar" id="reportSearchForm">
-        <input type="text" id="reportImeiInput" class="input" maxlength="40" autocomplete="off" spellcheck="false" placeholder="أدخل رقم IMEI (15 رقماً) أو موديل مثل iPhone 15" />
-        <button type="submit" class="btn primary" id="refreshReportBtn">تحديث التقرير</button>
-      </form>
+    <div id="content" aria-live="polite" aria-atomic="true"></div>
 
-      <div id="reportContent"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="copyBtn"></button>
+      <button type="button" class="btn" id="printBtn"></button>
+      <a id="waLink" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="btn wa"></a>
+    </div>
+    <p class="foot"><a href="legal.html#disclaimer" id="legalLink"></a> · <a href="steps.html" id="stepsLink"></a></p>
+  </main>
+</div>
 
-      <div class="actions">
-        <button type="button" class="btn" id="copyReportBtn">📋 نسخ التقرير</button>
-        <button type="button" class="btn" id="printReportBtn">🖨️ طباعة / حفظ PDF</button>
-        <a id="waOrderLink" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn wa">
-          طلب تقرير PDF مفصل عبر واتساب (ادفع بعد استلام التقرير)
-        </a>
-      </div>
-    </section>
-  </div>
-
-  <!-- ملفات المشروع الخارجية (إذا كانت موجودة) -->
-  <script src="./generator.js" onerror="this.dataset.failed='1'"></script>
-  <script src="./manual-model-tool.js" onerror="this.dataset.failed='1'"></script>
-  <script src="./catalog-sync.js" onerror="this.dataset.failed='1'"></script>
-  <script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
-
-  <script type="module">
-    const WA_PHONE = "213657241710";
-    const FALLBACK_MODELS = Array.isArray(window.__GSM_FALLBACK_MODELS__) && window.__GSM_FALLBACK_MODELS__.length > 0
-      ? window.__GSM_FALLBACK_MODELS__
-      : [
-          { model: "iPhone X", model_number: ["A1865", "A1901"], tac_prefixes: ["35677108", "35673608", "35673708", "35673808"], release_year: "2017", os: "iOS 11.1.1", chip: "Apple A11 Bionic", basic_info: "شاشة Super Retina OLED 5.8 بوصة، Face ID" },
-          { model: "iPhone 13", model_number: ["A2482"], tac_prefixes: ["35688311", "35688411", "35688511"], release_year: "2021", os: "iOS 15", chip: "Apple A15 Bionic", basic_info: "شاشة Super Retina XDR OLED 6.1 بوصة، دعم 5G" },
-          { model: "iPhone 15", model_number: ["A2846"], tac_prefixes: ["35482930", "35483030", "35483130"], release_year: "2023", os: "iOS 17", chip: "Apple A16 Bionic", basic_info: "شاشة Super Retina XDR OLED، Dynamic Island، منفذ USB-C" },
-          { model: "iPhone 16 Pro", model_number: ["A3293"], tac_prefixes: ["35721315", "35721415", "35721515"], release_year: "2024", os: "iOS 18", chip: "Apple A18 Pro", basic_info: "هيكل تيتانيوم، شاشة 6.3 بوصة ProMotion، كاميرا 48MP" }
-        ];
-
-    const reportContent = document.getElementById("reportContent");
-    const reportImeiInput = document.getElementById("reportImeiInput");
-    const reportSearchForm = document.getElementById("reportSearchForm");
-    const copyReportBtn = document.getElementById("copyReportBtn");
-    const printReportBtn = document.getElementById("printReportBtn");
-    const waOrderLink = document.getElementById("waOrderLink");
-    const themeBtn = document.getElementById("themeBtn");
-    const langBtn = document.getElementById("langBtn");
-
-    function safeGet(key) {
-      try { return localStorage.getItem(key); } catch (_) { return null; }
-    }
-
-    function safeSet(key, val) {
-      try { localStorage.setItem(key, val); } catch (_) {}
-    }
-
-    function normDigits(value) {
-      const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
-      const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
-      return String(value || "")
-        .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
-        .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
-        .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
-        .replace(/\D+/g, "");
-    }
-
-    const storedLang = safeGet("gsm_yasser_lang");
-    let lang = storedLang === "en" ? "en" : "ar";
-    let lastPlainReport = "";
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function applyTheme(t) {
-      const safeTheme = t === "light" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", safeTheme);
-      safeSet("gsm_yasser_theme", safeTheme);
-      themeBtn.textContent = safeTheme === "dark" ? "🌙 داكن" : "☀️ نهاري";
-    }
-
-    function applyLang(l) {
-      lang = l === "en" ? "en" : "ar";
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      safeSet("gsm_yasser_lang", lang);
-      langBtn.textContent = lang === "ar" ? "EN" : "العربية";
-      document.getElementById("pageTitle").textContent = lang === "ar" ? "تقرير استعلام iPhone IMEI" : "iPhone IMEI Query Report";
-      document.getElementById("pageSub").textContent = lang === "ar"
-        ? "منصة استعلام مستقلة — معلومات أولية وطلب تقرير PDF عبر واتساب"
-        : "Independent query platform — initial info & PDF report request via WhatsApp";
-      document.getElementById("platformTag").textContent = lang === "ar" ? "منصة استعلام مستقلة" : "Independent Query Platform";
-      document.getElementById("refreshReportBtn").textContent = lang === "ar" ? "تحديث التقرير" : "Update Report";
-      copyReportBtn.textContent = lang === "ar" ? "📋 نسخ التقرير" : "📋 Copy Report";
-      printReportBtn.textContent = lang === "ar" ? "🖨️ طباعة / حفظ PDF" : "🖨️ Print / Save PDF";
-      waOrderLink.textContent = lang === "ar"
-        ? "طلب تقرير PDF مفصل عبر واتساب (ادفع بعد استلام التقرير)"
-        : "Request detailed PDF report on WhatsApp (pay after receiving report)";
-    }
-
-    async function loadCatalog() {
-      if (typeof window.getUnifiedModels === "function") {
-        try {
-          const list = await window.getUnifiedModels(false);
-          if (Array.isArray(list) && list.length > 0) return list;
-        } catch (_) {}
-      }
-      return FALLBACK_MODELS;
-    }
-
-    function findMatch(catalog, rawInput) {
-      const cleanStr = String(rawInput || "").trim().slice(0, 60);
-      const digits = normDigits(cleanStr);
-      const tac = digits.slice(0, 8);
-      if (typeof window.resolveModelMatch === "function") {
-        const hit = window.resolveModelMatch(catalog, { imei: digits, tac, query: cleanStr });
-        if (hit && typeof hit === "object") return hit;
-      }
-      if (tac) {
-        const byTac = catalog.find((m) =>
-          Array.isArray(m.tac_prefixes) &&
-          m.tac_prefixes.some((p) => {
-            const cleanP = normDigits(p);
-            return cleanP && (tac.startsWith(cleanP) || (tac.length >= 6 && cleanP.startsWith(tac)));
-          })
-        );
-        if (byTac) return byTac;
-      }
-      const q = cleanStr.toLowerCase();
-      if (q) {
-        return catalog.find((m) =>
-          String(m.model || "").toLowerCase().includes(q) ||
-          (Array.isArray(m.model_number) && m.model_number.some((n) => String(n).toLowerCase().includes(q)))
-        ) || null;
-      }
-      return null;
-    }
-
-    async function copyTextSafe(text) {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      if (!ok) throw new Error("Copy failed");
-      return true;
-    }
-
-    async function renderReport(rawInput) {
-      const catalog = await loadCatalog();
-      const savedImei = normDigits(safeGet("gsm_yasser_last_imei") || "").slice(0, 15);
-      const candidate = String(rawInput || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 40);
-      const inputVal = candidate || savedImei || "354829301234567";
-      reportImeiInput.value = inputVal;
-
-      const digits = normDigits(inputVal).slice(0, 15);
-      if (digits.length === 15) {
-        safeSet("gsm_yasser_last_imei", digits);
-      }
-
-      const tac = digits.slice(0, 8) || "—";
-      const match = findMatch(catalog, inputVal);
-
-      const modelName = (match && match.model) || (lang === "ar" ? "غير محدد في القاعدة المجانية" : "Not in free catalog");
-      const modelNum = match && Array.isArray(match.model_number) && match.model_number.length
-        ? match.model_number.map((x) => String(x || "").trim()).filter(Boolean).join(" / ") || "—"
-        : "—";
-      const year = (match && match.release_year) || "—";
-      const os = (match && match.os) || "—";
-      const chip = (match && match.chip) || "—";
-      const basicInfo = (match && match.basic_info) || (lang === "ar"
-        ? "يمكنك طلب فحص تفصيلي عبر واتساب مع إرسال تقرير PDF (ادفع بعد استلام التقرير)."
-        : "Request a detailed check on WhatsApp with PDF report delivery (pay after receiving report).");
-
-      const labels = lang === "ar"
-        ? { imei: "رقم IMEI / الإدخال", tac: "بادئة TAC", model: "الموديل", num: "رقم الطراز", year: "سنة الإصدار", os: "نظام التشغيل", chip: "المعالج", info: "معلومات أساسية" }
-        : { imei: "IMEI / Input", tac: "TAC Prefix", model: "Model", num: "Model Number", year: "Release Year", os: "OS", chip: "Chip", info: "Basic Info" };
-
-      reportContent.innerHTML = `
-        <div class="grid">
-          <div class="box"><span class="label">${esc(labels.imei)}</span><span class="val ltr-num">${esc(digits || inputVal)}</span></div>
-          <div class="box"><span class="label">${esc(labels.tac)}</span><span class="val ltr-num">${esc(tac)}</span></div>
-          <div class="box"><span class="label">${esc(labels.model)}</span><span class="val">${esc(modelName)}</span></div>
-          <div class="box"><span class="label">${esc(labels.num)}</span><span class="val ltr-num">${esc(modelNum)}</span></div>
-          <div class="box"><span class="label">${esc(labels.year)}</span><span class="val">${esc(year)}</span></div>
-          <div class="box"><span class="label">${esc(labels.os)}</span><span class="val">${esc(os)}</span></div>
-          <div class="box"><span class="label">${esc(labels.chip)}</span><span class="val">${esc(chip)}</span></div>
-          <div class="box"><span class="label">${esc(labels.info)}</span><span class="val">${esc(basicInfo)}</span></div>
-        </div>
-        <div class="note">
-          ${lang === "ar"
-            ? "ملاحظة: هذه معلومات استعلام أولية. الفحوصات المدفوعة (GSX + Sold By + Repairs) تُنفذ عبر واتساب مع إرسال تقرير PDF — ادفع بعد استلام التقرير."
-            : "Note: This is an initial query preview. Paid checks (GSX + Sold By + Repairs) are fulfilled via WhatsApp with PDF report delivery — pay after receiving report."}
-        </div>
-      `;
-
-      lastPlainReport = [
-        "GSM Yasser Server — IMEI Report",
-        `${labels.imei}: ${digits || inputVal}`,
-        `${labels.tac}: ${tac}`,
-        `${labels.model}: ${modelName}`,
-        `${labels.num}: ${modelNum}`,
-        `${labels.year}: ${year}`,
-        `${labels.os}: ${os}`,
-        `${labels.chip}: ${chip}`,
-        `${labels.info}: ${basicInfo}`
-      ].join("\n");
-
-      const waText = encodeURIComponent(
-        `مرحباً، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير):\n• IMEI: ${digits || inputVal}\n• Model: ${modelName}\n• Model No: ${modelNum}`
-      );
-      waOrderLink.href = `https://wa.me/${WA_PHONE}?text=${waText}`;
-    }
-
-    themeBtn.addEventListener("click", () => {
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-    });
-
-    langBtn.addEventListener("click", () => {
-      applyLang(lang === "ar" ? "en" : "ar");
-      renderReport(reportImeiInput.value);
-    });
-
-    reportSearchForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      renderReport(reportImeiInput.value);
-    });
-
-    copyReportBtn.addEventListener("click", async () => {
-      if (!lastPlainReport) return;
-      try {
-        await copyTextSafe(lastPlainReport);
-        copyReportBtn.textContent = lang === "ar" ? "✅ تم النسخ" : "✅ Copied";
-        setTimeout(() => applyLang(lang), 1500);
-      } catch (_) {}
-    });
-
-    printReportBtn.addEventListener("click", () => window.print());
-
-    applyTheme(safeGet("gsm_yasser_theme") || "dark");
-    applyLang(lang);
-
-    const params = new URLSearchParams(location.search);
-    renderReport(params.get("imei") || "");
-  </script>
+<script src="./generator.js" onerror="this.dataset.failed='1'"></script>
+<script src="./manual-model-tool.js" onerror="this.dataset.failed='1'"></script>
+<script src="./catalog-sync.js" onerror="this.dataset.failed='1'"></script>
+<script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
+<script>
+(function(){
+var WA='213657241710';
+var FALLBACK=(Array.isArray(window.__GSM_FALLBACK_MODELS__)&&window.__GSM_FALLBACK_MODELS__.length)?window.__GSM_FALLBACK_MODELS__:[
+{model:'iPhone X',model_number:['A1865','A1901'],tac_prefixes:['35677108','35673608','35673708','35673808'],release_year:'2017',os:'iOS 11.1.1',chip:'Apple A11 Bionic',basic_info:'5.8" Super Retina OLED, Face ID'},
+{model:'iPhone 13',model_number:['A2482'],tac_prefixes:['35688311','35688411','35688511'],release_year:'2021',os:'iOS 15',chip:'Apple A15 Bionic',basic_info:'6.1" Super Retina XDR OLED, 5G'},
+{model:'iPhone 15',model_number:['A2846'],tac_prefixes:['35482930','35483030','35483130'],release_year:'2023',os:'iOS 17',chip:'Apple A16 Bionic',basic_info:'Dynamic Island, USB-C'},
+{model:'iPhone 16 Pro',model_number:['A3293'],tac_prefixes:['35721315','35721415','35721515'],release_year:'2024',os:'iOS 18',chip:'Apple A18 Pro',basic_info:'Titanium, 6.3" ProMotion, 48MP'}
+];
+var T={
+ar:{dir:'rtl',dark:'🌙 داكن',light:'☀️ نهاري',home:'← الرئيسية',title:'تقرير استعلام iPhone IMEI',sub:'منصة استعلام مستقلة — معلومات أولية وطلب تقرير PDF عبر واتساب',tag:'منصة استعلام مستقلة',ph:'أدخل IMEI (15 رقماً) أو TAC أو رقم الطراز مثل A2846',go:'تحديث التقرير',copy:'📋 نسخ التقرير',copied:'✅ تم النسخ',print:'🖨️ طباعة / حفظ PDF',wa:'طلب تقرير PDF مفصل عبر واتساب (ادفع بعد استلام التقرير)',legal:'إخلاء المسؤولية',steps:'خطوات الاستخدام',
+ empty:'أدخل رقم IMEI أو TAC أو رقم الطراز لعرض التقرير.',short:'أدخل 3 أحرف على الأقل.',luhnOk:'رقم IMEI صالح (اجتاز فحص Luhn).',luhnBad:'رقم IMEI غير صالح (فشل فحص Luhn). تأكد من الأرقام.',partial:'بادئة TAC (8 أرقام).',more:'أكمل الرقم: ',
+ notfound:'لم نجد هذا الجهاز في القاعدة المجانية. اطلب فحصاً تفصيلياً عبر واتساب.',found:'تمت مطابقة الجهاز في القاعدة المجانية.',unknown:'غير محدد',
+ L:{imei:'رقم IMEI / الإدخال',tac:'بادئة TAC',model:'الموديل',num:'رقم الطراز',year:'سنة الإصدار',os:'نظام التشغيل',chip:'المعالج',info:'معلومات أساسية',date:'تاريخ التقرير'},
+ note:'ملاحظة: هذه معلومات أولية تقديرية مستنتجة من بادئة TAC ولا تعكس حالة قفل المشغل أو iCloud أو Blacklist. الفحوصات المدفوعة (GSX + Sold By + Repairs) تُنفذ عبر واتساب مع تقرير PDF — ادفع بعد استلام التقرير.',
+ msg:'مرحباً، أرغب بطلب تقرير PDF مفصل (ادفع بعد استلام التقرير)'},
+fr:{dir:'ltr',dark:'🌙 Sombre',light:'☀️ Clair',home:'← Accueil',title:'Rapport de requête IMEI iPhone',sub:'Plateforme indépendante — infos initiales et rapport PDF via WhatsApp',tag:'Plateforme indépendante',ph:'Saisissez IMEI (15 chiffres), TAC ou n° de modèle ex. A2846',go:'Actualiser',copy:'📋 Copier le rapport',copied:'✅ Copié',print:'🖨️ Imprimer / PDF',wa:'Commander un rapport PDF détaillé sur WhatsApp (payez après réception)',legal:'Avis de non-responsabilité',steps:"Étapes d'utilisation",
+ empty:'Saisissez un IMEI, TAC ou numéro de modèle pour afficher le rapport.',short:'Saisissez au moins 3 caractères.',luhnOk:'IMEI valide (contrôle Luhn réussi).',luhnBad:'IMEI invalide (échec du contrôle Luhn). Vérifiez les chiffres.',partial:'Préfixe TAC (8 chiffres).',more:'Complétez : ',
+ notfound:"Appareil absent de la base gratuite. Demandez une vérification détaillée via WhatsApp.",found:'Appareil identifié dans la base gratuite.',unknown:'Non déterminé',
+ L:{imei:'IMEI / Saisie',tac:'Préfixe TAC',model:'Modèle',num:'N° de modèle',year:'Année',os:'Système',chip:'Puce',info:'Infos de base',date:'Date du rapport'},
+ note:"Remarque : informations initiales indicatives déduites du préfixe TAC ; elles ne reflètent ni le verrouillage opérateur, ni iCloud, ni la Blacklist. Les vérifications payantes (GSX + Sold By + Repairs) se font via WhatsApp avec rapport PDF — payez après réception.",
+ msg:'Bonjour, je souhaite un rapport PDF détaillé (paiement après réception)'},
+en:{dir:'ltr',dark:'🌙 Dark',light:'☀️ Light',home:'← Home',title:'iPhone IMEI Query Report',sub:'Independent platform — initial info & PDF report via WhatsApp',tag:'Independent Query Platform',ph:'Enter IMEI (15 digits), TAC or model no. e.g. A2846',go:'Update Report',copy:'📋 Copy Report',copied:'✅ Copied',print:'🖨️ Print / Save PDF',wa:'Request detailed PDF report on WhatsApp (pay after receiving)',legal:'Disclaimer',steps:'Usage Steps',
+ empty:'Enter an IMEI, TAC or model number to show the report.',short:'Enter at least 3 characters.',luhnOk:'Valid IMEI (Luhn check passed).',luhnBad:'Invalid IMEI (Luhn check failed). Re-check the digits.',partial:'TAC prefix (8 digits).',more:'Keep typing: ',
+ notfound:'Device not found in the free catalog. Request a detailed check on WhatsApp.',found:'Device matched in the free catalog.',unknown:'Not determined',
+ L:{imei:'IMEI / Input',tac:'TAC Prefix',model:'Model',num:'Model Number',year:'Release Year',os:'OS',chip:'Chip',info:'Basic Info',date:'Report date'},
+ note:'Note: initial estimated information inferred from the TAC prefix; it does not reflect carrier lock, iCloud or Blacklist status. Paid checks (GSX + Sold By + Repairs) are fulfilled via WhatsApp with a PDF report — pay after receiving it.',
+ msg:'Hello, I would like a detailed PDF report (pay after receiving)'}
+};
+function rs(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ws(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function digitsOf(v){
+ var a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';
+ return String(v||'').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/[٠-٩]/g,function(d){return a.indexOf(d)}).replace(/[۰-۹]/g,function(d){return b.indexOf(d)}).replace(/\D+/g,'');
+}
+function luhn(n){
+ if(!/^\d{15}$/.test(n))return false;
+ var s=0;for(var i=0;i<15;i++){var d=+n[14-i];if(i%2===1){d*=2;if(d>9)d-=9}s+=d}
+ return s%10===0;
+}
+var root=document.documentElement,lang=rs('gsm_yasser_lang');if(!T[lang])lang='ar';
+var th=rs('gsm_yasser_theme');if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
+var lastText='',catalogCache=null;
+function applyStatic(){
+ var t=T[lang];root.lang=lang;root.dir=t.dir;
+ document.title=t.title+' — GSM Yasser Server';
+ $('homeBtn').textContent=t.home;$('pageTitle').textContent=t.title;$('pageSub').textContent=t.sub;$('platformTag').textContent=t.tag;
+ $('q').placeholder=t.ph;$('goBtn').textContent=t.go;$('copyBtn').textContent=t.copy;$('printBtn').textContent=t.print;$('waLink').textContent=t.wa;
+ $('legalLink').textContent=t.legal;$('stepsLink').textContent=t.steps;
+ $('themeBtn').textContent=root.getAttribute('data-theme')==='dark'?t.dark:t.light;
+ document.querySelectorAll('[data-lang]').forEach(function(b){b.classList.toggle('active',b.dataset.lang===lang)});
+}
+function loadCatalog(){
+ if(catalogCache)return Promise.resolve(catalogCache);
+ var p=(typeof window.getUnifiedModels==='function')?Promise.resolve().then(function(){return window.getUnifiedModels(false)}):Promise.resolve(null);
+ return p.catch(function(){return null}).then(function(l){catalogCache=(Array.isArray(l)&&l.length)?l:FALLBACK;return catalogCache});
+}
+function findMatch(cat,raw,digits){
+ var tac=digits.slice(0,8);
+ if(typeof window.resolveModelMatch==='function'){
+  try{var h=window.resolveModelMatch(cat,{imei:digits,tac:tac,query:raw});if(h&&typeof h==='object')return h}catch(e){}
+ }
+ if(tac.length===8){
+  var r=cat.find(function(m){return Array.isArray(m.tac_prefixes)&&m.tac_prefixes.some(function(p){var c=digitsOf(p);return c&&tac.indexOf(c)===0})});
+  if(r)return r;
+ }
+ var q=raw.toLowerCase();
+ if(q.length>=3&&!/^\d+$/.test(q)){
+  return cat.find(function(m){return String(m.model||'').toLowerCase()===q})||
+   cat.find(function(m){return Array.isArray(m.model_number)&&m.model_number.some(function(n){return String(n).toLowerCase()===q})})||
+   cat.find(function(m){return String(m.model||'').toLowerCase().indexOf(q)!==-1})||null;
+ }
+ return null;
+}
+function setHint(msg,cls){var h=$('hint');h.textContent=msg||'';h.className='hint'+(cls?' '+cls:'');$('q').className='input'+(cls?' '+cls:'')}
+function render(raw){
+ var t=T[lang],L=t.L,c=$('content');
+ raw=String(raw||'').replace(/[\u0000-\u001F\u007F]/g,'').trim().slice(0,40);
+ var digits=digitsOf(raw);
+ lastText='';
+ $('waLink').href='https://wa.me/'+WA;
+ if(!raw){setHint('');c.innerHTML='<div class="empty">'+esc(t.empty)+'</div>';return Promise.resolve()}
+ if(raw.length<3){setHint(t.short,'bad');c.innerHTML='<div class="empty">'+esc(t.empty)+'</div>';return Promise.resolve()}
+ var imeiInput=raw.replace(/[٠-٩۰-۹]/g,'0').replace(/[\s\-]/g,'');
+  var isImei=digits.length===15&&/^[0-9]+$/.test(imeiInput);
+ var valid=isImei&&luhn(digits);
+ if(isImei){setHint(valid?t.luhnOk:t.luhnBad,valid?'ok':'bad')}
+ else if(/^[\d\s\-]+$/.test(raw)&&digits.length>=8&&digits.length<15){setHint(digits.length===8?t.partial:t.more+digits.length+'/15','')}
+ else{setHint('')}
+ if(valid)ws('gsm_yasser_last_imei',digits);
+ return loadCatalog().then(function(cat){
+  var m=(isImei&&!valid)?null:findMatch(cat,raw,digits);
+  var dash='—';
+  var model=m&&m.model||t.unknown;
+  var nums=(m&&Array.isArray(m.model_number)&&m.model_number.length)?m.model_number.join(' / '):dash;
+  var year=m&&m.release_year||dash,os=m&&m.os||dash,chip=m&&m.chip||dash,info=m&&m.basic_info||dash;
+  var shown=digits.length>=8?digits:raw;
+  var tac=digits.length>=8?digits.slice(0,8):dash;
+  var now=new Date();
+   var date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  var st=m?'<div class="status ok">'+esc(t.found)+'</div>':'<div class="status bad">'+esc(t.notfound)+'</div>';
+  function box(l,v,ltr){return '<div class="box"><span class="label">'+esc(l)+'</span><span class="val'+(ltr?' ltr':'')+'">'+esc(v)+'</span></div>'}
+  c.innerHTML=st+'<div class="grid">'+box(L.imei,shown,1)+box(L.tac,tac,1)+box(L.model,model)+box(L.num,nums,1)+box(L.year,year)+box(L.os,os)+box(L.chip,chip)+box(L.info,info)+box(L.date,date,1)+'</div><div class="note">'+esc(t.note)+'</div>';
+  lastText=['GSM Yasser Server — IMEI Report',L.imei+': '+shown,L.tac+': '+tac,L.model+': '+model,L.num+': '+nums,L.year+': '+year,L.os+': '+os,L.chip+': '+chip,L.info+': '+info,L.date+': '+date].join('\n');
+  $('waLink').href='https://wa.me/'+WA+'?text='+encodeURIComponent(t.msg+':\n• IMEI: '+shown+'\n• Model: '+model+'\n• Model No: '+nums);
+ });
+}
+function copyText(txt){
+ if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt);
+ return new Promise(function(res,rej){var ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);ok?res():rej()});
+}
+$('form').addEventListener('submit',function(e){e.preventDefault();render($('q').value)});
+$('themeBtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n);applyStatic()});
+document.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang;ws('gsm_yasser_lang',lang);applyStatic();render($('q').value)})});
+$('copyBtn').addEventListener('click',function(){
+ if(!lastText)return;
+ copyText(lastText).then(function(){
+  $('copyBtn').textContent=T[lang].copied;
+  setTimeout(function(){$('copyBtn').textContent=T[lang].copy},1500);
+ }).catch(function(){
+  setHint(lang==='ar'?'تعذر النسخ تلقائياً. حاول مرة أخرى.':lang==='fr'?'Copie impossible. Réessayez.':'Copy failed. Please try again.','bad');
+ });
+});
+$('printBtn').addEventListener('click',function(){window.print()});
+applyStatic();
+var p=new URLSearchParams(location.search).get('imei')||'';
+var start=p||rs('gsm_yasser_last_imei')||'';
+$('q').value=start;
+render(start);
+})();
+</script>
 </body>
 </html>
