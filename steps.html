@@ -1,463 +1,355 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-Frame-Options" content="DENY" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:;"
-  />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070d1a">
+  <meta name="description" content="دليل استخدام GSM Yasser Server: استخراج IMEI، الفحص المجاني وطلب التقارير المدفوعة.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>خطوات الاستخدام — GSM Yasser Server</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b18'/%3E%3Ctext x='32' y='40' font-size='18' font-weight='900' fill='%23facc15' text-anchor='middle' font-family='Arial'%3EGSM%3C/text%3E%3C/svg%3E">
   <style>
     :root {
-      --bg: #070d1a;
-      --surface: #0f172a;
-      --surface-2: #162033;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --gold: #eab308;
-      --border: #24324a;
-      --ok: #22c55e;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
-      --mono: "SF Mono", "Consolas", "Menlo", monospace;
+      color-scheme: dark;
+      --bg:#070d1a; --surface:#0f172a; --surface2:#162238;
+      --text:#f8fafc; --muted:#bdc9da; --accent:#2563eb;
+      --accentHover:#1d4ed8; --gold:#facc15; --border:#293951;
+      --green:#16a34a; --shadow:0 18px 50px rgba(0,0,0,.22);
     }
-
     [data-theme="light"] {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #334155;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --gold: #b45309;
-      --border: #cbd5e1;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+      --bg:#eef3f9; --surface:#fff; --surface2:#f5f8fc;
+      --text:#102039; --muted:#526176; --accent:#1d4ed8;
+      --accentHover:#1e40af; --gold:#a16207; --border:#d7e0ec;
+      --shadow:0 18px 45px rgba(24,45,75,.09);
     }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    }
-
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.72;
-      min-height: 100vh;
-      padding: 20px 14px 48px;
-      text-align: start;
-      overflow-x: hidden;
-      transition: background 0.2s ease, color 0.2s ease;
+      margin:0; min-height:100vh; padding:22px 16px 48px;
+      overflow-x:hidden; background:var(--bg); color:var(--text);
+      font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
+      line-height:1.75; transition:background .2s,color .2s;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      body,
-      .chip-btn,
-      .btn-primary,
-      .btn-wa {
-        transition: none;
-      }
-    }
-
-    .ltr-num {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-      font-family: var(--mono);
-    }
-
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
+    button,a { font:inherit; }
+    a { color:inherit; }
+    .wrap { width:min(100%,960px); margin:0 auto; }
     .topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; flex-wrap:wrap; padding:14px 18px; margin-bottom:20px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:18px; box-shadow:var(--shadow);
     }
-
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 900;
-      font-size: 1.12rem;
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:900; }
+    .brand-mark {
+      display:grid; place-items:center; width:38px; height:38px;
+      border-radius:12px; background:#111f38; color:var(--gold);
+      border:1px solid var(--border); font-size:.75rem; letter-spacing:.3px;
     }
-
-    .brand-tag {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(234, 179, 8, 0.14);
-      padding: 3px 9px;
-      border-radius: 999px;
+    .brand-name { font-size:1.02rem; }
+    .tag {
+      display:inline-flex; align-items:center; padding:3px 10px;
+      border-radius:999px; color:var(--gold);
+      background:rgba(234,179,8,.12); font-size:.76rem; font-weight:800;
     }
-
-    .top-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .toolbar,.languages { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .chip {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      min-height:42px; padding:7px 13px; border:1px solid var(--border);
+      border-radius:11px; background:var(--surface2); color:var(--text);
+      text-decoration:none; font-size:.9rem; font-weight:800; cursor:pointer;
+      transition:border-color .18s,background .18s,transform .18s;
     }
-
-    .chip-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      min-height: 42px;
-      padding: 8px 13px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .chip-btn:hover { border-color: var(--accent); }
-    .chip-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .chip-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
+    .chip:hover { border-color:var(--accent); transform:translateY(-1px); }
+    .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    :focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      padding:clamp(20px,4vw,34px); background:var(--surface);
+      border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow);
     }
-
-    .page-title {
-      font-size: 1.55rem;
-      font-weight: 900;
-      margin-bottom: 6px;
+    .eyebrow { color:var(--gold); font-size:.82rem; font-weight:900; margin-bottom:5px; }
+    h1 { margin:0; font-size:clamp(1.55rem,4vw,2rem); line-height:1.35; font-weight:950; }
+    .sub { color:var(--muted); margin:9px 0 24px; max-width:720px; }
+    .steps { list-style:none; display:grid; gap:13px; margin:0 0 22px; padding:0; }
+    .step {
+      display:flex; align-items:flex-start; gap:14px; padding:16px;
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:16px;
     }
-
-    .page-sub {
-      color: var(--muted);
-      font-size: 1rem;
-      margin-bottom: 20px;
+    .num {
+      display:grid; place-items:center; flex:0 0 36px; height:36px;
+      border-radius:12px; background:var(--accent); color:#fff;
+      font-weight:950; direction:ltr;
     }
-
-    .steps-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-bottom: 22px;
+    .step h2 { margin:0 0 4px; font-size:1.04rem; font-weight:900; }
+    .step p { margin:0; color:var(--muted); font-size:.96rem; }
+    code,.ltr {
+      direction:ltr; unicode-bidi:isolate; display:inline-block;
+      font-family:Consolas,Monaco,monospace;
     }
-
-    .step-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
+    code { padding:1px 7px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); }
+    .tips {
+      display:flex; align-items:flex-start; gap:10px; padding:14px 16px;
+      margin:0 0 22px; border:1px solid rgba(234,179,8,.38);
+      border-radius:14px; background:rgba(234,179,8,.09); color:var(--muted);
     }
-
-    .step-num {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 1rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
+    .tip-icon { flex:0 0 auto; font-size:1.15rem; }
+    .cta { display:flex; flex-wrap:wrap; gap:10px; }
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      min-height:48px; padding:10px 18px; border:1px solid transparent;
+      border-radius:12px; color:#fff; text-decoration:none; font-weight:900;
+      transition:filter .18s,transform .18s;
     }
-
-    .step-body h2 {
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin-bottom: 4px;
+    .btn:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    .primary { background:var(--accent); }
+    .whatsapp { background:var(--green); }
+    .secondary { background:var(--surface2); color:var(--text); border-color:var(--border); }
+    .footer { text-align:center; color:var(--muted); font-size:.82rem; padding:18px 8px 0; }
+    [dir="ltr"] .step { text-align:left; }
+    @media (min-width:760px) {
+      .topbar { padding:15px 20px; }
+      .toolbar { margin-inline-start:auto; }
+      .languages { border-inline-start:1px solid var(--border); padding-inline-start:12px; }
     }
-
-    .step-body p {
-      color: var(--muted);
-      font-size: 0.96rem;
+    @media (max-width:600px) {
+      body { padding:12px 10px 30px; }
+      .topbar { padding:12px; gap:12px; }
+      .brand { width:100%; }
+      .toolbar,.languages { width:100%; }
+      .chip { flex:1; padding-inline:9px; }
+      .step { padding:13px 12px; gap:11px; }
+      .num { flex-basis:32px; height:32px; }
+      .cta { display:grid; grid-template-columns:1fr; }
+      .btn { width:100%; }
     }
-
-    .cta-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+    @media print {
+      :root { color-scheme:light; --bg:#fff; --surface:#fff; --surface2:#f7f7f7; --text:#111; --muted:#333; --border:#ddd; }
+      body { padding:0; background:#fff; color:#000; }
+      .topbar,.cta,.footer { display:none !important; }
+      .card { border:0; box-shadow:none; padding:0; }
+      .step,.tips { break-inside:avoid; }
     }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      min-height: 48px;
-      padding: 11px 18px;
-      font-size: 1rem;
-      font-weight: 800;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; }
     }
-
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-wa {
-      background: #16a34a;
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      min-height: 48px;
-      padding: 11px 18px;
-      font-size: 1rem;
-      font-weight: 800;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-wa:hover { background: #15803d; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <a href="index.html" class="brand-link">
-        <span>GSM Yasser Server</span>
-        <span class="brand-tag" id="brandTag">منصة استعلام مستقلة</span>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="GSM Yasser Server - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">GSM</span>
+        <span class="brand-name">GSM Yasser Server</span>
+        <span class="tag" id="tag"></span>
       </a>
-
-      <div class="top-group">
-        <button type="button" class="chip-btn" id="themeBtn">
-          <span id="themeIcon">🌙</span>
-          <span id="themeLabel">داكن</span>
-        </button>
-        <a href="index.html" class="chip-btn" id="homeBtn">← الرئيسية</a>
-        <a href="report.html" class="chip-btn" id="reportBtn">عرض التقرير</a>
+      <nav class="toolbar" aria-label="روابط الصفحة">
+        <button type="button" class="chip" id="themeBtn"></button>
+        <a class="chip" href="index.html" id="homeBtn"></a>
+        <a class="chip" href="report.html" id="reportBtn"></a>
+      </nav>
+      <div class="languages" role="group" aria-label="Language">
+        <button type="button" class="chip" data-lang="ar" aria-pressed="true">العربية</button>
+        <button type="button" class="chip" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" class="chip" data-lang="en" aria-pressed="false">EN</button>
       </div>
-
-      <div class="top-group">
-        <button type="button" class="chip-btn" data-lang="en">EN</button>
-        <button type="button" class="chip-btn" data-lang="fr">FR</button>
-        <button type="button" class="chip-btn active" data-lang="ar">العربية</button>
-      </div>
-    </div>
+    </header>
 
     <main class="card">
-      <h1 class="page-title" id="pageTitle">خطوات الاستخدام</h1>
-      <p class="page-sub" id="pageSub">دليل سريع لإجراء الفحص المجاني وطلب الفحوصات المدفوعة عبر واتساب</p>
-
-      <div class="steps-list" id="stepsList"></div>
-
-      <div class="cta-row">
-        <a href="index.html#imeiCheckSection" class="btn-primary" id="startFreeCta">ابدأ الفحص المجاني</a>
-        <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn-wa" id="waCta">تواصل عبر واتساب (+213657241710)</a>
+      <p class="eyebrow" id="eyebrow">GSM YASSER SERVER</p>
+      <h1 id="title">خطوات الاستخدام</h1>
+      <p class="sub" id="sub"></p>
+      <ol class="steps" id="steps" aria-label="Usage steps"></ol>
+      <aside class="tips" role="note">
+        <span class="tip-icon" aria-hidden="true">💡</span>
+        <p id="tips"></p>
+      </aside>
+      <div class="cta">
+        <a class="btn primary" href="index.html#imeiCheckSection" id="c1"></a>
+        <a class="btn whatsapp" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" id="c2"></a>
+        <a class="btn secondary" href="legal.html#disclaimer" id="c3"></a>
       </div>
     </main>
+    <footer class="footer" id="footer"></footer>
   </div>
 
+  <script src="./gsm-bridge.js"></script>
   <script>
-    const I18N = {
-      ar: {
-        dir: "rtl",
-        brandTag: "منصة استعلام مستقلة",
-        themeDark: "داكن",
-        themeLight: "نهاري",
-        homeBtn: "← الرئيسية",
-        reportBtn: "عرض التقرير",
-        pageTitle: "خطوات الاستخدام",
-        pageSub: "دليل سريع لإجراء الفحص المجاني وطلب الفحوصات المدفوعة عبر واتساب",
-        startFreeCta: "ابدأ الفحص المجاني",
-        waCta: "تواصل عبر واتساب (+213657241710)",
-        steps: [
-          {
-            title: "استخراج رقم IMEI من الجهاز",
-            desc: 'افتح لوحة الاتصال واطلب <code class="ltr-num">*#06#</code> أو انتقل إلى الإعدادات ← عام ← حول لعرض رقم IMEI المكوّن من 15 رقماً.'
-          },
-          {
-            title: "إجراء الفحص المجاني الأولي",
-            desc: "أدخل رقم IMEI في خانة الفحص المجاني على الصفحة الرئيسية، أكمل التحقق من الكابتشا، ثم اضغط على «فحص مجاني» لعرض المعلومات الأولية."
-          },
-          {
-            title: "مراجعة أو طباعة التقرير المبدئي",
-            desc: "يمكنك عرض التقرير الأولي مباشرة أو فتح صفحة التقرير وحفظها بصيغة PDF أو نسخ ملخص البيانات."
-          },
-          {
-            title: "طلب الفحوصات المدفوعة واستلام تقرير PDF",
-            desc: 'للفحوصات التفصيلية مثل قفل الشبكة أو iCloud / FMI أو Blacklist GSMA PRO أو GSX + Sold By + Repairs، اختر الخدمة المطلوبة للتواصل عبر واتساب (<span class="ltr-num">+213657241710</span>) ويتم إرسال تقرير PDF إلى العميل بعد تأكيد الدفع.'
-          }
-        ]
-      },
-      fr: {
-        dir: "ltr",
-        brandTag: "Plateforme de requête indépendante",
-        themeDark: "Sombre",
-        themeLight: "Clair",
-        homeBtn: "← Accueil",
-        reportBtn: "Voir le rapport",
-        pageTitle: "Étapes d'utilisation",
-        pageSub: "Guide rapide pour la vérification gratuite et les commandes payantes via WhatsApp",
-        startFreeCta: "Lancer la vérification gratuite",
-        waCta: "Contacter sur WhatsApp (+213657241710)",
-        steps: [
-          {
-            title: "Récupérer le numéro IMEI",
-            desc: 'Composez <code class="ltr-num">*#06#</code> sur votre téléphone ou allez dans Réglages → Général → Informations pour afficher l\'IMEI à 15 chiffres.'
-          },
-          {
-            title: "Effectuer la vérification gratuite initiale",
-            desc: "Saisissez l'IMEI dans le formulaire gratuit sur l'accueil, validez le captcha puis cliquez sur « Vérification gratuite »."
-          },
-          {
-            title: "Consulter ou imprimer le rapport initial",
-            desc: "Affichez l'aperçu initial ou ouvrez la page rapport pour enregistrer en PDF ou copier le résumé."
-          },
-          {
-            title: "Commander un check payant et recevoir le PDF",
-            desc: 'Pour Carrier, iCloud / FMI, Blacklist GSMA PRO ou GSX + Sold By + Repairs, contactez WhatsApp (<span class="ltr-num">+213657241710</span>) ; le rapport PDF est envoyé après confirmation du paiement.'
-          }
-        ]
-      },
-      en: {
-        dir: "ltr",
-        brandTag: "Independent Query Platform",
-        themeDark: "Dark",
-        themeLight: "Light",
-        homeBtn: "← Home",
-        reportBtn: "View Report",
-        pageTitle: "Usage Steps",
-        pageSub: "Quick guide for free initial lookup and paid checks via WhatsApp",
-        startFreeCta: "Start Free Check",
-        waCta: "Order on WhatsApp (+213657241710)",
-        steps: [
-          {
-            title: "Find Your 15-Digit IMEI",
-            desc: 'Dial <code class="ltr-num">*#06#</code> on your device or check Settings → General → About to view the 15-digit IMEI.'
-          },
-          {
-            title: "Run the Free Initial Check",
-            desc: "Enter the IMEI on the home page, complete the captcha, and click Free Check to inspect basic details."
-          },
-          {
-            title: "Review or Save the Initial Report",
-            desc: "Open the report view or report page to copy the summary or save/print as PDF."
-          },
-          {
-            title: "Request Paid Checks & Receive PDF Report",
-            desc: 'For Carrier & SIMLock, iCloud / FMI, Blacklist GSMA PRO, or GSX + Sold By + Repairs, reach out via WhatsApp (<span class="ltr-num">+213657241710</span>); a PDF report is sent after payment confirmation.'
-          }
-        ]
+    (function () {
+      "use strict";
+
+      var LANG_KEY = "gsm_yasser_lang";
+      var THEME_KEY = "gsm_yasser_theme";
+      var IMEI_KEY = "gsm_yasser_last_imei";
+      var translations = {
+        ar: {
+          dir:"rtl", tag:"دليل الاستخدام", dark:"🌙 الوضع الداكن", light:"☀️ الوضع النهاري",
+          home:"الرئيسية", report:"عرض التقرير", eyebrow:"دليل خدمة GSM YASSER",
+          title:"خطوات الاستخدام", sub:"دليل سريع لاستخراج رقم IMEI وإجراء الفحص الأولي وطلب التقارير عبر واتساب.",
+          c1:"ابدأ الفحص المجاني", c2:"تواصل عبر واتساب", c3:"إخلاء المسؤولية",
+          steps:[
+            ["استخراج رقم IMEI","اطلب <code>*#06#</code> من تطبيق الاتصال، أو افتح الإعدادات ← عام ← حول. يتكون رقم IMEI عادةً من 15 رقماً، وقد تجده أيضاً على علبة الجهاز أو صينية الشريحة."],
+            ["إجراء الفحص المجاني الأولي","أدخل رقم IMEI في الصفحة الرئيسية، أكمل التحقق الأمني ثم اضغط «فحص مجاني». قد يعرض الفحص الطراز والمواصفات المتاحة اعتماداً على بيانات TAC."],
+            ["مراجعة التقرير","افتح صفحة التقرير لمراجعة المعلومات المتاحة أو نسخها أو طباعتها وحفظها بصيغة PDF. يتم رفض الرقم الذي لا يجتاز التحقق من صيغة IMEI."],
+            ["طلب فحص مدفوع","لطلب خدمات Carrier وSIMLock وiCloud وFMI وBlacklist وغيرها، تواصل معنا عبر واتساب وأرسل رقم IMEI. يتم إرسال النتائج بعد إتمام الفحص الفعلي وتأكيد تفاصيل الطلب."]
+          ],
+          tips:"الفحص المجاني أولي وقد لا يكشف حالة قفل الشبكة أو iCloud أو Blacklist. لا تعتبر المعلومات التقديرية تأكيداً رسمياً لحالة الجهاز. افحص جهازك أو جهازاً لديك إذن صريح بفحصه.",
+          footer:"© GSM Yasser Server — جميع الحقوق محفوظة."
+        },
+        fr: {
+          dir:"ltr", tag:"Guide d’utilisation", dark:"🌙 Mode sombre", light:"☀️ Mode clair",
+          home:"Accueil", report:"Voir le rapport", eyebrow:"GUIDE GSM YASSER",
+          title:"Étapes d’utilisation", sub:"Guide rapide pour trouver l’IMEI, effectuer une vérification initiale et demander un rapport via WhatsApp.",
+          c1:"Lancer la vérification gratuite", c2:"Contacter sur WhatsApp", c3:"Avis de non-responsabilité",
+          steps:[
+            ["Trouver l’IMEI","Composez <code>*#06#</code> ou ouvrez Réglages → Général → Informations. L’IMEI comporte généralement 15 chiffres. Il peut aussi figurer sur la boîte ou le tiroir SIM."],
+            ["Effectuer la vérification gratuite","Saisissez l’IMEI sur la page d’accueil, terminez le contrôle de sécurité puis lancez la vérification. Le modèle et les caractéristiques affichés dépendent des données TAC disponibles."],
+            ["Consulter le rapport","Ouvrez la page du rapport pour consulter, copier ou imprimer les informations disponibles au format PDF. Les numéros qui ne passent pas la validation du format IMEI sont refusés."],
+            ["Demander une vérification payante","Pour les services Carrier, SIMLock, iCloud, FMI, Blacklist et autres, contactez-nous sur WhatsApp avec l’IMEI. Les résultats sont transmis après la vérification réelle et la confirmation de la commande."]
+          ],
+          tips:"La vérification gratuite est initiale et peut ne pas révéler le verrouillage réseau, iCloud ou la Blacklist. Les données estimées ne constituent pas une confirmation officielle. Vérifiez uniquement un appareil vous appartenant ou avec autorisation.",
+          footer:"© GSM Yasser Server — Tous droits réservés."
+        },
+        en: {
+          dir:"ltr", tag:"Usage guide", dark:"🌙 Dark mode", light:"☀️ Light mode",
+          home:"Home", report:"View report", eyebrow:"GSM YASSER GUIDE",
+          title:"How to Use", sub:"A quick guide to finding your IMEI, running an initial check and requesting reports through WhatsApp.",
+          c1:"Start Free Check", c2:"Contact on WhatsApp", c3:"Disclaimer",
+          steps:[
+            ["Find your IMEI","Dial <code>*#06#</code> in the phone app, or open Settings → General → About. An IMEI usually contains 15 digits and may also be printed on the device box or SIM tray."],
+            ["Run the initial free check","Enter the IMEI on the home page, complete the security check and start the free check. The displayed model and specifications depend on available TAC data."],
+            ["Review the report","Open the report page to review, copy or print the available information as a PDF. Numbers that fail IMEI format validation are rejected."],
+            ["Request a paid check","For Carrier, SIMLock, iCloud, FMI, Blacklist and other services, contact us on WhatsApp with the IMEI. Results are sent after the actual check is completed and the order details are confirmed."]
+          ],
+          tips:"The free check is preliminary and may not reveal network lock, iCloud or Blacklist status. Estimated information is not an official confirmation. Only check a device you own or are authorised to check.",
+          footer:"© GSM Yasser Server — All rights reserved."
+        }
+      };
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (error) { return null; }
       }
-    };
-
-    function readStorage(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (_) {
-        return null;
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (error) { /* Storage may be unavailable. */ }
       }
-    }
+      function byId(id) { return document.getElementById(id); }
 
-    function writeStorage(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch (_) {}
-    }
+      var root = document.documentElement;
+      var language = readStorage(LANG_KEY);
+      if (!translations[language]) language = "ar";
 
-    let lang = readStorage("gsm_yasser_lang") || "ar";
-    if (!I18N[lang]) lang = "ar";
+      var savedTheme = readStorage(THEME_KEY);
+      if (savedTheme === "light" || savedTheme === "dark") {
+        root.setAttribute("data-theme", savedTheme);
+      }
 
-    function renderSteps() {
-      const t = I18N[lang] || I18N.ar;
-      document.documentElement.lang = lang;
-      document.documentElement.dir = t.dir;
+      function addStep(container, item, index) {
+        var li = document.createElement("li");
+        li.className = "step";
 
-      document.getElementById("brandTag").textContent = t.brandTag;
-      document.getElementById("homeBtn").textContent = t.homeBtn;
-      document.getElementById("reportBtn").textContent = t.reportBtn;
-      document.getElementById("pageTitle").textContent = t.pageTitle;
-      document.getElementById("pageSub").textContent = t.pageSub;
-      document.getElementById("startFreeCta").textContent = t.startFreeCta;
-      document.getElementById("waCta").textContent = t.waCta;
+        var number = document.createElement("span");
+        number.className = "num";
+        number.setAttribute("aria-hidden", "true");
+        number.textContent = String(index + 1);
 
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      document.getElementById("themeIcon").textContent = isDark ? "🌙" : "☀️";
-      document.getElementById("themeLabel").textContent = isDark ? t.themeDark : t.themeLight;
+        var content = document.createElement("div");
+        var heading = document.createElement("h2");
+        heading.textContent = item[0];
 
-      document.querySelectorAll("[data-lang]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === lang);
+        var paragraph = document.createElement("p");
+        /* Step copy is trusted, fixed translation content; create the IMEI code safely. */
+        var marker = "<code>*#06#</code>";
+        var parts = item[1].split(marker);
+        if (parts.length === 1) {
+          paragraph.textContent = item[1];
+        } else {
+          paragraph.appendChild(document.createTextNode(parts[0]));
+          var code = document.createElement("code");
+          code.textContent = "*#06#";
+          paragraph.appendChild(code);
+          paragraph.appendChild(document.createTextNode(parts.slice(1).join(marker)));
+        }
+
+        content.appendChild(heading);
+        content.appendChild(paragraph);
+        li.appendChild(number);
+        li.appendChild(content);
+        container.appendChild(li);
+      }
+
+      function render() {
+        var copy = translations[language];
+        root.lang = language;
+        root.dir = copy.dir;
+        document.title = copy.title + " — GSM Yasser Server";
+
+        byId("tag").textContent = copy.tag;
+        byId("homeBtn").textContent = copy.home;
+        byId("reportBtn").textContent = copy.report;
+        byId("eyebrow").textContent = copy.eyebrow;
+        byId("title").textContent = copy.title;
+        byId("sub").textContent = copy.sub;
+        byId("c1").textContent = copy.c1;
+        byId("c2").textContent = copy.c2;
+        byId("c3").textContent = copy.c3;
+        byId("tips").textContent = copy.tips;
+        byId("footer").textContent = copy.footer;
+
+        var theme = root.getAttribute("data-theme") || "dark";
+        byId("themeBtn").textContent = theme === "dark" ? copy.dark : copy.light;
+        byId("themeBtn").setAttribute("aria-label", theme === "dark" ? copy.light : copy.dark);
+
+        document.querySelectorAll("[data-lang]").forEach(function (button) {
+          var selected = button.getAttribute("data-lang") === language;
+          button.classList.toggle("active", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+
+        var list = byId("steps");
+        list.textContent = "";
+        copy.steps.forEach(function (step, index) {
+          addStep(list, step, index);
+        });
+
+        var lastImei = readStorage(IMEI_KEY) || "";
+        if (window.GSMBridge && typeof window.GSMBridge.buildReportUrl === "function") {
+          byId("reportBtn").href = window.GSMBridge.buildReportUrl(lastImei);
+        } else {
+          byId("reportBtn").href = "report.html";
+        }
+      }
+
+      document.querySelectorAll("[data-lang]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var selected = button.getAttribute("data-lang");
+          if (!translations[selected]) return;
+          language = selected;
+          writeStorage(LANG_KEY, language);
+          render();
+        });
       });
 
-      document.getElementById("stepsList").innerHTML = t.steps.map((st, idx) => `
-        <div class="step-item">
-          <span class="step-num">${idx + 1}</span>
-          <div class="step-body">
-            <h2>${st.title}</h2>
-            <p>${st.desc}</p>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    document.querySelectorAll("[data-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextLang = btn.dataset.lang;
-        if (!I18N[nextLang]) return;
-        lang = nextLang;
-        writeStorage("gsm_yasser_lang", lang);
-        renderSteps();
+      byId("themeBtn").addEventListener("click", function () {
+        var nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", nextTheme);
+        writeStorage(THEME_KEY, nextTheme);
+        render();
       });
-    });
 
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      writeStorage("gsm_yasser_theme", next);
-      renderSteps();
-    });
+      window.addEventListener("storage", function (event) {
+        if (!event.key || event.key === LANG_KEY || event.key === THEME_KEY || event.key === IMEI_KEY) {
+          var storedLanguage = readStorage(LANG_KEY);
+          if (translations[storedLanguage]) language = storedLanguage;
+          var storedTheme = readStorage(THEME_KEY);
+          if (storedTheme === "light" || storedTheme === "dark") {
+            root.setAttribute("data-theme", storedTheme);
+          }
+          render();
+        }
+      });
 
-    const savedTheme = readStorage("gsm_yasser_theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      document.documentElement.setAttribute("data-theme", savedTheme);
-    }
-    renderSteps();
+      render();
+    }());
   </script>
 </body>
-  </html>
+</html>
