@@ -1913,6 +1913,11 @@
       color: #bae6fd;
     }
 
+    [data-theme="light"] .gsm-tr-opt.active {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
     .gsm-chat-quick {
       display: flex;
       flex-wrap: wrap;
@@ -2835,7 +2840,7 @@
     </form>
   </section>
 
-  <!-- جسر توافق موحّد للسمة واللغة وTurnstile وروابط واتساب و PWA -->
+  <!-- منطق موحّد للسمة واللغة وTurnstile وروابط واتساب و PWA -->
   <script>
     (function () {
       "use strict";
@@ -2888,9 +2893,28 @@
 
       window.onGsmTurnstileExpired = function () {
         window.__gsmTurnstileToken = "";
-        if (window.turnstile && turnstileWidgetId !== null) {
-          try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+        if (window.turnstile && typeof window.turnstile.reset === "function") {
+          try {
+            if (turnstileWidgetId !== null && turnstileWidgetId !== undefined) {
+              window.turnstile.reset(turnstileWidgetId);
+            } else {
+              window.turnstile.reset();
+            }
+          } catch (_) {}
         }
+      };
+
+      window.gsmResetTurnstile = function () {
+        window.__gsmTurnstileToken = "";
+        try {
+          if (window.turnstile && typeof window.turnstile.reset === "function") {
+            if (turnstileWidgetId !== null && turnstileWidgetId !== undefined) {
+              window.turnstile.reset(turnstileWidgetId);
+            } else {
+              window.turnstile.reset();
+            }
+          }
+        } catch (_) {}
       };
 
       function mountTurnstile(theme, lang, forceRedraw) {
@@ -2939,10 +2963,10 @@
         if (renderTimer) clearTimeout(renderTimer);
         renderTimer = setTimeout(function () {
           mountTurnstile(theme, lang, !!forceRedraw);
-        }, 60);
+        }, 80);
       }
 
-      function syncManifestAndTheme(theme, lang) {
+      function syncManifestAndTheme(theme, lang, redrawCaptcha) {
         var safeTheme = normalizeTheme(theme);
         var safeLang = normalizeLang(lang);
 
@@ -2972,11 +2996,15 @@
           themeIcon.textContent = safeTheme === "light" ? "🌙" : "☀️";
         }
 
-        scheduleTurnstileSync(safeTheme, safeLang, true);
+        if (redrawCaptcha) {
+          scheduleTurnstileSync(safeTheme, safeLang, true);
+        }
         refreshWhatsAppLinks();
       }
 
-      window.gsmSyncPlatformState = syncManifestAndTheme;
+      window.gsmSyncPlatformState = function (theme, lang) {
+        syncManifestAndTheme(theme, lang, true);
+      };
       window.gsmRefreshWhatsAppLinks = refreshWhatsAppLinks;
 
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -3009,6 +3037,17 @@
         imeiInput.addEventListener("input", refreshWhatsAppLinks);
       }
 
+      var imeiForm = document.getElementById("imeiForm");
+      if (imeiForm) {
+        imeiForm.addEventListener("submit", function () {
+          setTimeout(function () {
+            if (typeof window.gsmResetTurnstile === "function") {
+              window.gsmResetTurnstile();
+            }
+          }, 1200);
+        });
+      }
+
       document.addEventListener("click", function (e) {
         var waAnchor = e.target.closest && e.target.closest("a.wa-btn[data-service]");
         if (waAnchor) {
@@ -3019,11 +3058,18 @@
         }
       });
 
+      var prevState = {
+        theme: normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark"),
+        lang: normalizeLang(document.documentElement.getAttribute("lang") || "ar")
+      };
+
       var observer = new MutationObserver(function () {
         var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
         var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
-        scheduleTurnstileSync(curTheme, curLang, false);
-        refreshWhatsAppLinks();
+        var changed = (curTheme !== prevState.theme) || (curLang !== prevState.lang);
+        prevState.theme = curTheme;
+        prevState.lang = curLang;
+        syncManifestAndTheme(curTheme, curLang, changed);
       });
       observer.observe(document.documentElement, {
         attributes: true,
@@ -3037,13 +3083,15 @@
           savedTheme = normalizeTheme(localStorage.getItem("gsm_theme") || document.documentElement.getAttribute("data-theme") || "dark");
           savedLang = normalizeLang(localStorage.getItem("gsm_lang") || document.documentElement.getAttribute("lang") || "ar");
         } catch (_) {}
+        prevState.theme = savedTheme;
+        prevState.lang = savedLang;
         document.documentElement.setAttribute("data-theme", savedTheme);
         document.documentElement.setAttribute("lang", savedLang);
         document.documentElement.setAttribute("dir", savedLang === "ar" ? "rtl" : "ltr");
         document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-lang") === savedLang);
         });
-        syncManifestAndTheme(savedTheme, savedLang);
+        syncManifestAndTheme(savedTheme, savedLang, true);
       });
     })();
   </script>
