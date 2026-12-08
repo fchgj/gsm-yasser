@@ -92,7 +92,7 @@
 
   function getLang() {
     try {
-      var stored = localStorage.getItem("gsm_lang") || localStorage.getItem("gsm_yasser_lang");
+      var stored = localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("gsm_lang");
       if (stored && I18N[stored]) return stored;
     } catch (_) {}
     var attr = (document.documentElement.getAttribute("lang") || "ar").toLowerCase();
@@ -108,13 +108,39 @@
     return s;
   }
 
-  function buildUrl(apiBase, endpoint) {
-    var base = cleanText(apiBase || DEFAULT_API_BASE, 200).replace(/\/+$/, "");
-    var ep = cleanText(endpoint || DEFAULT_ENDPOINT, 120);
-    if (!ep.startsWith("/")) ep = "/" + ep;
-    if (/^https?:\/\//i.test(endpoint || "")) {
-      return cleanText(endpoint, 300);
+  function sanitizeHttpsBase(rawBase) {
+    var candidate = cleanText(rawBase || DEFAULT_API_BASE, 200);
+    try {
+      var parsed = new URL(candidate);
+      if (parsed.protocol === "https:") {
+        return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+      }
+    } catch (_) {}
+    return DEFAULT_API_BASE;
+  }
+
+  function sanitizeEndpoint(rawEp) {
+    var ep = cleanText(rawEp || DEFAULT_ENDPOINT, 120);
+    if (!ep) return DEFAULT_ENDPOINT;
+    if (/^https?:\/\//i.test(ep)) {
+      try {
+        var parsedUrl = new URL(ep);
+        if (parsedUrl.protocol === "https:") {
+          return parsedUrl.toString();
+        }
+      } catch (_) {}
+      return DEFAULT_ENDPOINT;
     }
+    var normalized = ep.replace(/^\/+/, "/").replace(/\/{2,}/g, "/");
+    return normalized.startsWith("/") ? normalized : "/" + normalized;
+  }
+
+  function buildUrl(apiBase, endpoint) {
+    var ep = sanitizeEndpoint(endpoint);
+    if (/^https:\/\//i.test(ep)) {
+      return ep;
+    }
+    var base = sanitizeHttpsBase(apiBase);
     return base + ep;
   }
 
@@ -220,7 +246,8 @@
 
     var waAnchor = section.querySelector("a.wa-btn");
     if (waAnchor) {
-      var currentInputImei = cleanText(document.getElementById("imeiInput") && document.getElementById("imeiInput").value, 25);
+      var inputEl = document.getElementById("imeiInput") || document.getElementById("imei-input");
+      var currentInputImei = cleanText(inputEl && inputEl.value, 25);
       var targetImei = currentInputImei || s.imei;
       var msg = dict.waMsg(s.service, targetImei, s.model);
       waAnchor.setAttribute("href", "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg));
@@ -275,10 +302,13 @@
     state.initialized = true;
 
     window.addEventListener("storage", function (e) {
-      if (!e || !e.key || e.key === "gsm_lang" || e.key === "gsm_yasser_lang" || e.key === "gsm_theme") {
+      if (!e || !e.key || e.key === "gsm_lang" || e.key === "gsm_yasser_lang" || e.key === "gsm_theme" || e.key === "gsm_yasser_theme") {
         renderSampleReport();
       }
     });
+
+    window.addEventListener("gsm:langchange", renderSampleReport);
+    window.addEventListener("gsm:themechange", renderSampleReport);
 
     document.addEventListener("click", function (e) {
       var langBtn = e.target && e.target.closest ? e.target.closest("[data-lang]") : null;
@@ -287,7 +317,7 @@
       }
     });
 
-    var imeiInput = document.getElementById("imeiInput");
+    var imeiInput = document.getElementById("imeiInput") || document.getElementById("imei-input");
     if (imeiInput) {
       imeiInput.addEventListener("input", renderSampleReport);
     }
@@ -295,8 +325,8 @@
 
   function init(options) {
     if (options && typeof options === "object") {
-      if (options.endpoint) state.endpoint = cleanText(options.endpoint, 120) || DEFAULT_ENDPOINT;
-      if (options.apiBase) state.apiBase = cleanText(options.apiBase, 200) || DEFAULT_API_BASE;
+      if (options.endpoint) state.endpoint = sanitizeEndpoint(options.endpoint);
+      if (options.apiBase) state.apiBase = sanitizeHttpsBase(options.apiBase);
     }
     bindEvents();
     renderSampleReport();
