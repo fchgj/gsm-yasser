@@ -3037,17 +3037,6 @@
         imeiInput.addEventListener("input", refreshWhatsAppLinks);
       }
 
-      var imeiForm = document.getElementById("imeiForm");
-      if (imeiForm) {
-        imeiForm.addEventListener("submit", function () {
-          setTimeout(function () {
-            if (typeof window.gsmResetTurnstile === "function") {
-              window.gsmResetTurnstile();
-            }
-          }, 1200);
-        });
-      }
-
       document.addEventListener("click", function (e) {
         var waAnchor = e.target.closest && e.target.closest("a.wa-btn[data-service]");
         if (waAnchor) {
