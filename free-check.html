@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://gsm-yasser-api.yasserkhelifi125.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="فحص مجاني مختصر للمعلومات الأولية — منصة استعلام مستقلة GSM Yasser Server وطلب تقرير PDF عبر واتساب." />
+  <title>فحص مجاني مختصر — منصة استعلام مستقلة</title>
+  <style>
+    .free-check-wrapper,
+    .free-check-wrapper * {
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    .free-check-wrapper {
+      width: 100%;
+      padding: 16px 12px;
+      background: #f5f7fb;
+      min-height: 100vh;
+    }
+
+    .free-check-wrapper .fc-search-box {
+      max-width: 460px;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      border: 1px solid #e5e9f0;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      gap: 8px;
+    }
+
+    .free-check-wrapper .fc-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .free-check-wrapper .fc-input:focus {
+      border-color: #1a73e8;
+    }
+
+    .free-check-wrapper .fc-btn {
+      padding: 10px 16px;
+      background: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .free-check-wrapper .fc-btn:hover {
+      background: #1558b0;
+    }
+
+    .free-check-wrapper .fc-status {
+      max-width: 460px;
+      margin: 0 auto 12px;
+      font-size: 13px;
+      text-align: center;
+      color: #4b5563;
+      min-height: 18px;
+    }
+
+    .free-check-wrapper .fc-status.err {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .free-check-wrapper .fc-card {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e5e9f0;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .free-check-wrapper .fc-header {
+      background: #1a73e8;
+      color: #ffffff;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .free-check-wrapper .fc-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .free-check-wrapper .fc-title {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .free-check-wrapper .fc-imei {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.95;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .free-check-wrapper .fc-section-title {
+      background: #f2f5f9;
+      color: #1a73e8;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-bottom: 1px solid #e5e9f0;
+    }
+
+    .free-check-wrapper .fc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid #f0f2f5;
+      font-size: 14px;
+    }
+
+    .free-check-wrapper .fc-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .free-check-wrapper .fc-label {
+      color: #4b5563;
+    }
+
+    .free-check-wrapper .fc-value {
+      color: #111827;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+    }
+
+    .free-check-wrapper .fc-note {
+      padding: 11px 16px;
+      font-size: 12px;
+      color: #6b7280;
+      background: #fcfcfd;
+      border-top: 1px solid #eef0f3;
+      line-height: 1.6;
+    }
+
+    .free-check-wrapper .fc-wa-link {
+      display: block;
+      margin: 12px 16px 16px;
+      padding: 10px 14px;
+      background: #16a34a;
+      color: #ffffff;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .free-check-wrapper .fc-wa-link:hover {
+      background: #15803d;
+    }
+  </style>
+</head>
+<body>
+  <div class="free-check-wrapper" id="free-check-container" dir="rtl">
+    <form class="fc-search-box" id="fc-search-form">
+      <input
+        type="text"
+        id="fc-query-input"
+        class="fc-input"
+        placeholder="IMEI (15 digits) or Model (e.g. A2848 / iPhone 15 Pro)"
+        maxlength="60"
+        autocomplete="off"
+      />
+      <button type="submit" class="fc-btn">فحص</button>
+    </form>
+
+    <div class="fc-status" id="fc-status" role="status" aria-live="polite"></div>
+
+    <div class="fc-card">
+      <div class="fc-header">
+        <span class="fc-badge">نتيجة فحص أولية / مختصرة — منصة استعلام مستقلة</span>
+        <h3 class="fc-title" id="fc-device-name">APPLE — iPhone 8 Plus</h3>
+        <p class="fc-imei" id="fc-imei-display">IMEI: 356771081825578</p>
+      </div>
+
+      <div class="fc-section-title">المعلومات الأساسية (Basic Info)</div>
+
+      <div class="fc-row">
+        <span class="fc-label">رمز الطراز (Code Name)</span>
+        <span class="fc-value" id="fc-code-name">A1897</span>
+      </div>
+
+      <div class="fc-row">
+        <span class="fc-label">سنة الإصدار (Release Year)</span>
+        <span class="fc-value" id="fc-release-year">2017</span>
+      </div>
+
+      <div class="fc-row">
+        <span class="fc-label">نظام التشغيل (Operating System)</span>
+        <span class="fc-value" id="fc-os">iOS 11</span>
+      </div>
+
+      <div class="fc-row">
+        <span class="fc-label">المعالج (Chipset)</span>
+        <span class="fc-value" id="fc-chipset">Apple A11 Bionic</span>
+      </div>
+
+      <div class="fc-note">
+        منصة استعلام مستقلة: هذه النتيجة تمثل معلومات أولية مختصرة للطراز لإثبات صحة الرقم ومطابقته. لطلب التقرير الكامل بصيغة PDF عبر WhatsApp (+213657241710 — ادفع بعد استلام التقرير):
+      </div>
+
+      <a
+        id="fc-wa-order"
+        class="fc-wa-link"
+        href="https://wa.me/213657241710?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B7%D9%84%D8%A8%20%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%20PDF%20%D8%B9%D8%A8%D8%B1%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20(%2B213657241710%20%E2%80%94%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%20%D8%A8%D8%B9%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85)."
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        طلب تقرير PDF عبر WhatsApp (الدفع بعد الاستلام)
+      </a>
+    </div>
+  </div>
+
+  <script src="./gsm-bridge.js" onerror="this.dataset.failed='1'"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var WA_NUMBER = "213657241710";
+      var SAMPLE_MODELS = [
+        { brand: "APPLE", model: "iPhone 8 Plus", codeName: "A1864 / A1897 / A1898", tac: ["35677108"], releaseYear: "2017", os: "iOS 11 - iOS 16", chipset: "Apple A11 Bionic" },
+        { brand: "APPLE", model: "iPhone 13", codeName: "A2482 / A2631 / A2633", tac: ["35610857", "35189167"], releaseYear: "2021", os: "iOS 15 - iOS 18", chipset: "Apple A15 Bionic" },
+        { brand: "APPLE", model: "iPhone 14 Pro", codeName: "A2650 / A2889 / A2890", tac: ["35902935", "35449431"], releaseYear: "2022", os: "iOS 16 - iOS 18", chipset: "Apple A16 Bionic" },
+        { brand: "APPLE", model: "iPhone 15 Pro", codeName: "A2848 / A3101 / A3102", tac: ["35482910", "35847120"], releaseYear: "2023", os: "iOS 17 - iOS 18", chipset: "Apple A17 Pro" },
+        { brand: "APPLE", model: "iPhone 16 Pro Max", codeName: "A3084 / A3295 / A3296", tac: ["35194680", "35742255"], releaseYear: "2024", os: "iOS 18", chipset: "Apple A18 Pro" }
+      ];
+
+      function cleanInput(val, maxLen) {
+        return String(val || "")
+          .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+          .trim()
+          .slice(0, maxLen || 60);
+      }
+
+      function normalizeDigits(val) {
+        var arabicIndic = "٠١٢٣٤٥٦٧٨٩";
+        var easternArabic = "۰۱۲۳۴۵۶۷۸۹";
+        return cleanInput(val, 40)
+          .replace(/[٠-٩]/g, function (d) { return String(arabicIndic.indexOf(d)); })
+          .replace(/[۰-۹]/g, function (d) { return String(easternArabic.indexOf(d)); })
+          .replace(/\D+/g, "");
+      }
+
+      function isValidLuhn15(imei) {
+        if (!/^\d{15}$/.test(imei)) return false;
+        var sum = 0;
+        for (var i = 0; i < 15; i++) {
+          var d = Number(imei[14 - i]);
+          if (i % 2 === 1) {
+            d *= 2;
+            if (d > 9) d -= 9;
+          }
+          sum += d;
+        }
+        return sum % 10 === 0;
+      }
+
+      function findLocalModel(rawQuery) {
+        var q = cleanInput(rawQuery, 60).toLowerCase();
+        var digits = normalizeDigits(rawQuery);
+        var tac8 = digits.length >= 8 ? digits.slice(0, 8) : "";
+
+        if (tac8) {
+          var byTac = SAMPLE_MODELS.find(function (m) {
+            return Array.isArray(m.tac) && m.tac.indexOf(tac8) !== -1;
+          });
+          if (byTac) return byTac;
+        }
+        if (!q) return null;
+        return (
+          SAMPLE_MODELS.find(function (m) {
+            return (
+              m.model.toLowerCase().indexOf(q) !== -1 ||
+              m.codeName.toLowerCase().indexOf(q) !== -1 ||
+              (Array.isArray(m.tac) && m.tac.some(function (t) { return t.indexOf(q) === 0; }))
+            );
+          }) || null
+        );
+      }
+
+      function renderFreeCheckCard(data) {
+        var d = data && typeof data === "object" ? data : {};
+        var container = document.getElementById("free-check-container");
+        var brand = cleanInput(d.brand, 30) || "APPLE";
+        var model = cleanInput(d.model, 80) || "iPhone";
+        var deviceName = (brand + " — " + model).trim();
+        var imei = normalizeDigits(d.imei).slice(0, 15);
+
+        document.getElementById("fc-device-name").textContent = deviceName || "-";
+        document.getElementById("fc-imei-display").textContent = imei ? ("IMEI: " + imei) : "Model Lookup";
+        document.getElementById("fc-code-name").textContent = cleanInput(d.codeName, 60) || "-";
+        document.getElementById("fc-release-year").textContent = cleanInput(d.releaseYear, 20) || "-";
+        document.getElementById("fc-os").textContent = cleanInput(d.os, 40) || "-";
+        document.getElementById("fc-chipset").textContent = cleanInput(d.chipset, 50) || "-";
+
+        var waBtn = document.getElementById("fc-wa-order");
+        if (waBtn) {
+          var msg =
+            "مرحباً، أرغب بطلب تقرير PDF مفصل (+213657241710 — الدفع بعد الاستلام):\nModel: " +
+            deviceName +
+            (imei ? ("\nIMEI: " + imei) : "");
+          waBtn.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+        }
+
+        if (container) {
+          container.style.display = "block";
+        }
+      }
+
+      document.getElementById("fc-search-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = document.getElementById("fc-query-input");
+        var status = document.getElementById("fc-status");
+        var raw = cleanInput(input.value, 60);
+        var digits = normalizeDigits(raw);
+
+        status.className = "fc-status";
+        status.textContent = "";
+
+        if (!raw) {
+          status.className = "fc-status err";
+          status.textContent = "يرجى إدخال رقم IMEI أو اسم/رمز الطراز.";
+          return;
+        }
+
+        if (/^\d{15}$/.test(digits) && !isValidLuhn15(digits)) {
+          status.className = "fc-status err";
+          status.textContent = "رقم IMEI غير صالح حسابياً (Luhn).";
+          return;
+        }
+
+        var match = findLocalModel(raw);
+        if (match) {
+          renderFreeCheckCard({
+            brand: match.brand,
+            model: match.model,
+            codeName: match.codeName,
+            tac: match.tac,
+            releaseYear: match.releaseYear,
+            os: match.os,
+            chipset: match.chipset,
+            imei: /^\d{15}$/.test(digits) ? digits : ""
+          });
+          status.textContent = "تم عرض المعلومات الأولية المطابقة.";
+        } else {
+          renderFreeCheckCard({
+            brand: "APPLE",
+            model: raw,
+            imei: /^\d{15}$/.test(digits) ? digits : "",
+            codeName: "غير متوفر في القائمة المختصرة",
+            releaseYear: "-",
+            os: "iOS",
+            chipset: "-"
+          });
+          status.textContent = "لم يتم العثور على مطابقة محلية؛ يمكنك طلب تقرير PDF عبر WhatsApp.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
