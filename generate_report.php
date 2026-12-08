@@ -10,68 +10,98 @@ $ordersPath   = __DIR__ . '/storage/whatsapp_orders.json';
 $lockPath     = __DIR__ . '/storage/whatsapp_orders.lock';
 $outputDir    = __DIR__ . '/storage/reports';
 
-if (!is_dir($outputDir)) {
-    mkdir($outputDir, 0750, true);
-}
-
-$orderId = trim((string)($_POST['order_id'] ?? $_GET['order_id'] ?? ''));
-
-if ($orderId === '') {
-    http_response_code(400);
+function sendJsonResponse(int $statusCode, array $payload): void
+{
+    http_response_code($statusCode);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['ok' => false, 'error' => 'MISSING_ORDER_ID'], JSON_UNESCAPED_UNICODE);
+    header('X-Content-Type-Options: nosniff');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+function cleanFieldValue(mixed $raw, string $fallback = '', int $maxLen = 200): string
+{
+    if (!is_scalar($raw)) {
+        return $fallback;
+    }
+    $str = (string)$raw;
+    $str = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $str) ?? $str;
+    $str = trim($str);
+    if ($str === '') {
+        return $fallback;
+    }
+    if (function_exists('mb_substr')) {
+        return mb_substr($str, 0, $maxLen, 'UTF-8');
+    }
+    return substr($str, 0, $maxLen);
+}
+
+if (!is_dir($outputDir) && !mkdir($outputDir, 0750, true) && !is_dir($outputDir)) {
+    sendJsonResponse(500, ['ok' => false, 'error' => 'OUTPUT_DIR_UNAVAILABLE']);
+}
+
+$rawOrderId = cleanFieldValue($_POST['order_id'] ?? $_GET['order_id'] ?? '', '', 64);
+
+if ($rawOrderId === '' || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $rawOrderId)) {
+    sendJsonResponse(400, ['ok' => false, 'error' => 'INVALID_ORDER_ID']);
+}
+
+$orderId = $rawOrderId;
 
 $reportFields = [
     'ORDER_ID'         => $orderId,
     'REPORT_DATE'      => date('Y-m-d H:i'),
-    'SERVICE_TYPE'     => (string)($_POST['service_type'] ?? $_GET['service_type'] ?? 'full_pro'),
-    'MODEL_NAME'       => (string)($_POST['model_name'] ?? $_GET['model_name'] ?? 'iPhone 15 Pro Max 256GB'),
-    'IMEI'             => (string)($_POST['imei'] ?? $_GET['imei'] ?? ''),
-    'SERIAL_NUMBER'  => (string)($_POST['serial_number'] ?? $_GET['serial_number'] ?? ''),
-    'FMI_STATUS'       => (string)($_POST['fmi_status'] ?? $_GET['fmi_status'] ?? 'OFF'),
-    'SIMLOCK_STATUS'   => (string)($_POST['simlock_status'] ?? $_GET['simlock_status'] ?? 'Unlocked'),
-    'BLACKLIST_STATUS' => (string)($_POST['blacklist_status'] ?? $_GET['blacklist_status'] ?? 'Clean'),
-    'COUNTRY'          => (string)($_POST['country'] ?? $_GET['country'] ?? 'France'),
-    'SOLD_BY'          => (string)($_POST['sold_by'] ?? $_GET['sold_by'] ?? 'Apple Store Online'),
-    'PURCHASE_DATE'    => (string)($_POST['purchase_date'] ?? $_GET['purchase_date'] ?? date('Y-m-d')),
-    'REPAIRS_STATUS'   => (string)($_POST['repairs_status'] ?? $_GET['repairs_status'] ?? 'No Repairs Found'),
-    'REPAIRS_DETAILS'  => (string)($_POST['repairs_details'] ?? $_GET['repairs_details'] ?? 'لا توجد إصلاحات مسجلة'),
-    'WARRANTY_STATUS'  => (string)($_POST['warranty_status'] ?? $_GET['warranty_status'] ?? 'Apple Limited Warranty'),
-    'WARRANTY_EXPIRY'  => (string)($_POST['warranty_expiry'] ?? $_GET['warranty_expiry'] ?? 'N/A'),
+    'SERVICE_TYPE'     => cleanFieldValue($_POST['service_type'] ?? $_GET['service_type'] ?? '', 'full_pro', 60),
+    'MODEL_NAME'       => cleanFieldValue($_POST['model_name'] ?? $_GET['model_name'] ?? '', 'iPhone 15 Pro Max 256GB', 120),
+    'IMEI'             => preg_replace('/\D+/', '', cleanFieldValue($_POST['imei'] ?? $_GET['imei'] ?? '', '', 20)) ?? '',
+    'SERIAL_NUMBER'  => cleanFieldValue($_POST['serial_number'] ?? $_GET['serial_number'] ?? '', '', 40),
+    'FMI_STATUS'       => cleanFieldValue($_POST['fmi_status'] ?? $_GET['fmi_status'] ?? '', 'OFF', 40),
+    'SIMLOCK_STATUS'   => cleanFieldValue($_POST['simlock_status'] ?? $_GET['simlock_status'] ?? '', 'Unlocked', 40),
+    'BLACKLIST_STATUS' => cleanFieldValue($_POST['blacklist_status'] ?? $_GET['blacklist_status'] ?? '', 'Clean', 40),
+    'COUNTRY'          => cleanFieldValue($_POST['country'] ?? $_GET['country'] ?? '', 'France', 80),
+    'SOLD_BY'          => cleanFieldValue($_POST['sold_by'] ?? $_GET['sold_by'] ?? '', 'Apple Store Online', 120),
+    'PURCHASE_DATE'    => cleanFieldValue($_POST['purchase_date'] ?? $_GET['purchase_date'] ?? '', date('Y-m-d'), 30),
+    'REPAIRS_STATUS'   => cleanFieldValue($_POST['repairs_status'] ?? $_GET['repairs_status'] ?? '', 'No Repairs Found', 80),
+    'REPAIRS_DETAILS'  => cleanFieldValue($_POST['repairs_details'] ?? $_GET['repairs_details'] ?? '', 'لا توجد إصلاحات مسجلة', 300),
+    'WARRANTY_STATUS'  => cleanFieldValue($_POST['warranty_status'] ?? $_GET['warranty_status'] ?? '', 'Apple Limited Warranty', 100),
+    'WARRANTY_EXPIRY'  => cleanFieldValue($_POST['warranty_expiry'] ?? $_GET['warranty_expiry'] ?? '', 'N/A', 40),
 ];
 
-if (!is_file($templatePath)) {
-    http_response_code(500);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['ok' => false, 'error' => 'TEMPLATE_NOT_FOUND'], JSON_UNESCAPED_UNICODE);
-    exit;
+if (!is_file($templatePath) || !is_readable($templatePath)) {
+    sendJsonResponse(500, ['ok' => false, 'error' => 'TEMPLATE_NOT_FOUND']);
 }
 
-$html = (string)file_get_contents($templatePath);
+$html = file_get_contents($templatePath);
+if ($html === false) {
+    sendJsonResponse(500, ['ok' => false, 'error' => 'TEMPLATE_READ_FAILED']);
+}
 
 foreach ($reportFields as $key => $value) {
-    $safeValue = htmlspecialchars(trim($value), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeValue = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $html = str_replace('{{' . $key . '}}', $safeValue, $html);
 }
 
-$safeOrderFile = preg_replace('/[^a-zA-Z0-9_-]/', '_', $orderId);
-$htmlReportFile = $outputDir . '/report_' . $safeOrderFile . '.html';
-file_put_contents($htmlReportFile, $html, LOCK_EX);
+$reportFileName = 'report_' . $orderId . '.html';
+$htmlReportFile = $outputDir . '/' . $reportFileName;
 
-$isViewOnly = (($_GET['mode'] ?? $_POST['mode'] ?? '') === 'view');
+if (file_put_contents($htmlReportFile, $html, LOCK_EX) === false) {
+    sendJsonResponse(500, ['ok' => false, 'error' => 'REPORT_WRITE_FAILED']);
+}
+
+$mode = cleanFieldValue($_GET['mode'] ?? $_POST['mode'] ?? '', 'generate', 20);
+$isViewOnly = ($mode === 'view');
+$updated = false;
 
 if (!$isViewOnly) {
-    $lockHandle = fopen($lockPath, 'c+');
-    if ($lockHandle === false) {
-        http_response_code(500);
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['ok' => false, 'error' => 'LOCK_FAILED'], JSON_UNESCAPED_UNICODE);
-        exit;
+    $storageDir = dirname($ordersPath);
+    if (!is_dir($storageDir) && !mkdir($storageDir, 0750, true) && !is_dir($storageDir)) {
+        sendJsonResponse(500, ['ok' => false, 'error' => 'STORAGE_DIR_UNAVAILABLE']);
     }
 
-    $updated = false;
+    $lockHandle = fopen($lockPath, 'c+');
+    if ($lockHandle === false) {
+        sendJsonResponse(500, ['ok' => false, 'error' => 'LOCK_FAILED']);
+    }
 
     try {
         if (!flock($lockHandle, LOCK_EX)) {
@@ -89,7 +119,7 @@ if (!$isViewOnly) {
             if (isset($order['order_id']) && (string)$order['order_id'] === $orderId) {
                 $order['status']       = 'completed';
                 $order['completed_at'] = date('c');
-                $order['report_file']  = basename($htmlReportFile);
+                $order['report_file']  = $reportFileName;
                 $updated = true;
                 break;
             }
@@ -102,25 +132,27 @@ if (!$isViewOnly) {
         }
 
         $tmpPath = $ordersPath . '.tmp';
-        file_put_contents($tmpPath, $encoded, LOCK_EX);
-        rename($tmpPath, $ordersPath);
+        if (file_put_contents($tmpPath, $encoded, LOCK_EX) === false || !rename($tmpPath, $ordersPath)) {
+            throw new RuntimeException('Orders atomic write failed');
+        }
 
         flock($lockHandle, LOCK_UN);
-    } finally {
+    } catch (Throwable $e) {
+        @flock($lockHandle, LOCK_UN);
         fclose($lockHandle);
+        sendJsonResponse(500, ['ok' => false, 'error' => 'ORDERS_UPDATE_FAILED']);
     }
-} else {
-    $updated = false;
+
+    fclose($lockHandle);
 }
 
-header('Content-Type: application/json; charset=utf-8');
-echo json_encode([
+sendJsonResponse(200, [
     'ok'            => true,
     'order_id'      => $orderId,
     'mode'          => $isViewOnly ? 'view' : 'generate',
     'status'        => $isViewOnly ? 'viewed' : 'completed',
     'order_updated' => $updated,
-    'html_report'   => $htmlReportFile,
+    'report_file'   => $reportFileName,
     'fields'        => $reportFields,
     'next_step'     => 'Convert HTML to PDF and send via WhatsApp'
-], JSON_UNESCAPED_UNICODE);
+]);
