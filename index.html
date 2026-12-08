@@ -2444,12 +2444,9 @@
               <div class="captcha-frame-box">
                 <div
                   id="gsmTurnstileContainer"
-                  class="cf-turnstile"
                   data-sitekey="0x4AAAAAAGhl1EccXo0geuOR"
                   data-theme="dark"
                   data-language="ar"
-                  data-callback="onGsmTurnstileSuccess"
-                  data-expired-callback="onGsmTurnstileExpired"
                 ></div>
               </div>
             </div>
@@ -2714,39 +2711,118 @@
     </form>
   </section>
 
-  <!-- جسر توافق موحّد للسمة واللغة وروابط واتساب و PWA -->
+  <!-- جسر توافق موحّد للسمة واللغة وTurnstile وروابط واتساب و PWA -->
   <script>
     (function () {
-      const WA_NUMBER = "213657241710";
-      const MANIFEST_PATH = "./manifest.json";
+      "use strict";
+      var WA_NUMBER = "213657241710";
+      var MANIFEST_PATH = "./manifest.json";
+      var turnstileWidgetId = null;
+      var lastRenderedKey = "";
+      var renderTimer = null;
+
+      function normalizeLang(lang) {
+        var l = String(lang || "").toLowerCase().slice(0, 2);
+        return (l === "ar" || l === "fr" || l === "en") ? l : "ar";
+      }
+
+      function normalizeTheme(theme) {
+        return String(theme || "").toLowerCase() === "light" ? "light" : "dark";
+      }
 
       function buildWhatsAppUrl(serviceName, imeiVal, lang) {
-        const srv = serviceName || "GSX + Sold By + Repairs";
-        let text = "";
+        var srv = serviceName || "GSX + Sold By + Repairs";
+        var text = "";
         if (lang === "fr") {
-          text = `Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (${srv})${imeiVal ? " pour : " + imeiVal : ""}. Paiement après réception du rapport.`;
+          text = "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (" + srv + ")" + (imeiVal ? " pour : " + imeiVal : "") + ". Paiement après réception du rapport.";
         } else if (lang === "en") {
-          text = `Hello GSM Yasser Server, I would like to order the PDF report (${srv})${imeiVal ? " for: " + imeiVal : ""}. Pay after receiving the report.`;
+          text = "Hello GSM Yasser Server, I would like to order the PDF report (" + srv + ")" + (imeiVal ? " for: " + imeiVal : "") + ". Pay after receiving the report.";
         } else {
-          text = `مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (${srv})${imeiVal ? " للرقم/الطراز: " + imeiVal : ""} — الدفع بعد استلام التقرير.`;
+          text = "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (" + srv + ")" + (imeiVal ? " للرقم/الطراز: " + imeiVal : "") + " — الدفع بعد استلام التقرير.";
         }
-        return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+        return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
       }
 
       function refreshWhatsAppLinks() {
-        const imeiVal = (document.getElementById("imeiInput")?.value || "").trim();
-        const lang = document.documentElement.getAttribute("lang") || "ar";
+        var imeiEl = document.getElementById("imeiInput");
+        var imeiVal = (imeiEl && imeiEl.value ? imeiEl.value : "").trim();
+        var lang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
         document.querySelectorAll("a.wa-btn[data-service]").forEach(function (el) {
-          const srv = el.getAttribute("data-service") || "GSX + Sold By + Repairs";
+          var srv = el.getAttribute("data-service") || "GSX + Sold By + Repairs";
           el.setAttribute("href", buildWhatsAppUrl(srv, imeiVal, lang));
         });
       }
 
-      function syncManifestAndTheme(theme, lang) {
-        const safeTheme = theme === "light" ? "light" : "dark";
-        const safeLang = ["ar", "fr", "en"].includes(lang) ? lang : "ar";
+      window.onGsmTurnstileSuccess = function (token) {
+        window.__gsmTurnstileToken = token || "";
+        var statusEl = document.getElementById("statusMsg");
+        if (statusEl && statusEl.classList.contains("err")) {
+          statusEl.textContent = "";
+          statusEl.className = "msg";
+        }
+      };
 
-        let link = document.querySelector('link[rel="manifest"]');
+      window.onGsmTurnstileExpired = function () {
+        window.__gsmTurnstileToken = "";
+        if (window.turnstile && turnstileWidgetId !== null) {
+          try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+        }
+      };
+
+      function mountTurnstile(theme, lang, forceRedraw) {
+        var container = document.getElementById("gsmTurnstileContainer");
+        if (!container) return;
+
+        var safeTheme = normalizeTheme(theme);
+        var safeLang = normalizeLang(lang);
+        var siteKey = container.getAttribute("data-sitekey") || "0x4AAAAAAGhl1EccXo0geuOR";
+        var desiredKey = siteKey + "|" + safeTheme + "|" + safeLang;
+
+        container.setAttribute("data-theme", safeTheme);
+        container.setAttribute("data-language", safeLang);
+
+        if (!window.turnstile || typeof window.turnstile.render !== "function") {
+          return;
+        }
+
+        if (!forceRedraw && desiredKey === lastRenderedKey && turnstileWidgetId !== null) {
+          return;
+        }
+
+        try {
+          if (turnstileWidgetId !== null && typeof window.turnstile.remove === "function") {
+            window.turnstile.remove(turnstileWidgetId);
+            turnstileWidgetId = null;
+          }
+        } catch (_) {}
+
+        container.textContent = "";
+        window.__gsmTurnstileToken = "";
+
+        try {
+          turnstileWidgetId = window.turnstile.render(container, {
+            sitekey: siteKey,
+            theme: safeTheme,
+            language: safeLang,
+            callback: window.onGsmTurnstileSuccess,
+            "expired-callback": window.onGsmTurnstileExpired
+          });
+          lastRenderedKey = desiredKey;
+        } catch (_) {}
+      }
+
+      function scheduleTurnstileSync(theme, lang, forceRedraw) {
+        if (renderTimer) clearTimeout(renderTimer);
+        renderTimer = setTimeout(function () {
+          mountTurnstile(theme, lang, !!forceRedraw);
+        }, 60);
+      }
+
+      function syncManifestAndTheme(theme, lang) {
+        var safeTheme = normalizeTheme(theme);
+        var safeLang = normalizeLang(lang);
+
+        var link = document.querySelector('link[rel="manifest"]');
         if (!link) {
           link = document.createElement("link");
           link.rel = "manifest";
@@ -2756,13 +2832,13 @@
         link.dataset.theme = safeTheme;
         link.dataset.lang = safeLang;
 
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
           metaTheme.setAttribute("content", safeTheme === "light" ? "#eef4fb" : "#040b18");
         }
 
-        const themeText = document.getElementById("themeText");
-        const themeIcon = document.getElementById("themeIcon");
+        var themeText = document.getElementById("themeText");
+        var themeIcon = document.getElementById("themeIcon");
         if (themeText) {
           if (safeLang === "en") themeText.textContent = safeTheme === "light" ? "Light" : "Dark";
           else if (safeLang === "fr") themeText.textContent = safeTheme === "light" ? "Clair" : "Sombre";
@@ -2772,12 +2848,7 @@
           themeIcon.textContent = safeTheme === "light" ? "🌙" : "☀️";
         }
 
-        const turnstileEl = document.getElementById("gsmTurnstileContainer");
-        if (turnstileEl) {
-          turnstileEl.setAttribute("data-theme", safeTheme === "light" ? "light" : "dark");
-          turnstileEl.setAttribute("data-language", safeLang);
-        }
-
+        scheduleTurnstileSync(safeTheme, safeLang, true);
         refreshWhatsAppLinks();
       }
 
@@ -2787,15 +2858,18 @@
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("./sw.js").catch(function () {});
+          var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
+          var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
+          scheduleTurnstileSync(curTheme, curLang, true);
         });
       }
 
-      const tipsBtn = document.getElementById("tipsIconBtn");
-      const tipsPopover = document.getElementById("tipsPopover");
-      const tipsClose = document.getElementById("tipsPopoverClose");
+      var tipsBtn = document.getElementById("tipsIconBtn");
+      var tipsPopover = document.getElementById("tipsPopover");
+      var tipsClose = document.getElementById("tipsPopoverClose");
       if (tipsBtn && tipsPopover) {
         tipsBtn.addEventListener("click", function () {
-          const isOpen = tipsPopover.classList.toggle("open");
+          var isOpen = tipsPopover.classList.toggle("open");
           tipsBtn.setAttribute("aria-expanded", String(isOpen));
         });
       }
@@ -2806,27 +2880,38 @@
         });
       }
 
-      const imeiInput = document.getElementById("imeiInput");
+      var imeiInput = document.getElementById("imeiInput");
       if (imeiInput) {
         imeiInput.addEventListener("input", refreshWhatsAppLinks);
       }
 
       document.addEventListener("click", function (e) {
-        const waAnchor = e.target.closest && e.target.closest("a.wa-btn[data-service]");
+        var waAnchor = e.target.closest && e.target.closest("a.wa-btn[data-service]");
         if (waAnchor) {
-          const srv = waAnchor.getAttribute("data-service") || "GSX + Sold By + Repairs";
-          const imeiVal = (document.getElementById("imeiInput")?.value || "").trim();
-          const lang = document.documentElement.getAttribute("lang") || "ar";
+          var srv = waAnchor.getAttribute("data-service") || "GSX + Sold By + Repairs";
+          var imeiVal = (imeiInput && imeiInput.value ? imeiInput.value : "").trim();
+          var lang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
           waAnchor.setAttribute("href", buildWhatsAppUrl(srv, imeiVal, lang));
         }
       });
 
+      var observer = new MutationObserver(function () {
+        var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
+        var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
+        scheduleTurnstileSync(curTheme, curLang, false);
+        refreshWhatsAppLinks();
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["lang", "data-theme"]
+      });
+
       window.addEventListener("DOMContentLoaded", function () {
-        let savedTheme = "dark";
-        let savedLang = "ar";
+        var savedTheme = "dark";
+        var savedLang = "ar";
         try {
-          savedTheme = localStorage.getItem("gsm_theme") || document.documentElement.getAttribute("data-theme") || "dark";
-          savedLang = localStorage.getItem("gsm_lang") || document.documentElement.getAttribute("lang") || "ar";
+          savedTheme = normalizeTheme(localStorage.getItem("gsm_theme") || document.documentElement.getAttribute("data-theme") || "dark");
+          savedLang = normalizeLang(localStorage.getItem("gsm_lang") || document.documentElement.getAttribute("lang") || "ar");
         } catch (_) {}
         document.documentElement.setAttribute("data-theme", savedTheme);
         document.documentElement.setAttribute("lang", savedLang);
@@ -2863,6 +2948,6 @@
     });
   </script>
   <script src="./assistant.js" defer></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </body>
   </html>
