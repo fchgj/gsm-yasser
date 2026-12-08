@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="theme-color" content="#040b18" />
+  <link rel="manifest" href="./manifest.json" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;"
   />
   <title>GSM Yasser Server — منصة استعلام مستقلة لـ iPhone IMEI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2180,7 +2182,7 @@
       <div class="hero-content">
         <div class="hero-kicker" id="heroKicker">مرحباً بكم في</div>
         <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
-        <p id="mainSub" class="mixed-line">فحص شامل لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> (ادفع بعد استلام التقرير)</p>
+        <p id="mainSub" class="mixed-line">فحص شامل لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير</p>
 
         <div class="hero-cta-row">
           <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn">
@@ -2584,6 +2586,141 @@
       <button type="submit" class="gsm-chat-send" id="gsmChatSendBtn">إرسال</button>
     </form>
   </section>
+
+  <!-- تحكم مستقل ومؤمّن لأزرار اللغة والسمة والقائمة + ربط manifest.json -->
+  <script>
+    (function () {
+      const WA_NUMBER = "213657241710";
+      const MANIFEST_PATH = "./manifest.json";
+
+      // التأكد من وجود رابط manifest.json وتحديثه ديناميكياً عند تغيير السمة أو اللغة
+      function syncManifestLink(theme, lang) {
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "manifest";
+          document.head.appendChild(link);
+        }
+        link.href = MANIFEST_PATH;
+        link.dataset.theme = theme || "dark";
+        link.dataset.lang = lang || "ar";
+
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", theme === "light" ? "#eef4fb" : "#040b18");
+        }
+      }
+
+      // تسجيل Service Worker إن وُجد في نفس المسار لدعم PWA مع manifest.json
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+
+      // تحديث روابط واتساب لتضمين اسم الخدمة أو رقم IMEI الحالي مع وضوح آلية إرسال PDF والدفع بعد الاستلام
+      function bindWhatsAppLinks() {
+        document.querySelectorAll("a.wa-btn[data-service]").forEach(function (el) {
+          el.addEventListener("click", function (e) {
+            const srv = el.getAttribute("data-service") || "GSX + Sold By + Repairs";
+            const imeiVal = (document.getElementById("imeiInput")?.value || "").trim();
+            const lang = document.documentElement.getAttribute("lang") || "ar";
+            let text = "";
+            if (lang === "fr") {
+              text = `Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (${srv})${imeiVal ? " pour : " + imeiVal : ""}. Paiement après réception du rapport.`;
+            } else if (lang === "en") {
+              text = `Hello GSM Yasser Server, I would like to order the PDF report (${srv})${imeiVal ? " for: " + imeiVal : ""}. Pay after receiving the report.`;
+            } else {
+              text = `مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (${srv})${imeiVal ? " للرقم/الطراز: " + imeiVal : ""} — الدفع بعد استلام التقرير.`;
+            }
+            const href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+            el.setAttribute("href", href);
+            // لا نمنع الفتح الافتراضي في تبويب جديد
+            void e;
+          });
+        });
+      }
+
+      // إغلاق أو فتح قائمة النصائح السريعة
+      const tipsBtn = document.getElementById("tipsIconBtn");
+      const tipsPopover = document.getElementById("tipsPopover");
+      const tipsClose = document.getElementById("tipsPopoverClose");
+      if (tipsBtn && tipsPopover) {
+        tipsBtn.addEventListener("click", function () {
+          const isOpen = tipsPopover.classList.toggle("open");
+          tipsBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+      if (tipsClose && tipsPopover && tipsBtn) {
+        tipsClose.addEventListener("click", function () {
+          tipsPopover.classList.remove("open");
+          tipsBtn.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      // مزامنة السمة واللغة مع manifest و Turnstile
+      const themeToggle = document.getElementById("themeToggle");
+      function applyThemeSync() {
+        const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
+        const currentLang = document.documentElement.getAttribute("lang") || "ar";
+        const themeText = document.getElementById("themeText");
+        const themeIcon = document.getElementById("themeIcon");
+        if (themeText) {
+          if (currentLang === "en") themeText.textContent = currentTheme === "light" ? "Light" : "Dark";
+          else if (currentLang === "fr") themeText.textContent = currentTheme === "light" ? "Clair" : "Sombre";
+          else themeText.textContent = currentTheme === "light" ? "فاتح" : "داكن";
+        }
+        if (themeIcon) {
+          themeIcon.textContent = currentTheme === "light" ? "🌙" : "☀️";
+        }
+        const turnstileEl = document.getElementById("gsmTurnstileContainer");
+        if (turnstileEl) {
+          turnstileEl.setAttribute("data-theme", currentTheme === "light" ? "light" : "dark");
+          turnstileEl.setAttribute("data-language", currentLang);
+        }
+        syncManifestLink(currentTheme, currentLang);
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener("click", function () {
+          const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          try { localStorage.setItem("gsm_theme", next); } catch (_) {}
+          applyThemeSync();
+        });
+      }
+
+      document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const lang = btn.getAttribute("data-lang") || "ar";
+          document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          document.documentElement.setAttribute("lang", lang);
+          document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+          try { localStorage.setItem("gsm_lang", lang); } catch (_) {}
+          applyThemeSync();
+        });
+      });
+
+      window.addEventListener("DOMContentLoaded", function () {
+        let savedTheme = "dark";
+        let savedLang = "ar";
+        try {
+          savedTheme = localStorage.getItem("gsm_theme") || document.documentElement.getAttribute("data-theme") || "dark";
+          savedLang = localStorage.getItem("gsm_lang") || document.documentElement.getAttribute("lang") || "ar";
+        } catch (_) {}
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        document.documentElement.setAttribute("lang", savedLang);
+        document.documentElement.setAttribute("dir", savedLang === "ar" ? "rtl" : "ltr");
+        document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-lang") === savedLang);
+        });
+        applyThemeSync();
+        bindWhatsAppLinks();
+      });
+    })();
+  </script>
 
   <!-- تحكم مستقل ومؤمّن لأزرار اللغة والسمة والقائمة -->
   <script src="./header-controls.js"></script>
