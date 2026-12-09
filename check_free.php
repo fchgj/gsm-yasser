@@ -3,21 +3,30 @@ session_start();
 
 // إعدادات الفحص المجاني لمنصة gsm-Yasser (منصة استعلام مستقلة)
 $config = [
-    'whatsapp_number' => '213657241710',
-    'api_enabled'     => false, // اجعلها true عند ربط مزود الفحص الخارجي
-    'api_url'         => 'https://api.example.com/basic-lookup',
-    'api_key'         => 'YOUR_API_KEY',
-    'api_timeout'     => 12,
-    'rate_limit'      => [
+    'whatsapp_number'     => '213657241710',
+    'api_enabled'         => false, // اجعلها true عند ربط مزود الفحص الخارجي لاحقاً
+    'api_url'             => 'https://api.example.com/basic-lookup',
+    'api_key'             => 'YOUR_API_KEY',
+    'api_timeout'         => 12,
+
+    // تقييد الفحص المجاني على موديلات/بادئات TAC محددة فقط (أول 8 أرقام من IMEI)
+    'allowed_models_only' => true,
+    'allowed_tac'         => [
+        // أضف بادئات TAC للموديلات المسموحة هنا:
+        // '35201110' => ['brand' => 'Apple', 'model' => 'iPhone 13'],
+        // '35481209' => ['brand' => 'Samsung', 'model' => 'Galaxy A54'],
+    ],
+
+    'rate_limit'          => [
         'window_seconds' => 600,
         'max_requests'   => 10,
         'temp_dir'       => sys_get_temp_dir() . '/gsm_yasser_rate',
     ],
-    'storage'         => [
+    'storage'             => [
         'dir'  => __DIR__ . '/storage',
         'file' => __DIR__ . '/storage/basic_imeis.json',
     ],
-    'mock_data'       => [
+    'mock_data'           => [
         'brand'   => 'Sample Brand',
         'model'   => 'Sample Model',
         'summary' => 'Basic hardware summary',
@@ -49,13 +58,14 @@ function isValidLuhn(string $number): bool
     return ($sum % 10 === 0);
 }
 
-// معالجة طلبات AJAX (جلب CSRF أو تنفيذ الفحص)
+// إرجاع CSRF Token للواجهة الأمامية
 if (isset($_GET['action']) && $_GET['action'] === 'csrf') {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['ok' => true, 'csrf_token' => $_SESSION['csrf_token']], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
+// معالجة طلب الفحص
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json; charset=utf-8');
 
@@ -67,36 +77,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $messages = [
         'ar' => [
-            'csrf_invalid'  => 'انتهت صلاحية الجلسة أو طلب غير موثوق. أعد تحميل الصفحة.',
-            'invalid_imei'  => 'رقم IMEI غير صالح.',
-            'rate_limit'    => 'تم تجاوز الحد المسموح للفحص المجاني مؤقتاً. حاول لاحقاً.',
-            'api_error'     => 'تعذر جلب البيانات المختصرة حالياً.',
-            'unknown_brand' => 'غير محدد',
-            'unknown_model' => 'طراز أساسي',
-            'default_info'  => 'معلومات أولية متوفرة',
+            'csrf_invalid'      => 'انتهت صلاحية الجلسة أو طلب غير موثوق. أعد تحميل الصفحة.',
+            'invalid_imei'      => 'رقم IMEI غير صالح.',
+            'model_not_allowed' => 'هذا الموديل غير مشمول في الفحص المجاني حالياً. اطلب التقرير الكامل عبر واتساب.',
+            'rate_limit'        => 'تم تجاوز الحد المسموح للفحص المجاني مؤقتاً. حاول لاحقاً.',
+            'api_error'         => 'تعذر جلب البيانات المختصرة حالياً.',
+            'unknown_brand'     => 'غير محدد',
+            'unknown_model'     => 'طراز أساسي',
+            'default_info'      => 'معلومات أولية متوفرة',
         ],
         'en' => [
-            'csrf_invalid'  => 'Invalid or expired session token. Please refresh the page.',
-            'invalid_imei'  => 'Invalid IMEI number.',
-            'rate_limit'    => 'Free lookup limit reached temporarily. Please try again later.',
-            'api_error'     => 'Unable to fetch basic information right now.',
-            'unknown_brand' => 'Unknown',
-            'unknown_model' => 'Base Model',
-            'default_info'  => 'Basic info available',
+            'csrf_invalid'      => 'Invalid or expired session token. Please refresh the page.',
+            'invalid_imei'      => 'Invalid IMEI number.',
+            'model_not_allowed' => 'This model is not included in the free check. Request the full report via WhatsApp.',
+            'rate_limit'        => 'Free lookup limit reached temporarily. Please try again later.',
+            'api_error'         => 'Unable to fetch basic information right now.',
+            'unknown_brand'     => 'Unknown',
+            'unknown_model'     => 'Base Model',
+            'default_info'      => 'Basic info available',
         ],
         'fr' => [
-            'csrf_invalid'  => 'Jeton de session invalide ou expiré. Veuillez actualiser la page.',
-            'invalid_imei'  => 'Numéro IMEI invalide.',
-            'rate_limit'    => 'Limite de recherche gratuite atteinte temporairement. Réessayez plus tard.',
-            'api_error'     => 'Impossible de récupérer les informations de base pour le moment.',
-            'unknown_brand' => 'Inconnue',
-            'unknown_model' => 'Modèle de base',
-            'default_info'  => 'Informations de base disponibles',
+            'csrf_invalid'      => 'Jeton de session invalide ou expiré. Veuillez actualiser la page.',
+            'invalid_imei'      => 'Numéro IMEI invalide.',
+            'model_not_allowed' => 'Ce modèle n’est pas inclus dans la vérification gratuite. Demandez le rapport complet via WhatsApp.',
+            'rate_limit'        => 'Limite de recherche gratuite atteinte temporairement. Réessayez plus tard.',
+            'api_error'         => 'Impossible de récupérer les informations de base pour le moment.',
+            'unknown_brand'     => 'Inconnue',
+            'unknown_model'     => 'Modèle de base',
+            'default_info'      => 'Informations de base disponibles',
         ],
     ];
 
     $msg = $messages[$lang];
 
+    // 1. التحقق من CSRF Token
     $submittedToken = (string)($input['csrf_token'] ?? '');
     if ($submittedToken === '' || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -109,13 +123,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    // 2. التحقق من صيغة IMEI وخوارزمية Luhn
     $imei = preg_replace('/\D/', '', (string)($input['imei'] ?? ''));
     if (!isValidLuhn($imei)) {
         echo json_encode(['ok' => false, 'message' => $msg['invalid_imei']], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
-    // تحديد عدد الطلبات لكل IP
+    // 3. التحقق من أن الرقم ضمن الموديلات/بادئات TAC المسموحة قبل استهلاك API
+    $tac = substr($imei, 0, 8);
+    $tacBrand = '';
+    $tacModel = '';
+
+    if (!empty($config['allowed_models_only'])) {
+        if (empty($config['allowed_tac']) || !array_key_exists($tac, $config['allowed_tac'])) {
+            echo json_encode([
+                'ok'           => false,
+                'allow_wa_cta' => true,
+                'message'      => $msg['model_not_allowed'],
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $tacEntry = $config['allowed_tac'][$tac];
+        if (is_array($tacEntry)) {
+            $tacBrand = trim((string)($tacEntry['brand'] ?? ''));
+            $tacModel = trim((string)($tacEntry['model'] ?? ''));
+        } else {
+            $tacModel = trim((string)$tacEntry);
+        }
+    }
+
+    // 4. تحديد عدد الطلبات لكل IP
     $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     $rateDir = $config['rate_limit']['temp_dir'];
     if (!is_dir($rateDir)) {
@@ -138,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $timestamps[] = $now;
     file_put_contents($rateFile, json_encode($timestamps));
 
-    // التخزين المحلي للمعلومات الأساسية لتفادي تكرار استدعاء API
+    // 5. التخزين المحلي للمعلومات الأساسية لتفادي تكرار استدعاء API
     $storageDir = $config['storage']['dir'];
     if (!is_dir($storageDir)) {
         mkdir($storageDir, 0700, true);
@@ -162,8 +201,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         if (empty($config['api_enabled'])) {
             $rawData = [
-                'brand'    => (string)$config['mock_data']['brand'],
-                'model'    => (string)$config['mock_data']['model'],
+                'brand'    => $tacBrand !== '' ? $tacBrand : (string)$config['mock_data']['brand'],
+                'model'    => $tacModel !== '' ? $tacModel : (string)$config['mock_data']['model'],
                 'summary'  => (string)$config['mock_data']['summary'],
                 'saved_at' => $now,
                 'source'   => 'mock',
@@ -200,9 +239,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
 
+            $apiBrand = trim((string)($decoded['brand'] ?? ''));
+            $apiModel = trim((string)($decoded['model'] ?? ''));
+
             $rawData = [
-                'brand'    => trim((string)($decoded['brand'] ?? '')),
-                'model'    => trim((string)($decoded['model'] ?? '')),
+                'brand'    => $apiBrand !== '' ? $apiBrand : $tacBrand,
+                'model'    => $apiModel !== '' ? $apiModel : $tacModel,
                 'summary'  => trim((string)($decoded['summary'] ?? '')),
                 'saved_at' => $now,
                 'source'   => 'api',
@@ -283,8 +325,12 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
         networkError: "حدث خطأ في الاتصال بالخادم.",
         deviceLabel: "الجهاز",
         cta: "اطلب التقرير الكامل (PDF) عبر واتساب",
-        waMsg: (imei, brand, model) =>
-          `مرحباً، أرغب في طلب التقرير الكامل بصيغة PDF للرقم: ${imei} (${brand} - ${model})`
+        waMsg: (imei, brand, model) => {
+          const info = [brand, model].filter(Boolean).join(" - ");
+          return info
+            ? `مرحباً، أرغب في طلب التقرير الكامل بصيغة PDF للرقم: ${imei} (${info})`
+            : `مرحباً، أرغب في طلب التقرير الكامل بصيغة PDF للرقم: ${imei}`;
+        }
       },
       en: {
         dir: "ltr",
@@ -296,8 +342,12 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
         networkError: "Server connection error occurred.",
         deviceLabel: "Device",
         cta: "Order Full Report (PDF) via WhatsApp",
-        waMsg: (imei, brand, model) =>
-          `Hello, I would like to request the full PDF report for IMEI: ${imei} (${brand} - ${model})`
+        waMsg: (imei, brand, model) => {
+          const info = [brand, model].filter(Boolean).join(" - ");
+          return info
+            ? `Hello, I would like to request the full PDF report for IMEI: ${imei} (${info})`
+            : `Hello, I would like to request the full PDF report for IMEI: ${imei}`;
+        }
       },
       fr: {
         dir: "ltr",
@@ -309,8 +359,12 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
         networkError: "Erreur de connexion au serveur.",
         deviceLabel: "Appareil",
         cta: "Commander le rapport complet (PDF) via WhatsApp",
-        waMsg: (imei, brand, model) =>
-          `Bonjour, je souhaite commander le rapport complet en PDF pour l'IMEI : ${imei} (${brand} - ${model})`
+        waMsg: (imei, brand, model) => {
+          const info = [brand, model].filter(Boolean).join(" - ");
+          return info
+            ? `Bonjour, je souhaite commander le rapport complet en PDF pour l'IMEI : ${imei} (${info})`
+            : `Bonjour, je souhaite commander le rapport complet en PDF pour l'IMEI : ${imei}`;
+        }
       }
     };
 
@@ -327,6 +381,7 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
     let currentLang = "ar";
     let lastResultData = null;
     let lastImei = "";
+    let showFallbackWa = false;
     let isChecking = false;
 
     async function loadCsrfToken() {
@@ -344,18 +399,27 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
       } catch (_) {}
     }
 
-    function renderResult() {
-      if (!lastResultData || !lastImei) return;
+    function updateWhatsappCta(imei, brand = "", model = "") {
       const t = I18N[currentLang];
-      const brand = lastResultData.brand || "";
-      const model = lastResultData.model || "";
-      const info = lastResultData.basic_info || "";
-
-      summaryText.textContent = `${t.deviceLabel}: ${brand} - ${model} (${info})`;
       whatsappLink.textContent = t.cta;
-      const msg = encodeURIComponent(t.waMsg(lastImei, brand, model));
+      const msg = encodeURIComponent(t.waMsg(imei, brand, model));
       whatsappLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
       whatsappLink.style.display = "inline-block";
+    }
+
+    function renderResult() {
+      if (!lastImei) return;
+      const t = I18N[currentLang];
+
+      if (lastResultData) {
+        const brand = lastResultData.brand || "";
+        const model = lastResultData.model || "";
+        const info = lastResultData.basic_info || "";
+        summaryText.textContent = `${t.deviceLabel}: ${brand} - ${model} (${info})`;
+        updateWhatsappCta(lastImei, brand, model);
+      } else if (showFallbackWa) {
+        updateWhatsappCta(lastImei);
+      }
     }
 
     function applyLanguage(lang) {
@@ -367,7 +431,7 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
       checkBtn.textContent = t.btn;
       whatsappLink.textContent = t.cta;
 
-      if (lastResultData && lastImei) {
+      if (lastImei && (lastResultData || showFallbackWa)) {
         renderResult();
       }
     }
@@ -391,6 +455,7 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
 
       lastResultData = null;
       lastImei = "";
+      showFallbackWa = false;
       whatsappLink.style.display = "none";
 
       if (!/^\d{15}$/.test(imei)) {
@@ -428,6 +493,11 @@ $whatsappNumber = htmlspecialchars($config['whatsapp_number'], ENT_QUOTES, 'UTF-
 
         if (!res.ok || !data || !data.ok) {
           summaryText.textContent = (data && data.message) || t.networkError;
+          if (data && data.allow_wa_cta) {
+            lastImei = imei;
+            showFallbackWa = true;
+            updateWhatsappCta(imei);
+          }
           return;
         }
 
