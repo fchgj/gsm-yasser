@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#040b18" />
   <link rel="manifest" href="./manifest.json" />
   <title>تقرير الفحص — GSM Yasser Server | منصة استعلام مستقلة</title>
-  <meta name="description" content="صفحة عرض تقرير فحص IMEI ومعلومات الجهاز وطباعة التقرير أو طلب تقرير PDF مفصل عبر واتساب." />
+  <meta name="description" content="صفحة عرض تقرير فحص IMEI ومعلومات الجهاز وطباعة التقرير أو طلب خيارات تقرير PDF مفصل عبر واتساب." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -246,15 +246,16 @@
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      min-height: 38px;
-      padding: 6px 15px;
-      font-size: 0.94rem;
+      min-height: 40px;
+      padding: 7px 16px;
+      font-size: 0.96rem;
       font-weight: 900;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       cursor: pointer;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
     }
 
     .card {
@@ -398,6 +399,120 @@
       word-break: break-word;
     }
 
+    .pro-report-section {
+      margin-bottom: 16px;
+      padding: 15px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(0, 184, 255, 0.12) 0%, var(--surface-2) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.58);
+    }
+
+    .pro-report-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pro-report-title {
+      font-size: 1.14rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .pro-badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .pro-report-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .pro-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pro-option-card {
+      text-align: start;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .pro-option-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .pro-option-card.selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px var(--accent-soft);
+      background: linear-gradient(180deg, rgba(0, 184, 255, 0.16) 0%, var(--surface) 100%);
+    }
+
+    .pro-opt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 0.96rem;
+    }
+
+    .pro-opt-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .pro-opt-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .pro-summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pro-summary-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 800;
+    }
+
     .notice-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -455,7 +570,7 @@
         background: #ffffff !important;
         color: #000000 !important;
       }
-      .card, .spec-box, .twelve-card, .notice-box {
+      .card, .spec-box, .twelve-card, .pro-report-section, .pro-option-card, .pro-summary-box, .notice-box {
         background: #ffffff !important;
         color: #000000 !important;
         border-color: #cbd5e1 !important;
@@ -491,8 +606,8 @@
     <main class="card">
       <div class="report-top-bar">
         <div>
-          <h1 class="report-title" id="reportHeading">📄 تقرير الفحص الأولي (<span class="en-term">IMEI / TAC</span>)</h1>
-          <p style="color:var(--muted); font-size:0.94rem;" id="reportSubtitle">منصة استعلام مستقلة — عرض معلومات الاستعلام الأولية وإمكانية طلب تقرير <span class="en-term">PDF</span> مفصل عبر <span class="en-term">WhatsApp</span>.</p>
+          <h1 class="report-title" id="reportHeading">📄 تقرير الفحص المجاني (<span class="en-term">IMEI / TAC</span>)</h1>
+          <p style="color:var(--muted); font-size:0.94rem;" id="reportSubtitle">منصة استعلام مستقلة — نتيجة فعلية لفحص مجاني مبنية على بيانات الرقم والطراز المتاحة.</p>
         </div>
         <span class="status-pill status-warn" id="luhnBadge">—</span>
       </div>
@@ -533,8 +648,8 @@
           <span class="spec-val ltr-num" id="valDate">—</span>
         </div>
         <div class="spec-box">
-          <span class="spec-label" id="lblDelivery">التقارير المفصلة</span>
-          <span class="spec-val" id="valDelivery">ملف <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span></span>
+          <span class="spec-label" id="lblDelivery">نوع النتيجة</span>
+          <span class="spec-val" id="valDelivery">فحص مجاني فوري</span>
         </div>
       </div>
 
@@ -543,17 +658,33 @@
         <div class="twelve-grid" id="reportTwelveGrid"></div>
       </section>
 
+      <section class="pro-report-section" id="proReportSection" aria-label="خيارات التقرير المدفوع">
+        <div class="pro-report-head">
+          <h2 class="pro-report-title" id="proSectionTitle">⭐ تقرير الخيارات المدفوعة الاحترافية (<span class="en-term">PDF</span>)</h2>
+          <span class="pro-badge" id="proSectionBadge">إرسال PDF عبر WhatsApp</span>
+        </div>
+        <p class="pro-report-sub" id="proSectionSub">
+          اختر الباقة أو التقرير المدفوع المناسب لرقم الجهاز الحالي لإرسال طلب منسّق مباشرة إلى <span class="en-term">WhatsApp</span> والحصول على تقرير <span class="en-term">PDF</span> مفصل.
+        </p>
+
+        <div class="pro-options-grid" id="proOptionsGrid" role="radiogroup" aria-label="باقات التقرير المدفوع"></div>
+
+        <div class="pro-summary-box">
+          <div class="pro-summary-text" id="proSelectedSummary">—</div>
+          <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="wa-action-btn" id="orderPdfWaBtn">
+            <span>💬</span>
+            <span id="orderPdfWaText">طلب تقرير PDF عبر WhatsApp</span>
+          </a>
+        </div>
+      </section>
+
       <div class="notice-box" id="reportNoteBox">
-        يعرض هذا التقرير بيانات أولية مختصرة بناءً على الرقم أو الطراز المدخل. للحصول على التقرير المفصل (<span class="en-term">GSX + Sold By + Repairs</span>) بصيغة <span class="en-term">PDF</span>، يمكنك التواصل مباشرة عبر <span class="en-term">WhatsApp</span>.
+        يعرض هذا التقرير نتيجة فعلية لفحص مجاني مبنية على الرقم أو الطراز المدخل، مع إمكانية طباعة التقرير أو طلب تقرير <span class="en-term">PDF</span> مفصل عبر <span class="en-term">WhatsApp</span>.
       </div>
 
       <div class="actions-row">
         <button type="button" class="chip-btn" id="copyReportBtn">📋 <span id="copyReportText">نسخ ملخص التقرير</span></button>
         <button type="button" class="chip-btn" id="printReportBtn">🖨️ <span id="printReportText">طباعة / حفظ PDF</span></button>
-        <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="wa-action-btn" id="orderPdfWaBtn">
-          <span>💬</span>
-          <span id="orderPdfWaText">طلب تقرير PDF عبر WhatsApp</span>
-        </a>
       </div>
     </main>
   </div>
@@ -565,6 +696,8 @@
       "use strict";
 
       var WA_NUMBER = "213657241710";
+      var selectedPlanId = "gsx_full";
+
       var TAC_DB = {
         "35677108": {
           model: "APPLE iPhone 8 Plus (A1897)",
@@ -595,6 +728,69 @@
           }
         });
       }
+
+      var PAID_PLANS = {
+        ar: [
+          {
+            id: "gsx_full",
+            title: "تقرير شامل GSX + Sold By + Repairs",
+            tag: "الأكثر طلباً",
+            desc: "ملف PDF متكامل يتضمن تفاصيل الجهاز، ومصدر البيع Sold By، وسجل الإصلاحات والضمان والملكية."
+          },
+          {
+            id: "carrier_sim",
+            title: "فحص المشغل والحظر والشبكة",
+            tag: "سريع",
+            desc: "تحقق مفصل لحالة قفل المشغل Carrier، وشريحة SIM، وسجل الحظر الشبكي بصيغة PDF."
+          },
+          {
+            id: "repairs_audit",
+            title: "تدقيق الصيانة والتبديل والضمان",
+            tag: "احترافي",
+            desc: "تقرير مركز يوضح سجل الصيانة السابقة وحالة الاستبدال أو التجديد وتفاصيل التغطية."
+          }
+        ],
+        fr: [
+          {
+            id: "gsx_full",
+            title: "Rapport complet GSX + Sold By + Repairs",
+            tag: "Plus populaire",
+            desc: "PDF complet incluant les détails appareil, l'origine Sold By, l'historique Repairs et la couverture."
+          },
+          {
+            id: "carrier_sim",
+            title: "Vérification opérateur, SIM et statut réseau",
+            tag: "Rapide",
+            desc: "Contrôle détaillé du verrouillage opérateur, de la SIM et de l'état réseau au format PDF."
+          },
+          {
+            id: "repairs_audit",
+            title: "Audit réparations, remplacement et garantie",
+            tag: "Pro",
+            desc: "Rapport ciblé sur l'historique des réparations, le statut remplacé/reconditionné et la garantie."
+          }
+        ],
+        en: [
+          {
+            id: "gsx_full",
+            title: "Full Report: GSX + Sold By + Repairs",
+            tag: "Most Popular",
+            desc: "Complete PDF report covering device details, Sold By origin, Repairs log, and coverage status."
+          },
+          {
+            id: "carrier_sim",
+            title: "Carrier Lock, SIM & Network Status Check",
+            tag: "Fast",
+            desc: "Detailed PDF check for carrier lock status, SIM provisioning, and network standing."
+          },
+          {
+            id: "repairs_audit",
+            title: "Repairs, Replacement & Warranty Audit",
+            tag: "Pro",
+            desc: "Focused report covering prior repair history, replaced/refurbished status, and coverage."
+          }
+        ]
+      };
 
       var LABELS_12 = {
         ar: [
@@ -647,8 +843,8 @@
           backHome: "الرئيسية",
           dark: "داكن",
           light: "فاتح",
-          heading: "📄 تقرير الفحص الأولي (IMEI / TAC)",
-          subtitle: "منصة استعلام مستقلة — عرض معلومات الاستعلام الأولية وإمكانية طلب تقرير PDF مفصل عبر WhatsApp.",
+          heading: "📄 تقرير الفحص المجاني (IMEI / TAC)",
+          subtitle: "منصة استعلام مستقلة — نتيجة فعلية لفحص مجاني مبنية على بيانات الرقم والطراز المتاحة.",
           placeholder: "354829104827163 · A2848",
           update: "تحديث التقرير",
           lblQuery: "رقم IMEI / الاستعلام",
@@ -656,11 +852,15 @@
           lblModel: "الجهاز / الطراز المطابق",
           lblFormat: "تحقق الصيغة (Luhn)",
           lblDate: "تاريخ العرض",
-          lblDelivery: "التقارير المفصلة",
-          valDelivery: "ملف PDF عبر WhatsApp",
+          lblDelivery: "نوع النتيجة",
+          valDelivery: "فحص مجاني فوري",
           twelveTitle: "تفاصيل التقرير (12 عنصراً)",
-          paidNote: "متوفر في تقرير PDF المفصل عبر WhatsApp",
-          note: "يعرض هذا التقرير بيانات أولية مختصرة بناءً على الرقم أو الطراز المدخل. للحصول على التقرير المفصل (GSX + Sold By + Repairs) بصيغة PDF، يمكنك التواصل مباشرة عبر WhatsApp.",
+          freeResult: "فحص مجاني — نتيجة أولية مستخرجة من بيانات الاستعلام",
+          proTitle: "⭐ تقرير الخيارات المدفوعة الاحترافية (PDF)",
+          proBadge: "إرسال PDF عبر WhatsApp",
+          proSub: "اختر الباقة أو التقرير المدفوع المناسب لرقم الجهاز الحالي لإرسال طلب منسّق مباشرة إلى WhatsApp والحصول على تقرير PDF مفصل.",
+          selectedPrefix: "الخيار المحدد:",
+          note: "يعرض هذا التقرير نتيجة فعلية لفحص مجاني مبنية على الرقم أو الطراز المدخل، مع إمكانية طباعة التقرير أو طلب تقرير PDF مفصل عبر WhatsApp.",
           copy: "نسخ ملخص التقرير",
           print: "طباعة / حفظ PDF",
           waOrder: "طلب تقرير PDF عبر WhatsApp",
@@ -675,8 +875,8 @@
           backHome: "Accueil",
           dark: "Sombre",
           light: "Clair",
-          heading: "📄 Rapport initial (IMEI / TAC)",
-          subtitle: "Plateforme de consultation indépendante — aperçu initial et commande de rapport PDF détaillé via WhatsApp.",
+          heading: "📄 Rapport de test gratuit (IMEI / TAC)",
+          subtitle: "Plateforme de consultation indépendante — résultat réel d'un test gratuit basé sur les données disponibles.",
           placeholder: "354829104827163 · A2848",
           update: "Mettre à jour",
           lblQuery: "IMEI / Requête",
@@ -684,11 +884,15 @@
           lblModel: "Modèle correspondant",
           lblFormat: "Vérification Luhn",
           lblDate: "Date d'affichage",
-          lblDelivery: "Rapports détaillés",
-          valDelivery: "Fichier PDF via WhatsApp",
+          lblDelivery: "Type de résultat",
+          valDelivery: "Test gratuit immédiat",
           twelveTitle: "Détails du rapport (12 éléments)",
-          paidNote: "Disponible dans le rapport PDF détaillé via WhatsApp",
-          note: "Ce rapport affiche un aperçu initial basé sur l'identifiant saisi. Pour obtenir un rapport détaillé (GSX + Sold By + Repairs) au format PDF, contactez-nous sur WhatsApp.",
+          freeResult: "Test gratuit — résultat initial issu de la requête",
+          proTitle: "⭐ Options de rapport payant professionnel (PDF)",
+          proBadge: "Envoi PDF via WhatsApp",
+          proSub: "Sélectionnez l'option payante adaptée pour envoyer une demande structurée sur WhatsApp et recevoir un rapport PDF détaillé.",
+          selectedPrefix: "Option sélectionnée :",
+          note: "Ce rapport affiche un résultat réel de test gratuit basé sur l'identifiant saisi, avec impression ou commande d'un rapport PDF détaillé via WhatsApp.",
           copy: "Copier le résumé",
           print: "Imprimer / PDF",
           waOrder: "Commander le PDF sur WhatsApp",
@@ -703,8 +907,8 @@
           backHome: "Home",
           dark: "Dark",
           light: "Light",
-          heading: "📄 Initial Inspection Report (IMEI / TAC)",
-          subtitle: "Independent lookup platform — initial query overview and detailed PDF report requests via WhatsApp.",
+          heading: "📄 Free Check Report (IMEI / TAC)",
+          subtitle: "Independent lookup platform — actual free-check result built from available query data.",
           placeholder: "354829104827163 · A2848",
           update: "Update Report",
           lblQuery: "IMEI / Query",
@@ -712,11 +916,15 @@
           lblModel: "Matched Device / Model",
           lblFormat: "Luhn Check",
           lblDate: "Display Date",
-          lblDelivery: "Detailed Reports",
-          valDelivery: "PDF File via WhatsApp",
+          lblDelivery: "Result Type",
+          valDelivery: "Instant Free Check",
           twelveTitle: "Report Details (12 Items)",
-          paidNote: "Available in detailed PDF report via WhatsApp",
-          note: "This report shows an initial overview from the entered value. To order a detailed report (GSX + Sold By + Repairs) as PDF, reach out via WhatsApp.",
+          freeResult: "Free check — initial result from query data",
+          proTitle: "⭐ Professional Paid Report Options (PDF)",
+          proBadge: "PDF Delivery via WhatsApp",
+          proSub: "Choose a paid report option for your current query to send a structured WhatsApp request and receive a detailed PDF report.",
+          selectedPrefix: "Selected Option:",
+          note: "This report shows an actual free-check result based on the entered value, with print support or optional detailed PDF ordering via WhatsApp.",
           copy: "Copy Report Summary",
           print: "Print / Save PDF",
           waOrder: "Order PDF Report on WhatsApp",
@@ -761,6 +969,78 @@
         if (lbl) lbl.textContent = safe === "light" ? t.light : t.dark;
       }
 
+      function getActivePlan(lang) {
+        var list = PAID_PLANS[lang] || PAID_PLANS.ar;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === selectedPlanId) return list[i];
+        }
+        return list[0];
+      }
+
+      function renderPaidOptions(lang, rawQuery) {
+        var grid = document.getElementById("proOptionsGrid");
+        var summaryEl = document.getElementById("proSelectedSummary");
+        var waBtn = document.getElementById("orderPdfWaBtn");
+        if (!grid) return;
+
+        var t = I18N[lang];
+        var list = PAID_PLANS[lang] || PAID_PLANS.ar;
+        var activePlan = getActivePlan(lang);
+
+        grid.replaceChildren();
+        list.forEach(function (plan) {
+          var isSelected = plan.id === activePlan.id;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pro-option-card" + (isSelected ? " selected" : "");
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", String(isSelected));
+
+          var top = document.createElement("div");
+          top.className = "pro-opt-top";
+
+          var titleSpan = document.createElement("span");
+          titleSpan.textContent = plan.title;
+
+          var tagSpan = document.createElement("span");
+          tagSpan.className = "pro-opt-tag";
+          tagSpan.textContent = plan.tag;
+
+          top.appendChild(titleSpan);
+          top.appendChild(tagSpan);
+
+          var descP = document.createElement("p");
+          descP.className = "pro-opt-desc";
+          descP.textContent = plan.desc;
+
+          btn.appendChild(top);
+          btn.appendChild(descP);
+
+          btn.addEventListener("click", function () {
+            selectedPlanId = plan.id;
+            renderReport();
+          });
+
+          grid.appendChild(btn);
+        });
+
+        if (summaryEl) {
+          summaryEl.textContent = t.selectedPrefix + " " + activePlan.title + (rawQuery ? " · (" + rawQuery + ")" : "");
+        }
+
+        if (waBtn) {
+          var msgText = "";
+          if (lang === "fr") {
+            msgText = "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (" + activePlan.title + ")" + (rawQuery ? " pour : " + rawQuery : "") + ".";
+          } else if (lang === "en") {
+            msgText = "Hello GSM Yasser Server, I would like to order the PDF report (" + activePlan.title + ")" + (rawQuery ? " for: " + rawQuery : "") + ".";
+          } else {
+            msgText = "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (" + activePlan.title + ")" + (rawQuery ? " للرقم/الطراز: " + rawQuery : "") + ".";
+          }
+          waBtn.setAttribute("href", "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msgText));
+        }
+      }
+
       function applyLang(lang) {
         var safe = (lang === "ar" || lang === "fr" || lang === "en") ? lang : "ar";
         document.documentElement.setAttribute("lang", safe);
@@ -789,6 +1069,9 @@
         document.getElementById("lblDelivery").textContent = t.lblDelivery;
         document.getElementById("valDelivery").textContent = t.valDelivery;
         document.getElementById("twelveSectionTitle").textContent = t.twelveTitle;
+        document.getElementById("proSectionTitle").textContent = t.proTitle;
+        document.getElementById("proSectionBadge").textContent = t.proBadge;
+        document.getElementById("proSectionSub").textContent = t.proSub;
         document.getElementById("reportNoteBox").textContent = t.note;
         document.getElementById("copyReportText").textContent = t.copy;
         document.getElementById("printReportText").textContent = t.print;
@@ -838,20 +1121,22 @@
         var labels = LABELS_12[lang] || LABELS_12.ar;
         var activeRaw = raw || "356771081825578";
         var activeDigits = activeRaw.replace(/\D/g, "");
+        var tacPrefix = activeDigits.length >= 8 ? activeDigits.slice(0, 8) : (activeDigits || "—");
         var luhnStatusText = activeDigits.length === 15 ? (luhnOk ? "Luhn OK" : "Luhn Check Failed") : "Initial Lookup";
+        var checkSummary = t.freeResult + " · TAC: " + tacPrefix + " · " + luhnStatusText;
 
         var values = [
           entry && entry.model ? entry.model : (raw ? t.unknownModel : "APPLE iPhone 8 Plus (A1897)"),
           entry && entry.mpn ? entry.mpn : "—",
           activeDigits.length === 15 ? ("IMEI: " + activeDigits) : activeRaw,
-          t.paidNote,
-          t.paidNote,
-          t.paidNote,
-          t.paidNote,
-          t.paidNote,
-          t.paidNote,
+          checkSummary,
+          checkSummary,
+          checkSummary,
+          checkSummary,
+          checkSummary,
+          checkSummary,
           entry && entry.network ? entry.network : "3G / 4G / 5G",
-          t.paidNote,
+          checkSummary,
           (entry && entry.sim ? entry.sim : "Physical SIM / eSIM") + " · " + luhnStatusText
         ];
 
@@ -922,16 +1207,7 @@
         badge.className = "status-pill " + (luhnOk ? "status-ok" : "status-warn");
 
         renderTwelveGrid(lang, raw, digits, luhnOk, entry);
-
-        var msgText = "";
-        if (lang === "fr") {
-          msgText = "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (GSX + Sold By + Repairs)" + (raw ? " pour : " + raw : "") + ".";
-        } else if (lang === "en") {
-          msgText = "Hello GSM Yasser Server, I would like to order the PDF report (GSX + Sold By + Repairs)" + (raw ? " for: " + raw : "") + ".";
-        } else {
-          msgText = "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (GSX + Sold By + Repairs)" + (raw ? " للرقم/الطراز: " + raw : "") + ".";
-        }
-        document.getElementById("orderPdfWaBtn").setAttribute("href", "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msgText));
+        renderPaidOptions(lang, raw);
       }
 
       window.addEventListener("DOMContentLoaded", function () {
@@ -982,6 +1258,7 @@
           var luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
           var entry = raw ? findEntryByQuery(raw) : null;
           var twelveLines = renderTwelveGrid(lang, raw, digits, luhnOk, entry) || [];
+          var activePlan = getActivePlan(lang);
 
           var summary = [
             "GSM Yasser Server",
@@ -990,6 +1267,7 @@
             document.getElementById("lblModel").textContent + ": " + document.getElementById("valModel").textContent,
             document.getElementById("lblFormat").textContent + ": " + document.getElementById("valFormat").textContent,
             document.getElementById("lblDate").textContent + ": " + document.getElementById("valDate").textContent,
+            t.selectedPrefix + " " + activePlan.title,
             "--- " + t.twelveTitle + " ---"
           ].concat(twelveLines).join("\n");
 
@@ -1013,4 +1291,4 @@
     })();
   </script>
 </body>
-            </html>
+  </html>
