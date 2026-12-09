@@ -39,24 +39,24 @@
         en: "Invalid IMEI number (Luhn check failed)."
       },
       localMatch: {
-        ar: "تم الفحص التلقائي — تم العثور على مطابقة في الكتالوج المحلي.",
-        fr: "Vérification automatique terminée — correspondance trouvée dans le catalogue local.",
-        en: "Auto check completed — match found in local catalog."
+        ar: "تم الفحص المجاني — تم عرض بيانات الجهاز من الكتالوج المحلي.",
+        fr: "Test gratuit terminé — données de l'appareil affichées depuis le catalogue local.",
+        en: "Free check complete — device details displayed from local catalog."
       },
       noLocalMatch: {
-        ar: "لا توجد مطابقة في الكتالوج المحلي لهذا الإدخال — لطلب التقرير المفصل PDF تواصل عبر واتساب.",
-        fr: "Aucune correspondance dans le catalogue local — contactez-nous sur WhatsApp pour le rapport PDF.",
-        en: "No match in local catalog for this input — contact us on WhatsApp for a PDF report."
+        ar: "تم تسجيل الاستعلام — لا توجد بيانات طراز إضافية في الفهرس المحلي لهذا الإدخال.",
+        fr: "Requête enregistrée — aucune donnée modèle supplémentaire dans l'index local.",
+        en: "Query recorded — no additional model data in local index for this input."
       },
       remoteOk: {
-        ar: "تم الفحص التلقائي بنجاح.",
-        fr: "Vérification automatique réussie.",
-        en: "Auto check completed successfully."
+        ar: "تم الفحص المجاني بنجاح.",
+        fr: "Test gratuit réussi.",
+        en: "Free check completed successfully."
       },
       genericError: {
-        ar: "حدث خطأ أثناء الفحص التلقائي.",
-        fr: "Une erreur est survenue lors de la vérification automatique.",
-        en: "An error occurred during the automatic check."
+        ar: "حدث خطأ أثناء الفحص المجاني.",
+        fr: "Une erreur est survenue lors du test gratuit.",
+        en: "An error occurred during the free check."
       },
       timeoutError: {
         ar: "انتهت مهلة الاتصال بخادم الفحص.",
@@ -64,9 +64,9 @@
         en: "Check server request timed out."
       },
       remoteFailed: {
-        ar: "تعذر إتمام الفحص التلقائي.",
-        fr: "Impossible de terminer la vérification automatique.",
-        en: "Could not complete the automatic check."
+        ar: "تعذر إتمام الفحص المجاني.",
+        fr: "Impossible de terminer le test gratuit.",
+        en: "Could not complete the free check."
       },
       captchaNeeded: {
         ar: "أكمل التحقق الأمني (الكابتشا) ثم اضغط فحص مجاني.",
@@ -74,17 +74,18 @@
         en: "Complete the security check, then press Free Check."
       },
       summaryTitle: {
-        ar: "ملخص الفحص المختصر — منصة استعلام مستقلة",
-        fr: "Résumé de vérification rapide — Plateforme indépendante",
-        en: "Quick Check Summary — Independent Lookup Platform"
-      },
-      orderPdfWa: {
-        ar: "طلب تقرير PDF مفصل عبر واتساب",
-        fr: "Commander le rapport PDF détaillé sur WhatsApp",
-        en: "Order Detailed PDF Report via WhatsApp"
+        ar: "نتيجة الفحص المجاني — منصة استعلام مستقلة",
+        fr: "Résultat du test gratuit — Plateforme indépendante",
+        en: "Free Check Result — Independent Lookup Platform"
       },
       deviceLabel: { ar: "الجهاز:", fr: "Appareil :", en: "Device:" },
-      queryLabel: { ar: "الاستعلام / IMEI:", fr: "Requête / IMEI :", en: "Query / IMEI:" }
+      queryLabel: { ar: "الاستعلام / IMEI:", fr: "Requête / IMEI :", en: "Query / IMEI:" },
+      statusLabel: { ar: "حالة الفحص المجاني:", fr: "Statut du test gratuit :", en: "Free check status:" },
+      verifiedStatus: {
+        ar: "نتيجة فعلية من بيانات الفحص المجاني",
+        fr: "Résultat réel issu du test gratuit",
+        en: "Actual result from free check data"
+      }
     };
     return (dict[key] && dict[key][lang]) || (dict[key] && dict[key].ar) || "";
   }
@@ -297,8 +298,7 @@
     const releaseYear = data.releaseYear || "-";
     const os = data.os || "-";
     const chipset = data.chipset || "-";
-    const msg = `مرحباً، أرغب بطلب تقرير PDF عبر واتساب:\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    const statusNote = t("verifiedStatus");
 
     let container = null;
     try {
@@ -322,7 +322,7 @@
 
       const waLink = container.querySelector("#fc-wa-order");
       if (waLink) {
-        waLink.href = waUrl;
+        waLink.style.display = "none";
       }
 
       container.style.display = "block";
@@ -364,19 +364,11 @@
       const heading = document.createElement("h3");
       heading.textContent = t("summaryTitle");
 
-      const linkPara = document.createElement("p");
-      const waAnchor = document.createElement("a");
-      waAnchor.href = waUrl;
-      waAnchor.target = "_blank";
-      waAnchor.rel = "noopener noreferrer";
-      waAnchor.textContent = t("orderPdfWa");
-      linkPara.appendChild(waAnchor);
-
       reportBox.replaceChildren(
         heading,
         createLabeledLine(t("deviceLabel"), deviceName, false),
         createLabeledLine(t("queryLabel"), imeiOrQuery, true),
-        linkPara
+        createLabeledLine(t("statusLabel"), statusNote, false)
       );
     }
   }
@@ -386,7 +378,7 @@
       .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .trim();
 
-    // إصلاح: لا نحذف الحروف من رقم الطراز (مثل A2848)؛ الأرقام فقط تُعتبر IMEI/TAC
+    // لا نحذف الحروف من رقم الطراز (مثل A2848)؛ الأرقام فقط تُعتبر IMEI/TAC
     const isPureNumber = /^[\d\s\-٠-٩۰-۹]+$/.test(cleanedText);
     const digits = isPureNumber ? normalizeDigitsLocal(cleanedText, 15) : "";
 
@@ -436,7 +428,6 @@
     };
   }
 
-  // قديم (معطّل): يبقى للتوافق فقط
   async function fetchRemoteFreeCheck(rawValue, normalizedDigits) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
@@ -484,7 +475,6 @@
     }
   }
 
-  // جديد: الفحص الحقيقي عبر api.js (Worker)
   async function fetchFromApi(imei15) {
     const token = window.__gsmTurnstileToken || "";
     if (!token) {
@@ -546,7 +536,6 @@
         return;
       }
 
-      // لا توجد مطابقة محلية وهو IMEI كامل: اسأل الخادم الحقيقي
       if (isPureNumber && normalizedDigits.length === 15) {
         const remote = await fetchFromApi(normalizedDigits);
         if (remote.ok) {
@@ -555,7 +544,6 @@
           notifyFreeCheckMessage(t("remoteOk"), "ok");
           syncHintState("found");
         } else if (remote.captcha) {
-          // لا نسجّل المفتاح كمفحوص ولا نعيد ضبط الكابتشا حتى يحلّها المستخدم
           skipCaptchaReset = true;
           clearPreviousResult(rawValue, remote.error);
           notifyFreeCheckMessage(remote.error, "warn");
