@@ -3,7 +3,7 @@
   "use strict";
 
   const FREE_CHECK_WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check";
-  const ENABLE_REMOTE_WORKER = false; // يظل معطلاً حتى الانتهاء من الفحص المحلي
+  const ENABLE_REMOTE_WORKER = false; // قديم: الفحص الحقيقي يتم الآن عبر api.js
   const REMOTE_TIMEOUT_MS = 9000;
   const WHATSAPP_NUMBER = "213657241710";
 
@@ -67,6 +67,11 @@
         ar: "تعذر إتمام الفحص التلقائي.",
         fr: "Impossible de terminer la vérification automatique.",
         en: "Could not complete the automatic check."
+      },
+      captchaNeeded: {
+        ar: "أكمل التحقق الأمني (الكابتشا) ثم اضغط فحص مجاني.",
+        fr: "Complétez la vérification de sécurité puis cliquez sur Vérifier.",
+        en: "Complete the security check, then press Free Check."
       },
       summaryTitle: {
         ar: "ملخص الفحص المختصر — منصة استعلام مستقلة",
@@ -380,7 +385,10 @@
     const cleanedText = String(rawInput || "")
       .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .trim();
-    const digits = normalizeDigitsLocal(cleanedText, 15);
+
+    // إصلاح: لا نحذف الحروف من رقم الطراز (مثل A2848)؛ الأرقام فقط تُعتبر IMEI/TAC
+    const isPureNumber = /^[\d\s\-٠-٩۰-۹]+$/.test(cleanedText);
+    const digits = isPureNumber ? normalizeDigitsLocal(cleanedText, 15) : "";
 
     if (digits.length === 15 && !isValidLuhnImei(digits)) {
       throw new Error(t("invalidLuhn"));
@@ -428,6 +436,7 @@
     };
   }
 
+  // قديم (معطّل): يبقى للتوافق فقط
   async function fetchRemoteFreeCheck(rawValue, normalizedDigits) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
@@ -475,10 +484,39 @@
     }
   }
 
+  // جديد: الفحص الحقيقي عبر api.js (Worker)
+  async function fetchFromApi(imei15) {
+    const token = window.__gsmTurnstileToken || "";
+    if (!token) {
+      return { ok: false, captcha: true, error: t("captchaNeeded") };
+    }
+    try {
+      const api = await import("./api.js");
+      const res = await api.checkFreeImei(imei15, imei15.slice(0, 8), "iPhone", token);
+      if (!res.ok) return { ok: false, error: res.error || t("remoteFailed") };
+      const d = res.data || {};
+      return {
+        ok: true,
+        result: {
+          brand: d.brand || "APPLE",
+          model: d.model || d.device || res.device || "iPhone",
+          imei: res.imei,
+          codeName: d.modelNumber || d.model_number || d.codeName || res.tac || "-",
+          releaseYear: d.releaseYear || d.release_year || "-",
+          os: d.os || "iOS",
+          chipset: d.chipset || d.chip || "-"
+        }
+      };
+    } catch (_) {
+      return { ok: false, error: t("remoteFailed") };
+    }
+  }
+
   async function executeFreeCheck(rawInput, options = {}) {
     const isAuto = Boolean(options.isAuto);
     if (isCheckingNow) return;
     isCheckingNow = true;
+    let skipCaptchaReset = false;
 
     const { form: checkForm } = getFreeCheckElements();
     const rawValue = String(rawInput || "").trim();
@@ -494,6 +532,7 @@
     }
 
     const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
+    const isPureNumber = /^[\d\s\-٠-٩۰-۹]+$/.test(rawValue);
     const submitBtn = checkForm ? checkForm.querySelector('button[type="submit"]') : null;
     if (submitBtn) submitBtn.disabled = true;
 
@@ -504,6 +543,29 @@
         lastAutoCheckedKey = rawValue;
         notifyFreeCheckMessage(t("localMatch"), "ok");
         syncHintState("found");
+        return;
+      }
+
+      // لا توجد مطابقة محلية وهو IMEI كامل: اسأل الخادم الحقيقي
+      if (isPureNumber && normalizedDigits.length === 15) {
+        const remote = await fetchFromApi(normalizedDigits);
+        if (remote.ok) {
+          await displayFreeCheckResult(remote.result);
+          lastAutoCheckedKey = rawValue;
+          notifyFreeCheckMessage(t("remoteOk"), "ok");
+          syncHintState("found");
+        } else if (remote.captcha) {
+          // لا نسجّل المفتاح كمفحوص ولا نعيد ضبط الكابتشا حتى يحلّها المستخدم
+          skipCaptchaReset = true;
+          clearPreviousResult(rawValue, remote.error);
+          notifyFreeCheckMessage(remote.error, "warn");
+          syncHintState("error");
+        } else {
+          lastAutoCheckedKey = rawValue;
+          clearPreviousResult(rawValue, remote.error);
+          notifyFreeCheckMessage(remote.error, "err");
+          syncHintState("error");
+        }
         return;
       }
 
@@ -530,7 +592,7 @@
     } finally {
       isCheckingNow = false;
       if (submitBtn) submitBtn.disabled = false;
-      resetCaptchaAfterCheck();
+      if (!skipCaptchaReset) resetCaptchaAfterCheck();
     }
   }
 
