@@ -932,21 +932,15 @@
     }
 
     #imeiInput.imei-field::placeholder {
-      font-family: var(--font-ar);
-      letter-spacing: 0;
-      font-size: 0.92rem;
+      font-family: var(--mono);
+      letter-spacing: 0.04em;
+      font-size: 0.94rem;
       font-weight: 700;
-      direction: rtl;
+      direction: ltr;
       unicode-bidi: isolate;
-      text-align: right;
+      text-align: left;
       color: var(--muted);
       opacity: 0.92;
-    }
-
-    [dir="ltr"] #imeiInput.imei-field::placeholder {
-      font-family: var(--font-lat);
-      direction: ltr;
-      text-align: left;
     }
 
     #imeiInput.valid { border-color: var(--ok); }
@@ -1125,23 +1119,6 @@
       word-break: break-word;
       unicode-bidi: isolate;
     }
-
-    .model-num-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-inline-start: 6px;
-      padding: 2px 8px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #7dd3fc;
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    [data-theme="light"] .model-num-toggle { color: var(--accent); }
 
     .report-box {
       display: none;
@@ -2435,7 +2412,7 @@
       <div class="hero-content">
         <div class="hero-kicker" id="heroKicker">مرحباً بكم في</div>
         <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
-        <p id="mainSub" class="mixed-line">فحص شامل لهاتف <span class="en-term">iPhone</span> — منصة استعلام مستقلة وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير</p>
+        <p id="mainSub" class="mixed-line">منصة استعلام مستقلة لفحص معلومات الهواتف عبر <span class="en-term">IMEI</span> وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span>، إلى جانب خدمات البرامج الرقمية</p>
 
         <div class="hero-cta-row">
           <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn">
@@ -2533,7 +2510,7 @@
               <span class="free-pill" id="freeBadgeText">مجاني 100%</span>
             </div>
           </div>
-          <p class="card-sub" id="freeSub">أدخل رقم <span class="en-term">IMEI</span> (15 رقماً للفحص التلقائي) أو بادئة <span class="en-term">TAC</span> أو رقم الطراز واضغط على فحص مجاني لعرض المعلومات الأولية</p>
+          <p class="card-sub" id="freeSub">أدخل رقم <span class="en-term">IMEI</span> (15 رقماً للفحص التلقائي) أو بادئة <span class="en-term">TAC</span> أو رقم الطراز لعرض المعلومات الأولية المختصرة</p>
 
           <div class="tips-popover" id="tipsPopover" role="region" aria-label="نصائح سريعة">
             <div class="tips-popover-head">
@@ -2542,13 +2519,13 @@
             </div>
             <ul id="tipsList">
               <li>اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض رقم <span class="en-term">IMEI</span>.</li>
-              <li>يعمل الفحص التلقائي عند اكتمال <span class="ltr-num">15</span> رقماً، ويمكن البحث ببادئة <span class="en-term">TAC</span> أو الطراز <span class="ltr-num">Axxxx</span> عبر زر الإرسال.</li>
-              <li>تحقق من الجهاز قبل طلب الفحوصات المدفوعة عبر <span class="en-term">WhatsApp</span>.</li>
+              <li>يعمل الفحص التلقائي عند اكتمال <span class="ltr-num">15</span> رقماً، ويمكن البحث ببادئة <span class="en-term">TAC</span> أو الطراز <span class="ltr-num">A2848</span> عبر زر الإرسال.</li>
+              <li>لطلب الفحوصات المفصلة وتقارير <span class="en-term">PDF</span> تواصل عبر <span class="en-term">WhatsApp</span>.</li>
             </ul>
           </div>
 
           <form id="imeiForm" novalidate>
-            <label for="imeiInput" class="sr-only">رقم IMEI أو الطراز</label>
+            <label for="imeiInput" class="sr-only">رقم IMEI أو TAC أو الطراز</label>
             <input
               type="text"
               id="imeiInput"
@@ -2561,7 +2538,7 @@
               autocapitalize="off"
               spellcheck="false"
               dir="ltr"
-              placeholder="أدخل رقم IMEI أو TAC أو رقم الطراز (مثال: A2848)"
+              placeholder="IMEI · TAC · A2848"
               aria-describedby="imeiHint"
               required
             />
@@ -2610,10 +2587,10 @@
       <section class="card" id="paidServicesSection">
         <div>
           <div class="card-header-row">
-            <h2 class="card-title" id="paidTitle">خدمات الفحص المدفوعة</h2>
+            <h2 class="card-title" id="paidTitle">خدمات الفحص المدفوعة والرقمية</h2>
           </div>
           <p class="card-sub" id="paidSub">
-            <span>اطلب الفحص المدفوع عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span> — ادفع بعد استلام التقرير</span>
+            <span>اطلب الفحص المدفوع عبر <span class="en-term">WhatsApp</span> مع إرسال تقرير <span class="en-term">PDF</span></span>
             <span class="ltr-num">+213657241710</span>
           </p>
         </div>
@@ -2629,8 +2606,8 @@
                 </div>
               </div>
               <p class="service-desc" id="srv4Desc">
-                <strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">Repairs</span>.<br>
-                <strong>الخصائص:</strong> يوضح <span class="en-term">GSX</span>، والضمان والتغطية <span class="ltr-num">(#6)</span>، وبيانات <span class="en-term">Sold By</span> حسب مصدر الفحص، وسجل الصيانة، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير.
+                <strong>شرح مختصر:</strong> تقرير متقدم شامل لبيانات <span class="en-term">GSX</span>، ومصدر البيع <span class="en-term">Sold By</span>، وسجل الإصلاحات <span class="en-term">Repairs</span>، ويتم إرسال التقرير بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span>.<br>
+                <strong>خدمات إضافية:</strong> برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، والخدمات الرقمية المتاحة (مع استثناء خدمات استرجاع حسابات الهواتف).
               </p>
             </div>
             <a class="wa-btn" data-service="GSX + Sold By + Repairs" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -2645,7 +2622,7 @@
         <span class="sample-tag" id="sampleReportBadge">مثال توضيحي</span>
       </div>
       <p class="card-sub" id="sampleReportSub" style="margin-bottom:0;">
-        معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل <span class="en-term">GSX + Sold By + Repairs</span> المرسل بصيغة <span class="en-term">PDF</span> — ادفع بعد استلام التقرير.
+        معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل <span class="en-term">GSX + Sold By + Repairs</span> المرسل بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span>.
       </p>
 
       <div class="sample-report-preview">
@@ -2663,7 +2640,7 @@
         </div>
         <div class="sample-field-box">
           <span class="sample-field-label" id="sampleLblDelivery">صيغة التسليم</span>
-          <span class="sample-field-val" id="sampleValDelivery">تقرير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير</span>
+          <span class="sample-field-val" id="sampleValDelivery">تقرير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span></span>
         </div>
       </div>
 
@@ -2678,14 +2655,14 @@
     <section class="platform-faq-section" id="platformFaqSection" aria-label="حول المنصة والأسئلة الشائعة">
       <h2>منصة استعلام مستقلة للخدمات الرقمية</h2>
       <p>
-        توفر المنصة أداة استعلام سريعة عبر رقم <span class="en-term">IMEI</span> لعرض معلومات مختصرة مجانية للزوار، مع إمكانية طلب تقارير فحص مفصلة بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> بعد الدفع. كما تشمل الخدمات برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، وغيرها من الخدمات الرقمية.
+        توفر المنصة أداة استعلام سريعة عبر رقم <span class="en-term">IMEI</span> لعرض معلومات مختصرة مجانية للزوار، مع إمكانية طلب تقارير فحص مفصلة بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span>. كما تشمل الخدمات برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، وغيرها من الخدمات الرقمية.
       </p>
 
       <h3>الأسئلة الشائعة</h3>
       <div class="faq-accordion-list">
         <details>
           <summary>ما الفرق بين الفحص المجاني وتقرير PDF عبر واتساب؟</summary>
-          <p>الفحص المجاني يعرض معلومات مختصرة مباشرة، بينما يتم توفير الفحص المفصل وتقرير <span class="en-term">PDF</span> عبر التواصل المباشر على <span class="en-term">WhatsApp</span> بعد إتمام الدفع.</p>
+          <p>الفحص المجاني يعرض معلومات مختصرة مباشرة، بينما يتم توفير الفحص المفصل وتقرير <span class="en-term">PDF</span> عبر التواصل المباشر على <span class="en-term">WhatsApp</span>.</p>
         </details>
         <details>
           <summary>هل تشمل الخدمات استرجاع حسابات الهواتف؟</summary>
@@ -2775,7 +2752,7 @@
       </div>
       <div class="info-list">
         <div class="info-box" id="paymentMethodsText">
-          يتم إرسال تقرير <span class="en-term">PDF</span> إلى العميل عبر <span class="en-term">WhatsApp</span> — ادفع بعد استلام التقرير.
+          يتم إرسال تقرير <span class="en-term">PDF</span> إلى العميل عبر <span class="en-term">WhatsApp</span> لطلبات الفحص المفصل.
         </div>
         <div class="info-box">
           <strong><span class="en-term">WhatsApp</span>:</strong> <span class="ltr-num">+213657241710</span>
@@ -2870,6 +2847,20 @@
       var lastVerifiedOrSubmittedImei = "";
       var resetOnInputTimer = null;
 
+      // قاعدة TAC موحدة بدون تكرار
+      var TAC_DB = {
+        "35677108": "iPhone 8 Plus (A1897)",
+        "35275608": "iPhone 8",
+        "35488210": "iPhone X",
+        "35658810": "iPhone XR",
+        "35667410": "iPhone XS Max",
+        "35384111": "iPhone 11",
+        "35681711": "iPhone 12",
+        "35483512": "iPhone 13",
+        "35482910": "iPhone 15 Pro (A2848)"
+      };
+      window.TAC_DB = TAC_DB;
+
       function hidePageLoader() {
         var loader = document.getElementById("pageLoader");
         if (loader) loader.classList.add("hidden");
@@ -2893,11 +2884,11 @@
         var srv = serviceName || "GSX + Sold By + Repairs";
         var text = "";
         if (lang === "fr") {
-          text = "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (" + srv + ")" + (imeiVal ? " pour : " + imeiVal : "") + ". Paiement après réception du rapport.";
+          text = "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (" + srv + ")" + (imeiVal ? " pour : " + imeiVal : "") + ".";
         } else if (lang === "en") {
-          text = "Hello GSM Yasser Server, I would like to order the PDF report (" + srv + ")" + (imeiVal ? " for: " + imeiVal : "") + ". Pay after receiving the report.";
+          text = "Hello GSM Yasser Server, I would like to order the PDF report (" + srv + ")" + (imeiVal ? " for: " + imeiVal : "") + ".";
         } else {
-          text = "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (" + srv + ")" + (imeiVal ? " للرقم/الطراز: " + imeiVal : "") + " — الدفع بعد استلام التقرير.";
+          text = "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (" + srv + ")" + (imeiVal ? " للرقم/الطراز: " + imeiVal : "") + ".";
         }
         return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
       }
@@ -2994,6 +2985,12 @@
           mountTurnstile(theme, lang, !!forceRedraw);
         }, 80);
       }
+
+      window.gsmTurnstileReady = function () {
+        var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
+        var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
+        scheduleTurnstileSync(curTheme, curLang, true);
+      };
 
       function syncManifestAndTheme(theme, lang, redrawCaptcha) {
         var safeTheme = normalizeTheme(theme);
@@ -3153,8 +3150,8 @@
         var savedTheme = "dark";
         var savedLang = "ar";
         try {
-          savedTheme = normalizeTheme(localStorage.getItem("gsm_theme") || document.documentElement.getAttribute("data-theme") || "dark");
-          savedLang = normalizeLang(localStorage.getItem("gsm_lang") || document.documentElement.getAttribute("lang") || "ar");
+          savedTheme = normalizeTheme(localStorage.getItem("gsm_yasser_theme") || localStorage.getItem("gsm_theme") || document.documentElement.getAttribute("data-theme") || "dark");
+          savedLang = normalizeLang(localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("gsm_lang") || document.documentElement.getAttribute("lang") || "ar");
         } catch (_) {}
         prevState.theme = savedTheme;
         prevState.lang = savedLang;
@@ -3167,18 +3164,6 @@
         syncManifestAndTheme(savedTheme, savedLang, true);
         syncReportLinks();
       });
-
-      // فحص محلي احتياطي يدعم أرقام IMEI (15 رقماً) والطرازات (مثل A2848) والـ TAC دون مسح الأحرف
-      var TAC_DB = {
-        "35677108": "iPhone 8 Plus (A1897)",
-        "35275608": "iPhone 8",
-        "35488210": "iPhone X",
-        "35658810": "iPhone XR",
-        "35667410": "iPhone XS Max",
-        "35384111": "iPhone 11",
-        "35681711": "iPhone 12",
-        "35483512": "iPhone 13"
-      };
 
       function isValidLuhn(digits) {
         if (!/^\d{15}$/.test(digits)) return false;
@@ -3297,16 +3282,16 @@
   </script>
 
   <!-- التحكم الأساسي للهيدر واللغة والسمة والقائمة -->
-  <script src="./header-controls.js"></script>
+  <script src="./header-controls.js" onerror="void(0)"></script>
 
-  <!-- الملفات البرمجية الخارجية المنظمة وربط الفحص المجاني -->
-  <script src="./generator.js" defer></script>
-  <script src="./catalog-sync.js" defer></script>
-  <script src="./manual-model-tool.js" defer></script>
-  <script src="./api.js" defer></script>
-  <script src="./app.js" defer></script>
-  <script src="./free-check-runner.js" defer></script>
-  <script src="./sample-report-sync.js" defer></script>
+  <!-- الملفات البرمجية الخارجية المنظمة وربط الفحص المجاني بدون تحميل app.js المكرر -->
+  <script src="./free-check-fix.js" onerror="void(0)"></script>
+  <script src="./generator.js" defer onerror="void(0)"></script>
+  <script src="./catalog-sync.js" defer onerror="void(0)"></script>
+  <script src="./manual-model-tool.js" defer onerror="void(0)"></script>
+  <script src="./api.js" defer onerror="void(0)"></script>
+  <script src="./free-check-runner.js" defer onerror="void(0)"></script>
+  <script src="./sample-report-sync.js" defer onerror="void(0)"></script>
   <script>
     window.addEventListener("DOMContentLoaded", function () {
       try {
@@ -3319,7 +3304,7 @@
       } catch (_) {}
     });
   </script>
-  <script src="./assistant.js" defer></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="./assistant.js" defer onerror="void(0)"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=gsmTurnstileReady" async defer></script>
 </body>
-  </html>
+    </html>
