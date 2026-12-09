@@ -1,0 +1,175 @@
+<div id="gsm-free-check" dir="rtl">
+  <div style="margin-bottom: 10px;">
+    <label for="langSelect" id="langLabel">اللغة:</label>
+    <select id="langSelect">
+      <option value="ar" selected>العربية</option>
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
+
+  <input type="hidden" id="csrfToken" value="" />
+  <input type="text" id="imeiInput" maxlength="15" placeholder="أدخل رقم IMEI (15 خانة)" />
+  <button type="button" id="checkBtn">فحص مجاني مختصر</button>
+
+  <div id="resultBox" style="display:none; margin-top:15px;">
+    <p id="summaryText"></p>
+    <a id="whatsappLink" href="#" target="_blank">اطلب التقرير الكامل (PDF) عبر واتساب</a>
+  </div>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = "213XXXXXXXXX"; // ضع رقم واتساب الخاص بك بالصيغة الدولية بدون + أو أصفار
+
+const I18N = {
+  ar: {
+    dir: "rtl",
+    langLabel: "اللغة:",
+    placeholder: "أدخل رقم IMEI (15 خانة)",
+    btn: "فحص مجاني مختصر",
+    checking: "جاري التحقق...",
+    invalidFormat: "يرجى إدخال رقم مكوّن من 15 خانة صحيحة.",
+    networkError: "حدث خطأ في الاتصال بالخادم.",
+    deviceLabel: "الجهاز",
+    cta: "اطلب التقرير الكامل (PDF) عبر واتساب",
+    waMsg: (imei, brand, model) =>
+      `مرحباً، أرغب في طلب التقرير الكامل بصيغة PDF للرقم: ${imei} (${brand} - ${model})`
+  },
+  en: {
+    dir: "ltr",
+    langLabel: "Language:",
+    placeholder: "Enter 15-digit IMEI number",
+    btn: "Free Quick Check",
+    checking: "Checking...",
+    invalidFormat: "Please enter a valid 15-digit number.",
+    networkError: "Server connection error occurred.",
+    deviceLabel: "Device",
+    cta: "Order Full Report (PDF) via WhatsApp",
+    waMsg: (imei, brand, model) =>
+      `Hello, I would like to request the full PDF report for IMEI: ${imei} (${brand} - ${model})`
+  },
+  fr: {
+    dir: "ltr",
+    langLabel: "Langue :",
+    placeholder: "Entrez le numéro IMEI (15 chiffres)",
+    btn: "Vérification rapide gratuite",
+    checking: "Vérification en cours...",
+    invalidFormat: "Veuillez saisir un numéro valide à 15 chiffres.",
+    networkError: "Erreur de connexion au serveur.",
+    deviceLabel: "Appareil",
+    cta: "Commander le rapport complet (PDF) via WhatsApp",
+    waMsg: (imei, brand, model) =>
+      `Bonjour, je souhaite commander le rapport complet en PDF pour l'IMEI : ${imei} (${brand} - ${model})`
+  }
+};
+
+let currentLang = "ar";
+let lastResultData = null;
+let lastImei = "";
+
+const container = document.getElementById("gsm-free-check");
+const langSelect = document.getElementById("langSelect");
+const langLabel = document.getElementById("langLabel");
+const csrfInput = document.getElementById("csrfToken");
+const imeiInput = document.getElementById("imeiInput");
+const checkBtn = document.getElementById("checkBtn");
+const resultBox = document.getElementById("resultBox");
+const summaryText = document.getElementById("summaryText");
+const whatsappLink = document.getElementById("whatsappLink");
+
+async function loadCsrfToken() {
+  try {
+    const res = await fetch("check_free.php?action=csrf", { credentials: "same-origin" });
+    const data = await res.json();
+    if (data.csrf_token) {
+      csrfInput.value = data.csrf_token;
+    }
+  } catch (e) {
+    // في حال فشل جلب التوكن مسبقاً سيُعاد المحاولة عند الإرسال
+  }
+}
+
+function renderResult() {
+  if (!lastResultData || !lastImei) return;
+  const t = I18N[currentLang];
+  summaryText.textContent = `${t.deviceLabel}: ${lastResultData.brand} - ${lastResultData.model} (${lastResultData.basic_info})`;
+  whatsappLink.textContent = t.cta;
+  const msg = encodeURIComponent(t.waMsg(lastImei, lastResultData.brand, lastResultData.model));
+  whatsappLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+  whatsappLink.style.display = "inline-block";
+}
+
+function applyLanguage(lang) {
+  currentLang = I18N[lang] ? lang : "ar";
+  const t = I18N[currentLang];
+  container.setAttribute("dir", t.dir);
+  langLabel.textContent = t.langLabel;
+  imeiInput.placeholder = t.placeholder;
+  checkBtn.textContent = t.btn;
+  whatsappLink.textContent = t.cta;
+
+  if (lastResultData) {
+    renderResult();
+  }
+}
+
+langSelect.addEventListener("change", (e) => {
+  applyLanguage(e.target.value);
+});
+
+checkBtn.addEventListener("click", async () => {
+  const t = I18N[currentLang];
+  const imei = imeiInput.value.trim();
+  lastResultData = null;
+  lastImei = "";
+
+  if (!/^\d{15}$/.test(imei)) {
+    summaryText.textContent = t.invalidFormat;
+    resultBox.style.display = "block";
+    whatsappLink.style.display = "none";
+    return;
+  }
+
+  if (!csrfInput.value) {
+    await loadCsrfToken();
+  }
+
+  summaryText.textContent = t.checking;
+  resultBox.style.display = "block";
+  whatsappLink.style.display = "none";
+
+  try {
+    const res = await fetch("check_free.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        imei,
+        lang: currentLang,
+        csrf_token: csrfInput.value
+      })
+    });
+    const data = await res.json();
+
+    if (data.csrf_token) {
+      csrfInput.value = data.csrf_token;
+    }
+
+    if (!data.ok) {
+      summaryText.textContent = data.message || t.networkError;
+      whatsappLink.style.display = "none";
+      return;
+    }
+
+    lastImei = imei;
+    lastResultData = data;
+    renderResult();
+  } catch (err) {
+    summaryText.textContent = t.networkError;
+    whatsappLink.style.display = "none";
+  }
+});
+
+applyLanguage("ar");
+loadCsrfToken();
+</script>
