@@ -3091,7 +3091,7 @@
     })();
   </script>
 
-  <!-- فحص محلي فوري عبر TAC_DB وخوارزمية Luhn لتجاوز أي تعليق في Turnstile أو الكتالوج المحلي -->
+  <!-- فحص محلي فوري عبر TAC_DB وخوارزمية Luhn -->
   <script>
     (function () {
       "use strict";
@@ -3239,5 +3239,40 @@
   </script>
   <script src="./assistant.js" defer></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
+  <!-- تحديث رابط #openReportPageBtn و#menuReportPage برقم IMEI الحالي وفتحه مباشرة -->
+  <script>
+    (function () {
+      "use strict";
+      function syncReportLinks() {
+        var inputEl = document.getElementById("imeiInput");
+        var val = (inputEl && inputEl.value ? inputEl.value : "").trim();
+        if (!val) {
+          try {
+            val = (localStorage.getItem("gsm_yasser_last_imei") || localStorage.getItem("gsm_last_imei") || "").trim();
+          } catch (_) {}
+        }
+        var targetHref = val ? ("./report.html?imei=" + encodeURIComponent(val)) : "./report.html";
+        ["openReportPageBtn", "menuReportPage"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.setAttribute("href", targetHref);
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", syncReportLinks);
+      var inp = document.getElementById("imeiInput");
+      if (inp) {
+        inp.addEventListener("input", syncReportLinks);
+        inp.addEventListener("change", syncReportLinks);
+      }
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest && e.target.closest("#openReportPageBtn, #menuReportPage");
+        if (!link) return;
+        syncReportLinks();
+        e.stopImmediatePropagation();
+        window.location.href = link.getAttribute("href") || "./report.html";
+      }, true);
+    })();
+  </script>
 </body>
   </html>
