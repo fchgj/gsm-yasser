@@ -100,7 +100,6 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* شاشة تحميل أولية سريعة لمنع ظهور صفحة داكنة فارغة */
     #pageLoader {
       position: fixed;
       inset: 0;
@@ -2119,7 +2118,6 @@
   </style>
 </head>
 <body>
-  <!-- شاشة تحميل مبدئية سريعة -->
   <div id="pageLoader" aria-hidden="true">
     <div class="page-spinner"></div>
     <div class="page-loader-text" id="pageLoaderText">جاري تجهيز المنصة...</div>
@@ -2535,7 +2533,7 @@
               <span class="free-pill" id="freeBadgeText">مجاني 100%</span>
             </div>
           </div>
-          <p class="card-sub" id="freeSub">أدخل رقم <span class="en-term">IMEI</span> أو بادئة <span class="en-term">TAC</span> أو رقم الطراز واضغط على فحص مجاني لعرض المعلومات الأولية</p>
+          <p class="card-sub" id="freeSub">أدخل رقم <span class="en-term">IMEI</span> (15 رقماً للفحص التلقائي) أو بادئة <span class="en-term">TAC</span> أو رقم الطراز واضغط على فحص مجاني لعرض المعلومات الأولية</p>
 
           <div class="tips-popover" id="tipsPopover" role="region" aria-label="نصائح سريعة">
             <div class="tips-popover-head">
@@ -2544,7 +2542,7 @@
             </div>
             <ul id="tipsList">
               <li>اطلب <code class="ltr-num">*#06#</code> من هاتفك لعرض رقم <span class="en-term">IMEI</span>.</li>
-              <li>يتكون رقم <span class="en-term">IMEI</span> من <span class="ltr-num">15</span> رقماً، ويمكن أيضاً البحث ببادئة <span class="en-term">TAC</span> أو رقم الطراز <span class="ltr-num">Axxxx</span>.</li>
+              <li>يعمل الفحص التلقائي عند اكتمال <span class="ltr-num">15</span> رقماً، ويمكن البحث ببادئة <span class="en-term">TAC</span> أو الطراز <span class="ltr-num">Axxxx</span> عبر زر الإرسال.</li>
               <li>تحقق من الجهاز قبل طلب الفحوصات المدفوعة عبر <span class="en-term">WhatsApp</span>.</li>
             </ul>
           </div>
@@ -2859,7 +2857,7 @@
     </form>
   </section>
 
-  <!-- منطق موحد: شاشة التحميل، السمة، اللغة، Turnstile، روابط واتساب، والفحص المحلي -->
+  <!-- منطق موحد: شاشة التحميل، السمة، اللغة، Turnstile، روابط واتساب، والفحص المحلي الاحتياطي -->
   <script>
     (function () {
       "use strict";
@@ -3170,7 +3168,7 @@
         syncReportLinks();
       });
 
-      // فحص محلي فوري عبر TAC_DB وخوارزمية Luhn (من اليمين إلى اليسار لـ 15 رقماً)
+      // فحص محلي احتياطي يدعم أرقام IMEI (15 رقماً) والطرازات (مثل A2848) والـ TAC دون مسح الأحرف
       var TAC_DB = {
         "35677108": "iPhone 8 Plus (A1897)",
         "35275608": "iPhone 8",
@@ -3196,79 +3194,91 @@
         return sum % 10 === 0;
       }
 
-      function runFreeCheck() {
-        var inputEl = document.getElementById("imeiInput") || document.getElementById("imei");
-        var resEl = document.getElementById("resultPanel") || document.getElementById("res");
+      function renderFallbackNotice(notFoundEl, titleText, detailText) {
+        if (!notFoundEl) return;
+        notFoundEl.style.display = "block";
+        notFoundEl.replaceChildren();
+
+        var b = document.createElement("b");
+        b.textContent = titleText;
+        notFoundEl.appendChild(b);
+        notFoundEl.appendChild(document.createElement("br"));
+        notFoundEl.appendChild(document.createTextNode(detailText));
+      }
+
+      function runFallbackCheck() {
+        var inputEl = document.getElementById("imeiInput");
+        var resEl = document.getElementById("resultPanel");
         var summaryEl = document.getElementById("resultSummary");
         var notFoundEl = document.getElementById("notFoundNotice");
         var reportBoxEl = document.getElementById("reportBox");
-        var stEl = document.getElementById("statusMsg") || document.getElementById("st");
+        var stEl = document.getElementById("statusMsg");
         if (!inputEl || !resEl) return;
 
-        var raw = String(inputEl.value || "").replace(/\D/g, "").slice(0, 15);
-        inputEl.value = raw;
+        var rawText = String(inputEl.value || "").trim();
+        if (!rawText) return;
+
+        var digitsOnly = rawText.replace(/\D/g, "");
+        var isPureDigits = /^\d+$/.test(rawText);
 
         resEl.classList.add("visible");
         resEl.hidden = false;
         resEl.style.display = "block";
 
-        if (raw.length !== 15) {
+        if (isPureDigits && digitsOnly.length === 15) {
+          var validFormat = isValidLuhn(digitsOnly);
+          var tac = digitsOnly.slice(0, 8);
+          var model = TAC_DB[tac];
+
           if (stEl) {
-            stEl.className = "msg err";
-            stEl.textContent = "أدخل 15 رقماً بالضبط.";
+            stEl.className = validFormat ? "msg ok" : "msg warn";
+            stEl.textContent = validFormat ? "تم التحقق من صيغة IMEI بنجاح." : "تنبيه: فشل تحقق Luhn للرقم.";
           }
+
           if (summaryEl) {
-            summaryEl.textContent = "IMEI: " + (raw || "—") + " | Length: " + raw.length + "/15";
+            summaryEl.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac + " | Luhn: " + (validFormat ? "VALID" : "CHECK_FAILED");
           }
-          if (notFoundEl) {
-            notFoundEl.style.display = "block";
-            notFoundEl.innerHTML = "<b>صيغة غير مكتملة:</b> يجب أن يتكون رقم IMEI من 15 رقماً.";
+
+          if (model) {
+            if (notFoundEl) {
+              notFoundEl.style.display = "none";
+              notFoundEl.replaceChildren();
+            }
+            if (reportBoxEl) {
+              reportBoxEl.classList.add("open");
+              reportBoxEl.style.display = "block";
+              var h3 = document.createElement("h3");
+              h3.textContent = model;
+              var p1 = document.createElement("p");
+              p1.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac;
+              var p2 = document.createElement("p");
+              p2.textContent = "حالة الصيغة (Luhn): " + (validFormat ? "صحيحة" : "غير مؤكدة");
+              reportBoxEl.replaceChildren(h3, p1, p2);
+            }
+          } else {
+            renderFallbackNotice(
+              notFoundEl,
+              "بادئة TAC غير مسجلة في القائمة المحلية (" + tac + ")",
+              "رقم IMEI: " + digitsOnly + " — حالة الصيغة: " + (validFormat ? "صحيحة (15 رقماً)" : "غير مؤكدة") + "."
+            );
           }
-          return;
-        }
-
-        var validFormat = isValidLuhn(raw);
-        var tac = raw.slice(0, 8);
-        var model = TAC_DB[tac];
-
-        if (stEl) {
-          stEl.className = validFormat ? "msg ok" : "msg warn";
-          stEl.textContent = validFormat ? "تم التحقق من صيغة IMEI بنجاح." : "تنبيه: فشل تحقق Luhn للرقم.";
-        }
-
-        if (summaryEl) {
-          summaryEl.textContent = "IMEI: " + raw + " | TAC: " + tac + " | Luhn: " + (validFormat ? "VALID" : "CHECK_FAILED");
-        }
-
-        if (model) {
-          if (notFoundEl) {
-            notFoundEl.style.display = "none";
-            notFoundEl.innerHTML = "";
+        } else {
+          if (summaryEl) {
+            summaryEl.textContent = "Query: " + rawText;
           }
-          if (reportBoxEl) {
-            reportBoxEl.classList.add("open");
-            reportBoxEl.style.display = "block";
-            reportBoxEl.innerHTML =
-              "<h3>" + model + "</h3>" +
-              "<p><strong>رقم IMEI:</strong> <span class=\"ltr-num\">" + raw + "</span></p>" +
-              "<p><strong>بادئة TAC:</strong> <span class=\"ltr-num\">" + tac + "</span></p>" +
-              "<p><strong>حالة الصيغة (Luhn):</strong> " + (validFormat ? "صحيحة" : "غير مؤكدة") + "</p>" +
-              "<p>للفحص التفصيلي (GSX + Sold By + Repairs) بصيغة PDF اطلب عبر واتساب: <span class=\"ltr-num\">+" + WA_NUMBER + "</span></p>";
-          }
-        } else if (notFoundEl) {
-          notFoundEl.style.display = "block";
-          notFoundEl.innerHTML =
-            "<b>بادئة TAC غير مسجلة في القائمة المحلية (" + tac + ")</b><br>" +
-            "رقم IMEI: <span class=\"ltr-num\">" + raw + "</span> — حالة الصيغة: " + (validFormat ? "صحيحة (15 رقماً)" : "غير مؤكدة") + ".<br>" +
-            "للفحص التفصيلي (GSX / Simlock) اطلب عبر واتساب: <span class=\"ltr-num\">+" + WA_NUMBER + "</span>.";
+          renderFallbackNotice(
+            notFoundEl,
+            "تم استلام الاستعلام (" + rawText + ")",
+            "الفحص التلقائي يعمل عند اكتمال 15 رقماً، بينما تُعالج الطرازات والبادئات عند الإرسال."
+          );
         }
         syncReportLinks();
       }
 
-      window.gsmRunLocalFreeCheck = runFreeCheck;
+      window.gsmRunLocalFreeCheck = runFallbackCheck;
 
       window.addEventListener("DOMContentLoaded", function () {
-        var freeBtn = document.getElementById("freeCheckBtn") || document.getElementById("free");
+        var freeBtn = document.getElementById("freeCheckBtn");
         if (freeBtn) {
           freeBtn.addEventListener("click", function () {
             setTimeout(function () {
@@ -3277,9 +3287,9 @@
               var hasContent = (summaryEl && summaryEl.textContent.trim().length > 0) ||
                 (resPanel && resPanel.classList.contains("visible") && resPanel.textContent.trim().length > 20);
               if (!hasContent) {
-                runFreeCheck();
+                runFallbackCheck();
               }
-            }, 900);
+            }, 950);
           });
         }
       });
@@ -3289,13 +3299,13 @@
   <!-- التحكم الأساسي للهيدر واللغة والسمة والقائمة -->
   <script src="./header-controls.js"></script>
 
-  <!-- الملفات البرمجية الخارجية المنظمة وربط الـ API -->
+  <!-- الملفات البرمجية الخارجية المنظمة وربط الفحص المجاني -->
   <script src="./generator.js" defer></script>
   <script src="./catalog-sync.js" defer></script>
   <script src="./manual-model-tool.js" defer></script>
   <script src="./api.js" defer></script>
   <script src="./app.js" defer></script>
-  <script src="./auto-free-check.js" defer></script>
+  <script src="./free-check-runner.js" defer></script>
   <script src="./sample-report-sync.js" defer></script>
   <script>
     window.addEventListener("DOMContentLoaded", function () {
