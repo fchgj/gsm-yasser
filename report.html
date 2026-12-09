@@ -441,8 +441,15 @@
     }
 
     @media print {
+      @page {
+        margin: 12mm;
+      }
       .topbar, .lookup-bar, .actions-row, .toast {
         display: none !important;
+      }
+      .wrap {
+        padding: 0 !important;
+        max-width: 100% !important;
       }
       body {
         background: #ffffff !important;
@@ -453,6 +460,7 @@
         color: #000000 !important;
         border-color: #cbd5e1 !important;
         box-shadow: none !important;
+        break-inside: avoid;
       }
     }
   </style>
@@ -557,17 +565,36 @@
       "use strict";
 
       var WA_NUMBER = "213657241710";
-      var TAC_DB = window.TAC_DB || {
-        "35677108": { model: "APPLE iPhone 8 Plus (A1897)", mpn: "MQ8L2LL/A · 2017 · iOS · A11 Bionic", network: "4G / 3G / 2G (5G: No)", sim: "Physical SIM" },
-        "35275608": { model: "APPLE iPhone 8", mpn: "MQ6G2LL/A · 2017 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM" },
-        "35488210": { model: "APPLE iPhone X", mpn: "MQA32LL/A · 2017 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM" },
-        "35658810": { model: "APPLE iPhone XR", mpn: "MT002LL/A · 2018 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM + eSIM" },
-        "35667410": { model: "APPLE iPhone XS Max", mpn: "MT6U2LL/A · 2018 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM + eSIM" },
-        "35384111": { model: "APPLE iPhone 11", mpn: "MWL72LL/A · 2019 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM + eSIM" },
-        "35681711": { model: "APPLE iPhone 12", mpn: "MGJ53LL/A · 2020 · iOS", network: "5G / 4G / 3G / 2G", sim: "Physical SIM + eSIM" },
-        "35483512": { model: "APPLE iPhone 13", mpn: "MLPF3LL/A · 2021 · iOS", network: "5G / 4G / 3G / 2G", sim: "Physical SIM + eSIM" },
-        "35482910": { model: "APPLE iPhone 15 Pro (A2848)", mpn: "MTUU3LL/A · 2023 · iOS", network: "5G / 4G / 3G / 2G", sim: "eSIM / Physical SIM" }
+      var TAC_DB = {
+        "35677108": {
+          model: "APPLE iPhone 8 Plus (A1897)",
+          mpn: "MQ8L2LL/A · 2017 · iOS · Apple A11 Bionic APL1W72",
+          network: "5G: No | 4G: Yes | 3G: Yes | 2G: Yes",
+          sim: "Physical SIM · 158.4×78.1×7.5 mm · LCD_IPS 5.5\" · 2691.0 mAh · 12.19/7.16 MPx"
+        },
+        "35275608": { model: "APPLE iPhone 8 (A1905)", mpn: "MQ6G2LL/A · 2017 · iOS", network: "3G / 4G LTE", sim: "Physical SIM" },
+        "35488210": { model: "APPLE iPhone X (A1901)", mpn: "MQA32LL/A · 2017 · iOS", network: "3G / 4G LTE", sim: "Physical SIM" },
+        "35658810": { model: "APPLE iPhone XR (A2105)", mpn: "MT002LL/A · 2018 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
+        "35667410": { model: "APPLE iPhone XS Max (A2101)", mpn: "MT6U2LL/A · 2018 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
+        "35384111": { model: "APPLE iPhone 11 (A2221)", mpn: "MWL72LL/A · 2019 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
+        "35681711": { model: "APPLE iPhone 12 (A2403)", mpn: "MGJ53LL/A · 2020 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35483512": { model: "APPLE iPhone 13 (A2633)", mpn: "MLPF3LL/A · 2021 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35482910": { model: "APPLE iPhone 15 Pro (A2848)", mpn: "MTUU3LL/A · 2023 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" }
       };
+
+      if (window.TAC_DB && typeof window.TAC_DB === "object") {
+        Object.keys(window.TAC_DB).forEach(function (k) {
+          var v = window.TAC_DB[k];
+          if (v && typeof v === "object") {
+            TAC_DB[k] = {
+              model: ((v.brand ? v.brand + " " : "") + (v.model || "") + (v.codeName ? " (" + v.codeName + ")" : "")).trim(),
+              mpn: [v.mpn, v.releaseYear, v.os, v.chipset].filter(Boolean).join(" · ") || "—",
+              network: v.network || "3G / 4G / 5G",
+              sim: v.sim || "Physical SIM / eSIM"
+            };
+          }
+        });
+      }
 
       var LABELS_12 = {
         ar: [
@@ -789,16 +816,15 @@
         var upper = String(raw || "").toUpperCase();
         var digits = upper.replace(/\D/g, "");
         if (digits.length >= 8 && TAC_DB[digits.slice(0, 8)]) {
-          var hit = TAC_DB[digits.slice(0, 8)];
-          return typeof hit === "string" ? { model: hit } : hit;
+          return TAC_DB[digits.slice(0, 8)];
         }
         var keys = Object.keys(TAC_DB);
         for (var i = 0; i < keys.length; i++) {
           var item = TAC_DB[keys[i]];
-          var modelStr = typeof item === "string" ? item : (item.model || "");
-          var mpnStr = typeof item === "string" ? "" : (item.mpn || "");
+          var modelStr = (item && item.model) || "";
+          var mpnStr = (item && item.mpn) || "";
           if (upper.length >= 3 && (modelStr.toUpperCase().indexOf(upper) !== -1 || mpnStr.toUpperCase().indexOf(upper) !== -1)) {
-            return typeof item === "string" ? { model: item } : item;
+            return item;
           }
         }
         return null;
@@ -806,7 +832,7 @@
 
       function renderTwelveGrid(lang, raw, digits, luhnOk, entry) {
         var grid = document.getElementById("reportTwelveGrid");
-        if (!grid) return;
+        if (!grid) return [];
 
         var t = I18N[lang];
         var labels = LABELS_12[lang] || LABELS_12.ar;
@@ -860,6 +886,18 @@
         setTimeout(function () {
           el.classList.remove("show");
         }, 2400);
+      }
+
+      function syncUrlQuery(val) {
+        try {
+          var url = new URL(window.location.href);
+          if (val) {
+            url.searchParams.set("imei", val);
+          } else {
+            url.searchParams.delete("imei");
+          }
+          history.replaceState(null, "", url.toString());
+        } catch (_) {}
       }
 
       function renderReport() {
@@ -932,6 +970,7 @@
               localStorage.setItem("gsm_last_imei", val);
             }
           } catch (_) {}
+          syncUrlQuery(val);
           renderReport();
         });
 
@@ -974,4 +1013,4 @@
     })();
   </script>
 </body>
-  </html>
+            </html>
