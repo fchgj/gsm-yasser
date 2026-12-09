@@ -1,272 +1,220 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="فحص مجاني مختصر بواسطة IMEI أو TAC أو رقم الطراز — منصة استعلام مستقلة GSM Yasser Server." />
-<meta name="referrer" content="strict-origin-when-cross-origin" />
-<meta name="color-scheme" content="dark light" />
-<meta name="theme-color" content="#070d1a" />
-<title>فحص مجاني — GSM Yasser Server | منصة استعلام مستقلة</title>
-<style>
-:root{--bg:#070d1a;--surface:#0f172a;--surface-2:#162033;--text:#f8fafc;--muted:#cbd5e1;--accent:#2563eb;--accent-h:#1d4ed8;--gold:#eab308;--border:#24324a;--ok:#22c55e;--err:#f87171;--mono:Consolas,"Courier New",monospace}
-[data-theme="light"]{--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;--text:#0f172a;--muted:#334155;--gold:#b45309;--border:#cbd5e1;--ok:#15803d;--err:#b91c1c}
-*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
-body{background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;padding:20px 14px 48px;overflow-x:hidden}
-.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:var(--mono)}
-.wrap{max-width:840px;margin:0 auto}
-.topbar{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.grp{display:flex;gap:8px;flex-wrap:wrap}
-.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:9px 14px;font-size:.92rem;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:42px}
-.btn:hover{border-color:var(--accent)}
-.btn.active,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.btn.primary:hover{background:var(--accent-h)}
-.btn.wa{background:#16a34a;color:#fff;border-color:#16a34a}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.16)}
-.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.badge{background:rgba(34,197,94,.14);color:var(--ok);border:1px solid rgba(34,197,94,.35);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:800}
-.tag{background:rgba(234,179,8,.14);color:var(--gold);border:1px solid rgba(234,179,8,.35);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:800}
-.form{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.input{flex:1;min-width:220px;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font-size:1rem;font-family:var(--mono);direction:ltr;text-align:left;min-height:48px}
-.input.ok{border-color:var(--ok)}.input.bad{border-color:var(--err)}
-.hint{min-height:1.4em;margin:8px 0 12px;font-size:.88rem;font-weight:700;color:var(--muted)}
-.hint.ok{color:var(--ok)}.hint.bad{color:var(--err)}
-.msg{border-radius:12px;padding:11px 14px;font-size:.92rem;font-weight:700;border:1px solid var(--border);background:var(--surface-2);margin-bottom:12px}
-.msg.ok{border-color:var(--ok)}.msg.warn{border-color:var(--gold)}.msg.err{border-color:var(--err)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
-.lbl{display:block;font-size:.8rem;color:var(--muted);font-weight:700;margin-bottom:4px}
-.val{font-size:.98rem;font-weight:800;word-break:break-word}
-.note{margin-top:14px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:11px 14px;font-size:.88rem;color:var(--muted);line-height:1.8}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-@media(max-width:600px){
- .topbar{padding:10px;border-radius:13px}
- .topbar .grp{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
- .topbar .grp .btn{justify-content:center;padding:8px 5px;font-size:.82rem}
- .card{padding:15px;border-radius:14px}
- .form{flex-direction:column}
- .input{min-width:0;width:100%;font-size:16px}
- .form .btn,.actions .btn{width:100%;justify-content:center}
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="topbar">
-    <a href="./index.html" class="btn" id="homeLink"></a>
-    <div class="grp">
-      <button type="button" class="btn" id="themeToggle"></button>
-      <button type="button" class="btn" data-lang="en">EN</button>
-      <button type="button" class="btn" data-lang="fr">FR</button>
-      <button type="button" class="btn" data-lang="ar">العربية</button>
-    </div>
-  </header>
+/* free-check-fix.js — إصلاحات الفحص المجاني (تحقق المدخلات + تحميل Turnstile + RTL) */
+(function () {
+  "use strict";
 
-  <main class="card" id="free-check-container">
-    <div class="head">
-      <div>
-        <h1 id="title" style="font-size:1.35rem;font-weight:900"></h1>
-        <p id="sub" style="color:var(--muted);font-size:.92rem"></p>
-      </div>
-      <div class="grp">
-        <span class="badge" id="freeBadge"></span>
-        <span class="tag" id="platformTag"></span>
-      </div>
-    </div>
+  var $ = function (id) { return document.getElementById(id); };
 
-    <form class="form" id="freeCheckForm" novalidate>
-      <label for="freeInput" style="position:absolute;left:-9999px">IMEI / TAC / Model</label>
-      <input type="text" id="freeInput" class="input" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-      <button type="submit" class="btn primary" id="submitBtn"></button>
-    </form>
-    <div id="hint" class="hint" aria-live="polite" aria-atomic="true"></div>
-    <div id="statusBox" class="msg warn" aria-live="polite" aria-atomic="true"></div>
-    <div id="resultGrid" class="grid"></div>
-    <div id="noteBox" class="note"></div>
+  var MSG = {
+    ar: {
+      empty: "أدخل رقم IMEI أو TAC أو رقم الطراز أولاً",
+      digits: "أدخلت {n} من 15 رقماً",
+      model: "اكتب رقم الطراز كاملاً مثل A2848",
+      imei: "رقم IMEI صحيح ✓",
+      tac: "بادئة TAC (8 أرقام) ✓ — أو أكمل 15 رقماً",
+      modelOk: "رقم طراز صحيح ✓",
+      luhn: "رقم IMEI غير صحيح، تحقق من الأرقام",
+      long: "الرقم أطول من 15 رقماً",
+      invalid: "أدخل IMEI (15 رقماً) أو TAC (8 أرقام) أو طرازاً مثل A2848",
+      tsLoading: "جاري تحميل التحقق الأمني...",
+      tsFail: "تعذر تحميل التحقق الأمني.",
+      retry: "إعادة المحاولة"
+    },
+    fr: {
+      empty: "Saisissez d'abord un IMEI, un TAC ou un modèle",
+      digits: "{n} chiffres sur 15",
+      model: "Saisissez le modèle complet, ex. A2848",
+      imei: "IMEI valide ✓",
+      tac: "Préfixe TAC (8 chiffres) ✓ — ou complétez 15 chiffres",
+      modelOk: "Modèle valide ✓",
+      luhn: "IMEI invalide, vérifiez les chiffres",
+      long: "Plus de 15 chiffres",
+      invalid: "Saisissez un IMEI (15 chiffres), un TAC (8) ou un modèle comme A2848",
+      tsLoading: "Chargement de la vérification...",
+      tsFail: "Échec du chargement de la vérification.",
+      retry: "Réessayer"
+    },
+    en: {
+      empty: "Enter an IMEI, TAC or model number first",
+      digits: "{n} of 15 digits",
+      model: "Enter the full model number, e.g. A2848",
+      imei: "Valid IMEI ✓",
+      tac: "TAC prefix (8 digits) ✓ — or complete 15 digits",
+      modelOk: "Valid model number ✓",
+      luhn: "Invalid IMEI, check the digits",
+      long: "More than 15 digits",
+      invalid: "Enter an IMEI (15 digits), a TAC (8) or a model like A2848",
+      tsLoading: "Loading security check...",
+      tsFail: "Security check failed to load.",
+      retry: "Retry"
+    }
+  };
 
-    <div class="actions">
-      <a id="reportPageLink" href="./report.html" class="btn"></a>
-      <a id="waOrderBtn" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="btn wa"></a>
-    </div>
-  </main>
-</div>
-
-<script>
-(function(){
-"use strict";
-const WA = "213657241710";
-const CATALOG = [
-  {model:"iPhone 8 Plus",model_number:["A1864","A1897","A1898"],tac_prefixes:["35677108","35673608","35673708","35673808"],release_year:"2017",os:"iOS 11",chip:"Apple A11 Bionic"},
-  {model:"iPhone 8",model_number:["A1863","A1905","A1906"],tac_prefixes:["35275608"],release_year:"2017",os:"iOS 11",chip:"Apple A11 Bionic"},
-  {model:"iPhone X",model_number:["A1865","A1901","A1902"],tac_prefixes:["35488210"],release_year:"2017",os:"iOS 11.1.1",chip:"Apple A11 Bionic"},
-  {model:"iPhone XR",model_number:["A1984","A2105","A2106"],tac_prefixes:["35658810"],release_year:"2018",os:"iOS 12",chip:"Apple A12 Bionic"},
-  {model:"iPhone XS Max",model_number:["A1921","A2101","A2102"],tac_prefixes:["35667410"],release_year:"2018",os:"iOS 12",chip:"Apple A12 Bionic"},
-  {model:"iPhone 11",model_number:["A2111","A2221","A2223"],tac_prefixes:["35384111"],release_year:"2019",os:"iOS 13",chip:"Apple A13 Bionic"},
-  {model:"iPhone 12",model_number:["A2172","A2402","A2404"],tac_prefixes:["35681711"],release_year:"2020",os:"iOS 14",chip:"Apple A14 Bionic"},
-  {model:"iPhone 13",model_number:["A2482","A2631","A2633"],tac_prefixes:["35483512","35688311","35688411","35688511"],release_year:"2021",os:"iOS 15",chip:"Apple A15 Bionic"},
-  {model:"iPhone 15",model_number:["A2846","A3089","A3090"],tac_prefixes:["35482930","35483030","35483130"],release_year:"2023",os:"iOS 17",chip:"Apple A16 Bionic"},
-  {model:"iPhone 15 Pro",model_number:["A2848","A3101","A3102"],tac_prefixes:["35482910"],release_year:"2023",os:"iOS 17",chip:"Apple A17 Pro"},
-  {model:"iPhone 16 Pro",model_number:["A3293","A3083","A3292"],tac_prefixes:["35721315","35721415","35721515"],release_year:"2024",os:"iOS 18",chip:"Apple A18 Pro"}
-];
-const I18N = {
-  ar:{dir:"rtl",home:"← الرئيسية",dark:"🌙 داكن",light:"☀️ نهاري",title:"فحص مجاني مختصر",sub:"أدخل رقم IMEI (15 رقماً للفحص التلقائي) أو بادئة TAC أو رقم الطراز لعرض المعلومات الأولية",badge:"مجاني 100%",tag:"منصة استعلام مستقلة",ph:"أدخل IMEI أو TAC أو رقم الطراز مثل A2848",go:"فحص مجاني",rep:"صفحة التقرير",wa:"طلب تقرير PDF مفصل عبر واتساب",ready:"أدخل رقماً أو طرازاً للبدء بالفحص المجاني.",luhnOk:"صيغة IMEI صحيحة (Luhn VALID).",luhnBad:"صيغة IMEI غير صحيحة (فشل Luhn).",found:"تم العثور على مطابقة في الكتالوج المحلي.",notFound:"لا توجد مطابقة في الكتالوج المحلي لهذا الإدخال — يمكنك طلب تقرير PDF عبر واتساب.",note:"ملاحظة: معلومات أولية مختصرة لجذب العملاء ولا تعكس حالة الشبكة أو الحساب. الفحوصات التفصيلية تُرسل كملف PDF عبر واتساب.",L:{q:"الإدخال",tac:"بادئة TAC",model:"الموديل",num:"رقم الطراز",year:"سنة الإصدار",os:"النظام",chip:"المعالج"},msg:"مرحباً، أرغب بطلب تقرير PDF مفصل عبر واتساب"},
-  fr:{dir:"ltr",home:"← Accueil",dark:"🌙 Sombre",light:"☀️ Clair",title:"Vérification gratuite rapide",sub:"Saisissez un IMEI (15 chiffres pour auto-vérification), un TAC ou un modèle pour les infos initiales",badge:"100% Gratuit",tag:"Plateforme de requête indépendante",ph:"IMEI, TAC ou modèle ex. A2848",go:"Vérification gratuite",rep:"Page rapport",wa:"Commander un rapport PDF sur WhatsApp",ready:"Saisissez un numéro ou un modèle pour lancer la vérification gratuite.",luhnOk:"IMEI valide (Luhn VALID).",luhnBad:"IMEI invalide (échec Luhn).",found:"Correspondance trouvée dans le catalogue local.",notFound:"Aucune correspondance dans le catalogue local — commandez un rapport PDF sur WhatsApp.",note:"Remarque : informations initiales indicatives ; les vérifications détaillées sont envoyées en PDF via WhatsApp.",L:{q:"Saisie",tac:"Préfixe TAC",model:"Modèle",num:"N° modèle",year:"Année",os:"Système",chip:"Puce"},msg:"Bonjour, je souhaite commander un rapport PDF détaillé sur WhatsApp"},
-  en:{dir:"ltr",home:"← Home",dark:"🌙 Dark",light:"☀️ Light",title:"Quick Free Check",sub:"Enter an IMEI (15 digits for auto check), TAC prefix, or model number for initial info",badge:"100% Free",tag:"Independent Query Platform",ph:"IMEI, TAC or model e.g. A2848",go:"Free Check",rep:"Report Page",wa:"Order PDF report on WhatsApp",ready:"Enter a number or model to start the free check.",luhnOk:"Valid IMEI (Luhn VALID).",luhnBad:"Invalid IMEI (Luhn check failed).",found:"Match found in local catalog.",notFound:"No match in local catalog — order a PDF report on WhatsApp.",note:"Note: initial summary info; detailed reports are delivered as PDF via WhatsApp.",L:{q:"Input",tac:"TAC Prefix",model:"Model",num:"Model No.",year:"Release Year",os:"OS",chip:"Chip"},msg:"Hello, I would like to order a detailed PDF report on WhatsApp"}
-};
-
-function rs(k){try{return localStorage.getItem(k)}catch(_){return null}}
-function ws(k,v){try{localStorage.setItem(k,v)}catch(_){}}
-const $ = id => document.getElementById(id);
-let lang = rs("gsm_yasser_lang") || rs("gsm_lang") || "ar";
-if(!I18N[lang]) lang = "ar";
-const savedTheme = rs("gsm_yasser_theme") || rs("gsm_theme");
-if(savedTheme === "light" || savedTheme === "dark") document.documentElement.setAttribute("data-theme", savedTheme);
-
-function digitsOf(v){
-  const a="٠١٢٣٤٥٦٧٨٩", b="۰۱۲۳۴۵۶۷۸۹";
-  return String(v||"").replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,"")
-    .replace(/[٠-٩]/g,d=>String(a.indexOf(d))).replace(/[۰-۹]/g,d=>String(b.indexOf(d))).replace(/\D+/g,"");
-}
-function validLuhn(n){
-  if(!/^\d{15}$/.test(n)) return false;
-  let s=0;
-  for(let i=0;i<15;i++){let d=+n[14-i];if(i%2===1){d*=2;if(d>9)d-=9}s+=d;}
-  return s%10===0;
-}
-function getCatalogList(){
-  if(Array.isArray(window.modelsCatalog) && window.modelsCatalog.length) return window.modelsCatalog;
-  return CATALOG;
-}
-function matchItem(raw, d){
-  const list = getCatalogList();
-  const tac = d.slice(0,8);
-  if(tac.length>=6){
-    const hit = list.find(m=>Array.isArray(m.tac_prefixes)&&m.tac_prefixes.some(p=>tac.startsWith(digitsOf(p))));
-    if(hit) return hit;
+  function curLang() {
+    var l = (document.documentElement.getAttribute("lang") || "ar").slice(0, 2).toLowerCase();
+    return MSG[l] ? l : "ar";
   }
-  const q = String(raw||"").trim().toLowerCase();
-  if(q.length>=2 && !/^\d+$/.test(q)){
-    return list.find(m=>String(m.model).toLowerCase()===q) ||
-      list.find(m=>Array.isArray(m.model_number)&&m.model_number.some(x=>String(x).toLowerCase()===q)) ||
-      list.find(m=>String(m.model).toLowerCase().includes(q)) || null;
-  }
-  return null;
-}
-
-function applyUI(){
-  const t = I18N[lang], isDark = document.documentElement.getAttribute("data-theme") !== "light";
-  document.documentElement.lang = lang;
-  document.documentElement.dir = t.dir;
-  document.title = t.title + " — GSM Yasser Server";
-  $("homeLink").textContent = t.home;
-  $("themeToggle").textContent = isDark ? t.light : t.dark;
-  $("title").textContent = t.title;
-  $("sub").textContent = t.sub;
-  $("freeBadge").textContent = t.badge;
-  $("platformTag").textContent = t.tag;
-  $("freeInput").placeholder = t.ph;
-  $("submitBtn").textContent = t.go;
-  $("reportPageLink").textContent = t.rep;
-  $("waOrderBtn").textContent = t.wa;
-  $("noteBox").textContent = t.note;
-  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));
-}
-
-function setStatus(text, cls){
-  const el = $("statusBox");
-  el.textContent = text;
-  el.className = "msg " + (cls || "warn");
-}
-
-function renderBoxes(entries){
-  const grid = $("resultGrid");
-  grid.replaceChildren();
-  entries.forEach(([label, val, ltr])=>{
-    const box = document.createElement("div"); box.className = "box";
-    const l = document.createElement("span"); l.className = "lbl"; l.textContent = label;
-    const v = document.createElement("span"); v.className = "val" + (ltr ? " ltr" : ""); v.textContent = val || "—";
-    box.append(l, v); grid.appendChild(box);
-  });
-}
-
-function runCheck(raw){
-  const t = I18N[lang], L = t.L;
-  const clean = String(raw||"").trim().slice(0,40);
-  const d = digitsOf(clean);
-  if(!clean){
-    $("hint").textContent = ""; $("hint").className = "hint"; $("freeInput").className = "input";
-    setStatus(t.ready, "warn"); renderBoxes([]);
-    $("waOrderBtn").href = "https://wa.me/" + WA;
-    $("reportPageLink").href = "./report.html";
-    return;
-  }
-  const is15 = d.length === 15;
-  const okLuhn = is15 && validLuhn(d);
-  if(is15){
-    $("hint").textContent = okLuhn ? t.luhnOk : t.luhnBad;
-    $("hint").className = "hint " + (okLuhn ? "ok" : "bad");
-    $("freeInput").className = "input " + (okLuhn ? "ok" : "bad");
-    if(okLuhn){ws("gsm_yasser_last_imei",d);ws("gsm_last_imei",d);}
-  } else {
-    $("hint").textContent = ""; $("hint").className = "hint"; $("freeInput").className = "input";
+  function t(k, n) {
+    var s = MSG[curLang()][k] || "";
+    return n === undefined ? s : s.replace("{n}", n);
   }
 
-  const m = (is15 && !okLuhn) ? null : matchItem(clean, d);
-  const tac = d.length >= 8 ? d.slice(0,8) : (d.length >= 6 ? d : "—");
-  const nums = m && Array.isArray(m.model_number) ? m.model_number.join(" / ") : "—";
-  const modelName = m ? m.model : "—";
-  setStatus(m ? t.found : t.notFound, m ? "ok" : "warn");
-  renderBoxes([
-    [L.q, d || clean, 1],
-    [L.tac, tac, 1],
-    [L.model, modelName, 0],
-    [L.num, nums, 1],
-    [L.year, m ? m.release_year : "—", 1],
-    [L.os, m ? m.os : "—", 0],
-    [L.chip, m ? m.chip : "—", 0]
-  ]);
-  const waText = `${t.msg}:\n• Query/IMEI: ${d || clean}\n• Model: ${modelName}\n• Model No: ${nums}`;
-  $("waOrderBtn").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(waText);
-  $("reportPageLink").href = "./report.html?imei=" + encodeURIComponent(d || clean);
-}
+  /* ---------- CSS صغير ---------- */
+  var st = document.createElement("style");
+  st.textContent =
+    "html[dir='ltr'][data-theme='light'] .theme-switch-thumb{transform:translateX(15px)}" +
+    "#gsmTurnstileContainer .ts-note{font-size:.88rem;font-weight:800;color:var(--muted);padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}" +
+    "#gsmTurnstileContainer .ts-note button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:3px 10px;font-weight:800;cursor:pointer}" +
+    ".captcha-frame-box{min-height:0!important}";
+  document.head.appendChild(st);
 
-let timer = null, lastAuto = "";
-$("freeInput").addEventListener("input", ()=>{
-  const v = $("freeInput").value.trim();
-  if(!v) lastAuto = "";
-  const d = digitsOf(v);
-  if(timer) clearTimeout(timer);
-  if(d.length === 15 && d === v && d !== lastAuto){
-    timer = setTimeout(()=>{ lastAuto = d; runCheck(d); }, 300);
+  /* ---------- رمز *#06# بدون انعكاس ---------- */
+  function fixUssd() {
+    document.querySelectorAll("code.ltr-num").forEach(function (el) {
+      if (el.textContent.replace(/[\u200E\u200F]/g, "").trim() === "*#06#") {
+        el.setAttribute("dir", "ltr");
+        el.textContent = "\u200E*#06#\u200E";
+      }
+    });
   }
-});
-$("freeCheckForm").addEventListener("submit", e=>{
-  e.preventDefault();
-  if(timer) clearTimeout(timer);
-  const v = $("freeInput").value.trim();
-  if(digitsOf(v).length === 15 && digitsOf(v) === v) lastAuto = v;
-  runCheck(v);
-});
-$("themeToggle").addEventListener("click", ()=>{
-  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", next);
-  ws("gsm_yasser_theme", next); ws("gsm_theme", next); applyUI();
-});
-document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click", ()=>{
-  lang = b.dataset.lang; ws("gsm_yasser_lang", lang); ws("gsm_lang", lang);
-  applyUI(); runCheck($("freeInput").value);
-}));
 
-applyUI();
-const initVal = new URLSearchParams(location.search).get("imei") || rs("gsm_yasser_last_imei") || rs("gsm_last_imei") || "";
-if(initVal){
-  $("freeInput").value = initVal;
-  if(digitsOf(initVal).length === 15 && digitsOf(initVal) === initVal) lastAuto = initVal;
-  runCheck(initVal);
-} else {
-  setStatus(I18N[lang].ready, "warn");
-}
+  /* ---------- التحقق من المدخلات ---------- */
+  function luhn(d) {
+    var sum = 0;
+    for (var i = 0; i < d.length; i++) {
+      var n = parseInt(d[d.length - 1 - i], 10);
+      if (i % 2 === 1) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+    }
+    return sum % 10 === 0;
+  }
+
+  function classify(raw) {
+    var v = String(raw || "").trim();
+    if (!v) return { s: "empty", k: "empty" };
+    var c = v.replace(/[\s-]/g, "");
+    if (/^\d+$/.test(c)) {
+      if (c.length === 15) return luhn(c) ? { s: "ok", k: "imei", v: c } : { s: "err", k: "luhn" };
+      if (c.length === 8) return { s: "ok", k: "tac", v: c };
+      if (c.length > 15) return { s: "err", k: "long" };
+      return { s: "typing", k: "digits", n: c.length };
+    }
+    if (/^A\d{4}$/i.test(c)) return { s: "ok", k: "modelOk", v: c.toUpperCase() };
+    if (/^A\d{0,3}$/i.test(c)) return { s: "typing", k: "model" };
+    return { s: "err", k: "invalid" };
+  }
+
+  var input = $("imeiInput");
+  var hint = $("imeiHint");
+  var form = $("imeiForm");
+  var btn = $("freeCheckBtn");
+
+  function render(forceErr) {
+    if (!input || !hint) return;
+    var r = classify(input.value);
+    input.classList.toggle("valid", r.s === "ok");
+    input.classList.toggle("invalid", r.s === "err" || (forceErr && r.s !== "ok" && r.s !== "empty"));
+    if (r.s === "empty") {
+      hint.textContent = forceErr ? t("empty") : "";
+      hint.className = "imei-hint" + (forceErr ? " err" : "");
+      return r;
+    }
+    hint.textContent = t(r.k, r.n);
+    hint.className = "imei-hint" + (r.s === "ok" ? " ok" : (r.s === "err" || forceErr) ? " err" : "");
+    return r;
+  }
+
+  if (input) {
+    input.setAttribute("maxlength", "20");
+    input.addEventListener("input", function () {
+      // إزالة المسافات والشرطات تلقائياً إذا كان المُدخل أرقاماً فقط
+      if (/^[\d\s-]+$/.test(input.value) && /[\s-]/.test(input.value)) {
+        input.value = input.value.replace(/[\s-]/g, "");
+      }
+      render(false);
+    });
+    input.addEventListener("blur", function () {
+      var r = classify(input.value);
+      if (r.s === "typing") render(true);
+    });
+  }
+
+  function guard(e) {
+    var r = classify(input ? input.value : "");
+    if (r.s === "ok") {
+      if (r.v && input.value !== r.v) input.value = r.v;
+      render(false);
+      return;
+    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    render(true);
+    if (input) input.focus();
+  }
+
+  // مرحلة الالتقاط ليعمل قبل باقي السكربتات
+  if (form) form.addEventListener("submit", guard, true);
+  if (btn) btn.addEventListener("click", function (e) {
+    var r = classify(input ? input.value : "");
+    if (r.s !== "ok") guard(e);
+  }, true);
+
+  /* ---------- تحميل Turnstile بشكل موثوق ---------- */
+  var tsTries = 0, tsKicked = false, tsTimer = null;
+
+  function box() { return $("gsmTurnstileContainer"); }
+  function hasWidget() { var c = box(); return !!(c && c.querySelector("iframe")); }
+
+  function showNote(text, withRetry) {
+    var c = box(); if (!c || hasWidget()) return;
+    c.textContent = "";
+    var s = document.createElement("span");
+    s.className = "ts-note";
+    s.appendChild(document.createTextNode(text));
+    if (withRetry) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = t("retry");
+      b.addEventListener("click", function () { start(true); });
+      s.appendChild(b);
+    }
+    c.appendChild(s);
+  }
+
+  function kick() {
+    tsKicked = true;
+    var theme = document.documentElement.getAttribute("data-theme") || "dark";
+    if (typeof window.gsmSyncPlatformState === "function") {
+      window.gsmSyncPlatformState(theme, curLang());
+    }
+  }
+
+  window.gsmTurnstileReady = function () { if (!tsKicked) kick(); };
+
+  function tick() {
+    tsTries++;
+    if (hasWidget()) { clearInterval(tsTimer); return; }
+    if (window.turnstile && typeof window.turnstile.render === "function" && !tsKicked) kick();
+    if (tsTries >= 24) {
+      clearInterval(tsTimer);
+      showNote(t("tsFail"), true);
+    }
+  }
+
+  function start(isRetry) {
+    clearInterval(tsTimer);
+    tsTries = 0;
+    tsKicked = false;
+    showNote(t("tsLoading"), false);
+    if (isRetry && window.turnstile) kick();
+    tsTimer = setInterval(tick, 500);
+  }
+
+  /* ---------- تشغيل ---------- */
+  function init() {
+    fixUssd();
+    render(false);
+    start(false);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
-</script>
-</body>
- </html>
