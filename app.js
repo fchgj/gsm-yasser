@@ -8,6 +8,79 @@
   const WHATSAPP_NUMBER = "213657241710";
 
   let templateLoadingPromise = null;
+  let isCheckingNow = false;
+
+  function getLang() {
+    try {
+      const saved =
+        window.localStorage.getItem("gsm_lang") ||
+        window.localStorage.getItem("gsm_yasser_lang");
+      if (saved === "ar" || saved === "fr" || saved === "en") return saved;
+    } catch (_) {}
+    const docLang = (document.documentElement.getAttribute("lang") || "ar")
+      .toLowerCase()
+      .slice(0, 2);
+    return ["ar", "fr", "en"].includes(docLang) ? docLang : "ar";
+  }
+
+  function t(key) {
+    const lang = getLang();
+    const dict = {
+      emptyInput: {
+        ar: "يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.",
+        fr: "Veuillez saisir un numéro IMEI, TAC ou un numéro de modèle.",
+        en: "Please enter an IMEI, TAC prefix, or model number."
+      },
+      invalidLuhn: {
+        ar: "رقم IMEI غير صالح (فشل التحقق Luhn).",
+        fr: "Numéro IMEI invalide (échec de vérification Luhn).",
+        en: "Invalid IMEI number (Luhn check failed)."
+      },
+      localMatch: {
+        ar: "تم العثور على مطابقة في الكتالوج المحلي.",
+        fr: "Correspondance trouvée dans le catalogue local.",
+        en: "Match found in local catalog."
+      },
+      noLocalMatch: {
+        ar: "لا توجد مطابقة في الكتالوج المحلي حالياً — يمكنك طلب التقرير المفصل عبر واتساب.",
+        fr: "Aucune correspondance dans le catalogue local — vous pouvez commander le rapport détaillé sur WhatsApp.",
+        en: "No match in local catalog yet — you can order the detailed report via WhatsApp."
+      },
+      remoteOk: {
+        ar: "تم إتمام الفحص بنجاح.",
+        fr: "Vérification terminée avec succès.",
+        en: "Check completed successfully."
+      },
+      genericError: {
+        ar: "حدث خطأ أثناء الفحص.",
+        fr: "Une erreur est survenue lors de la vérification.",
+        en: "An error occurred during the check."
+      },
+      timeoutError: {
+        ar: "انتهت مهلة الاتصال بخادم الفحص المختصر.",
+        fr: "Délai d'attente dépassé pour le serveur de vérification.",
+        en: "Free check server request timed out."
+      },
+      remoteFailed: {
+        ar: "تعذر إتمام الفحص المختصر.",
+        fr: "Impossible de terminer la vérification rapide.",
+        en: "Could not complete the quick check."
+      },
+      summaryTitle: {
+        ar: "ملخص الفحص المختصر — منصة استعلام مستقلة",
+        fr: "Résumé de vérification rapide — Plateforme indépendante",
+        en: "Quick Check Summary — Independent Lookup Platform"
+      },
+      orderPdfWa: {
+        ar: "طلب تقرير PDF مفصل عبر واتساب (الدفع بعد الاستلام)",
+        fr: "Commander le rapport PDF détaillé sur WhatsApp (Paiement après réception)",
+        en: "Order Detailed PDF Report via WhatsApp (Pay After Receiving)"
+      },
+      deviceLabel: { ar: "الجهاز:", fr: "Appareil :", en: "Device:" },
+      queryLabel: { ar: "الاستعلام / IMEI:", fr: "Requête / IMEI :", en: "Query / IMEI:" }
+    };
+    return (dict[key] && dict[key][lang]) || (dict[key] && dict[key].ar) || "";
+  }
 
   function getFreeCheckElements() {
     return {
@@ -20,6 +93,14 @@
     if (typeof window.gsmResetTurnstile === "function") {
       try {
         window.gsmResetTurnstile();
+      } catch (_) {}
+    }
+  }
+
+  function syncHintState(stateType, customText) {
+    if (window.GsmAutoFreeCheck && typeof window.GsmAutoFreeCheck.finishHint === "function") {
+      try {
+        window.GsmAutoFreeCheck.finishHint(stateType, customText);
       } catch (_) {}
     }
   }
@@ -96,10 +177,11 @@
     p.appendChild(document.createTextNode(" "));
 
     if (isLtrNum) {
-      const span = document.createElement("span");
-      span.className = "ltr-num";
-      span.textContent = textValue;
-      p.appendChild(span);
+      const bdi = document.createElement("bdi");
+      bdi.dir = "ltr";
+      bdi.className = "ltr-num";
+      bdi.textContent = textValue;
+      p.appendChild(bdi);
     } else {
       p.appendChild(document.createTextNode(textValue));
     }
@@ -203,11 +285,17 @@
 
     const resultPanel = document.getElementById("resultPanel");
     const resultSummary = document.getElementById("resultSummary");
+    const notFoundNotice = document.getElementById("notFoundNotice");
     const sixSpecsCard = document.getElementById("sixSpecsCard");
     const reportBox = document.getElementById("reportBox");
 
     if (resultPanel) {
       resultPanel.classList.add("visible");
+      resultPanel.style.display = "block";
+    }
+    if (notFoundNotice) {
+      notFoundNotice.style.display = "none";
+      notFoundNotice.replaceChildren();
     }
     if (resultSummary) {
       resultSummary.textContent = `${deviceName} | ${imeiOrQuery}`;
@@ -224,21 +312,23 @@
     }
     if (reportBox) {
       reportBox.style.display = "block";
+      reportBox.classList.add("open");
+
       const heading = document.createElement("h3");
-      heading.textContent = "ملخص الفحص المختصر — منصة استعلام مستقلة";
+      heading.textContent = t("summaryTitle");
 
       const linkPara = document.createElement("p");
       const waAnchor = document.createElement("a");
       waAnchor.href = waUrl;
       waAnchor.target = "_blank";
       waAnchor.rel = "noopener noreferrer";
-      waAnchor.textContent = "طلب تقرير PDF مفصل عبر واتساب (الدفع بعد الاستلام)";
+      waAnchor.textContent = t("orderPdfWa");
       linkPara.appendChild(waAnchor);
 
       reportBox.replaceChildren(
         heading,
-        createLabeledLine("الجهاز:", deviceName, false),
-        createLabeledLine("الاستعلام / IMEI:", imeiOrQuery, true),
+        createLabeledLine(t("deviceLabel"), deviceName, false),
+        createLabeledLine(t("queryLabel"), imeiOrQuery, true),
         linkPara
       );
     }
@@ -251,7 +341,7 @@
     const digits = normalizeDigitsLocal(cleanedText, 15);
 
     if (digits.length === 15 && !isValidLuhnImei(digits)) {
-      throw new Error("رقم IMEI غير صالح (فشل التحقق Luhn).");
+      throw new Error(t("invalidLuhn"));
     }
 
     const tac = digits.length >= 8 ? digits.slice(0, 8) : (digits.length >= 6 ? digits : "");
@@ -305,7 +395,11 @@
       const response = await fetch(FREE_CHECK_WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ imei: imeiToSend, rawQuery: rawValue }),
+        body: JSON.stringify({
+          imei: imeiToSend,
+          rawQuery: rawValue,
+          turnstileToken: window.__gsmTurnstileToken || ""
+        }),
         signal: controller.signal
       });
 
@@ -317,7 +411,7 @@
       }
 
       if (!response.ok || payload.ok === false) {
-        throw new Error(payload.error || payload.message || "تعذر إتمام الفحص المختصر.");
+        throw new Error(payload.error || payload.message || t("remoteFailed"));
       }
 
       return {
@@ -331,7 +425,7 @@
       };
     } catch (err) {
       if (err && err.name === "AbortError") {
-        throw new Error("انتهت مهلة الاتصال بخادم الفحص المختصر.");
+        throw new Error(t("timeoutError"));
       }
       throw err;
     } finally {
@@ -340,11 +434,16 @@
   }
 
   async function executeFreeCheck(rawInput) {
+    if (isCheckingNow) return;
+    isCheckingNow = true;
+
     const { form: checkForm } = getFreeCheckElements();
     const rawValue = String(rawInput || "").trim();
     if (!rawValue) {
-      notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
+      notifyFreeCheckMessage(t("emptyInput"), "warn");
+      syncHintState("error");
       resetCaptchaAfterCheck();
+      isCheckingNow = false;
       return;
     }
 
@@ -356,22 +455,28 @@
       const localResult = await resolveLocalDevice(rawValue);
       if (localResult) {
         await displayFreeCheckResult(localResult);
-        notifyFreeCheckMessage("تم العثور على مطابقة في الكتالوج المحلي.", "ok");
+        notifyFreeCheckMessage(t("localMatch"), "ok");
+        syncHintState("found");
         return;
       }
 
       if (!ENABLE_REMOTE_WORKER) {
-        notifyFreeCheckMessage("Not found — لم يتم العثور على مطابقة في الكتالوج المحلي.", "warn");
+        notifyFreeCheckMessage(t("noLocalMatch"), "warn");
+        syncHintState("not_found");
         return;
       }
 
       const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
       await displayFreeCheckResult(remoteResult);
-      notifyFreeCheckMessage("تم إتمام الفحص بنجاح.", "ok");
+      notifyFreeCheckMessage(t("remoteOk"), "ok");
+      syncHintState("found");
     } catch (error) {
       console.error(error);
-      notifyFreeCheckMessage(error && error.message ? error.message : "حدث خطأ أثناء الفحص.", "err");
+      const errMsg = error && error.message ? error.message : t("genericError");
+      notifyFreeCheckMessage(errMsg, "err");
+      syncHintState("error");
     } finally {
+      isCheckingNow = false;
       if (submitBtn) submitBtn.disabled = false;
       resetCaptchaAfterCheck();
     }
