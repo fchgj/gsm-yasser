@@ -100,6 +100,45 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
+    /* شاشة تحميل أولية سريعة لمنع ظهور صفحة داكنة فارغة */
+    #pageLoader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 2000;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    #pageLoader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .page-spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid var(--accent-soft);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: pageSpin 0.8s linear infinite;
+    }
+
+    .page-loader-text {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    @keyframes pageSpin {
+      to { transform: rotate(360deg); }
+    }
+
     a[href^="tel:"],
     a[href*="wa.me"],
     .phone,
@@ -160,7 +199,7 @@
       width: 100%;
       max-width: 1320px;
       margin: 0 auto;
-      padding: 10px 16px 140px;
+      padding: 10px 16px 156px;
       display: flex;
       flex-direction: column;
       min-width: 0;
@@ -1598,7 +1637,7 @@
 
     .toast-container {
       position: fixed;
-      bottom: 148px;
+      bottom: 152px;
       left: 18px;
       display: flex;
       flex-direction: column;
@@ -1739,7 +1778,7 @@
 
     .gsm-fab-btn {
       position: fixed;
-      bottom: 92px;
+      bottom: 20px;
       left: 16px;
       width: 48px;
       height: 48px;
@@ -1767,7 +1806,7 @@
     .gsm-chat-popup {
       display: none;
       position: fixed;
-      bottom: 150px;
+      bottom: 78px;
       left: 16px;
       width: 420px;
       max-width: calc(100vw - 24px);
@@ -2028,11 +2067,11 @@
       .theme-switch-thumb { width: 11px; height: 11px; }
       .sample-report-preview { grid-template-columns: minmax(0, 1fr); gap: 7px; }
       .footer-box { padding: 14px 12px 12px; gap: 10px; }
-      .toast-container { bottom: 156px; }
-      .gsm-fab-btn { bottom: 92px; width: 46px; height: 46px; font-size: 1.2rem; }
+      .toast-container { bottom: 148px; }
+      .gsm-fab-btn { bottom: 18px; width: 46px; height: 46px; font-size: 1.2rem; }
       [dir="rtl"] .gsm-fab-btn { right: 12px; }
       [dir="ltr"] .gsm-fab-btn { left: 12px; }
-      .gsm-chat-popup { bottom: 146px; }
+      .gsm-chat-popup { bottom: 74px; }
       [dir="rtl"] .gsm-chat-popup { right: 12px; }
       [dir="ltr"] .gsm-chat-popup { left: 12px; }
     }
@@ -2058,7 +2097,7 @@
     }
 
     @media (min-width: 1440px) {
-      .wrap { max-width: 1360px; padding: 12px 24px 144px; }
+      .wrap { max-width: 1360px; padding: 12px 24px 156px; }
       .main-layout {
         grid-template-columns: minmax(390px, 470px) minmax(0, 1fr);
         gap: 16px;
@@ -2080,6 +2119,12 @@
   </style>
 </head>
 <body>
+  <!-- شاشة تحميل مبدئية سريعة -->
+  <div id="pageLoader" aria-hidden="true">
+    <div class="page-spinner"></div>
+    <div class="page-loader-text" id="pageLoaderText">جاري تجهيز المنصة...</div>
+  </div>
+
   <div class="wrap">
     <header class="topbar">
       <a href="./index.html" class="brand-mini" aria-label="GSM Yasser Server">
@@ -2814,10 +2859,11 @@
     </form>
   </section>
 
-  <!-- منطق موحّد للسمة واللغة وTurnstile وروابط واتساب و PWA -->
+  <!-- منطق موحد: شاشة التحميل، السمة، اللغة، Turnstile، روابط واتساب، والفحص المحلي -->
   <script>
     (function () {
       "use strict";
+
       var WA_NUMBER = "213657241710";
       var MANIFEST_PATH = "./manifest.json";
       var turnstileWidgetId = null;
@@ -2825,6 +2871,16 @@
       var renderTimer = null;
       var lastVerifiedOrSubmittedImei = "";
       var resetOnInputTimer = null;
+
+      function hidePageLoader() {
+        var loader = document.getElementById("pageLoader");
+        if (loader) loader.classList.add("hidden");
+      }
+      window.addEventListener("DOMContentLoaded", function () {
+        setTimeout(hidePageLoader, 120);
+      });
+      window.addEventListener("load", hidePageLoader);
+      setTimeout(hidePageLoader, 1400);
 
       function normalizeLang(lang) {
         var l = String(lang || "").toLowerCase().slice(0, 2);
@@ -3010,8 +3066,23 @@
       var imeiInput = document.getElementById("imeiInput");
       var imeiForm = document.getElementById("imeiForm");
 
+      function syncReportLinks() {
+        var val = (imeiInput && imeiInput.value ? imeiInput.value : "").trim();
+        if (!val) {
+          try {
+            val = (localStorage.getItem("gsm_yasser_last_imei") || localStorage.getItem("gsm_last_imei") || "").trim();
+          } catch (_) {}
+        }
+        var targetHref = val ? ("./report.html?imei=" + encodeURIComponent(val)) : "./report.html";
+        ["openReportPageBtn", "menuReportPage"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.setAttribute("href", targetHref);
+        });
+      }
+
       function handleImeiInputReset() {
         refreshWhatsAppLinks();
+        syncReportLinks();
         if (!imeiInput) return;
         var currentVal = imeiInput.value.trim();
         if (!lastVerifiedOrSubmittedImei) {
@@ -3037,6 +3108,7 @@
           if (imeiInput) {
             lastVerifiedOrSubmittedImei = imeiInput.value.trim();
           }
+          syncReportLinks();
           setTimeout(function () {
             resetTurnstileInternal();
           }, 600);
@@ -3050,8 +3122,16 @@
           var imeiVal = (imeiInput && imeiInput.value ? imeiInput.value : "").trim();
           var lang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
           waAnchor.setAttribute("href", buildWhatsAppUrl(srv, imeiVal, lang));
+          return;
         }
-      });
+
+        var repLink = e.target.closest && e.target.closest("#openReportPageBtn, #menuReportPage");
+        if (repLink) {
+          syncReportLinks();
+          e.stopImmediatePropagation();
+          window.location.href = repLink.getAttribute("href") || "./report.html";
+        }
+      }, true);
 
       var prevState = {
         theme: normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark"),
@@ -3087,16 +3167,11 @@
           b.classList.toggle("active", b.getAttribute("data-lang") === savedLang);
         });
         syncManifestAndTheme(savedTheme, savedLang, true);
+        syncReportLinks();
       });
-    })();
-  </script>
 
-  <!-- فحص محلي فوري عبر TAC_DB وخوارزمية Luhn -->
-  <script>
-    (function () {
-      "use strict";
-
-      const TAC_DB = {
+      // فحص محلي فوري عبر TAC_DB وخوارزمية Luhn (من اليمين إلى اليسار لـ 15 رقماً)
+      var TAC_DB = {
         "35677108": "iPhone 8 Plus (A1897)",
         "35275608": "iPhone 8",
         "35488210": "iPhone X",
@@ -3109,9 +3184,9 @@
 
       function isValidLuhn(digits) {
         if (!/^\d{15}$/.test(digits)) return false;
-        let sum = 0;
-        for (let i = 0; i < digits.length; i++) {
-          let n = parseInt(digits[digits.length - 1 - i], 10);
+        var sum = 0;
+        for (var i = 0; i < digits.length; i++) {
+          var n = parseInt(digits[digits.length - 1 - i], 10);
           if (i % 2 === 1) {
             n *= 2;
             if (n > 9) n -= 9;
@@ -3122,20 +3197,18 @@
       }
 
       function runFreeCheck() {
-        const inputEl = document.getElementById("imeiInput") || document.getElementById("imei");
-        const resEl = document.getElementById("resultPanel") || document.getElementById("res");
-        const summaryEl = document.getElementById("resultSummary");
-        const notFoundEl = document.getElementById("notFoundNotice");
-        const reportBoxEl = document.getElementById("reportBox");
-        const stEl = document.getElementById("statusMsg") || document.getElementById("st");
+        var inputEl = document.getElementById("imeiInput") || document.getElementById("imei");
+        var resEl = document.getElementById("resultPanel") || document.getElementById("res");
+        var summaryEl = document.getElementById("resultSummary");
+        var notFoundEl = document.getElementById("notFoundNotice");
+        var reportBoxEl = document.getElementById("reportBox");
+        var stEl = document.getElementById("statusMsg") || document.getElementById("st");
         if (!inputEl || !resEl) return;
 
-        const raw = String(inputEl.value || "").replace(/\D/g, "").slice(0, 15);
+        var raw = String(inputEl.value || "").replace(/\D/g, "").slice(0, 15);
         inputEl.value = raw;
 
-        if (resEl.classList) {
-          resEl.classList.add("visible");
-        }
+        resEl.classList.add("visible");
         resEl.hidden = false;
         resEl.style.display = "block";
 
@@ -3154,13 +3227,13 @@
           return;
         }
 
-        const validFormat = isValidLuhn(raw);
-        const tac = raw.slice(0, 8);
-        const model = TAC_DB[tac];
+        var validFormat = isValidLuhn(raw);
+        var tac = raw.slice(0, 8);
+        var model = TAC_DB[tac];
 
         if (stEl) {
           stEl.className = validFormat ? "msg ok" : "msg warn";
-          stEl.textContent = validFormat ? "صيغة IMEI صحيحة رياضيًا." : "تحذير: فشل تحقق Luhn للرقم.";
+          stEl.textContent = validFormat ? "تم التحقق من صيغة IMEI بنجاح." : "تنبيه: فشل تحقق Luhn للرقم.";
         }
 
         if (summaryEl) {
@@ -3175,34 +3248,33 @@
           if (reportBoxEl) {
             reportBoxEl.classList.add("open");
             reportBoxEl.style.display = "block";
-            reportBoxEl.innerHTML = `
-              <h3>${model}</h3>
-              <p><strong>رقم IMEI:</strong> <span class="ltr-num">${raw}</span></p>
-              <p><strong>بادئة TAC:</strong> <span class="ltr-num">${tac}</span></p>
-              <p><strong>حالة الصيغة (Luhn):</strong> ${validFormat ? "صحيحة" : "غير مؤكدة"}</p>
-              <p>للفحص التفصيلي (GSX + Sold By + Repairs) بصيغة PDF اطلب عبر واتساب: <span class="ltr-num">+213657241710</span></p>
-            `;
+            reportBoxEl.innerHTML =
+              "<h3>" + model + "</h3>" +
+              "<p><strong>رقم IMEI:</strong> <span class=\"ltr-num\">" + raw + "</span></p>" +
+              "<p><strong>بادئة TAC:</strong> <span class=\"ltr-num\">" + tac + "</span></p>" +
+              "<p><strong>حالة الصيغة (Luhn):</strong> " + (validFormat ? "صحيحة" : "غير مؤكدة") + "</p>" +
+              "<p>للفحص التفصيلي (GSX + Sold By + Repairs) بصيغة PDF اطلب عبر واتساب: <span class=\"ltr-num\">+" + WA_NUMBER + "</span></p>";
           }
         } else if (notFoundEl) {
           notFoundEl.style.display = "block";
-          notFoundEl.innerHTML = `
-            <b>بادئة TAC غير مسجلة في القائمة المحلية (${tac})</b><br>
-            رقم IMEI: <span class="ltr-num">${raw}</span> — حالة الصيغة: ${validFormat ? "صحيحة (15 رقماً)" : "غير مؤكدة"}.<br>
-            للفحص التفصيلي (GSX / Simlock) اطلب عبر واتساب: <span class="ltr-num">+213657241710</span>.
-          `;
+          notFoundEl.innerHTML =
+            "<b>بادئة TAC غير مسجلة في القائمة المحلية (" + tac + ")</b><br>" +
+            "رقم IMEI: <span class=\"ltr-num\">" + raw + "</span> — حالة الصيغة: " + (validFormat ? "صحيحة (15 رقماً)" : "غير مؤكدة") + ".<br>" +
+            "للفحص التفصيلي (GSX / Simlock) اطلب عبر واتساب: <span class=\"ltr-num\">+" + WA_NUMBER + "</span>.";
         }
+        syncReportLinks();
       }
 
       window.gsmRunLocalFreeCheck = runFreeCheck;
 
-      document.addEventListener("DOMContentLoaded", function () {
-        const freeBtn = document.getElementById("freeCheckBtn") || document.getElementById("free");
+      window.addEventListener("DOMContentLoaded", function () {
+        var freeBtn = document.getElementById("freeCheckBtn") || document.getElementById("free");
         if (freeBtn) {
           freeBtn.addEventListener("click", function () {
             setTimeout(function () {
-              const summaryEl = document.getElementById("resultSummary");
-              const resPanel = document.getElementById("resultPanel");
-              const hasContent = (summaryEl && summaryEl.textContent.trim().length > 0) ||
+              var summaryEl = document.getElementById("resultSummary");
+              var resPanel = document.getElementById("resultPanel");
+              var hasContent = (summaryEl && summaryEl.textContent.trim().length > 0) ||
                 (resPanel && resPanel.classList.contains("visible") && resPanel.textContent.trim().length > 20);
               if (!hasContent) {
                 runFreeCheck();
@@ -3239,40 +3311,5 @@
   </script>
   <script src="./assistant.js" defer></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-
-  <!-- تحديث رابط #openReportPageBtn و#menuReportPage برقم IMEI الحالي وفتحه مباشرة -->
-  <script>
-    (function () {
-      "use strict";
-      function syncReportLinks() {
-        var inputEl = document.getElementById("imeiInput");
-        var val = (inputEl && inputEl.value ? inputEl.value : "").trim();
-        if (!val) {
-          try {
-            val = (localStorage.getItem("gsm_yasser_last_imei") || localStorage.getItem("gsm_last_imei") || "").trim();
-          } catch (_) {}
-        }
-        var targetHref = val ? ("./report.html?imei=" + encodeURIComponent(val)) : "./report.html";
-        ["openReportPageBtn", "menuReportPage"].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.setAttribute("href", targetHref);
-        });
-      }
-
-      document.addEventListener("DOMContentLoaded", syncReportLinks);
-      var inp = document.getElementById("imeiInput");
-      if (inp) {
-        inp.addEventListener("input", syncReportLinks);
-        inp.addEventListener("change", syncReportLinks);
-      }
-      document.addEventListener("click", function (e) {
-        var link = e.target.closest && e.target.closest("#openReportPageBtn, #menuReportPage");
-        if (!link) return;
-        syncReportLinks();
-        e.stopImmediatePropagation();
-        window.location.href = link.getAttribute("href") || "./report.html";
-      }, true);
-    })();
-  </script>
 </body>
   </html>
