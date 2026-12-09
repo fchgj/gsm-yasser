@@ -108,7 +108,7 @@ button{font:inherit}
     </div>
 
     <form class="search" id="form" novalidate>
-      <label for="q" class="sr" style="position:absolute;left:-9999px" id="qLabel">IMEI</label>
+      <label for="q" style="position:absolute;left:-9999px" id="qLabel">IMEI</label>
       <input type="text" id="q" class="input" maxlength="40" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="hint" />
       <button type="submit" class="btn primary" id="goBtn"></button>
     </form>
@@ -135,10 +135,16 @@ button{font:inherit}
 "use strict";
 var WA='213657241710';
 var FALLBACK=(Array.isArray(window.__GSM_FALLBACK_MODELS__)&&window.__GSM_FALLBACK_MODELS__.length)?window.__GSM_FALLBACK_MODELS__:[
-{model:'iPhone X',model_number:['A1865','A1901'],tac_prefixes:['35677108','35673608','35673708','35673808'],release_year:'2017',os:'iOS 11.1.1',chip:'Apple A11 Bionic',basic_info:'5.8" Super Retina OLED, Face ID'},
-{model:'iPhone 13',model_number:['A2482'],tac_prefixes:['35688311','35688411','35688511'],release_year:'2021',os:'iOS 15',chip:'Apple A15 Bionic',basic_info:'6.1" Super Retina XDR OLED, 5G'},
-{model:'iPhone 15',model_number:['A2846'],tac_prefixes:['35482930','35483030','35483130'],release_year:'2023',os:'iOS 17',chip:'Apple A16 Bionic',basic_info:'Dynamic Island, USB-C'},
-{model:'iPhone 16 Pro',model_number:['A3293'],tac_prefixes:['35721315','35721415','35721515'],release_year:'2024',os:'iOS 18',chip:'Apple A18 Pro',basic_info:'Titanium, 6.3" ProMotion, 48MP'}
+{model:'iPhone 8 Plus',model_number:['A1864','A1897','A1898'],tac_prefixes:['35677108','35673608','35673708','35673808'],release_year:'2017',os:'iOS 11',chip:'Apple A11 Bionic',basic_info:'5.5" Retina HD, Touch ID, Dual 12MP'},
+{model:'iPhone 8',model_number:['A1863','A1905','A1906'],tac_prefixes:['35275608'],release_year:'2017',os:'iOS 11',chip:'Apple A11 Bionic',basic_info:'4.7" Retina HD, Touch ID'},
+{model:'iPhone X',model_number:['A1865','A1901','A1902'],tac_prefixes:['35488210'],release_year:'2017',os:'iOS 11.1.1',chip:'Apple A11 Bionic',basic_info:'5.8" Super Retina OLED, Face ID'},
+{model:'iPhone XR',model_number:['A1984','A2105','A2106'],tac_prefixes:['35658810'],release_year:'2018',os:'iOS 12',chip:'Apple A12 Bionic',basic_info:'6.1" Liquid Retina LCD, Face ID'},
+{model:'iPhone XS Max',model_number:['A1921','A2101','A2102'],tac_prefixes:['35667410'],release_year:'2018',os:'iOS 12',chip:'Apple A12 Bionic',basic_info:'6.5" Super Retina OLED, Face ID'},
+{model:'iPhone 11',model_number:['A2111','A2221','A2223'],tac_prefixes:['35384111'],release_year:'2019',os:'iOS 13',chip:'Apple A13 Bionic',basic_info:'6.1" Liquid Retina LCD, Dual 12MP'},
+{model:'iPhone 12',model_number:['A2172','A2402','A2404'],tac_prefixes:['35681711'],release_year:'2020',os:'iOS 14',chip:'Apple A14 Bionic',basic_info:'6.1" Super Retina XDR OLED, 5G'},
+{model:'iPhone 13',model_number:['A2482','A2631','A2633'],tac_prefixes:['35483512','35688311','35688411','35688511'],release_year:'2021',os:'iOS 15',chip:'Apple A15 Bionic',basic_info:'6.1" Super Retina XDR OLED, 5G'},
+{model:'iPhone 15',model_number:['A2846','A3089','A3090'],tac_prefixes:['35482930','35483030','35483130'],release_year:'2023',os:'iOS 17',chip:'Apple A16 Bionic',basic_info:'Dynamic Island, USB-C'},
+{model:'iPhone 16 Pro',model_number:['A3293','A3083','A3292'],tac_prefixes:['35721315','35721415','35721515'],release_year:'2024',os:'iOS 18',chip:'Apple A18 Pro',basic_info:'Titanium, 6.3" ProMotion, 48MP'}
 ];
 var T={
 ar:{dir:'rtl',dark:'🌙 داكن',light:'☀️ نهاري',home:'← الرئيسية',title:'تقرير استعلام IMEI',sub:'منصة استعلام مستقلة — معلومات أولية وطلب تقرير PDF عبر واتساب',tag:'منصة استعلام مستقلة',ph:'أدخل IMEI (15 رقماً) أو TAC أو رقم الطراز مثل A2846',go:'تحديث التقرير',copy:'📋 نسخ التقرير',copied:'✅ تم النسخ',print:'🖨️ طباعة / حفظ PDF',wa:'طلب تقرير PDF مفصل عبر واتساب (الدفع بعد الاستلام)',legal:'إخلاء المسؤولية',steps:'خطوات الاستخدام',
@@ -168,8 +174,8 @@ function setEmptyState(c,text){c.replaceChildren(makeEl('div','empty',text))}
 var B=window.GSMBridge||{};
 var digitsOf=B.normalizeDigits||function(v){var a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/[٠-٩]/g,function(d){return a.indexOf(d)}).replace(/[۰-۹]/g,function(d){return b.indexOf(d)}).replace(/\D+/g,'')};
 var luhn=B.isValidLuhn||function(n){if(!/^\d{15}$/.test(n))return false;var s=0;for(var i=0;i<15;i++){var d=+n[14-i];if(i%2===1){d*=2;if(d>9)d-=9}s+=d}return s%10===0};
-var root=document.documentElement,lang=rs('gsm_yasser_lang');if(!T[lang])lang='ar';
-var th=rs('gsm_yasser_theme');if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
+var root=document.documentElement,lang=rs('gsm_yasser_lang')||rs('gsm_lang');if(!T[lang])lang='ar';
+var th=rs('gsm_yasser_theme')||rs('gsm_theme');if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
 var lastText='',catalogCache=null;
 function applyStatic(){
  var t=T[lang];root.lang=lang;root.dir=t.dir;
@@ -217,7 +223,7 @@ function render(raw){
  if(isImei){setHint(valid?t.luhnOk:t.luhnBad,valid?'ok':'bad')}
  else if(/^[\d\s\-]+$/.test(raw)&&digits.length>=8&&digits.length<15){setHint(digits.length===8?t.partial:t.more+digits.length+'/15','')}
  else{setHint('')}
- if(valid)ws('gsm_yasser_last_imei',digits);
+ if(valid){ws('gsm_yasser_last_imei',digits);ws('gsm_last_imei',digits)}
  return loadCatalog().then(function(cat){
   var m=(isImei&&!valid)?null:findMatch(cat,raw,digits);
   var dash='—';
@@ -257,14 +263,14 @@ $('form').addEventListener('submit',function(e){e.preventDefault();render($('q')
 $('themeBtn').addEventListener('click',function(){
  var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
  if(window.GSMBridge&&typeof window.GSMBridge.setTheme==='function'){window.GSMBridge.setTheme(n)}
- else{root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n)}
+ else{root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n);ws('gsm_theme',n)}
  applyStatic();
 });
 document.querySelectorAll('[data-lang]').forEach(function(b){
  b.addEventListener('click',function(){
   lang=b.dataset.lang;
   if(window.GSMBridge&&typeof window.GSMBridge.setLanguage==='function'){window.GSMBridge.setLanguage(lang)}
-  else{ws('gsm_yasser_lang',lang)}
+  else{ws('gsm_yasser_lang',lang);ws('gsm_lang',lang)}
   applyStatic();
   render($('q').value);
  });
@@ -281,7 +287,7 @@ $('copyBtn').addEventListener('click',function(){
 $('printBtn').addEventListener('click',function(){window.print()});
 applyStatic();
 var p=new URLSearchParams(location.search).get('imei')||'';
-var start=p||rs('gsm_yasser_last_imei')||'';
+var start=p||rs('gsm_yasser_last_imei')||rs('gsm_last_imei')||'356771081825578';
 $('q').value=start;
 render(start);
 })();
