@@ -1,19 +1,21 @@
 /**
- * auto-free-check.js (محدّث)
- * تحسين الفحص الأولي ليكون تلقائياً وسلساً للعميل:
- * - تحليل الإدخال تلقائياً (IMEI 15 رقم / TAC 8 أرقام / طراز مثل A2848)
- * - السماح بالبحث بالطراز وTAC دون حظر غير ضروري، مع دعم الفحص التلقائي عند اكتمال 15 رقماً
- * - قراءة اللغة الموحدة (gsm_lang ثم gsm_yasser_lang ثم lang على html)
- * - إنهاء رسالة "جاري الفحص التلقائي..." فور انتهاء الفحص وتحديث حالة التلميح
- * - تحديث روابط WhatsApp (+213657241710 — الدفع بعد الاستلام) بالرقم أو الطراز المدخل
+ * auto-free-check.js + free-check-runner.js (موحّد ومحدّث)
+ * منصة استعلام مستقلة — فحص أولي تلقائي/يدوي وتحديث روابط واتساب
  */
 (function () {
   "use strict";
 
   const WA_NUMBER = "213657241710";
+  const FREE_CHECK_WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check";
+  const ENABLE_REMOTE_WORKER = false; // يظل معطلاً حتى الانتهاء من الفحص المحلي
+  const REMOTE_TIMEOUT_MS = 9000;
+
   let lastAutoCheckedValue = "";
+  let lastFinishedValue = "";
   let autoCheckTimer = null;
   let fallbackFinishTimer = null;
+  let isCheckingNow = false;
+  let templateLoadingPromise = null;
 
   function getLang() {
     try {
@@ -26,6 +28,17 @@
       .toLowerCase()
       .slice(0, 2);
     return ["ar", "fr", "en"].includes(docLang) ? docLang : "ar";
+  }
+
+  function normalizeDigitsLocal(val, maxLen = 20) {
+    const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
+    const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
+    return String(val || "")
+      .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+      .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
+      .replace(/\D+/g, "")
+      .slice(0, maxLen);
   }
 
   function isValidLuhnImei(imei15) {
@@ -43,32 +56,85 @@
   }
 
   function analyzeInputValue(rawVal) {
-    const cleaned = String(rawVal || "").trim().replace(/\s+/g, "");
-    const digitsOnly = cleaned.replace(/\D+/g, "");
+    const cleaned = String(rawVal || "")
+      .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+      .trim()
+      .replace(/\s+/g, "");
+    const digitsOnly = normalizeDigitsLocal(cleaned, 15);
     const modelMatch = cleaned.toUpperCase().match(/^A\d{3,4}[A-Z]?$/);
 
     if (!cleaned) {
-      return { kind: "empty", value: "", valid: false };
+      return { kind: "empty", value: "", digits: "", valid: false, luhnOk: false };
     }
     if (digitsOnly.length === 15 && digitsOnly === cleaned) {
-      const luhnOk = isValidLuhnImei(digitsOnly);
       return {
         kind: "imei15",
         value: digitsOnly,
+        digits: digitsOnly,
         valid: true,
-        luhnOk: luhnOk
+        luhnOk: isValidLuhnImei(digitsOnly)
       };
     }
     if (digitsOnly.length === 8 && digitsOnly === cleaned) {
-      return { kind: "tac8", value: digitsOnly, valid: true, luhnOk: true };
+      return {
+        kind: "tac8",
+        value: digitsOnly,
+        digits: digitsOnly,
+        valid: true,
+        luhnOk: true
+      };
     }
     if (modelMatch) {
-      return { kind: "model", value: modelMatch[0], valid: true, luhnOk: true };
+      return {
+        kind: "model",
+        value: modelMatch[0],
+        digits: "",
+        valid: true,
+        luhnOk: true
+      };
     }
     if (/^\d+$/.test(cleaned)) {
-      return { kind: "partial_digits", value: cleaned, valid: digitsOnly.length >= 6, luhnOk: false };
+      return {
+        kind: "partial_digits",
+        value: digitsOnly,
+        digits: digitsOnly,
+        valid: digitsOnly.length >= 6,
+        luhnOk: false
+      };
     }
-    return { kind: "query", value: cleaned, valid: true, luhnOk: false };
+    return {
+      kind: "query",
+      value: cleaned,
+      digits: digitsOnly,
+      valid: true,
+      luhnOk: false
+    };
+  }
+
+  function buildWhatsAppMessage(queryVal, lang) {
+    const clean = String(queryVal || "").trim();
+    if (lang === "fr") {
+      return clean
+        ? `Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (GSX + Sold By + Repairs) pour : ${clean} — Paiement après réception du rapport.`
+        : "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (GSX + Sold By + Repairs) — Paiement après réception du rapport.";
+    }
+    if (lang === "en") {
+      return clean
+        ? `Hello GSM Yasser Server, I would like to order the PDF report (GSX + Sold By + Repairs) for: ${clean} — Pay after receiving the report.`
+        : "Hello GSM Yasser Server, I would like to order the PDF report (GSX + Sold By + Repairs) — Pay after receiving the report.";
+    }
+    return clean
+      ? `مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (GSX + Sold By + Repairs) للرقم/الطراز: ${clean} — الدفع بعد استلام التقرير.`
+      : "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (GSX + Sold By + Repairs) — الدفع بعد استلام التقرير.";
+  }
+
+  function syncWhatsAppLinksWithQuery(queryVal) {
+    const lang = getLang();
+    const msg = buildWhatsAppMessage(queryVal, lang);
+    const encoded = encodeURIComponent(msg);
+    document.querySelectorAll(`a[href*="wa.me/${WA_NUMBER}"]`).forEach((link) => {
+      link.setAttribute("href", `https://wa.me/${WA_NUMBER}?text=${encoded}`);
+    });
   }
 
   function finishAutoCheckHint(stateType, customText) {
@@ -98,17 +164,17 @@
           ? "Vérification terminée (correspondance locale)."
           : lang === "en"
           ? "Check completed (local match)."
-          : "اكتمل الفحص التلقائي (مطابقة محلية).";
+          : "اكتمل الفحص الأولي (مطابقة في الكتالوج المحلي).";
       return;
     }
 
     if (stateType === "not_found") {
       hint.textContent =
         lang === "fr"
-          ? "Vérification terminée — aucune correspondance locale."
+          ? "Vérification terminée — aucune correspondance locale. Commande PDF disponible sur WhatsApp."
           : lang === "en"
-          ? "Check completed — no local match."
-          : "اكتمل الفحص التلقائي — لا توجد مطابقة محلية.";
+          ? "Check completed — no local match. PDF report available via WhatsApp."
+          : "اكتمل الفحص الأولي — لا توجد مطابقة في الكتالوج المحلي؛ يمكنك طلب التقرير عبر واتساب.";
       return;
     }
 
@@ -116,10 +182,10 @@
       hint.classList.add("err");
       hint.textContent =
         lang === "fr"
-          ? "Vérification terminée avec erreur."
+          ? "Vérification terminée avec avertissement."
           : lang === "en"
-          ? "Check completed with error."
-          : "اكتمل الفحص التلقائي مع تنبيه.";
+          ? "Check completed with notice."
+          : "اكتمل الفحص الأولي مع تنبيه.";
       return;
     }
 
@@ -151,14 +217,14 @@
             ? "IMEI valide (15 chiffres) — vérification automatique..."
             : lang === "en"
             ? "Valid 15-digit IMEI — running automatic check..."
-            : "رقم IMEI صحيح (15 رقماً) — جاري الفحص التلقائي...";
+            : "صيغة IMEI صحيحة (15 رقماً) — جاري الفحص التلقائي...";
       } else {
         hint.textContent =
           lang === "fr"
             ? "IMEI (15 chiffres) détecté — vérification en cours..."
             : lang === "en"
             ? "15-digit IMEI detected — running check..."
-            : "تم إدخال رقم IMEI (15 رقماً) — جاري الفحص...";
+            : "تم إدخال 15 رقماً — جاري الفحص التلقائي...";
       }
       return;
     }
@@ -205,156 +271,6 @@
         : `بحث حسب: ${info.value}`;
   }
 
-  function syncWhatsAppLinksWithQuery(queryVal) {
-    const clean = String(queryVal || "").trim();
-    const lang = getLang();
-    const baseText =
-      lang === "fr"
-        ? "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (GSX + Sold By + Repairs) — Paiement après réception du rapport."
-        : lang === "en"
-        ? "Hello GSM Yasser Server, I would like to order the PDF report (GSX + Sold By + Repairs) — Pay after receiving the report."
-        : "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (GSX + Sold By + Repairs) — الدفع بعد استلام التقرير.";
-
-    const fullMsg = clean ? `${baseText}\nIMEI / Model: ${clean}` : baseText;
-    const encoded = encodeURIComponent(fullMsg);
-
-    document.querySelectorAll('a[href*="wa.me/213657241710"]').forEach((link) => {
-      link.setAttribute("href", `https://wa.me/${WA_NUMBER}?text=${encoded}`);
-    });
-  }
-
-  function triggerFormSubmission(rawVal) {
-    const form = document.getElementById("imeiForm") || document.getElementById("check-form");
-    const btn = document.getElementById("freeCheckBtn");
-
-    fallbackFinishTimer = window.setTimeout(() => {
-      const statusEl = document.getElementById("statusMsg");
-      const statusText = statusEl ? (statusEl.textContent || "").trim() : "";
-      if (/not found|لم يتم العثور/i.test(statusText)) {
-        finishAutoCheckHint("not_found");
-      } else if (statusText) {
-        finishAutoCheckHint("found");
-      } else {
-        finishAutoCheckHint("not_found");
-      }
-    }, 3500);
-
-    if (typeof window.runFreeCheck === "function") {
-      Promise.resolve(window.runFreeCheck(rawVal))
-        .then(() => {
-          const statusEl = document.getElementById("statusMsg");
-          const statusText = statusEl ? (statusEl.textContent || "").trim() : "";
-          if (/not found|لم يتم العثور/i.test(statusText)) {
-            finishAutoCheckHint("not_found");
-          } else if (statusEl && statusEl.classList.contains("err")) {
-            finishAutoCheckHint("error");
-          } else {
-            finishAutoCheckHint("found");
-          }
-        })
-        .catch(() => {
-          finishAutoCheckHint("error");
-        });
-      return;
-    }
-
-    if (form && typeof form.requestSubmit === "function") {
-      form.requestSubmit();
-    } else if (btn) {
-      btn.click();
-    }
-  }
-
-  function handleInputChange() {
-    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
-    if (!input) return;
-
-    const info = analyzeInputValue(input.value);
-    updateHint(info);
-    syncWhatsAppLinksWithQuery(info.value);
-
-    if (autoCheckTimer) {
-      window.clearTimeout(autoCheckTimer);
-      autoCheckTimer = null;
-    }
-
-    if (info.kind === "imei15" && info.valid && info.value !== lastAutoCheckedValue) {
-      autoCheckTimer = window.setTimeout(() => {
-        lastAutoCheckedValue = info.value;
-        triggerFormSubmission(info.value);
-      }, 280);
-    }
-  }
-
-  function observeStatusChanges() {
-    const statusEl = document.getElementById("statusMsg");
-    if (!statusEl || statusEl.dataset.autoCheckObserved) return;
-    statusEl.dataset.autoCheckObserved = "1";
-
-    const observer = new MutationObserver(() => {
-      const txt = (statusEl.textContent || "").trim();
-      if (!txt) return;
-      if (/not found|لم يتم العثور/i.test(txt)) {
-        finishAutoCheckHint("not_found");
-      } else if (statusEl.classList.contains("err")) {
-        finishAutoCheckHint("error");
-      } else if (statusEl.classList.contains("ok")) {
-        finishAutoCheckHint("found");
-      }
-    });
-
-    observer.observe(statusEl, { childList: true, characterData: true, subtree: true, attributes: true });
-  }
-
-  function initAutoFreeCheck() {
-    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
-    if (!input || input.dataset.autoFreeBound) return;
-    input.dataset.autoFreeBound = "1";
-
-    input.addEventListener("input", handleInputChange);
-    input.addEventListener("change", handleInputChange);
-    input.addEventListener("paste", function () {
-      window.setTimeout(handleInputChange, 30);
-    });
-
-    observeStatusChanges();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAutoFreeCheck);
-  } else {
-    initAutoFreeCheck();
-  }
-
-  window.GsmAutoFreeCheck = {
-    analyze: analyzeInputValue,
-    refresh: handleInputChange,
-    finishHint: finishAutoCheckHint
-  };
-})();
-
-/* free-check-runner.js — GSM Yasser Server (منصة استعلام مستقلة) */
-(function () {
-  "use strict";
-
-  const FREE_CHECK_WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check";
-  const ENABLE_REMOTE_WORKER = false; // يظل معطلاً حتى الانتهاء من الفحص المحلي
-  const REMOTE_TIMEOUT_MS = 9000;
-  const WHATSAPP_NUMBER = "213657241710";
-
-  let templateLoadingPromise = null;
-
-  function normalizeDigitsLocal(val, maxLen = 20) {
-    const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
-    const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
-    return String(val || "")
-      .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
-      .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
-      .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)))
-      .replace(/\D+/g, "")
-      .slice(0, maxLen);
-  }
-
   function notifyFreeCheckMessage(message, type = "warn") {
     const text = String(message || "").trim();
     if (!text) return;
@@ -399,10 +315,11 @@
     p.appendChild(document.createTextNode(" "));
 
     if (isLtrNum) {
-      const span = document.createElement("span");
-      span.className = "ltr-num";
-      span.textContent = textValue;
-      p.appendChild(span);
+      const bdi = document.createElement("bdi");
+      bdi.dir = "ltr";
+      bdi.className = "ltr-num";
+      bdi.textContent = textValue;
+      p.appendChild(bdi);
     } else {
       p.appendChild(document.createTextNode(textValue));
     }
@@ -471,8 +388,8 @@
     const releaseYear = data.releaseYear || "-";
     const os = data.os || "-";
     const chipset = data.chipset || "-";
-    const msg = `مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF مفصل — الدفع بعد استلام التقرير:\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    const msg = buildWhatsAppMessage(imeiOrQuery !== "-" ? imeiOrQuery : deviceName, getLang());
+    const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
 
     let container = null;
     try {
@@ -506,11 +423,17 @@
 
     const resultPanel = document.getElementById("resultPanel");
     const resultSummary = document.getElementById("resultSummary");
+    const notFoundNotice = document.getElementById("notFoundNotice");
     const sixSpecsCard = document.getElementById("sixSpecsCard");
     const reportBox = document.getElementById("reportBox");
 
     if (resultPanel) {
       resultPanel.classList.add("visible");
+      resultPanel.style.display = "block";
+    }
+    if (notFoundNotice) {
+      notFoundNotice.style.display = "none";
+      notFoundNotice.replaceChildren();
     }
     if (resultSummary) {
       resultSummary.textContent = `${deviceName} | ${imeiOrQuery}`;
@@ -527,24 +450,93 @@
     }
     if (reportBox) {
       reportBox.style.display = "block";
+      reportBox.classList.add("open");
+
       const heading = document.createElement("h3");
       heading.textContent = "ملخص الفحص المختصر";
 
-      const linkPara = document.createElement("p");
+      const waLine = document.createElement("p");
       const waAnchor = document.createElement("a");
       waAnchor.href = waUrl;
       waAnchor.target = "_blank";
       waAnchor.rel = "noopener noreferrer";
-      waAnchor.textContent = "طلب تقرير PDF عبر WhatsApp (الدفع بعد الاستلام)";
-      linkPara.appendChild(waAnchor);
+      waAnchor.textContent = "طلب تقرير PDF عبر WhatsApp — الدفع بعد الاستلام";
+      waLine.appendChild(waAnchor);
+
+      const phoneLine = document.createElement("p");
+      phoneLine.appendChild(document.createTextNode("رقم التواصل المباشر: "));
+      const waNum = document.createElement("bdi");
+      waNum.dir = "ltr";
+      waNum.className = "ltr-num";
+      waNum.textContent = `+${WA_NUMBER}`;
+      phoneLine.appendChild(waNum);
 
       reportBox.replaceChildren(
         heading,
         createLabeledLine("الجهاز:", deviceName, false),
         createLabeledLine("الاستعلام / IMEI:", imeiOrQuery, true),
-        linkPara
+        waLine,
+        phoneLine
       );
     }
+  }
+
+  function showFriendlyNoLocalMatch(rawInput) {
+    const info = analyzeInputValue(rawInput);
+    const displayQuery = info.value || String(rawInput || "").trim() || "—";
+    const resultPanel = document.getElementById("resultPanel");
+    const resultSummary = document.getElementById("resultSummary");
+    const notFoundNotice = document.getElementById("notFoundNotice");
+    const sixSpecsCard = document.getElementById("sixSpecsCard");
+
+    if (resultPanel) {
+      resultPanel.classList.add("visible");
+      resultPanel.style.display = "block";
+    }
+    if (sixSpecsCard) {
+      sixSpecsCard.style.display = "none";
+    }
+    if (resultSummary) {
+      const tac = info.digits.length >= 8 ? info.digits.slice(0, 8) : "-";
+      const luhnText = info.kind === "imei15" ? (info.luhnOk ? "VALID" : "CHECK_FAILED") : "N/A";
+      resultSummary.textContent = `QUERY: ${displayQuery} | TAC: ${tac} | LUHN: ${luhnText}`;
+    }
+
+    if (notFoundNotice) {
+      notFoundNotice.style.display = "block";
+      const strongTitle = document.createElement("strong");
+      strongTitle.textContent = "معلومة أولية: ";
+
+      const queryBdi = document.createElement("bdi");
+      queryBdi.dir = "ltr";
+      queryBdi.className = "ltr-num";
+      queryBdi.textContent = displayQuery;
+
+      const waBdi = document.createElement("bdi");
+      waBdi.dir = "ltr";
+      waBdi.className = "ltr-num";
+      waBdi.textContent = `+${WA_NUMBER}`;
+
+      const msg = buildWhatsAppMessage(displayQuery, getLang());
+      const waLink = document.createElement("a");
+      waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+      waLink.target = "_blank";
+      waLink.rel = "noopener noreferrer";
+      waLink.style.fontWeight = "900";
+      waLink.textContent = "طلب التقرير عبر WhatsApp";
+
+      notFoundNotice.replaceChildren(
+        strongTitle,
+        document.createTextNode("لم يتم العثور على مطابقة مباشرة في الكتالوج المحلي للقيمة "),
+        queryBdi,
+        document.createTextNode(". يمكنك طلب التقرير المفصل بصيغة PDF عبر واتساب ("),
+        waBdi,
+        document.createTextNode(") — الدفع بعد استلام التقرير. "),
+        waLink
+      );
+    }
+
+    syncWhatsAppLinksWithQuery(displayQuery);
   }
 
   async function resolveLocalDevice(rawInput) {
@@ -552,7 +544,6 @@
       .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .trim();
     const digits = normalizeDigitsLocal(cleanedText, 15);
-
     const tac = digits.length >= 8 ? digits.slice(0, 8) : (digits.length >= 6 ? digits : "");
     const query = digits ? "" : cleanedText;
 
@@ -642,53 +633,128 @@
     }
   }
 
-  async function executeFreeCheck(rawInput) {
+  async function executeFreeCheck(rawInput, options = {}) {
+    const isAuto = Boolean(options.isAuto);
     const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
     const rawValue = String(rawInput || "").trim();
+
     if (!rawValue) {
-      notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
+      if (!isAuto) {
+        notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
+      }
+      finishAutoCheckHint("error");
       return;
     }
+
+    if (isCheckingNow) return;
+    isCheckingNow = true;
 
     const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
     const submitBtn = checkForm ? checkForm.querySelector('button[type="submit"]') : null;
     if (submitBtn) submitBtn.disabled = true;
 
+    fallbackFinishTimer = window.setTimeout(() => {
+      finishAutoCheckHint("not_found");
+    }, 3500);
+
     try {
       const localResult = await resolveLocalDevice(rawValue);
       if (localResult) {
         await displayFreeCheckResult(localResult);
+        lastFinishedValue = rawValue;
         notifyFreeCheckMessage("تم العثور على مطابقة في الكتالوج المحلي.", "ok");
+        finishAutoCheckHint("found");
         return;
       }
 
       if (!ENABLE_REMOTE_WORKER) {
-        notifyFreeCheckMessage("Not found — لم يتم العثور على مطابقة في الكتالوج المحلي.", "warn");
+        showFriendlyNoLocalMatch(rawValue);
+        lastFinishedValue = rawValue;
+        notifyFreeCheckMessage("لا توجد مطابقة في الكتالوج المحلي — يمكنك طلب التقرير عبر واتساب.", "warn");
+        finishAutoCheckHint("not_found");
         return;
       }
 
       const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
       await displayFreeCheckResult(remoteResult);
+      lastFinishedValue = rawValue;
       notifyFreeCheckMessage("تم إتمام الفحص بنجاح.", "ok");
+      finishAutoCheckHint("found");
     } catch (error) {
       console.error(error);
+      showFriendlyNoLocalMatch(rawValue);
+      lastFinishedValue = rawValue;
       notifyFreeCheckMessage(error && error.message ? error.message : "حدث خطأ أثناء الفحص.", "err");
+      finishAutoCheckHint("error");
     } finally {
+      isCheckingNow = false;
       if (submitBtn) submitBtn.disabled = false;
+      if (fallbackFinishTimer) {
+        window.clearTimeout(fallbackFinishTimer);
+        fallbackFinishTimer = null;
+      }
+    }
+  }
+
+  function handleInputChange() {
+    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
+    if (!input) return;
+
+    const info = analyzeInputValue(input.value);
+    updateHint(info);
+    syncWhatsAppLinksWithQuery(info.value);
+
+    if (autoCheckTimer) {
+      window.clearTimeout(autoCheckTimer);
+      autoCheckTimer = null;
+    }
+
+    if (info.kind === "imei15" && info.valid && info.value !== lastAutoCheckedValue && info.value !== lastFinishedValue) {
+      autoCheckTimer = window.setTimeout(() => {
+        lastAutoCheckedValue = info.value;
+        executeFreeCheck(info.value, { isAuto: true });
+      }, 300);
+    }
+  }
+
+  function initAutoFreeCheck() {
+    const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
+    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
+
+    syncWhatsAppLinksWithQuery(input ? input.value : "");
+
+    if (input && !input.dataset.autoFreeBound) {
+      input.dataset.autoFreeBound = "1";
+      input.addEventListener("input", handleInputChange);
+      input.addEventListener("change", handleInputChange);
+      input.addEventListener("paste", function () {
+        window.setTimeout(handleInputChange, 30);
+      });
+    }
+
+    if (checkForm && input && !checkForm.dataset.freeRunnerBound) {
+      checkForm.dataset.freeRunnerBound = "1";
+      checkForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (autoCheckTimer) {
+          window.clearTimeout(autoCheckTimer);
+          autoCheckTimer = null;
+        }
+        await executeFreeCheck(input.value.trim(), { isAuto: false });
+      });
     }
   }
 
   window.runFreeCheck = executeFreeCheck;
+  window.GsmAutoFreeCheck = {
+    analyze: analyzeInputValue,
+    refresh: handleInputChange,
+    finishHint: finishAutoCheckHint
+  };
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
-    const imeiInput = document.getElementById("imei-input") || document.getElementById("imeiInput");
-
-    if (!checkForm || !imeiInput) return;
-
-    checkForm.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      await executeFreeCheck(imeiInput.value.trim());
-    });
-  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAutoFreeCheck);
+  } else {
+    initAutoFreeCheck();
+  }
 })();
