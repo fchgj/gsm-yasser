@@ -105,6 +105,18 @@
       display: inline;
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .wrap {
       width: 100%;
       max-width: 1120px;
@@ -346,6 +358,46 @@
       word-break: break-word;
     }
 
+    .twelve-section {
+      margin-bottom: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .twelve-title {
+      font-size: 1.06rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .twelve-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .twelve-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .twelve-card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .twelve-card-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
     .notice-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -396,7 +448,7 @@
         background: #ffffff !important;
         color: #000000 !important;
       }
-      .card, .spec-box, .notice-box {
+      .card, .spec-box, .twelve-card, .notice-box {
         background: #ffffff !important;
         color: #000000 !important;
         border-color: #cbd5e1 !important;
@@ -438,7 +490,7 @@
       </div>
 
       <form class="lookup-bar" id="reportLookupForm">
-        <label for="reportImeiInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">رقم IMEI أو TAC أو الطراز</label>
+        <label for="reportImeiInput" class="sr-only">رقم IMEI أو TAC أو الطراز</label>
         <input
           type="text"
           id="reportImeiInput"
@@ -478,6 +530,11 @@
         </div>
       </div>
 
+      <section class="twelve-section" id="reportTwelveSection" aria-label="تفاصيل التقرير (12 عنصراً)">
+        <h2 class="twelve-title" id="twelveSectionTitle">تفاصيل التقرير (12 عنصراً)</h2>
+        <div class="twelve-grid" id="reportTwelveGrid"></div>
+      </section>
+
       <div class="notice-box" id="reportNoteBox">
         يعرض هذا التقرير بيانات أولية مختصرة بناءً على الرقم أو الطراز المدخل. للحصول على التقرير المفصل (<span class="en-term">GSX + Sold By + Repairs</span>) بصيغة <span class="en-term">PDF</span>، يمكنك التواصل مباشرة عبر <span class="en-term">WhatsApp</span>.
       </div>
@@ -501,15 +558,60 @@
 
       var WA_NUMBER = "213657241710";
       var TAC_DB = window.TAC_DB || {
-        "35677108": "iPhone 8 Plus (A1897)",
-        "35275608": "iPhone 8",
-        "35488210": "iPhone X",
-        "35658810": "iPhone XR",
-        "35667410": "iPhone XS Max",
-        "35384111": "iPhone 11",
-        "35681711": "iPhone 12",
-        "35483512": "iPhone 13",
-        "35482910": "iPhone 15 Pro (A2848)"
+        "35677108": { model: "APPLE iPhone 8 Plus (A1897)", mpn: "MQ8L2LL/A · 2017 · iOS · A11 Bionic", network: "4G / 3G / 2G (5G: No)", sim: "Physical SIM" },
+        "35275608": { model: "APPLE iPhone 8", mpn: "MQ6G2LL/A · 2017 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM" },
+        "35488210": { model: "APPLE iPhone X", mpn: "MQA32LL/A · 2017 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM" },
+        "35658810": { model: "APPLE iPhone XR", mpn: "MT002LL/A · 2018 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM + eSIM" },
+        "35667410": { model: "APPLE iPhone XS Max", mpn: "MT6U2LL/A · 2018 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM + eSIM" },
+        "35384111": { model: "APPLE iPhone 11", mpn: "MWL72LL/A · 2019 · iOS", network: "4G / 3G / 2G", sim: "Physical SIM + eSIM" },
+        "35681711": { model: "APPLE iPhone 12", mpn: "MGJ53LL/A · 2020 · iOS", network: "5G / 4G / 3G / 2G", sim: "Physical SIM + eSIM" },
+        "35483512": { model: "APPLE iPhone 13", mpn: "MLPF3LL/A · 2021 · iOS", network: "5G / 4G / 3G / 2G", sim: "Physical SIM + eSIM" },
+        "35482910": { model: "APPLE iPhone 15 Pro (A2848)", mpn: "MTUU3LL/A · 2023 · iOS", network: "5G / 4G / 3G / 2G", sim: "eSIM / Physical SIM" }
+      };
+
+      var LABELS_12 = {
+        ar: [
+          "1. اسم الموديل والسعة واللون (Model, Storage & Color)",
+          "2. رقم الموديل والمنطقة (Model Number / MPN)",
+          "3. الرقم التسلسلي و IMEI (Serial & IMEI)",
+          "4. حالة التنشيط (Activation Status)",
+          "5. تاريخ الشراء التقديري (Purchase Date)",
+          "6. حالة الضمان وتاريخ انتهائه (Warranty & End Date)",
+          "7. حالة الدعم الفني والصيانة (Tech Support & Repairs)",
+          "8. حالة الاستبدال أو التجديد (Replaced / Refurbished)",
+          "9. الشركة البائعة وبلد الشراء (Sold By & Country)",
+          "10. أقصى دعم للشبكة (Network: 3G / 4G / 5G)",
+          "11. قابلية تغطية AppleCare أو حالة الإقراض (AppleCare Eligible / Loaner)",
+          "12. نوع شريحة الاتصال المدعومة (SIM Type: Physical / eSIM)"
+        ],
+        fr: [
+          "1. Modèle, capacité et couleur (Model, Storage & Color)",
+          "2. Numéro de modèle / région (Model Number / MPN)",
+          "3. Numéro de série et IMEI (Serial & IMEI)",
+          "4. État d'activation (Activation Status)",
+          "5. Date d'achat estimée (Purchase Date)",
+          "6. Garantie et date d'expiration (Warranty & End Date)",
+          "7. Support technique et réparations (Tech Support & Repairs)",
+          "8. Remplacé ou reconditionné (Replaced / Refurbished)",
+          "9. Vendeur et pays d'achat (Sold By & Country)",
+          "10. Réseau max (Network: 3G / 4G / 5G)",
+          "11. Éligibilité AppleCare / Prêt (AppleCare Eligible / Loaner)",
+          "12. Type de SIM (SIM Type: Physical / eSIM)"
+        ],
+        en: [
+          "1. Model, Storage & Color",
+          "2. Model Number / MPN",
+          "3. Serial & IMEI",
+          "4. Activation Status",
+          "5. Purchase Date",
+          "6. Warranty & End Date",
+          "7. Tech Support & Repairs",
+          "8. Replaced / Refurbished",
+          "9. Sold By & Country",
+          "10. Network: 3G / 4G / 5G",
+          "11. AppleCare Eligible / Loaner",
+          "12. SIM Type: Physical / eSIM"
+        ]
       };
 
       var I18N = {
@@ -529,6 +631,8 @@
           lblDate: "تاريخ العرض",
           lblDelivery: "التقارير المفصلة",
           valDelivery: "ملف PDF عبر WhatsApp",
+          twelveTitle: "تفاصيل التقرير (12 عنصراً)",
+          paidNote: "متوفر في تقرير PDF المفصل عبر WhatsApp",
           note: "يعرض هذا التقرير بيانات أولية مختصرة بناءً على الرقم أو الطراز المدخل. للحصول على التقرير المفصل (GSX + Sold By + Repairs) بصيغة PDF، يمكنك التواصل مباشرة عبر WhatsApp.",
           copy: "نسخ ملخص التقرير",
           print: "طباعة / حفظ PDF",
@@ -555,6 +659,8 @@
           lblDate: "Date d'affichage",
           lblDelivery: "Rapports détaillés",
           valDelivery: "Fichier PDF via WhatsApp",
+          twelveTitle: "Détails du rapport (12 éléments)",
+          paidNote: "Disponible dans le rapport PDF détaillé via WhatsApp",
           note: "Ce rapport affiche un aperçu initial basé sur l'identifiant saisi. Pour obtenir un rapport détaillé (GSX + Sold By + Repairs) au format PDF, contactez-nous sur WhatsApp.",
           copy: "Copier le résumé",
           print: "Imprimer / PDF",
@@ -581,6 +687,8 @@
           lblDate: "Display Date",
           lblDelivery: "Detailed Reports",
           valDelivery: "PDF File via WhatsApp",
+          twelveTitle: "Report Details (12 Items)",
+          paidNote: "Available in detailed PDF report via WhatsApp",
           note: "This report shows an initial overview from the entered value. To order a detailed report (GSX + Sold By + Repairs) as PDF, reach out via WhatsApp.",
           copy: "Copy Report Summary",
           print: "Print / Save PDF",
@@ -653,6 +761,7 @@
         document.getElementById("lblDate").textContent = t.lblDate;
         document.getElementById("lblDelivery").textContent = t.lblDelivery;
         document.getElementById("valDelivery").textContent = t.valDelivery;
+        document.getElementById("twelveSectionTitle").textContent = t.twelveTitle;
         document.getElementById("reportNoteBox").textContent = t.note;
         document.getElementById("copyReportText").textContent = t.copy;
         document.getElementById("printReportText").textContent = t.print;
@@ -676,20 +785,71 @@
         return sum % 10 === 0;
       }
 
-      function findModelByQuery(raw) {
+      function findEntryByQuery(raw) {
         var upper = String(raw || "").toUpperCase();
         var digits = upper.replace(/\D/g, "");
         if (digits.length >= 8 && TAC_DB[digits.slice(0, 8)]) {
-          return TAC_DB[digits.slice(0, 8)];
+          var hit = TAC_DB[digits.slice(0, 8)];
+          return typeof hit === "string" ? { model: hit } : hit;
         }
         var keys = Object.keys(TAC_DB);
         for (var i = 0; i < keys.length; i++) {
-          var val = TAC_DB[keys[i]].toUpperCase();
-          if (upper.length >= 3 && val.indexOf(upper) !== -1) {
-            return TAC_DB[keys[i]];
+          var item = TAC_DB[keys[i]];
+          var modelStr = typeof item === "string" ? item : (item.model || "");
+          var mpnStr = typeof item === "string" ? "" : (item.mpn || "");
+          if (upper.length >= 3 && (modelStr.toUpperCase().indexOf(upper) !== -1 || mpnStr.toUpperCase().indexOf(upper) !== -1)) {
+            return typeof item === "string" ? { model: item } : item;
           }
         }
-        return "";
+        return null;
+      }
+
+      function renderTwelveGrid(lang, raw, digits, luhnOk, entry) {
+        var grid = document.getElementById("reportTwelveGrid");
+        if (!grid) return;
+
+        var t = I18N[lang];
+        var labels = LABELS_12[lang] || LABELS_12.ar;
+        var activeRaw = raw || "356771081825578";
+        var activeDigits = activeRaw.replace(/\D/g, "");
+        var luhnStatusText = activeDigits.length === 15 ? (luhnOk ? "Luhn OK" : "Luhn Check Failed") : "Initial Lookup";
+
+        var values = [
+          entry && entry.model ? entry.model : (raw ? t.unknownModel : "APPLE iPhone 8 Plus (A1897)"),
+          entry && entry.mpn ? entry.mpn : "—",
+          activeDigits.length === 15 ? ("IMEI: " + activeDigits) : activeRaw,
+          t.paidNote,
+          t.paidNote,
+          t.paidNote,
+          t.paidNote,
+          t.paidNote,
+          t.paidNote,
+          entry && entry.network ? entry.network : "3G / 4G / 5G",
+          t.paidNote,
+          (entry && entry.sim ? entry.sim : "Physical SIM / eSIM") + " · " + luhnStatusText
+        ];
+
+        grid.replaceChildren();
+        labels.forEach(function (label, idx) {
+          var card = document.createElement("div");
+          card.className = "twelve-card";
+
+          var lblEl = document.createElement("div");
+          lblEl.className = "twelve-card-label";
+          lblEl.textContent = label;
+
+          var valEl = document.createElement("div");
+          valEl.className = "twelve-card-val";
+          valEl.textContent = values[idx] || "—";
+
+          card.appendChild(lblEl);
+          card.appendChild(valEl);
+          grid.appendChild(card);
+        });
+
+        return labels.map(function (label, idx) {
+          return label + ": " + (values[idx] || "—");
+        });
       }
 
       function showToast(msg) {
@@ -710,17 +870,20 @@
         var digits = raw.replace(/\D/g, "");
         var tac = digits.length >= 8 ? digits.slice(0, 8) : (digits || "—");
         var luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
-        var model = raw ? findModelByQuery(raw) : "";
+        var entry = raw ? findEntryByQuery(raw) : null;
+        var modelLabel = entry && entry.model ? entry.model : "";
 
         document.getElementById("valQuery").textContent = raw || t.emptyQuery;
         document.getElementById("valTac").textContent = tac;
-        document.getElementById("valModel").textContent = model || (raw ? t.unknownModel : "—");
+        document.getElementById("valModel").textContent = modelLabel || (raw ? t.unknownModel : "—");
         document.getElementById("valFormat").textContent = raw ? (luhnOk ? t.luhnOk : t.luhnFail) : "—";
         document.getElementById("valDate").textContent = new Date().toISOString().slice(0, 10);
 
         var badge = document.getElementById("luhnBadge");
         badge.textContent = raw ? (luhnOk ? t.luhnOk : t.luhnFail) : "—";
         badge.className = "status-pill " + (luhnOk ? "status-ok" : "status-warn");
+
+        renderTwelveGrid(lang, raw, digits, luhnOk, entry);
 
         var msgText = "";
         if (lang === "fr") {
@@ -756,6 +919,10 @@
           applyTheme(getTheme() === "light" ? "dark" : "light");
         });
 
+        inputEl.addEventListener("input", function () {
+          renderReport();
+        });
+
         document.getElementById("reportLookupForm").addEventListener("submit", function (e) {
           e.preventDefault();
           var val = String(inputEl.value || "").trim();
@@ -769,15 +936,23 @@
         });
 
         document.getElementById("copyReportBtn").addEventListener("click", function () {
-          var t = I18N[getLang()];
+          var lang = getLang();
+          var t = I18N[lang];
+          var raw = String((inputEl && inputEl.value) || "").trim();
+          var digits = raw.replace(/\D/g, "");
+          var luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
+          var entry = raw ? findEntryByQuery(raw) : null;
+          var twelveLines = renderTwelveGrid(lang, raw, digits, luhnOk, entry) || [];
+
           var summary = [
             "GSM Yasser Server",
             document.getElementById("lblQuery").textContent + ": " + document.getElementById("valQuery").textContent,
             document.getElementById("lblTac").textContent + ": " + document.getElementById("valTac").textContent,
             document.getElementById("lblModel").textContent + ": " + document.getElementById("valModel").textContent,
             document.getElementById("lblFormat").textContent + ": " + document.getElementById("valFormat").textContent,
-            document.getElementById("lblDate").textContent + ": " + document.getElementById("valDate").textContent
-          ].join("\n");
+            document.getElementById("lblDate").textContent + ": " + document.getElementById("valDate").textContent,
+            "--- " + t.twelveTitle + " ---"
+          ].concat(twelveLines).join("\n");
 
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(summary).then(function () {
@@ -799,4 +974,4 @@
     })();
   </script>
 </body>
- </html>
+  </html>
