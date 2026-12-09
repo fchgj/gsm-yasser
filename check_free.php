@@ -12,6 +12,7 @@ $config = [
     // تقييد الفحص المجاني على موديلات/بادئات TAC محددة فقط (أول 8 أرقام من IMEI)
     'allowed_models_only' => true,
     'allowed_tac'         => [
+        '49015420' => ['brand' => 'Nokia', 'model' => 'N95 (مثال)'],
         // أضف بادئات TAC للموديلات المسموحة هنا:
         // '35201110' => ['brand' => 'Apple', 'model' => 'iPhone 13'],
         // '35481209' => ['brand' => 'Samsung', 'model' => 'Galaxy A54'],
