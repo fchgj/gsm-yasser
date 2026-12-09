@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://fchgj.github.io/gsm-yasser/" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https://cdn.jsdelivr.net https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;"
+    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https://cdn.jsdelivr.net https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;"
   />
   <title>GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية | منصة استعلام مستقلة</title>
   <meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI مجاناً، وطلب تقارير فحص مفصلة بصيغة PDF عبر واتساب، وتقديم خدمات برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب." />
@@ -963,26 +963,49 @@
 
     .captcha-row {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 6px;
       margin-top: 10px;
-      flex-wrap: wrap;
+      width: 100%;
       max-width: 100%;
       min-width: 0;
     }
 
     .captcha-frame-box {
+      width: 100%;
+      max-width: 340px;
       padding: 6px 8px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
-      max-width: 100%;
+      min-height: 68px;
+      overflow: visible;
+    }
+
+    #gsmTurnstileContainer {
+      min-width: 280px;
       min-height: 65px;
-      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .captcha-fallback-note {
+      display: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      unicode-bidi: isolate;
+    }
+
+    .captcha-fallback-note.visible {
+      display: block;
     }
 
     .primary-btn {
@@ -2586,6 +2609,9 @@
                   data-language="ar"
                 ></div>
               </div>
+              <div class="captcha-fallback-note" id="captchaFallbackNote">
+                في حال بطء أو تعذّر تحميل الكابتشا على الشبكة، يعمل الفحص التلقائي مباشرة عند إدخال 15 رقماً.
+              </div>
             </div>
 
             <button type="submit" class="primary-btn" id="freeCheckBtn">
@@ -2875,7 +2901,6 @@
     </form>
   </section>
 
-  <!-- منطق موحد: شاشة التحميل، السمة، اللغة، Turnstile، روابط واتساب المدفوعة، والفحص المجاني التلقائي مع التقرير (12 عنصراً) -->
   <script>
     (function () {
       "use strict";
@@ -3046,6 +3071,8 @@
 
       window.onGsmTurnstileSuccess = function (token) {
         window.__gsmTurnstileToken = token || "";
+        var fb = document.getElementById("captchaFallbackNote");
+        if (fb) fb.classList.remove("visible");
         var imeiEl = document.getElementById("imeiInput");
         if (imeiEl && imeiEl.value.trim()) {
           lastVerifiedOrSubmittedImei = imeiEl.value.trim();
@@ -3078,6 +3105,8 @@
         container.setAttribute("data-language", safeLang);
 
         if (!window.turnstile || typeof window.turnstile.render !== "function") {
+          var fb = document.getElementById("captchaFallbackNote");
+          if (fb) fb.classList.add("visible");
           return;
         }
 
@@ -3101,10 +3130,17 @@
             theme: safeTheme,
             language: safeLang,
             callback: window.onGsmTurnstileSuccess,
-            "expired-callback": window.onGsmTurnstileExpired
+            "expired-callback": window.onGsmTurnstileExpired,
+            "error-callback": function () {
+              var fbErr = document.getElementById("captchaFallbackNote");
+              if (fbErr) fbErr.classList.add("visible");
+            }
           });
           lastRenderedKey = desiredKey;
-        } catch (_) {}
+        } catch (_) {
+          var fbCatch = document.getElementById("captchaFallbackNote");
+          if (fbCatch) fbCatch.classList.add("visible");
+        }
       }
 
       function scheduleTurnstileSync(theme, lang, forceRedraw) {
@@ -3119,6 +3155,13 @@
         var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
         scheduleTurnstileSync(curTheme, curLang, true);
       };
+
+      setTimeout(function () {
+        if (turnstileWidgetId === null) {
+          var fb = document.getElementById("captchaFallbackNote");
+          if (fb) fb.classList.add("visible");
+        }
+      }, 2200);
 
       function syncManifestAndTheme(theme, lang, redrawCaptcha) {
         var safeTheme = normalizeTheme(theme);
@@ -3515,10 +3558,7 @@
     })();
   </script>
 
-  <!-- التحكم الأساسي للهيدر واللغة والسمة والقائمة -->
   <script src="./header-controls.js" onerror="void(0)"></script>
-
-  <!-- الملفات البرمجية الخارجية المنظمة وربط الفحص المجاني بدون تحميل app.js المكرر -->
   <script src="./free-check-fix.js" onerror="void(0)"></script>
   <script src="./generator.js" defer onerror="void(0)"></script>
   <script src="./catalog-sync.js" defer onerror="void(0)"></script>
