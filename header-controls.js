@@ -17,7 +17,7 @@
       themeLight: "فاتح",
       drawerLabel: "القائمة",
       heroKicker: "مرحباً بكم في",
-      heroSub: "فحص شامل لهاتف iPhone — منصة استعلام مستقلة وطلب تقارير PDF عبر WhatsApp (ادفع بعد استلام التقرير)",
+      heroSub: "فحص مجاني مختصر لهاتف iPhone — منصة استعلام مستقلة وطلب تقارير PDF عبر WhatsApp",
       heroJump: "انتقل إلى نموذج فحص رقم IMEI",
       heroSample: "نموذج تقرير",
       perk1: "فحص سريع وآمن",
@@ -32,15 +32,15 @@
       contactWa: "تواصل معنا",
       freeTitle: "فحص مجاني",
       freeBadge: "مجاني 100%",
-      freeSub: "أدخل رقم IMEI أو بادئة TAC أو رقم الطراز واضغط على فحص مجاني لعرض المعلومات الأولية",
+      freeSub: "أدخل رقم IMEI (15 رقماً للفحص التلقائي) أو بادئة TAC أو رقم الطراز واضغط على فحص مجاني لعرض المعلومات الأولية",
       freePlaceholder: "أدخل رقم IMEI أو TAC أو رقم الطراز (مثال: A2848)",
       freeBtn: "فحص مجاني",
       paidTitle: "خدمات الفحص المدفوعة",
-      paidSubText: "اطلب الفحص المدفوع عبر WhatsApp مع إرسال تقرير PDF — ادفع بعد استلام التقرير",
+      paidSubText: "اطلب الفحص المدفوع عبر WhatsApp مع إرسال تقرير PDF عند الطلب",
       sampleTitle: "📄 نموذج تقرير",
       sampleBadge: "مثال توضيحي",
-      sampleSub: "معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل GSX + Sold By + Repairs المرسل بصيغة PDF — ادفع بعد استلام التقرير.",
-      sampleDelivery: "تقرير PDF عبر WhatsApp — ادفع بعد استلام التقرير",
+      sampleSub: "معاينة لشكل البيانات التي يغطيها الفحص الأولي والتقرير المفصل GSX + Sold By + Repairs المرسل بصيغة PDF عبر WhatsApp.",
+      sampleDelivery: "تقرير PDF عبر WhatsApp",
       sampleNote: "ملاحظة: القيم أعلاه نموذج عرض توضيحي وليس فحصاً حياً لرقم محدد.",
       sampleOrder: "طلب تقرير PDF",
       menuCheck: "🔍 فحص واستعلام رقم IMEI",
@@ -61,7 +61,7 @@
       themeLight: "Clair",
       drawerLabel: "Menu",
       heroKicker: "Bienvenue sur",
-      heroSub: "Vérification complète iPhone — plateforme de consultation indépendante et rapports PDF via WhatsApp (paiement après réception du rapport)",
+      heroSub: "Vérification rapide iPhone — plateforme de consultation indépendante et rapports PDF via WhatsApp",
       heroJump: "Aller au formulaire de vérification IMEI",
       heroSample: "Exemple de rapport",
       perk1: "Rapide et sécurisé",
@@ -76,15 +76,15 @@
       contactWa: "Contactez-nous",
       freeTitle: "Vérification gratuite",
       freeBadge: "100% Gratuit",
-      freeSub: "Entrez un IMEI, un préfixe TAC ou un numéro de modèle puis cliquez pour afficher les informations initiales",
+      freeSub: "Entrez un IMEI (15 chiffres pour auto-vérification), un préfixe TAC ou un numéro de modèle puis cliquez pour afficher les informations initiales",
       freePlaceholder: "Entrez IMEI, TAC ou modèle (ex. : A2848)",
       freeBtn: "Vérification gratuite",
       paidTitle: "Services de vérification payants",
-      paidSubText: "Commandez via WhatsApp avec envoi du rapport PDF — paiement après réception du rapport",
+      paidSubText: "Commandez via WhatsApp avec envoi du rapport PDF",
       sampleTitle: "📄 Exemple de rapport",
       sampleBadge: "Aperçu",
-      sampleSub: "Aperçu des données couvertes par la vérification initiale et le rapport détaillé GSX + Sold By + Repairs au format PDF — paiement après réception du rapport.",
-      sampleDelivery: "Rapport PDF via WhatsApp — paiement après réception du rapport",
+      sampleSub: "Aperçu des données couvertes par la vérification initiale et le rapport détaillé GSX + Sold By + Repairs au format PDF via WhatsApp.",
+      sampleDelivery: "Rapport PDF via WhatsApp",
       sampleNote: "Remarque : les valeurs ci-dessus sont un exemple illustratif et non un contrôle en direct.",
       sampleOrder: "Commander un rapport PDF",
       menuCheck: "🔍 Vérification IMEI",
@@ -105,7 +105,7 @@
       themeLight: "Light",
       drawerLabel: "Menu",
       heroKicker: "Welcome to",
-      heroSub: "Complete iPhone check — independent lookup platform and PDF reports via WhatsApp (pay after receiving the report)",
+      heroSub: "Quick iPhone check — independent lookup platform and PDF reports via WhatsApp",
       heroJump: "Jump to IMEI Check Form",
       heroSample: "Sample Report",
       perk1: "Fast & Secure",
@@ -120,15 +120,15 @@
       contactWa: "Contact Us",
       freeTitle: "Free Check",
       freeBadge: "100% Free",
-      freeSub: "Enter an IMEI, TAC prefix, or model number and click Free Check to view initial details",
+      freeSub: "Enter an IMEI (15 digits for auto check), TAC prefix, or model number and click Free Check to view initial details",
       freePlaceholder: "Enter IMEI, TAC, or Model (e.g., A2848)",
       freeBtn: "Free Check",
       paidTitle: "Paid Check Services",
-      paidSubText: "Order via WhatsApp with PDF report delivery — pay after receiving the report",
+      paidSubText: "Order via WhatsApp with PDF report delivery",
       sampleTitle: "📄 Sample Report",
       sampleBadge: "Demo Preview",
-      sampleSub: "Preview of data covered by the initial check and detailed GSX + Sold By + Repairs PDF report — pay after receiving the report.",
-      sampleDelivery: "PDF report via WhatsApp — pay after receiving the report",
+      sampleSub: "Preview of data covered by the initial check and detailed GSX + Sold By + Repairs PDF report via WhatsApp.",
+      sampleDelivery: "PDF report via WhatsApp",
       sampleNote: "Note: The values above are a sample preview, not a live lookup.",
       sampleOrder: "Order PDF Report",
       menuCheck: "🔍 IMEI Lookup & Check",
@@ -204,12 +204,7 @@
 
     const thumbEl = document.querySelector(".theme-switch-thumb");
     if (thumbEl) {
-      const isRtl = document.documentElement.getAttribute("dir") === "rtl";
-      if (normalizedTheme === "light") {
-        thumbEl.style.transform = isRtl ? "translateX(-11px)" : "translateX(11px)";
-      } else {
-        thumbEl.style.transform = "translateX(0px)";
-      }
+      thumbEl.style.transform = "";
     }
 
     const turnstileEl = document.getElementById("gsmTurnstileContainer");
@@ -336,19 +331,30 @@
     if (openState) {
       const rect = drawerBtn.getBoundingClientRect();
       const isRtl = document.documentElement.getAttribute("dir") === "rtl";
+      const menuWidth = Math.min(305, Math.max(220, window.innerWidth - 24));
       menu.style.display = "flex";
       menu.style.position = "fixed";
       menu.style.top = `${Math.max(52, Math.round(rect.bottom + 6))}px`;
+      menu.style.width = `${menuWidth}px`;
       menu.style.zIndex = "99999";
       menu.style.opacity = "1";
       menu.style.visibility = "visible";
       menu.style.maxHeight = "75vh";
       menu.style.overflowY = "auto";
+
       if (isRtl) {
-        menu.style.left = "12px";
+        const desiredLeft = Math.min(
+          Math.max(12, Math.round(rect.left)),
+          Math.max(12, window.innerWidth - menuWidth - 12)
+        );
+        menu.style.left = `${desiredLeft}px`;
         menu.style.right = "auto";
       } else {
-        menu.style.right = "12px";
+        const desiredRight = Math.min(
+          Math.max(12, Math.round(window.innerWidth - rect.right)),
+          Math.max(12, window.innerWidth - menuWidth - 12)
+        );
+        menu.style.right = `${desiredRight}px`;
         menu.style.left = "auto";
       }
     } else {
