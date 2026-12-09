@@ -9,42 +9,42 @@
       empty: "أدخل رقم IMEI أو TAC أو رقم الطراز أولاً",
       digits: "أدخلت {n} من 15 رقماً",
       model: "اكتب رقم الطراز كاملاً مثل A2848",
-      imei: "رقم IMEI صحيح ✓",
+      imei: "رقم IMEI صحيح ✓ — يتم عرض النتيجة تلقائياً",
       tac: "بادئة TAC (8 أرقام) ✓ — أو أكمل 15 رقماً",
       modelOk: "رقم طراز صحيح ✓",
       luhn: "رقم IMEI غير صحيح، تحقق من الأرقام",
       long: "الرقم أطول من 15 رقماً",
-      invalid: "أدخل IMEI (15 رقماً) أو TAC (8 أرقام) أو طرازاً مثل A2848",
+      invalid: "أدخل IMEI (15 رقماً) أو TAC (8) أو طرازاً مثل A2848",
       tsLoading: "جاري تحميل التحقق الأمني...",
-      tsFail: "تعذر تحميل التحقق الأمني.",
+      tsFail: "تعذر تحميل التحقق الأمني (الفحص المجاني التلقائي متاح).",
       retry: "إعادة المحاولة"
     },
     fr: {
       empty: "Saisissez d'abord un IMEI, un TAC ou un modèle",
       digits: "{n} chiffres sur 15",
       model: "Saisissez le modèle complet, ex. A2848",
-      imei: "IMEI valide ✓",
+      imei: "IMEI valide ✓ — affichage automatique",
       tac: "Préfixe TAC (8 chiffres) ✓ — ou complétez 15 chiffres",
       modelOk: "Modèle valide ✓",
       luhn: "IMEI invalide, vérifiez les chiffres",
       long: "Plus de 15 chiffres",
       invalid: "Saisissez un IMEI (15 chiffres), un TAC (8) ou un modèle comme A2848",
       tsLoading: "Chargement de la vérification...",
-      tsFail: "Échec du chargement de la vérification.",
+      tsFail: "Échec du chargement de la vérification (test gratuit auto actif).",
       retry: "Réessayer"
     },
     en: {
       empty: "Enter an IMEI, TAC or model number first",
       digits: "{n} of 15 digits",
       model: "Enter the full model number, e.g. A2848",
-      imei: "Valid IMEI ✓",
+      imei: "Valid IMEI ✓ — auto result active",
       tac: "TAC prefix (8 digits) ✓ — or complete 15 digits",
       modelOk: "Valid model number ✓",
       luhn: "Invalid IMEI, check the digits",
       long: "More than 15 digits",
       invalid: "Enter an IMEI (15 digits), a TAC (8) or a model like A2848",
       tsLoading: "Loading security check...",
-      tsFail: "Security check failed to load.",
+      tsFail: "Security check failed to load (auto free check remains active).",
       retry: "Retry"
     }
   };
@@ -53,6 +53,7 @@
     var l = (document.documentElement.getAttribute("lang") || "ar").slice(0, 2).toLowerCase();
     return MSG[l] ? l : "ar";
   }
+
   function t(k, n) {
     var s = MSG[curLang()][k] || "";
     return n === undefined ? s : s.replace("{n}", n);
@@ -62,7 +63,7 @@
   var st = document.createElement("style");
   st.textContent =
     "html[dir='ltr'][data-theme='light'] .theme-switch-thumb{transform:translateX(15px)}" +
-    "#gsmTurnstileContainer .ts-note{font-size:.88rem;font-weight:800;color:var(--muted);padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}" +
+    "#gsmTurnstileContainer .ts-note{font-size:.86rem;font-weight:800;color:var(--muted);padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}" +
     "#gsmTurnstileContainer .ts-note button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:3px 10px;font-weight:800;cursor:pointer}" +
     ".captcha-frame-box{min-height:0!important}";
   document.head.appendChild(st);
@@ -109,7 +110,7 @@
   var btn = $("freeCheckBtn");
 
   function render(forceErr) {
-    if (!input || !hint) return;
+    if (!input || !hint) return null;
     var r = classify(input.value);
     input.classList.toggle("valid", r.s === "ok");
     input.classList.toggle("invalid", r.s === "err" || (forceErr && r.s !== "ok" && r.s !== "empty"));
@@ -126,7 +127,6 @@
   if (input) {
     input.setAttribute("maxlength", "20");
     input.addEventListener("input", function () {
-      // إزالة المسافات والشرطات تلقائياً إذا كان المُدخل أرقاماً فقط
       if (/^[\d\s-]+$/.test(input.value) && /[\s-]/.test(input.value)) {
         input.value = input.value.replace(/[\s-]/g, "");
       }
@@ -151,7 +151,6 @@
     if (input) input.focus();
   }
 
-  // مرحلة الالتقاط ليعمل قبل باقي السكربتات
   if (form) form.addEventListener("submit", guard, true);
   if (btn) btn.addEventListener("click", function (e) {
     var r = classify(input ? input.value : "");
@@ -188,7 +187,13 @@
     }
   }
 
-  window.gsmTurnstileReady = function () { if (!tsKicked) kick(); };
+  var prevTurnstileReady = window.gsmTurnstileReady;
+  window.gsmTurnstileReady = function () {
+    if (!tsKicked) kick();
+    if (typeof prevTurnstileReady === "function" && prevTurnstileReady !== window.gsmTurnstileReady) {
+      try { prevTurnstileReady(); } catch (_) {}
+    }
+  };
 
   function tick() {
     tsTries++;
@@ -208,6 +213,20 @@
     if (isRetry && window.turnstile) kick();
     tsTimer = setInterval(tick, 500);
   }
+
+  new MutationObserver(function () {
+    render(false);
+    if (!hasWidget() && tsTries >= 24) {
+      var c = box();
+      if (c) {
+        c.textContent = "";
+        showNote(t("tsFail"), true);
+      }
+    }
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang", "dir", "data-theme"]
+  });
 
   /* ---------- تشغيل ---------- */
   function init() {
