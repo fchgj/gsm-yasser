@@ -3,56 +3,39 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
 <meta name="description" content="تقرير معلومات أولية عن الأجهزة بواسطة IMEI أو TAC — منصة استعلام مستقلة GSM Yasser Server وطلب تقارير PDF عبر واتساب." />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="color-scheme" content="dark light" />
-<meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#070d1a" />
-<link rel="canonical" href="https://fchgj.github.io/gsm-yasser/report.html" />
 <title>تقرير IMEI — GSM Yasser Server | منصة استعلام مستقلة</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b18'/%3E%3Ctext x='32' y='40' font-size='18' font-weight='900' fill='%23facc15' text-anchor='middle' font-family='Arial'%3EGSM%3C/text%3E%3C/svg%3E" />
-<link rel="manifest" href="./manifest.json" />
 <style>
 :root{--bg:#070d1a;--surface:#0f172a;--surface-2:#162033;--text:#f8fafc;--muted:#cbd5e1;--accent:#2563eb;--accent-h:#1d4ed8;--gold:#eab308;--border:#24324a;--ok:#22c55e;--err:#f87171;--mono:Consolas,"Courier New",monospace}
 [data-theme="light"]{--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;--text:#0f172a;--muted:#334155;--gold:#b45309;--border:#cbd5e1;--ok:#15803d;--err:#b91c1c}
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
 body{background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;padding:20px 14px 48px;overflow-x:hidden}
-:root{color-scheme:dark}
-[data-theme="light"]{color-scheme:light}
-html{scroll-behavior:smooth}
-button,input,a{-webkit-tap-highlight-color:transparent}
-button{font:inherit}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:var(--mono)}
 .container{max-width:860px;margin:0 auto}
 .topbar{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
 .grp{display:flex;gap:8px;flex-wrap:wrap}
-.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:9px 14px;font-size:.94rem;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:9px 14px;font-size:.94rem;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:42px}
 .btn:hover{border-color:var(--accent)}
-.btn{transition:background .18s ease,border-color .18s ease,transform .18s ease;min-height:42px}
-.btn:active{transform:translateY(1px)}
 .btn.active,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn.primary:hover{background:var(--accent-h)}
 .btn.wa{background:#16a34a;color:#fff;border-color:#16a34a}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.16)}
 .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
 .tag{background:rgba(234,179,8,.15);color:var(--gold);border:1px solid rgba(234,179,8,.35);border-radius:999px;padding:4px 12px;font-size:.84rem;font-weight:800}
 .search{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
-.input{flex:1;min-width:220px;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font-size:1rem;font-family:var(--mono);direction:ltr;text-align:left}
-.input::placeholder{font-family:"Segoe UI",Tahoma,sans-serif;direction:inherit}
+.input{flex:1;min-width:220px;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font-size:1rem;font-family:var(--mono);direction:ltr;text-align:left;min-height:48px}
 .input.ok{border-color:var(--ok)}.input.bad{border-color:var(--err)}
-.input{min-height:48px}
-.input:focus{outline:3px solid color-mix(in srgb,var(--accent) 30%,transparent);border-color:var(--accent)}
 .hint{min-height:1.4em;margin:6px 0 12px;font-size:.88rem;font-weight:700;color:var(--muted)}
 .hint.ok{color:var(--ok)}.hint.bad{color:var(--err)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}
 .box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
 .label{display:block;font-size:.82rem;color:var(--muted);font-weight:700;margin-bottom:4px}
 .val{font-size:1rem;font-weight:800;word-break:break-word;line-height:1.55}
-.status{margin-top:12px;border-radius:12px;padding:10px 14px;font-size:.92rem;font-weight:700;border:1px solid var(--border);background:var(--surface-2)}
+.status{margin-top:12px;border-radius:12px;padding:10px 14px;font-size:.92rem;font-weight:700;border:1px solid var(--border);background:var(--surface-2);line-height:1.7}
 .status.ok{border-color:var(--ok)}.status.bad{border-color:var(--err)}
-.status{line-height:1.7}
 .note{margin-top:14px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:12px 14px;font-size:.9rem;color:var(--muted);line-height:1.9}
 .empty{text-align:center;color:var(--muted);padding:26px 10px;border:1px dashed var(--border);border-radius:12px;line-height:1.9}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -65,13 +48,10 @@ button{font:inherit}
  .topbar .grp{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
  .topbar .grp .btn{justify-content:center;padding:8px 5px;font-size:.82rem}
  .card{padding:15px;border-radius:14px}
- .head{align-items:flex-start}
- .head h1{font-size:1.15rem!important}
  .search{flex-direction:column}
  .input{min-width:0;width:100%;font-size:16px}
  .search .btn{width:100%;justify-content:center}
  .grid{grid-template-columns:1fr;gap:9px}
- .box{padding:11px 12px}
  .actions{display:grid;grid-template-columns:1fr}
  .actions .btn{justify-content:center;width:100%;text-align:center}
 }
@@ -81,11 +61,8 @@ button{font:inherit}
  body{padding:0!important;background:#fff!important;color:#111!important;font-size:10.5pt}
  .container{max-width:none}
  .card{padding:0;border:0;box-shadow:none;background:#fff!important;color:#111!important}
- .head{margin-bottom:10px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .box,.status,.note{break-inside:avoid;background:#fff!important;color:#111!important;border-color:#bbb!important}
- .label{color:#444!important}.val{color:#111!important}
- .tag{color:#805b00!important;background:#fff8df!important}
 }
 </style>
 </head>
@@ -108,7 +85,7 @@ button{font:inherit}
     </div>
 
     <form class="search" id="form" novalidate>
-      <label for="q" style="position:absolute;left:-9999px" id="qLabel">IMEI</label>
+      <label for="q" style="position:absolute;left:-9999px">IMEI</label>
       <input type="text" id="q" class="input" maxlength="40" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="hint" />
       <button type="submit" class="btn primary" id="goBtn"></button>
     </form>
@@ -125,16 +102,11 @@ button{font:inherit}
   </main>
 </div>
 
-<script src="./gsm-bridge.js" onerror="this.dataset.failed='1'"></script>
-<script src="./generator.js" onerror="this.dataset.failed='1'"></script>
-<script src="./manual-model-tool.js" onerror="this.dataset.failed='1'"></script>
-<script src="./catalog-sync.js" onerror="this.dataset.failed='1'"></script>
-<script src="./model-resolver.js" onerror="this.dataset.failed='1'"></script>
 <script>
 (function(){
 "use strict";
 var WA='213657241710';
-var FALLBACK=(Array.isArray(window.__GSM_FALLBACK_MODELS__)&&window.__GSM_FALLBACK_MODELS__.length)?window.__GSM_FALLBACK_MODELS__:[
+var FALLBACK=[
 {model:'iPhone 8 Plus',model_number:['A1864','A1897','A1898'],tac_prefixes:['35677108','35673608','35673708','35673808'],release_year:'2017',os:'iOS 11',chip:'Apple A11 Bionic',basic_info:'5.5" Retina HD, Touch ID, Dual 12MP'},
 {model:'iPhone 8',model_number:['A1863','A1905','A1906'],tac_prefixes:['35275608'],release_year:'2017',os:'iOS 11',chip:'Apple A11 Bionic',basic_info:'4.7" Retina HD, Touch ID'},
 {model:'iPhone X',model_number:['A1865','A1901','A1902'],tac_prefixes:['35488210'],release_year:'2017',os:'iOS 11.1.1',chip:'Apple A11 Bionic',basic_info:'5.8" Super Retina OLED, Face ID'},
@@ -171,12 +143,26 @@ function ws(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function $(id){return document.getElementById(id)}
 function makeEl(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined&&text!==null)el.textContent=String(text);return el}
 function setEmptyState(c,text){c.replaceChildren(makeEl('div','empty',text))}
-var B=window.GSMBridge||{};
-var digitsOf=B.normalizeDigits||function(v){var a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';return String(v||'').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'').replace(/[٠-٩]/g,function(d){return a.indexOf(d)}).replace(/[۰-۹]/g,function(d){return b.indexOf(d)}).replace(/\D+/g,'')};
-var luhn=B.isValidLuhn||function(n){if(!/^\d{15}$/.test(n))return false;var s=0;for(var i=0;i<15;i++){var d=+n[14-i];if(i%2===1){d*=2;if(d>9)d-=9}s+=d}return s%10===0};
-var root=document.documentElement,lang=rs('gsm_yasser_lang')||rs('gsm_lang');if(!T[lang])lang='ar';
-var th=rs('gsm_yasser_theme')||rs('gsm_theme');if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
-var lastText='',catalogCache=null;
+function digitsOf(v){
+ var a='٠١٢٣٤٥٦٧٨٩',b='۰۱۲۳۴۵۶۷۸۹';
+ return String(v||'').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'')
+  .replace(/[٠-٩]/g,function(d){return a.indexOf(d)})
+  .replace(/[۰-۹]/g,function(d){return b.indexOf(d)})
+  .replace(/\D+/g,'');
+}
+function luhn(n){
+ if(!/^\d{15}$/.test(n))return false;
+ var s=0;
+ for(var i=0;i<15;i++){var d=+n[14-i];if(i%2===1){d*=2;if(d>9)d-=9}s+=d}
+ return s%10===0;
+}
+var root=document.documentElement;
+var lang=rs('gsm_yasser_lang')||rs('gsm_lang')||'ar';
+if(!T[lang])lang='ar';
+var th=rs('gsm_yasser_theme')||rs('gsm_theme');
+if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
+var lastText='';
+
 function applyStatic(){
  var t=T[lang];root.lang=lang;root.dir=t.dir;
  document.title=t.title+' — GSM Yasser Server';
@@ -186,105 +172,98 @@ function applyStatic(){
  $('themeBtn').textContent=root.getAttribute('data-theme')==='dark'?t.dark:t.light;
  document.querySelectorAll('[data-lang]').forEach(function(b){b.classList.toggle('active',b.dataset.lang===lang)});
 }
-function loadCatalog(){
- if(catalogCache)return Promise.resolve(catalogCache);
- var p=(typeof window.getUnifiedModels==='function')?Promise.resolve().then(function(){return window.getUnifiedModels(false)}):Promise.resolve(null);
- return p.catch(function(){return null}).then(function(l){catalogCache=(Array.isArray(l)&&l.length)?l:FALLBACK;return catalogCache});
-}
-function findMatch(cat,raw,digits){
+
+function findMatch(raw,digits){
  var tac=digits.slice(0,8);
- if(typeof window.resolveModelMatch==='function'){
-  try{var h=window.resolveModelMatch(cat,{imei:digits,tac:tac,query:raw});if(h&&typeof h==='object')return h}catch(e){}
- }
  if(tac.length===8){
-  var r=cat.find(function(m){return Array.isArray(m.tac_prefixes)&&m.tac_prefixes.some(function(p){var c=digitsOf(p);return c&&tac.indexOf(c)===0})});
+  var r=FALLBACK.find(function(m){
+   return Array.isArray(m.tac_prefixes)&&m.tac_prefixes.some(function(p){
+    var c=digitsOf(p);return c&&tac.indexOf(c)===0;
+   });
+  });
   if(r)return r;
  }
- var q=raw.toLowerCase();
- if(q.length>=3&&!/^\d+$/.test(q)){
-  return cat.find(function(m){return String(m.model||'').toLowerCase()===q})||
-   cat.find(function(m){return Array.isArray(m.model_number)&&m.model_number.some(function(n){return String(n).toLowerCase()===q})})||
-   cat.find(function(m){return String(m.model||'').toLowerCase().indexOf(q)!==-1})||null;
+ var q=String(raw||'').toLowerCase().trim();
+ if(q.length>=2&&!/^\d+$/.test(q)){
+  return FALLBACK.find(function(m){return String(m.model||'').toLowerCase()===q})||
+   FALLBACK.find(function(m){return Array.isArray(m.model_number)&&m.model_number.some(function(n){return String(n).toLowerCase()===q})})||
+   FALLBACK.find(function(m){return String(m.model||'').toLowerCase().indexOf(q)!==-1})||null;
  }
  return null;
 }
-function setHint(msg,cls){var h=$('hint');h.textContent=msg||'';h.className='hint'+(cls?' '+cls:'');$('q').className='input'+(cls?' '+cls:'')}
+
+function setHint(msg,cls){
+ var h=$('hint');h.textContent=msg||'';h.className='hint'+(cls?' '+cls:'');
+ $('q').className='input'+(cls?' '+cls:'');
+}
+
 function render(raw){
  var t=T[lang],L=t.L,c=$('content');
  raw=String(raw||'').replace(/[\u0000-\u001F\u007F]/g,'').trim().slice(0,40);
  var digits=digitsOf(raw);
  lastText='';
  $('waLink').href='https://wa.me/'+WA;
- if(!raw){setHint('');setEmptyState(c,t.empty);return Promise.resolve()}
- if(raw.length<3){setHint(t.short,'bad');setEmptyState(c,t.empty);return Promise.resolve()}
- var imeiInput=raw.replace(/[٠-٩۰-۹]/g,'0').replace(/[\s\-]/g,'');
- var isImei=digits.length===15&&/^\d+$/.test(imeiInput);
+ if(!raw){setHint('');setEmptyState(c,t.empty);return;}
+ if(raw.length<2){setHint(t.short,'bad');setEmptyState(c,t.empty);return;}
+ var isImei=digits.length===15;
  var valid=isImei&&luhn(digits);
- if(isImei){setHint(valid?t.luhnOk:t.luhnBad,valid?'ok':'bad')}
- else if(/^[\d\s\-]+$/.test(raw)&&digits.length>=8&&digits.length<15){setHint(digits.length===8?t.partial:t.more+digits.length+'/15','')}
- else{setHint('')}
- if(valid){ws('gsm_yasser_last_imei',digits);ws('gsm_last_imei',digits)}
- return loadCatalog().then(function(cat){
-  var m=(isImei&&!valid)?null:findMatch(cat,raw,digits);
-  var dash='—';
-  var model=(m&&m.model)||t.unknown;
-  var nums=(m&&Array.isArray(m.model_number)&&m.model_number.length)?m.model_number.join(' / '):dash;
-  var year=(m&&m.release_year)||dash,os=(m&&m.os)||dash,chip=(m&&m.chip)||dash,info=(m&&m.basic_info)||dash;
-  var shown=digits.length>=8?digits:raw;
-  var tac=digits.length>=8?digits.slice(0,8):dash;
-  var now=new Date();var date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  var st=makeEl('div','status '+(m?'ok':'bad'),m?t.found:t.notfound);
-  function makeBox(l,v,ltr){
-   var b=makeEl('div','box');
-   b.appendChild(makeEl('span','label',l));
-   b.appendChild(makeEl('span','val'+(ltr?' ltr':''),v));
-   return b;
-  }
-  var grid=makeEl('div','grid');
-  grid.appendChild(makeBox(L.imei,shown,1));
-  grid.appendChild(makeBox(L.tac,tac,1));
-  grid.appendChild(makeBox(L.model,model));
-  grid.appendChild(makeBox(L.num,nums,1));
-  grid.appendChild(makeBox(L.year,year));
-  grid.appendChild(makeBox(L.os,os));
-  grid.appendChild(makeBox(L.chip,chip));
-  grid.appendChild(makeBox(L.info,info));
-  grid.appendChild(makeBox(L.date,date,1));
-  c.replaceChildren(st,grid,makeEl('div','note',t.note));
-  lastText=['GSM Yasser Server — IMEI Report',L.imei+': '+shown,L.tac+': '+tac,L.model+': '+model,L.num+': '+nums,L.year+': '+year,L.os+': '+os,L.chip+': '+chip,L.info+': '+info,L.date+': '+date].join('\n');
-  $('waLink').href='https://wa.me/'+WA+'?text='+encodeURIComponent(t.msg+':\n• IMEI: '+shown+'\n• Model: '+model+'\n• Model No: '+nums);
- });
+ if(isImei){setHint(valid?t.luhnOk:t.luhnBad,valid?'ok':'bad');}
+ else if(/^[\d\s\-]+$/.test(raw)&&digits.length>=8&&digits.length<15){setHint(digits.length===8?t.partial:t.more+digits.length+'/15','');}
+ else{setHint('');}
+ if(valid){ws('gsm_yasser_last_imei',digits);ws('gsm_last_imei',digits);}
+
+ var m=(isImei&&!valid)?null:findMatch(raw,digits);
+ var dash='—';
+ var model=(m&&m.model)||t.unknown;
+ var nums=(m&&Array.isArray(m.model_number)&&m.model_number.length)?m.model_number.join(' / '):dash;
+ var year=(m&&m.release_year)||dash,os=(m&&m.os)||dash,chip=(m&&m.chip)||dash,info=(m&&m.basic_info)||dash;
+ var shown=digits.length>=8?digits:raw;
+ var tac=digits.length>=8?digits.slice(0,8):dash;
+ var now=new Date();
+ var date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ var st=makeEl('div','status '+(m?'ok':'bad'),m?t.found:t.notfound);
+ function makeBox(l,v,ltr){
+  var b=makeEl('div','box');
+  b.appendChild(makeEl('span','label',l));
+  b.appendChild(makeEl('span','val'+(ltr?' ltr':''),v));
+  return b;
+ }
+ var grid=makeEl('div','grid');
+ grid.appendChild(makeBox(L.imei,shown,1));
+ grid.appendChild(makeBox(L.tac,tac,1));
+ grid.appendChild(makeBox(L.model,model));
+ grid.appendChild(makeBox(L.num,nums,1));
+ grid.appendChild(makeBox(L.year,year));
+ grid.appendChild(makeBox(L.os,os));
+ grid.appendChild(makeBox(L.chip,chip));
+ grid.appendChild(makeBox(L.info,info));
+ grid.appendChild(makeBox(L.date,date,1));
+ c.replaceChildren(st,grid,makeEl('div','note',t.note));
+ lastText=['GSM Yasser Server — IMEI Report',L.imei+': '+shown,L.tac+': '+tac,L.model+': '+model,L.num+': '+nums,L.year+': '+year,L.os+': '+os,L.chip+': '+chip,L.info+': '+info,L.date+': '+date].join('\n');
+ $('waLink').href='https://wa.me/'+WA+'?text='+encodeURIComponent(t.msg+':\n• IMEI: '+shown+'\n• Model: '+model+'\n• Model No: '+nums);
 }
-function copyText(txt){
- if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt);
- return new Promise(function(res,rej){var ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);ok?res():rej()});
-}
-$('form').addEventListener('submit',function(e){e.preventDefault();render($('q').value)});
+
+$('form').addEventListener('submit',function(e){e.preventDefault();render($('q').value);});
 $('themeBtn').addEventListener('click',function(){
  var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
- if(window.GSMBridge&&typeof window.GSMBridge.setTheme==='function'){window.GSMBridge.setTheme(n)}
- else{root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n);ws('gsm_theme',n)}
- applyStatic();
+ root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n);ws('gsm_theme',n);applyStatic();
 });
 document.querySelectorAll('[data-lang]').forEach(function(b){
  b.addEventListener('click',function(){
-  lang=b.dataset.lang;
-  if(window.GSMBridge&&typeof window.GSMBridge.setLanguage==='function'){window.GSMBridge.setLanguage(lang)}
-  else{ws('gsm_yasser_lang',lang);ws('gsm_lang',lang)}
-  applyStatic();
-  render($('q').value);
+  lang=b.dataset.lang;ws('gsm_yasser_lang',lang);ws('gsm_lang',lang);applyStatic();render($('q').value);
  });
 });
-window.addEventListener('gsm:langchange',function(ev){
- var nextLang=ev&&ev.detail&&ev.detail.lang;
- if(nextLang&&T[nextLang]&&nextLang!==lang){lang=nextLang;applyStatic();render($('q').value)}
-});
-window.addEventListener('gsm:themechange',function(){applyStatic()});
 $('copyBtn').addEventListener('click',function(){
  if(!lastText)return;
- copyText(lastText).then(function(){$('copyBtn').textContent=T[lang].copied;setTimeout(function(){$('copyBtn').textContent=T[lang].copy},1500)}).catch(function(){setHint(lang==='ar'?'تعذر النسخ تلقائياً. حاول مرة أخرى.':lang==='fr'?'Copie impossible. Réessayez.':'Copy failed. Please try again.','bad')});
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(lastText).then(function(){
+   $('copyBtn').textContent=T[lang].copied;
+   setTimeout(function(){$('copyBtn').textContent=T[lang].copy;},1500);
+  });
+ }
 });
-$('printBtn').addEventListener('click',function(){window.print()});
+$('printBtn').addEventListener('click',function(){window.print();});
+
 applyStatic();
 var p=new URLSearchParams(location.search).get('imei')||'';
 var start=p||rs('gsm_yasser_last_imei')||rs('gsm_last_imei')||'356771081825578';
