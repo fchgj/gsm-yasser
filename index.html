@@ -1117,6 +1117,11 @@
       color: var(--text);
     }
 
+    .report-box.open,
+    .report-box.visible {
+      display: block;
+    }
+
     .report-box h3 {
       font-size: 1rem;
       margin-bottom: 5px;
@@ -3082,6 +3087,129 @@
           b.classList.toggle("active", b.getAttribute("data-lang") === savedLang);
         });
         syncManifestAndTheme(savedTheme, savedLang, true);
+      });
+    })();
+  </script>
+
+  <!-- فحص محلي فوري عبر TAC_DB وخوارزمية Luhn لتجاوز أي تعليق في Turnstile أو الكتالوج المحلي -->
+  <script>
+    (function () {
+      "use strict";
+
+      const TAC_DB = {
+        "35677108": "iPhone 8 Plus (A1897)",
+        "35275608": "iPhone 8",
+        "35488210": "iPhone X",
+        "35658810": "iPhone XR",
+        "35667410": "iPhone XS Max",
+        "35384111": "iPhone 11",
+        "35681711": "iPhone 12",
+        "35483512": "iPhone 13"
+      };
+
+      function isValidLuhn(digits) {
+        if (!/^\d{15}$/.test(digits)) return false;
+        let sum = 0;
+        for (let i = 0; i < digits.length; i++) {
+          let n = parseInt(digits[digits.length - 1 - i], 10);
+          if (i % 2 === 1) {
+            n *= 2;
+            if (n > 9) n -= 9;
+          }
+          sum += n;
+        }
+        return sum % 10 === 0;
+      }
+
+      function runFreeCheck() {
+        const inputEl = document.getElementById("imeiInput") || document.getElementById("imei");
+        const resEl = document.getElementById("resultPanel") || document.getElementById("res");
+        const summaryEl = document.getElementById("resultSummary");
+        const notFoundEl = document.getElementById("notFoundNotice");
+        const reportBoxEl = document.getElementById("reportBox");
+        const stEl = document.getElementById("statusMsg") || document.getElementById("st");
+        if (!inputEl || !resEl) return;
+
+        const raw = String(inputEl.value || "").replace(/\D/g, "").slice(0, 15);
+        inputEl.value = raw;
+
+        if (resEl.classList) {
+          resEl.classList.add("visible");
+        }
+        resEl.hidden = false;
+        resEl.style.display = "block";
+
+        if (raw.length !== 15) {
+          if (stEl) {
+            stEl.className = "msg err";
+            stEl.textContent = "أدخل 15 رقماً بالضبط.";
+          }
+          if (summaryEl) {
+            summaryEl.textContent = "IMEI: " + (raw || "—") + " | Length: " + raw.length + "/15";
+          }
+          if (notFoundEl) {
+            notFoundEl.style.display = "block";
+            notFoundEl.innerHTML = "<b>صيغة غير مكتملة:</b> يجب أن يتكون رقم IMEI من 15 رقماً.";
+          }
+          return;
+        }
+
+        const validFormat = isValidLuhn(raw);
+        const tac = raw.slice(0, 8);
+        const model = TAC_DB[tac];
+
+        if (stEl) {
+          stEl.className = validFormat ? "msg ok" : "msg warn";
+          stEl.textContent = validFormat ? "صيغة IMEI صحيحة رياضيًا." : "تحذير: فشل تحقق Luhn للرقم.";
+        }
+
+        if (summaryEl) {
+          summaryEl.textContent = "IMEI: " + raw + " | TAC: " + tac + " | Luhn: " + (validFormat ? "VALID" : "CHECK_FAILED");
+        }
+
+        if (model) {
+          if (notFoundEl) {
+            notFoundEl.style.display = "none";
+            notFoundEl.innerHTML = "";
+          }
+          if (reportBoxEl) {
+            reportBoxEl.classList.add("open");
+            reportBoxEl.style.display = "block";
+            reportBoxEl.innerHTML = `
+              <h3>${model}</h3>
+              <p><strong>رقم IMEI:</strong> <span class="ltr-num">${raw}</span></p>
+              <p><strong>بادئة TAC:</strong> <span class="ltr-num">${tac}</span></p>
+              <p><strong>حالة الصيغة (Luhn):</strong> ${validFormat ? "صحيحة" : "غير مؤكدة"}</p>
+              <p>للفحص التفصيلي (GSX + Sold By + Repairs) بصيغة PDF اطلب عبر واتساب: <span class="ltr-num">+213657241710</span></p>
+            `;
+          }
+        } else if (notFoundEl) {
+          notFoundEl.style.display = "block";
+          notFoundEl.innerHTML = `
+            <b>بادئة TAC غير مسجلة في القائمة المحلية (${tac})</b><br>
+            رقم IMEI: <span class="ltr-num">${raw}</span> — حالة الصيغة: ${validFormat ? "صحيحة (15 رقماً)" : "غير مؤكدة"}.<br>
+            للفحص التفصيلي (GSX / Simlock) اطلب عبر واتساب: <span class="ltr-num">+213657241710</span>.
+          `;
+        }
+      }
+
+      window.gsmRunLocalFreeCheck = runFreeCheck;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const freeBtn = document.getElementById("freeCheckBtn") || document.getElementById("free");
+        if (freeBtn) {
+          freeBtn.addEventListener("click", function () {
+            setTimeout(function () {
+              const summaryEl = document.getElementById("resultSummary");
+              const resPanel = document.getElementById("resultPanel");
+              const hasContent = (summaryEl && summaryEl.textContent.trim().length > 0) ||
+                (resPanel && resPanel.classList.contains("visible") && resPanel.textContent.trim().length > 20);
+              if (!hasContent) {
+                runFreeCheck();
+              }
+            }, 900);
+          });
+        }
       });
     })();
   </script>
