@@ -476,19 +476,22 @@
 
   function scheduleAutoCheck(rawVal) {
     const cleaned = String(rawVal || "").trim();
+    if (!cleaned) {
+      lastAutoCheckedKey = "";
+    }
+
     const digits = normalizeDigitsLocal(cleaned, 15);
-    const isModel = /^A\d{3,4}[A-Z]?$/i.test(cleaned);
-    const isReadyQuery = digits.length === 15 || digits.length === 8 || isModel;
+    const isFullImei15 = digits.length === 15 && digits === cleaned;
 
     if (autoCheckTimer) {
       window.clearTimeout(autoCheckTimer);
       autoCheckTimer = null;
     }
 
-    if (!isReadyQuery || cleaned === lastAutoCheckedKey) return;
+    if (!isFullImei15 || digits === lastAutoCheckedKey) return;
 
     autoCheckTimer = window.setTimeout(() => {
-      executeFreeCheck(cleaned, { isAuto: true });
+      executeFreeCheck(digits, { isAuto: true });
     }, 320);
   }
 
