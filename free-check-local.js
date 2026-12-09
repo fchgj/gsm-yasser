@@ -5,6 +5,7 @@
   const FREE_CHECK_WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check";
   const ENABLE_REMOTE_WORKER = false; // يظل معطلاً حتى الانتهاء من الفحص المحلي
   const REMOTE_TIMEOUT_MS = 9000;
+  const WHATSAPP_NUMBER = "213657241710";
 
   let templateLoadingPromise = null;
   let isCheckingNow = false;
@@ -43,9 +44,9 @@
         en: "Auto check completed — match found in local catalog."
       },
       noLocalMatch: {
-        ar: "تم الفحص التلقائي — لا توجد مطابقة في الكتالوج المحلي لهذا الإدخال.",
-        fr: "Vérification automatique terminée — aucune correspondance dans le catalogue local.",
-        en: "Auto check completed — no match found in the local catalog."
+        ar: "لا توجد مطابقة في الكتالوج المحلي لهذا الإدخال — لطلب التقرير المفصل PDF تواصل عبر واتساب.",
+        fr: "Aucune correspondance dans le catalogue local — contactez-nous sur WhatsApp pour le rapport PDF.",
+        en: "No match in local catalog for this input — contact us on WhatsApp for a PDF report."
       },
       remoteOk: {
         ar: "تم الفحص التلقائي بنجاح.",
@@ -68,9 +69,14 @@
         en: "Could not complete the automatic check."
       },
       summaryTitle: {
-        ar: "نتيجة الفحص المجاني التلقائي — منصة استعلام مستقلة",
-        fr: "Résultat de vérification gratuite automatique — Plateforme indépendante",
-        en: "Automatic Free Check Result — Independent Lookup Platform"
+        ar: "ملخص الفحص المختصر — منصة استعلام مستقلة",
+        fr: "Résumé de vérification rapide — Plateforme indépendante",
+        en: "Quick Check Summary — Independent Lookup Platform"
+      },
+      orderPdfWa: {
+        ar: "طلب تقرير PDF مفصل عبر واتساب",
+        fr: "Commander le rapport PDF détaillé sur WhatsApp",
+        en: "Order Detailed PDF Report via WhatsApp"
       },
       deviceLabel: { ar: "الجهاز:", fr: "Appareil :", en: "Device:" },
       queryLabel: { ar: "الاستعلام / IMEI:", fr: "Requête / IMEI :", en: "Query / IMEI:" }
@@ -145,6 +151,46 @@
       statusEl.className = `msg ${type}`;
     } else if (typeof window.showToast !== "function" && typeof alert === "function") {
       alert(text);
+    }
+  }
+
+  function clearPreviousResult(rawQuery = "", noticeText = "") {
+    const mountEl = document.getElementById("free-check-mount");
+    const container = mountEl ? mountEl.querySelector("#free-check-container") : null;
+    if (container) {
+      container.style.display = "none";
+    }
+
+    const resultPanel = document.getElementById("resultPanel");
+    const resultSummary = document.getElementById("resultSummary");
+    const notFoundNotice = document.getElementById("notFoundNotice");
+    const sixSpecsCard = document.getElementById("sixSpecsCard");
+    const reportBox = document.getElementById("reportBox");
+
+    if (resultSummary) {
+      resultSummary.textContent = rawQuery ? `Query: ${rawQuery}` : "";
+    }
+    if (sixSpecsCard) {
+      sixSpecsCard.style.display = "none";
+      sixSpecsCard.replaceChildren();
+    }
+    if (reportBox) {
+      reportBox.style.display = "none";
+      reportBox.classList.remove("open");
+      reportBox.replaceChildren();
+    }
+    if (notFoundNotice) {
+      if (noticeText) {
+        notFoundNotice.style.display = "block";
+        notFoundNotice.textContent = noticeText;
+        if (resultPanel) {
+          resultPanel.classList.add("visible");
+          resultPanel.style.display = "block";
+        }
+      } else {
+        notFoundNotice.style.display = "none";
+        notFoundNotice.replaceChildren();
+      }
     }
   }
 
@@ -246,6 +292,8 @@
     const releaseYear = data.releaseYear || "-";
     const os = data.os || "-";
     const chipset = data.chipset || "-";
+    const msg = `مرحباً، أرغب بطلب تقرير PDF عبر واتساب:\nModel: ${deviceName}\nQuery/IMEI: ${imeiOrQuery}`;
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 
     let container = null;
     try {
@@ -269,7 +317,7 @@
 
       const waLink = container.querySelector("#fc-wa-order");
       if (waLink) {
-        waLink.style.display = "none";
+        waLink.href = waUrl;
       }
 
       container.style.display = "block";
@@ -311,10 +359,19 @@
       const heading = document.createElement("h3");
       heading.textContent = t("summaryTitle");
 
+      const linkPara = document.createElement("p");
+      const waAnchor = document.createElement("a");
+      waAnchor.href = waUrl;
+      waAnchor.target = "_blank";
+      waAnchor.rel = "noopener noreferrer";
+      waAnchor.textContent = t("orderPdfWa");
+      linkPara.appendChild(waAnchor);
+
       reportBox.replaceChildren(
         heading,
         createLabeledLine(t("deviceLabel"), deviceName, false),
-        createLabeledLine(t("queryLabel"), imeiOrQuery, true)
+        createLabeledLine(t("queryLabel"), imeiOrQuery, true),
+        linkPara
       );
     }
   }
@@ -427,6 +484,7 @@
     const rawValue = String(rawInput || "").trim();
     if (!rawValue) {
       if (!isAuto) {
+        clearPreviousResult("", t("emptyInput"));
         notifyFreeCheckMessage(t("emptyInput"), "warn");
       }
       syncHintState("error");
@@ -450,6 +508,7 @@
       }
 
       if (!ENABLE_REMOTE_WORKER) {
+        clearPreviousResult(rawValue, t("noLocalMatch"));
         lastAutoCheckedKey = rawValue;
         notifyFreeCheckMessage(t("noLocalMatch"), "warn");
         syncHintState("not_found");
@@ -463,8 +522,9 @@
       syncHintState("found");
     } catch (error) {
       console.error(error);
-      lastAutoCheckedKey = rawValue;
       const errMsg = error && error.message ? error.message : t("genericError");
+      clearPreviousResult(rawValue, errMsg);
+      lastAutoCheckedKey = rawValue;
       notifyFreeCheckMessage(errMsg, "err");
       syncHintState("error");
     } finally {
