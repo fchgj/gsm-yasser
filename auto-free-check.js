@@ -30,6 +30,40 @@
     return ["ar", "fr", "en"].includes(docLang) ? docLang : "ar";
   }
 
+  function i18nText(lang, key) {
+    const dict = {
+      ar: {
+        enterQuery: "يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.",
+        foundLocal: "تم العثور على مطابقة في الكتالوج المحلي.",
+        noLocalWa: "لا توجد مطابقة في الكتالوج المحلي — يمكنك طلب التقرير عبر واتساب.",
+        doneOk: "تم إتمام الفحص بنجاح.",
+        checkErr: "حدث خطأ أثناء الفحص.",
+        remoteFail: "تعذر إتمام الفحص المختصر.",
+        remoteTimeout: "انتهت مهلة الاتصال بخادم الفحص المختصر."
+      },
+      fr: {
+        enterQuery: "Veuillez saisir un IMEI, un TAC ou un numéro de modèle.",
+        foundLocal: "Correspondance trouvée dans le catalogue local.",
+        noLocalWa: "Aucune correspondance locale — commande PDF disponible sur WhatsApp.",
+        doneOk: "Vérification terminée avec succès.",
+        checkErr: "Une erreur est survenue lors de la vérification.",
+        remoteFail: "Impossible d'effectuer la vérification rapide.",
+        remoteTimeout: "Délai d'attente dépassé pour le serveur de vérification."
+      },
+      en: {
+        enterQuery: "Please enter an IMEI, TAC, or model number.",
+        foundLocal: "Match found in the local catalog.",
+        noLocalWa: "No local match — PDF report available via WhatsApp.",
+        doneOk: "Check completed successfully.",
+        checkErr: "An error occurred during the check.",
+        remoteFail: "Unable to complete the quick check.",
+        remoteTimeout: "Quick check server request timed out."
+      }
+    };
+    const pack = dict[lang] || dict.ar;
+    return pack[key] || dict.ar[key] || "";
+  }
+
   function normalizeDigitsLocal(val, maxLen = 20) {
     const arabicIndic = "٠١٢٣٤٥٦٧٨٩";
     const easternArabic = "۰۱۲۳۴۵۶۷۸۹";
@@ -560,201 +594,4 @@
     if (typeof window.resolveModelMatch === "function") {
       matched = window.resolveModelMatch(catalog, { imei: digits, tac, query });
     } else if (window.GSMCatalogSync && typeof window.GSMCatalogSync.findModelInCatalog === "function") {
-      matched = window.GSMCatalogSync.findModelInCatalog(catalog, { imei: digits, tac, query });
-    }
-
-    if (!matched) {
-      return null;
-    }
-
-    const modelNums = Array.isArray(matched.model_number) && matched.model_number.length
-      ? matched.model_number.join(" / ")
-      : "-";
-    const tacs = Array.isArray(matched.tac_prefixes) && matched.tac_prefixes.length
-      ? matched.tac_prefixes.join(" / ")
-      : "";
-
-    return {
-      brand: "APPLE",
-      model: matched.model || "iPhone",
-      imei: digits || cleanedText,
-      codeName: modelNums !== "-" ? modelNums : (tacs || tac || "-"),
-      releaseYear: matched.release_year || "-",
-      os: matched.os || "-",
-      chipset: matched.chip || "-",
-      basicInfo: matched.basic_info || ""
-    };
-  }
-
-  async function fetchRemoteFreeCheck(rawValue, normalizedDigits) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
-    const imeiToSend = normalizedDigits || rawValue;
-
-    try {
-      const response = await fetch(FREE_CHECK_WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          imei: imeiToSend,
-          rawQuery: rawValue,
-          turnstileToken: window.__gsmTurnstileToken || ""
-        }),
-        signal: controller.signal
-      });
-
-      let payload = {};
-      try {
-        payload = await response.json();
-      } catch (_) {
-        payload = {};
-      }
-
-      if (!response.ok || payload.ok === false) {
-        throw new Error(payload.error || payload.message || "تعذر إتمام الفحص المختصر.");
-      }
-
-      return {
-        brand: payload.brand || "APPLE",
-        model: payload.model || "iPhone",
-        imei: payload.imei || imeiToSend,
-        codeName: payload.codeName || payload.tac || "-",
-        releaseYear: payload.releaseYear || "-",
-        os: payload.os || "iOS",
-        chipset: payload.chipset || "-"
-      };
-    } catch (err) {
-      if (err && err.name === "AbortError") {
-        throw new Error("انتهت مهلة الاتصال بخادم الفحص المختصر.");
-      }
-      throw err;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  async function executeFreeCheck(rawInput, options = {}) {
-    const isAuto = Boolean(options.isAuto);
-    const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
-    const rawValue = String(rawInput || "").trim();
-
-    if (!rawValue) {
-      if (!isAuto) {
-        notifyFreeCheckMessage("يرجى إدخال رقم IMEI أو TAC أو رقم الطراز.", "warn");
-      }
-      finishAutoCheckHint("error");
-      return;
-    }
-
-    if (isCheckingNow) return;
-    isCheckingNow = true;
-
-    const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
-    const submitBtn = checkForm ? checkForm.querySelector('button[type="submit"]') : null;
-    if (submitBtn) submitBtn.disabled = true;
-
-    fallbackFinishTimer = window.setTimeout(() => {
-      finishAutoCheckHint("not_found");
-    }, 3500);
-
-    try {
-      const localResult = await resolveLocalDevice(rawValue);
-      if (localResult) {
-        await displayFreeCheckResult(localResult);
-        lastFinishedValue = rawValue;
-        notifyFreeCheckMessage("تم العثور على مطابقة في الكتالوج المحلي.", "ok");
-        finishAutoCheckHint("found");
-        return;
-      }
-
-      if (!ENABLE_REMOTE_WORKER) {
-        showFriendlyNoLocalMatch(rawValue);
-        lastFinishedValue = rawValue;
-        notifyFreeCheckMessage("لا توجد مطابقة في الكتالوج المحلي — يمكنك طلب التقرير عبر واتساب.", "warn");
-        finishAutoCheckHint("not_found");
-        return;
-      }
-
-      const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
-      await displayFreeCheckResult(remoteResult);
-      lastFinishedValue = rawValue;
-      notifyFreeCheckMessage("تم إتمام الفحص بنجاح.", "ok");
-      finishAutoCheckHint("found");
-    } catch (error) {
-      console.error(error);
-      showFriendlyNoLocalMatch(rawValue);
-      lastFinishedValue = rawValue;
-      notifyFreeCheckMessage(error && error.message ? error.message : "حدث خطأ أثناء الفحص.", "err");
-      finishAutoCheckHint("error");
-    } finally {
-      isCheckingNow = false;
-      if (submitBtn) submitBtn.disabled = false;
-      if (fallbackFinishTimer) {
-        window.clearTimeout(fallbackFinishTimer);
-        fallbackFinishTimer = null;
-      }
-    }
-  }
-
-  function handleInputChange() {
-    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
-    if (!input) return;
-
-    const info = analyzeInputValue(input.value);
-    updateHint(info);
-    syncWhatsAppLinksWithQuery(info.value);
-
-    if (autoCheckTimer) {
-      window.clearTimeout(autoCheckTimer);
-      autoCheckTimer = null;
-    }
-
-    if (info.kind === "imei15" && info.valid && info.value !== lastAutoCheckedValue && info.value !== lastFinishedValue) {
-      autoCheckTimer = window.setTimeout(() => {
-        lastAutoCheckedValue = info.value;
-        executeFreeCheck(info.value, { isAuto: true });
-      }, 300);
-    }
-  }
-
-  function initAutoFreeCheck() {
-    const checkForm = document.getElementById("check-form") || document.getElementById("imeiForm");
-    const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
-
-    syncWhatsAppLinksWithQuery(input ? input.value : "");
-
-    if (input && !input.dataset.autoFreeBound) {
-      input.dataset.autoFreeBound = "1";
-      input.addEventListener("input", handleInputChange);
-      input.addEventListener("change", handleInputChange);
-      input.addEventListener("paste", function () {
-        window.setTimeout(handleInputChange, 30);
-      });
-    }
-
-    if (checkForm && input && !checkForm.dataset.freeRunnerBound) {
-      checkForm.dataset.freeRunnerBound = "1";
-      checkForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        if (autoCheckTimer) {
-          window.clearTimeout(autoCheckTimer);
-          autoCheckTimer = null;
-        }
-        await executeFreeCheck(input.value.trim(), { isAuto: false });
-      });
-    }
-  }
-
-  window.runFreeCheck = executeFreeCheck;
-  window.GsmAutoFreeCheck = {
-    analyze: analyzeInputValue,
-    refresh: handleInputChange,
-    finishHint: finishAutoCheckHint
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAutoFreeCheck);
-  } else {
-    initAutoFreeCheck();
-  }
-})();
+      matched = window.GSMCatalogSync.findModelInCatalog(catalog
