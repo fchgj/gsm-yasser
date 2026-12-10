@@ -3541,7 +3541,7 @@
         setStatus(stEl, "ok", "تم الفحص التلقائي المجاني بنجاح (IMEI صحيح).");
 
         if (summaryEl) {
-          summaryEl.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac + " | Luhn: VALID";
+          summaryEl.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac + " | Luhn: " + (validFormat ? "VALID" : "CHECK");
         }
 
         if (matched) {
@@ -3710,7 +3710,19 @@
         if (repLink) {
           syncReportLinks();
         }
+
+        if (e.target && e.target.classList && e.target.classList.contains("modal-overlay") && e.target.classList.contains("visible")) {
+          e.target.classList.remove("visible");
+        }
       }, true);
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-overlay.visible").forEach(function (m) {
+            m.classList.remove("visible");
+          });
+        }
+      });
 
       var prevState = {
         theme: normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark"),
@@ -3760,6 +3772,7 @@
 
   <script src="./header-controls.js" onerror="void(0)"></script>
   <script src="./free-check-fix.js" onerror="void(0)"></script>
+  <script src="./auto-free-check.js" defer onerror="void(0)"></script>
   <script src="./generator.js" defer onerror="void(0)"></script>
   <script src="./catalog-sync.js" defer onerror="void(0)"></script>
   <script src="./manual-model-tool.js" defer onerror="void(0)"></script>
