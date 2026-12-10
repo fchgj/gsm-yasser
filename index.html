@@ -3015,11 +3015,8 @@
         var loader = document.getElementById("pageLoader");
         if (loader) loader.classList.add("hidden");
       }
-      window.addEventListener("DOMContentLoaded", function () {
-        setTimeout(hidePageLoader, 120);
-      });
       window.addEventListener("load", hidePageLoader);
-      setTimeout(hidePageLoader, 1400);
+      setTimeout(hidePageLoader, 1200);
 
       function normalizeLang(lang) {
         var l = String(lang || "").toLowerCase().slice(0, 2);
@@ -3276,6 +3273,101 @@
         return null;
       }
 
+      /* كود 1: التحقق الموحد بدون تكرار (IMEI كامل بصيغة Luhn، أو TAC / Model عند السماح بالوضع المرن) */
+      function guard(input, options) {
+        var opts = options || {};
+        var requireFullImei = Boolean(opts.requireFullImei);
+        var value = String(input == null ? "" : input).trim();
+
+        if (!value) {
+          return {
+            ok: false,
+            reason: "EMPTY_INPUT",
+            message: "يرجى إدخال رقم IMEI صحيح مكوّن من 15 رقماً."
+          };
+        }
+
+        var digitsOnly = value.replace(/\D/g, "");
+        var isPure15Digits = /^\d{15}$/.test(value);
+        var luhnOk = isPure15Digits && isValidLuhn(digitsOnly);
+
+        if (requireFullImei) {
+          if (!luhnOk) {
+            return {
+              ok: false,
+              reason: "INVALID_IMEI",
+              message: "هذا الفحص يتطلب رقم IMEI صحيحاً مكوّناً من 15 رقماً (TAC أو رقم الطراز غير مقبول هنا)."
+            };
+          }
+          return {
+            ok: true,
+            type: "IMEI",
+            value: digitsOnly,
+            tac: digitsOnly.slice(0, 8),
+            matched: findTacEntry(digitsOnly),
+            luhnValid: true
+          };
+        }
+
+        if (luhnOk) {
+          return {
+            ok: true,
+            type: "IMEI",
+            value: digitsOnly,
+            tac: digitsOnly.slice(0, 8),
+            matched: findTacEntry(digitsOnly),
+            luhnValid: true
+          };
+        }
+
+        if (/^\d{8}$/.test(value)) {
+          return {
+            ok: true,
+            type: "TAC",
+            value: value,
+            tac: value,
+            matched: findTacEntry(value),
+            luhnValid: false
+          };
+        }
+
+        if (/^[A-Za-z0-9-]{3,24}$/.test(value)) {
+          return {
+            ok: true,
+            type: "MODEL",
+            value: value,
+            tac: digitsOnly.length >= 8 ? digitsOnly.slice(0, 8) : "",
+            matched: findTacEntry(value),
+            luhnValid: false
+          };
+        }
+
+        return {
+          ok: false,
+          reason: "INVALID_IDENTIFIER",
+          message: "المعرّف غير صالح (مطلوب IMEI من 15 رقماً أو TAC أو رقم طراز)."
+        };
+      }
+
+      /* كود 2: منع الفحص فوراً عند فشل الشرط المطلوب */
+      function runStrictDeviceCheck(input) {
+        var check = guard(input, { requireFullImei: true });
+        if (!check.ok) {
+          throw new Error(check.message);
+        }
+
+        return {
+          ok: true,
+          type: check.type,
+          imei: check.value,
+          tac: check.tac,
+          matched: check.matched
+        };
+      }
+
+      window.gsmGuard = guard;
+      window.gsmRunStrictDeviceCheck = runStrictDeviceCheck;
+
       function buildTwelveFields(rawText, digitsOnly, tac, matched, validFormat) {
         var lang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
         var labels = REPORT_12_LABELS[lang] || REPORT_12_LABELS.ar;
@@ -3348,6 +3440,24 @@
         notFoundEl.appendChild(document.createTextNode(detailText));
       }
 
+      function setStatus(stEl, cls, text) {
+        if (!stEl) return;
+        stEl.className = cls ? ("msg " + cls) : "msg";
+        stEl.textContent = text || "";
+      }
+
+      function hideResultPanel(resEl, reportBoxEl) {
+        if (resEl) {
+          resEl.classList.remove("visible");
+          resEl.hidden = true;
+          resEl.style.display = "none";
+        }
+        if (reportBoxEl) {
+          reportBoxEl.classList.remove("open");
+          reportBoxEl.style.display = "none";
+        }
+      }
+
       function runAutoFreeCheck(isManualSubmit) {
         var inputEl = document.getElementById("imeiInput");
         var resEl = document.getElementById("resultPanel");
@@ -3358,20 +3468,36 @@
         if (!inputEl || !resEl) return;
 
         var rawText = String(inputEl.value || "").trim();
-        if (!rawText) return;
+        if (!rawText) {
+          if (isManualSubmit) {
+            hideResultPanel(resEl, reportBoxEl);
+            setStatus(stEl, "err", "يرجى إدخال رقم IMEI صحيح مكوّن من 15 رقماً.");
+          }
+          return;
+        }
 
         var digitsOnly = rawText.replace(/\D/g, "");
-        var isPureDigits = /^\d+$/.test(rawText);
+        var isPure15Digits = /^\d{15}$/.test(rawText);
 
-        if (!isManualSubmit && (!isPureDigits || digitsOnly.length !== 15)) {
+        if (!isManualSubmit && !isPure15Digits) {
           return;
         }
 
         if (!isManualSubmit && digitsOnly === lastAutoCheckedDigits) {
           return;
         }
-        if (digitsOnly.length === 15) {
+        if (isPure15Digits) {
           lastAutoCheckedDigits = digitsOnly;
+        }
+
+        if (isManualSubmit) {
+          try {
+            runStrictDeviceCheck(rawText);
+          } catch (err) {
+            hideResultPanel(resEl, reportBoxEl);
+            setStatus(stEl, "err", err && err.message ? err.message : "تم منع الفحص لعدم صحة رقم IMEI.");
+            return;
+          }
         }
 
         try {
@@ -3384,47 +3510,30 @@
         resEl.style.display = "block";
 
         var matched = findTacEntry(rawText);
+        var validFormat = isPure15Digits && isValidLuhn(digitsOnly);
+        var tac = digitsOnly.length >= 8 ? digitsOnly.slice(0, 8) : (digitsOnly || "—");
 
-        if (isPureDigits && digitsOnly.length === 15) {
-          var validFormat = isValidLuhn(digitsOnly);
-          var tac = digitsOnly.slice(0, 8);
+        setStatus(stEl, "ok", "تم الفحص التلقائي المجاني بنجاح (IMEI صحيح).");
 
-          if (stEl) {
-            stEl.className = validFormat ? "msg ok" : "msg warn";
-            stEl.textContent = validFormat ? "تم الفحص التلقائي المجاني بنجاح." : "تنبيه: فشل تحقق Luhn للرقم.";
+        if (summaryEl) {
+          summaryEl.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac + " | Luhn: VALID";
+        }
+
+        if (matched) {
+          if (notFoundEl) {
+            notFoundEl.style.display = "none";
+            notFoundEl.replaceChildren();
           }
-
-          if (summaryEl) {
-            summaryEl.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac + " | Luhn: " + (validFormat ? "VALID" : "CHECK_FAILED");
-          }
-
-          if (matched) {
-            if (notFoundEl) {
-              notFoundEl.style.display = "none";
-              notFoundEl.replaceChildren();
-            }
-          } else {
-            renderFallbackNotice(
-              notFoundEl,
-              "بادئة TAC غير مسجلة في القائمة المحلية (" + tac + ")",
-              "رقم IMEI: " + digitsOnly + " — حالة الصيغة: " + (validFormat ? "صحيحة (15 رقماً)" : "غير مؤكدة") + "."
-            );
-          }
-
-          renderTwelveReportBox(reportBoxEl, rawText, digitsOnly, tac, matched, validFormat);
-          reportBoxEl.classList.add("open");
-          reportBoxEl.style.display = "block";
         } else {
-          var tacPart = digitsOnly.length >= 8 ? digitsOnly.slice(0, 8) : (digitsOnly || "—");
-          if (summaryEl) {
-            summaryEl.textContent = "Query: " + rawText;
-          }
           renderFallbackNotice(
             notFoundEl,
-            "تم استلام الاستعلام (" + rawText + ")",
-            "الفحص التلقائي المجاني يعمل عند اكتمال 15 رقماً، بينما تُعالج الطرازات والبادئات عند الإرسال."
+            "بادئة TAC غير مسجلة في القائمة المحلية (" + tac + ")",
+            "رقم IMEI: " + digitsOnly + " — صيغة صحيحة من 15 رقماً ومطابقة لخوارزمية Luhn."
           );
-          renderTwelveReportBox(reportBoxEl, rawText, digitsOnly, tacPart, matched, false);
+        }
+
+        renderTwelveReportBox(reportBoxEl, rawText, digitsOnly, tac, matched, validFormat);
+        if (reportBoxEl) {
           reportBoxEl.classList.add("open");
           reportBoxEl.style.display = "block";
         }
@@ -3444,7 +3553,7 @@
 
         var currentVal = imeiInput.value.trim();
         var digits = currentVal.replace(/\D/g, "");
-        if (/^\d+$/.test(currentVal) && digits.length === 15) {
+        if (/^\d{15}$/.test(currentVal)) {
           clearTimeout(autoCheckTimer);
           autoCheckTimer = setTimeout(function () {
             runAutoFreeCheck(false);
@@ -3489,7 +3598,7 @@
         viewReportBtn.addEventListener("click", function () {
           runAutoFreeCheck(true);
           var box = document.getElementById("reportBox");
-          if (box) {
+          if (box && box.textContent.trim()) {
             box.classList.add("open");
             box.style.display = "block";
           }
@@ -3509,8 +3618,6 @@
         var repLink = e.target.closest && e.target.closest("#openReportPageBtn, #menuReportPage");
         if (repLink) {
           syncReportLinks();
-          e.stopImmediatePropagation();
-          window.location.href = repLink.getAttribute("href") || "./report.html";
         }
       }, true);
 
@@ -3529,7 +3636,7 @@
         var box = document.getElementById("reportBox");
         if (box && (box.classList.contains("open") || box.style.display === "block") && imeiInput && imeiInput.value.trim()) {
           lastAutoCheckedDigits = "";
-          runAutoFreeCheck(true);
+          runAutoFreeCheck(false);
         }
       });
       observer.observe(document.documentElement, {
@@ -3579,7 +3686,7 @@
     window.addEventListener("load", function () {
       setTimeout(function () {
         var inp = document.getElementById("imeiInput");
-        if (inp && inp.value.trim().length >= 8 && typeof window.gsmRunLocalFreeCheck === "function") {
+        if (inp && /^\d{15}$/.test(inp.value.trim()) && typeof window.gsmRunLocalFreeCheck === "function") {
           window.gsmRunLocalFreeCheck();
         }
       }, 300);
