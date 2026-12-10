@@ -1,4 +1,3 @@
-
 /* free-check-fix.js — GSM YASSER SERVER */
 (function () {
   "use strict";
@@ -226,6 +225,7 @@
   var tries = 0;
   var timer = null;
   var observer = null;
+  var currentNoteMode = null;
 
   function turnstileBox() {
     return $("gsmTurnstileContainer");
@@ -240,6 +240,7 @@
     var container = turnstileBox();
     if (!container || hasWidget()) return;
 
+    currentNoteMode = retry ? "fail" : "loading";
     container.textContent = "";
 
     var note = document.createElement("span");
@@ -273,6 +274,7 @@
     tries++;
 
     if (hasWidget()) {
+      currentNoteMode = null;
       clearInterval(timer);
       timer = null;
       return;
@@ -340,8 +342,13 @@
       fixUssd();
 
       if (hasWidget()) {
+        currentNoteMode = null;
         clearInterval(timer);
         timer = null;
+      } else if (currentNoteMode === "fail") {
+        showNote(t("tsFail"), true);
+      } else if (currentNoteMode === "loading") {
+        showNote(t("tsLoading"), false);
       }
     });
 
