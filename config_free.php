@@ -8,14 +8,14 @@ return [
     // تفعيل استدعاء API الخارجي (اجعلها false للتجربة المحلية قبل ربط المزود)
     'api_enabled'     => false,
     'api_url'         => 'https://api.example.com/basic-lookup',
-    'api_key'         => 'YOUR_API_KEY',
+    'api_key'         => getenv('GSM_API_KEY') ?: 'YOUR_API_KEY',
     'api_timeout'     => 12,
 
     // حماية عدد الطلبات لكل عنوان IP
     'rate_limit' => [
         'window_seconds' => 600, // 10 دقائق
         'max_requests'   => 10,  // أقصى عدد طلبات خلال المدة
-        'temp_dir'       => sys_get_temp_dir() . '/gsm_yasser_rate',
+        'temp_dir'       => rtrim(sys_get_temp_dir(), '/\\') . '/gsm_yasser_rate',
     ],
 
     // تخزين المعلومات الأساسية محلياً لتفادي استدعاء API المتكرر
