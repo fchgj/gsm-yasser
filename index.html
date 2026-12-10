@@ -2915,6 +2915,13 @@
       var autoCheckTimer = null;
       var lastAutoCheckedDigits = "";
 
+      var imeiInput = null;
+      var imeiForm = null;
+      var isCheckInProgress = false;
+      var freeCheckBtn = null;
+      var formSubmitBound = false;
+      var inputListenersBound = false;
+
       var TAC_DB = {
         "35677108": {
           brand: "APPLE",
@@ -3011,13 +3018,6 @@
         ]
       };
 
-      function hidePageLoader() {
-        var loader = document.getElementById("pageLoader");
-        if (loader) loader.classList.add("hidden");
-      }
-      window.addEventListener("load", hidePageLoader);
-      setTimeout(hidePageLoader, 1200);
-
       function normalizeLang(lang) {
         var l = String(lang || "").toLowerCase().slice(0, 2);
         return (l === "ar" || l === "fr" || l === "en") ? l : "ar";
@@ -3034,7 +3034,8 @@
       }
 
       function refreshPaidWhatsAppLinks() {
-        var imeiEl = document.getElementById("imeiInput");
+        var refs = refreshDomRefs();
+        var imeiEl = refs.imeiInput;
         var imeiVal = (imeiEl && imeiEl.value ? imeiEl.value : "").trim();
         var lang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
         var pack = PAID_UI_I18N[lang] || PAID_UI_I18N.ar;
@@ -3070,7 +3071,8 @@
         window.__gsmTurnstileToken = token || "";
         var fb = document.getElementById("captchaFallbackNote");
         if (fb) fb.classList.remove("visible");
-        var imeiEl = document.getElementById("imeiInput");
+        var refs = refreshDomRefs();
+        var imeiEl = refs.imeiInput;
         if (imeiEl && imeiEl.value.trim()) {
           lastVerifiedOrSubmittedImei = imeiEl.value.trim();
         }
@@ -3201,42 +3203,60 @@
       };
       window.gsmRefreshWhatsAppLinks = refreshPaidWhatsAppLinks;
 
-      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js").catch(function () {});
-          var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
-          var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
-          scheduleTurnstileSync(curTheme, curLang, turnstileWidgetId === null);
-        });
+      function refreshDomRefs() {
+        var nextInput = document.getElementById("imeiInput");
+        var nextForm = document.getElementById("imeiForm");
+        var nextBtn = document.getElementById("freeCheckBtn");
+
+        if (nextInput && nextInput !== imeiInput) {
+          imeiInput = nextInput;
+          inputListenersBound = false;
+        } else if (!imeiInput || !imeiInput.isConnected) {
+          imeiInput = nextInput;
+          inputListenersBound = false;
+        }
+
+        if (nextForm && nextForm !== imeiForm) {
+          imeiForm = nextForm;
+          formSubmitBound = false;
+        } else if (!imeiForm || !imeiForm.isConnected) {
+          imeiForm = nextForm;
+          formSubmitBound = false;
+        }
+
+        if (nextBtn && nextBtn !== freeCheckBtn) {
+          freeCheckBtn = nextBtn;
+        } else if (!freeCheckBtn || !freeCheckBtn.isConnected) {
+          freeCheckBtn = nextBtn;
+        }
+
+        if (freeCheckBtn && !freeCheckBtn.getAttribute("type")) {
+          freeCheckBtn.setAttribute("type", "submit");
+        }
+
+        if (imeiInput && !inputListenersBound) {
+          imeiInput.addEventListener("input", handleImeiInputReset);
+          imeiInput.addEventListener("change", handleImeiInputReset);
+          inputListenersBound = true;
+        }
+
+        if (imeiForm && !formSubmitBound) {
+          imeiForm.addEventListener("submit", handleUnifiedFormSubmit, true);
+          formSubmitBound = true;
+        }
+
+        return {
+          imeiInput: imeiInput,
+          imeiForm: imeiForm,
+          freeCheckBtn: freeCheckBtn
+        };
       }
 
-      var tipsBtn = document.getElementById("tipsIconBtn");
-      var tipsPopover = document.getElementById("tipsPopover");
-      var tipsClose = document.getElementById("tipsPopoverClose");
-      if (tipsBtn && tipsPopover) {
-        tipsBtn.addEventListener("click", function () {
-          var isOpen = tipsPopover.classList.toggle("open");
-          tipsBtn.setAttribute("aria-expanded", String(isOpen));
-        });
-      }
-      if (tipsClose && tipsPopover && tipsBtn) {
-        tipsClose.addEventListener("click", function () {
-          tipsPopover.classList.remove("open");
-          tipsBtn.setAttribute("aria-expanded", "false");
-        });
-      }
-
-      var imeiInput = document.getElementById("imeiInput");
-      var imeiForm = document.getElementById("imeiForm");
-      var isCheckInProgress = false;
-      var freeCheckBtn = document.getElementById("freeCheckBtn");
-
-      if (freeCheckBtn && !freeCheckBtn.getAttribute("type")) {
-        freeCheckBtn.setAttribute("type", "submit");
-      }
+      window.gsmRefreshDomRefs = refreshDomRefs;
 
       function syncReportLinks() {
-        var val = (imeiInput && imeiInput.value ? imeiInput.value : "").trim();
+        var refs = refreshDomRefs();
+        var val = (refs.imeiInput && refs.imeiInput.value ? refs.imeiInput.value : "").trim();
         if (!val) {
           try {
             val = (localStorage.getItem("gsm_yasser_last_imei") || localStorage.getItem("gsm_last_imei") || "").trim();
@@ -3463,7 +3483,8 @@
       }
 
       function runAutoFreeCheck(isManualSubmit) {
-        var inputEl = document.getElementById("imeiInput");
+        var refs = refreshDomRefs();
+        var inputEl = refs.imeiInput;
         var resEl = document.getElementById("resultPanel");
         var summaryEl = document.getElementById("resultSummary");
         var notFoundEl = document.getElementById("notFoundNotice");
@@ -3551,11 +3572,13 @@
       };
 
       function handleImeiInputReset() {
+        var refs = refreshDomRefs();
+        var activeInput = refs.imeiInput;
         refreshPaidWhatsAppLinks();
         syncReportLinks();
-        if (!imeiInput) return;
+        if (!activeInput) return;
 
-        var currentVal = imeiInput.value.trim();
+        var currentVal = activeInput.value.trim();
         var digits = currentVal.replace(/\D/g, "");
         if (/^\d{15}$/.test(currentVal)) {
           clearTimeout(autoCheckTimer);
@@ -3573,13 +3596,18 @@
         if (currentVal !== lastVerifiedOrSubmittedImei) {
           clearTimeout(resetOnInputTimer);
           resetOnInputTimer = setTimeout(function () {
-            lastVerifiedOrSubmittedImei = imeiInput.value.trim();
+            var latest = refreshDomRefs().imeiInput;
+            lastVerifiedOrSubmittedImei = latest ? latest.value.trim() : "";
             resetTurnstileInternal();
           }, 220);
         }
       }
 
       function handleUnifiedFormSubmit(e) {
+        var refs = refreshDomRefs();
+        var activeInput = refs.imeiInput;
+        var activeBtn = refs.freeCheckBtn;
+
         if (e && typeof e.preventDefault === "function") {
           e.preventDefault();
         }
@@ -3592,13 +3620,13 @@
         }
 
         isCheckInProgress = true;
-        if (freeCheckBtn) {
-          freeCheckBtn.disabled = true;
-          freeCheckBtn.classList.add("loading");
+        if (activeBtn) {
+          activeBtn.disabled = true;
+          activeBtn.classList.add("loading");
         }
 
         try {
-          var currentVal = imeiInput ? imeiInput.value.trim() : "";
+          var currentVal = activeInput ? activeInput.value.trim() : "";
           lastVerifiedOrSubmittedImei = currentVal;
           runAutoFreeCheck(true);
           setTimeout(function () {
@@ -3606,9 +3634,10 @@
           }, 600);
         } finally {
           isCheckInProgress = false;
-          if (freeCheckBtn) {
-            freeCheckBtn.disabled = false;
-            freeCheckBtn.classList.remove("loading");
+          var afterRefs = refreshDomRefs();
+          if (afterRefs.freeCheckBtn) {
+            afterRefs.freeCheckBtn.disabled = false;
+            afterRefs.freeCheckBtn.classList.remove("loading");
           }
         }
 
@@ -3617,14 +3646,42 @@
 
       window.gsmHandleUnifiedFormSubmit = handleUnifiedFormSubmit;
 
-      if (imeiInput) {
-        imeiInput.addEventListener("input", handleImeiInputReset);
-        imeiInput.addEventListener("change", handleImeiInputReset);
+      function hidePageLoader() {
+        var loader = document.getElementById("pageLoader");
+        if (loader) loader.classList.add("hidden");
+      }
+      window.addEventListener("load", function () {
+        refreshDomRefs();
+        hidePageLoader();
+      });
+      setTimeout(hidePageLoader, 1200);
+
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+          var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
+          var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
+          scheduleTurnstileSync(curTheme, curLang, turnstileWidgetId === null);
+        });
       }
 
-      if (imeiForm) {
-        imeiForm.addEventListener("submit", handleUnifiedFormSubmit, true);
+      var tipsBtn = document.getElementById("tipsIconBtn");
+      var tipsPopover = document.getElementById("tipsPopover");
+      var tipsClose = document.getElementById("tipsPopoverClose");
+      if (tipsBtn && tipsPopover) {
+        tipsBtn.addEventListener("click", function () {
+          var isOpen = tipsPopover.classList.toggle("open");
+          tipsBtn.setAttribute("aria-expanded", String(isOpen));
+        });
       }
+      if (tipsClose && tipsPopover && tipsBtn) {
+        tipsClose.addEventListener("click", function () {
+          tipsPopover.classList.remove("open");
+          tipsBtn.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      refreshDomRefs();
 
       var viewReportBtn = document.getElementById("viewReportBtn");
       if (viewReportBtn) {
@@ -3642,7 +3699,8 @@
         var waAnchor = e.target.closest && e.target.closest("a.wa-btn[data-service]");
         if (waAnchor) {
           var srv = waAnchor.getAttribute("data-service") || "GSX + Sold By + Repairs";
-          var imeiVal = (imeiInput && imeiInput.value ? imeiInput.value : "").trim();
+          var activeInput = refreshDomRefs().imeiInput;
+          var imeiVal = (activeInput && activeInput.value ? activeInput.value : "").trim();
           var lang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
           waAnchor.setAttribute("href", buildPaidWhatsAppUrl(srv, imeiVal, lang));
           return;
@@ -3667,7 +3725,8 @@
         prevState.lang = curLang;
         syncManifestAndTheme(curTheme, curLang, changed);
         var box = document.getElementById("reportBox");
-        if (box && (box.classList.contains("open") || box.style.display === "block") && imeiInput && imeiInput.value.trim()) {
+        var activeInput = refreshDomRefs().imeiInput;
+        if (box && (box.classList.contains("open") || box.style.display === "block") && activeInput && activeInput.value.trim()) {
           lastAutoCheckedDigits = "";
           runAutoFreeCheck(false);
         }
@@ -3678,6 +3737,7 @@
       });
 
       window.addEventListener("DOMContentLoaded", function () {
+        refreshDomRefs();
         var savedTheme = "dark";
         var savedLang = "ar";
         try {
@@ -3718,7 +3778,7 @@
     });
     window.addEventListener("load", function () {
       setTimeout(function () {
-        var inp = document.getElementById("imeiInput");
+        var inp = (typeof window.gsmRefreshDomRefs === "function" ? window.gsmRefreshDomRefs().imeiInput : null) || document.getElementById("imeiInput");
         if (inp && /^\d{15}$/.test(inp.value.trim()) && typeof window.gsmRunLocalFreeCheck === "function") {
           window.gsmRunLocalFreeCheck();
         }
