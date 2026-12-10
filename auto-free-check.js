@@ -6,8 +6,8 @@
   "use strict";
 
   const WA_NUMBER = "213657241710";
-  const FREE_CHECK_WORKER_URL = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/imei-check";
-  const ENABLE_REMOTE_WORKER = false; // يظل معطلاً حتى الانتهاء من الفحص المحلي
+  const FREE_CHECK_WORKER_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev/";
+  const ENABLE_REMOTE_WORKER = false; // اجعلها true عند جاهزية الربط والاختبار مع الـ Worker
   const REMOTE_TIMEOUT_MS = 9000;
 
   let lastAutoCheckedValue = "";
@@ -418,10 +418,10 @@
     const model = String(data.model || "").trim();
     const deviceName = [brand, model].filter(Boolean).join(" — ") || "-";
     const imeiOrQuery = String(data.imei || "-").trim() || "-";
-    const codeName = data.codeName || "-";
-    const releaseYear = data.releaseYear || "-";
-    const os = data.os || "-";
-    const chipset = data.chipset || "-";
+    const codeName = data.codeName || data.modelNumber || data.tac || "-";
+    const releaseYear = data.releaseYear || data.year || "-";
+    const os = data.os || data.iosVersion || "-";
+    const chipset = data.chipset || data.processor || "-";
     const msg = buildWhatsAppMessage(imeiOrQuery !== "-" ? imeiOrQuery : deviceName, getLang());
     const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
 
@@ -578,7 +578,7 @@
       .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .trim();
     const digits = normalizeDigitsLocal(cleanedText, 15);
-    const tac = digits.length >= 8 ? digits.slice(0, 8) : (digits.length >= 6 ? digits : "");
+    const tac = digits.length >= 8 ? digits.slice(0, 8) : digits.length >= 6 ? digits : "";
     const query = digits ? "" : cleanedText;
 
     let catalog = [];
@@ -594,4 +594,3 @@
     if (typeof window.resolveModelMatch === "function") {
       matched = window.resolveModelMatch(catalog, { imei: digits, tac, query });
     } else if (window.GSMCatalogSync && typeof window.GSMCatalogSync.findModelInCatalog === "function") {
-      matched = window.GSMCatalogSync.findModelInCatalog(catalog
