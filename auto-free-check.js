@@ -1,4 +1,29 @@
-async function runFreeCheck(source = "manual") {
+async function presentFoundResult(resultData, imeiValue, lang, source) {
+    await displayFreeCheckResult(resultData);
+    lastFinishedValue = imeiValue;
+    finishAutoCheckHint("found", i18nText(lang, "doneOk"));
+    if (source === "manual") {
+      notifyFreeCheckMessage(i18nText(lang, "doneOk"), "ok");
+    }
+  }
+
+  function mergeDeviceData(localMatch, remoteData, fallbackImei) {
+    const base = localMatch ? { ...localMatch } : {};
+    if (!remoteData || typeof remoteData !== "object") {
+      return Object.keys(base).length ? { ...base, imei: base.imei || fallbackImei } : null;
+    }
+
+    const merged = { ...base };
+    for (const [key, val] of Object.entries(remoteData)) {
+      if (val !== undefined && val !== null && String(val).trim() !== "") {
+        merged[key] = val;
+      }
+    }
+    merged.imei = merged.imei || fallbackImei;
+    return merged;
+  }
+
+  async function runFreeCheck(source = "manual") {
     if (isCheckingNow) return;
     isCheckingNow = true;
 
@@ -18,32 +43,21 @@ async function runFreeCheck(source = "manual") {
     }
 
     try {
-      const localMatch = await resolveLocalDevice(rawValue);
-
       if (info.kind === "imei15" && info.luhnOk && ENABLE_REMOTE_WORKER) {
         const remoteData = await fetchRemoteWorkerCheck(info.value);
-        const mergedData = remoteData
-          ? { ...(localMatch || {}), ...remoteData, imei: remoteData.imei || info.value }
-          : localMatch;
-
-        if (mergedData) {
-          await displayFreeCheckResult(mergedData);
-          lastFinishedValue = info.value;
-          finishAutoCheckHint("found", i18nText(lang, "doneOk"));
-          if (source === "manual") {
-            notifyFreeCheckMessage(i18nText(lang, "doneOk"), "ok");
+        if (remoteData) {
+          const localMatch = await resolveLocalDevice(rawValue).catch(() => null);
+          const mergedData = mergeDeviceData(localMatch, remoteData, info.value);
+          if (mergedData) {
+            await presentFoundResult(mergedData, info.value, lang, source);
+            return;
           }
-          return;
         }
       }
 
+      const localMatch = await resolveLocalDevice(rawValue);
       if (localMatch) {
-        await displayFreeCheckResult(localMatch);
-        lastFinishedValue = info.value;
-        finishAutoCheckHint("found", i18nText(lang, "foundLocal"));
-        if (source === "manual") {
-          notifyFreeCheckMessage(i18nText(lang, "doneOk"), "ok");
-        }
+        await presentFoundResult(localMatch, info.value || rawValue, lang, source);
         return;
       }
 
