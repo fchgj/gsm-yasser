@@ -1,239 +1,375 @@
-/* free-check-fix.js — إصلاحات الفحص المجاني (تحقق المدخلات + تحميل Turnstile + RTL) */
+
+/* free-check-fix.js — GSM YASSER SERVER */
 (function () {
   "use strict";
 
-  var $ = function (id) { return document.getElementById(id); };
+  if (window.GSMFreeCheckFixLoaded) return;
+  window.GSMFreeCheckFixLoaded = true;
+
+  var $ = function (id) {
+    return document.getElementById(id);
+  };
 
   var MSG = {
     ar: {
       empty: "أدخل رقم IMEI أو TAC أو رقم الطراز أولاً",
       digits: "أدخلت {n} من 15 رقماً",
       model: "اكتب رقم الطراز كاملاً مثل A2848",
-      imei: "رقم IMEI صحيح ✓ — يتم عرض النتيجة تلقائياً",
-      tac: "بادئة TAC (8 أرقام) ✓ — أو أكمل 15 رقماً",
-      modelOk: "رقم طراز صحيح ✓",
+      imei: "رقم IMEI صحيح شكلياً ✓",
+      tac: "بادئة TAC من 8 أرقام ✓",
+      modelOk: "صيغة رقم الطراز صحيحة ✓",
       luhn: "رقم IMEI غير صحيح، تحقق من الأرقام",
       long: "الرقم أطول من 15 رقماً",
-      invalid: "أدخل IMEI (15 رقماً) أو TAC (8) أو طرازاً مثل A2848",
+      invalid: "أدخل IMEI أو TAC أو طرازاً مثل A2848",
       tsLoading: "جاري تحميل التحقق الأمني...",
-      tsFail: "تعذر تحميل التحقق الأمني (الفحص المجاني التلقائي متاح).",
+      tsFail: "تعذر تحميل التحقق الأمني. أعد المحاولة.",
       retry: "إعادة المحاولة"
     },
     fr: {
-      empty: "Saisissez d'abord un IMEI, un TAC ou un modèle",
+      empty: "Saisissez un IMEI, TAC ou modèle",
       digits: "{n} chiffres sur 15",
       model: "Saisissez le modèle complet, ex. A2848",
-      imei: "IMEI valide ✓ — affichage automatique",
-      tac: "Préfixe TAC (8 chiffres) ✓ — ou complétez 15 chiffres",
-      modelOk: "Modèle valide ✓",
+      imei: "Format IMEI valide ✓",
+      tac: "Préfixe TAC de 8 chiffres ✓",
+      modelOk: "Format du modèle valide ✓",
       luhn: "IMEI invalide, vérifiez les chiffres",
       long: "Plus de 15 chiffres",
-      invalid: "Saisissez un IMEI (15 chiffres), un TAC (8) ou un modèle comme A2848",
+      invalid: "Saisissez un IMEI, TAC ou modèle comme A2848",
       tsLoading: "Chargement de la vérification...",
-      tsFail: "Échec du chargement de la vérification (test gratuit auto actif).",
+      tsFail: "Impossible de charger la vérification.",
       retry: "Réessayer"
     },
     en: {
-      empty: "Enter an IMEI, TAC or model number first",
+      empty: "Enter an IMEI, TAC or model number",
       digits: "{n} of 15 digits",
       model: "Enter the full model number, e.g. A2848",
-      imei: "Valid IMEI ✓ — auto result active",
-      tac: "TAC prefix (8 digits) ✓ — or complete 15 digits",
-      modelOk: "Valid model number ✓",
+      imei: "IMEI format valid ✓",
+      tac: "8-digit TAC prefix ✓",
+      modelOk: "Model format valid ✓",
       luhn: "Invalid IMEI, check the digits",
       long: "More than 15 digits",
-      invalid: "Enter an IMEI (15 digits), a TAC (8) or a model like A2848",
+      invalid: "Enter an IMEI, TAC or model such as A2848",
       tsLoading: "Loading security check...",
-      tsFail: "Security check failed to load (auto free check remains active).",
+      tsFail: "Unable to load security check.",
       retry: "Retry"
     }
   };
 
-  function curLang() {
-    var l = (document.documentElement.getAttribute("lang") || "ar").slice(0, 2).toLowerCase();
-    return MSG[l] ? l : "ar";
+  function lang() {
+    var value = (document.documentElement.lang || "ar")
+      .slice(0, 2).toLowerCase();
+    return MSG[value] ? value : "ar";
   }
 
-  function t(k, n) {
-    var s = MSG[curLang()][k] || "";
-    return n === undefined ? s : s.replace("{n}", n);
+  function t(key, n) {
+    var value = MSG[lang()][key] || "";
+    return n === undefined ? value : value.replace("{n}", n);
   }
 
-  /* ---------- CSS صغير ---------- */
-  var st = document.createElement("style");
-  st.textContent =
-    "html[dir='ltr'][data-theme='light'] .theme-switch-thumb{transform:translateX(15px)}" +
-    "#gsmTurnstileContainer .ts-note{font-size:.86rem;font-weight:800;color:var(--muted);padding:6px 10px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}" +
-    "#gsmTurnstileContainer .ts-note button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:3px 10px;font-weight:800;cursor:pointer}" +
-    ".captcha-frame-box{min-height:0!important}";
-  document.head.appendChild(st);
+  function luhn(value) {
+    if (!/^\d{15}$/.test(value)) return false;
 
-  /* ---------- رمز *#06# بدون انعكاس ---------- */
+    var sum = 0;
+
+    for (var i = 0; i < value.length; i++) {
+      var digit = Number(value[value.length - 1 - i]);
+
+      if (i % 2 === 1) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+
+      sum += digit;
+    }
+
+    return sum % 10 === 0;
+  }
+
+  function classify(raw) {
+    var value = String(raw || "").trim();
+    if (!value) return { state: "empty", key: "empty" };
+
+    var clean = value.replace(/[\s-]/g, "");
+
+    if (/^\d+$/.test(clean)) {
+      if (clean.length === 15) {
+        return luhn(clean)
+          ? { state: "ok", key: "imei", value: clean, type: "imei" }
+          : { state: "error", key: "luhn" };
+      }
+
+      if (clean.length === 8) {
+        return { state: "ok", key: "tac", value: clean, type: "tac" };
+      }
+
+      if (clean.length > 15) {
+        return { state: "error", key: "long" };
+      }
+
+      return {
+        state: "typing",
+        key: "digits",
+        count: clean.length
+      };
+    }
+
+    if (/^A\d{4}$/i.test(clean)) {
+      return {
+        state: "ok",
+        key: "modelOk",
+        value: clean.toUpperCase(),
+        type: "model"
+      };
+    }
+
+    if (/^A\d{0,3}$/i.test(clean)) {
+      return { state: "typing", key: "model" };
+    }
+
+    return { state: "error", key: "invalid" };
+  }
+
+  function findElement(ids) {
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el) return el;
+    }
+    return null;
+  }
+
+  var input = findElement(["imeiInput"]);
+  var hint = findElement(["imeiHint"]);
+  var form = findElement(["imeiForm", "check-form"]);
+  var button = findElement(["freeCheckBtn", "checkBtn"]);
+
+  function render(forceError) {
+    if (!input) return null;
+
+    var result = classify(input.value);
+
+    input.classList.toggle("valid", result.state === "ok");
+    input.classList.toggle(
+      "invalid",
+      result.state === "error" ||
+      (forceError && result.state === "typing")
+    );
+
+    if (hint) {
+      hint.textContent =
+        result.state === "empty" && !forceError
+          ? ""
+          : t(result.key, result.count);
+
+      hint.className =
+        "imei-hint" +
+        (result.state === "ok" ? " ok" :
+        (result.state === "error" ||
+        (forceError && result.state !== "empty")) ? " err" : "");
+    }
+
+    return result;
+  }
+
+  if (input) {
+    input.setAttribute("maxlength", "20");
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("inputmode", "text");
+
+    input.addEventListener("input", function () {
+      var result = render(false);
+
+      if (result && result.state === "ok" && result.type === "imei") {
+        input.value = result.value;
+      }
+    });
+
+    input.addEventListener("blur", function () {
+      var result = classify(input.value);
+      if (result.state === "typing") render(true);
+    });
+  }
+
+  function guard(event) {
+    var result = classify(input ? input.value : "");
+
+    if (result.state === "ok") {
+      if (input && result.value) input.value = result.value;
+      render(false);
+      return true;
+    }
+
+    if (event) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+
+    render(true);
+    if (input) input.focus();
+
+    return false;
+  }
+
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      guard(event);
+    }, true);
+  }
+
+  if (button && !form) {
+    button.addEventListener("click", function (event) {
+      guard(event);
+    }, true);
+  }
+
+  /* Turnstile monitoring */
+
+  var tries = 0;
+  var timer = null;
+  var observer = null;
+
+  function turnstileBox() {
+    return $("gsmTurnstileContainer");
+  }
+
+  function hasWidget() {
+    var container = turnstileBox();
+    return !!(container && container.querySelector("iframe"));
+  }
+
+  function showNote(message, retry) {
+    var container = turnstileBox();
+    if (!container || hasWidget()) return;
+
+    container.textContent = "";
+
+    var note = document.createElement("span");
+    note.className = "ts-note";
+    note.textContent = message;
+
+    if (retry) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t("retry");
+
+      btn.addEventListener("click", function () {
+        startMonitoring();
+        if (typeof window.gsmReloadTurnstile === "function") {
+          window.gsmReloadTurnstile();
+        } else if (typeof window.gsmSyncPlatformState === "function") {
+          window.gsmSyncPlatformState(
+            document.documentElement.dataset.theme || "dark",
+            lang()
+          );
+        }
+      });
+
+      note.appendChild(btn);
+    }
+
+    container.appendChild(note);
+  }
+
+  function checkTurnstile() {
+    tries++;
+
+    if (hasWidget()) {
+      clearInterval(timer);
+      timer = null;
+      return;
+    }
+
+    if (tries >= 24) {
+      clearInterval(timer);
+      timer = null;
+      showNote(t("tsFail"), true);
+    }
+  }
+
+  function startMonitoring() {
+    clearInterval(timer);
+    tries = 0;
+
+    showNote(t("tsLoading"), false);
+
+    timer = setInterval(checkTurnstile, 500);
+    checkTurnstile();
+  }
+
+  /* RTL and USSD */
+
   function fixUssd() {
     document.querySelectorAll("code.ltr-num").forEach(function (el) {
-      if (el.textContent.replace(/[\u200E\u200F]/g, "").trim() === "*#06#") {
+      if (
+        el.textContent.replace(/[\u200E\u200F]/g, "").trim() === "*#06#"
+      ) {
         el.setAttribute("dir", "ltr");
         el.textContent = "\u200E*#06#\u200E";
       }
     });
   }
 
-  /* ---------- التحقق من المدخلات ---------- */
-  function luhn(d) {
-    var sum = 0;
-    for (var i = 0; i < d.length; i++) {
-      var n = parseInt(d[d.length - 1 - i], 10);
-      if (i % 2 === 1) { n *= 2; if (n > 9) n -= 9; }
-      sum += n;
-    }
-    return sum % 10 === 0;
+  function addStyles() {
+    if ($("gsmFreeCheckFixStyles")) return;
+
+    var style = document.createElement("style");
+    style.id = "gsmFreeCheckFixStyles";
+    style.textContent =
+      "#gsmTurnstileContainer .ts-note{" +
+      "font-size:.86rem;font-weight:800;color:var(--muted);" +
+      "padding:6px 10px;display:inline-flex;align-items:center;" +
+      "gap:8px;flex-wrap:wrap;justify-content:center}" +
+      "#gsmTurnstileContainer .ts-note button{" +
+      "background:var(--accent);color:#fff;border:0;" +
+      "border-radius:8px;padding:3px 10px;font-weight:800;" +
+      "cursor:pointer}" +
+      ".captcha-frame-box{min-height:0!important}";
+
+    document.head.appendChild(style);
   }
 
-  function classify(raw) {
-    var v = String(raw || "").trim();
-    if (!v) return { s: "empty", k: "empty" };
-    var c = v.replace(/[\s-]/g, "");
-    if (/^\d+$/.test(c)) {
-      if (c.length === 15) return luhn(c) ? { s: "ok", k: "imei", v: c } : { s: "err", k: "luhn" };
-      if (c.length === 8) return { s: "ok", k: "tac", v: c };
-      if (c.length > 15) return { s: "err", k: "long" };
-      return { s: "typing", k: "digits", n: c.length };
-    }
-    if (/^A\d{4}$/i.test(c)) return { s: "ok", k: "modelOk", v: c.toUpperCase() };
-    if (/^A\d{0,3}$/i.test(c)) return { s: "typing", k: "model" };
-    return { s: "err", k: "invalid" };
-  }
-
-  var input = $("imeiInput");
-  var hint = $("imeiHint");
-  var form = $("imeiForm");
-  var btn = $("freeCheckBtn");
-
-  function render(forceErr) {
-    if (!input || !hint) return null;
-    var r = classify(input.value);
-    input.classList.toggle("valid", r.s === "ok");
-    input.classList.toggle("invalid", r.s === "err" || (forceErr && r.s !== "ok" && r.s !== "empty"));
-    if (r.s === "empty") {
-      hint.textContent = forceErr ? t("empty") : "";
-      hint.className = "imei-hint" + (forceErr ? " err" : "");
-      return r;
-    }
-    hint.textContent = t(r.k, r.n);
-    hint.className = "imei-hint" + (r.s === "ok" ? " ok" : (r.s === "err" || forceErr) ? " err" : "");
-    return r;
-  }
-
-  if (input) {
-    input.setAttribute("maxlength", "20");
-    input.addEventListener("input", function () {
-      if (/^[\d\s-]+$/.test(input.value) && /[\s-]/.test(input.value)) {
-        input.value = input.value.replace(/[\s-]/g, "");
-      }
-      render(false);
-    });
-    input.addEventListener("blur", function () {
-      var r = classify(input.value);
-      if (r.s === "typing") render(true);
-    });
-  }
-
-  function guard(e) {
-    var r = classify(input ? input.value : "");
-    if (r.s === "ok") {
-      if (r.v && input.value !== r.v) input.value = r.v;
-      render(false);
-      return;
-    }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    render(true);
-    if (input) input.focus();
-  }
-
-  if (form) form.addEventListener("submit", guard, true);
-  if (btn) btn.addEventListener("click", function (e) {
-    var r = classify(input ? input.value : "");
-    if (r.s !== "ok") guard(e);
-  }, true);
-
-  /* ---------- تحميل Turnstile بشكل موثوق ---------- */
-  var tsTries = 0, tsKicked = false, tsTimer = null;
-
-  function box() { return $("gsmTurnstileContainer"); }
-  function hasWidget() { var c = box(); return !!(c && c.querySelector("iframe")); }
-
-  function showNote(text, withRetry) {
-    var c = box(); if (!c || hasWidget()) return;
-    c.textContent = "";
-    var s = document.createElement("span");
-    s.className = "ts-note";
-    s.appendChild(document.createTextNode(text));
-    if (withRetry) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.textContent = t("retry");
-      b.addEventListener("click", function () { start(true); });
-      s.appendChild(b);
-    }
-    c.appendChild(s);
-  }
-
-  function kick() {
-    tsKicked = true;
-    var theme = document.documentElement.getAttribute("data-theme") || "dark";
-    if (typeof window.gsmSyncPlatformState === "function") {
-      window.gsmSyncPlatformState(theme, curLang());
-    }
-  }
-
-  var prevTurnstileReady = window.gsmTurnstileReady;
-  window.gsmTurnstileReady = function () {
-    if (!tsKicked) kick();
-    if (typeof prevTurnstileReady === "function" && prevTurnstileReady !== window.gsmTurnstileReady) {
-      try { prevTurnstileReady(); } catch (_) {}
-    }
-  };
-
-  function tick() {
-    tsTries++;
-    if (hasWidget()) { clearInterval(tsTimer); return; }
-    if (window.turnstile && typeof window.turnstile.render === "function" && !tsKicked) kick();
-    if (tsTries >= 24) {
-      clearInterval(tsTimer);
-      showNote(t("tsFail"), true);
-    }
-  }
-
-  function start(isRetry) {
-    clearInterval(tsTimer);
-    tsTries = 0;
-    tsKicked = false;
-    showNote(t("tsLoading"), false);
-    if (isRetry && window.turnstile) kick();
-    tsTimer = setInterval(tick, 500);
-  }
-
-  new MutationObserver(function () {
-    render(false);
-    if (!hasWidget() && tsTries >= 24) {
-      var c = box();
-      if (c) {
-        c.textContent = "";
-        showNote(t("tsFail"), true);
-      }
-    }
-  }).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["lang", "dir", "data-theme"]
-  });
-
-  /* ---------- تشغيل ---------- */
   function init() {
+    addStyles();
     fixUssd();
     render(false);
-    start(false);
+    startMonitoring();
+
+    if (observer) observer.disconnect();
+
+    observer = new MutationObserver(function () {
+      render(false);
+      fixUssd();
+
+      if (hasWidget()) {
+        clearInterval(timer);
+        timer = null;
+      }
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang", "dir", "data-theme"]
+    });
+
+    var container = turnstileBox();
+
+    if (container) {
+      observer.observe(container, {
+        childList: true,
+        subtree: true
+      });
+    }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+
+  window.GSMFreeCheckFix = {
+    classify: classify,
+    validateIMEI: luhn,
+    refresh: render,
+    language: lang
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
 })();
