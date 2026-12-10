@@ -3228,6 +3228,12 @@
 
       var imeiInput = document.getElementById("imeiInput");
       var imeiForm = document.getElementById("imeiForm");
+      var isCheckInProgress = false;
+      var freeCheckBtn = document.getElementById("freeCheckBtn");
+
+      if (freeCheckBtn && !freeCheckBtn.getAttribute("type")) {
+        freeCheckBtn.setAttribute("type", "submit");
+      }
 
       function syncReportLinks() {
         var val = (imeiInput && imeiInput.value ? imeiInput.value : "").trim();
@@ -3273,7 +3279,6 @@
         return null;
       }
 
-      /* كود 1: التحقق الموحد بدون تكرار (IMEI كامل بصيغة Luhn، أو TAC / Model عند السماح بالوضع المرن) */
       function guard(input, options) {
         var opts = options || {};
         var requireFullImei = Boolean(opts.requireFullImei);
@@ -3349,7 +3354,6 @@
         };
       }
 
-      /* كود 2: منع الفحص فوراً عند فشل الشرط المطلوب */
       function runStrictDeviceCheck(input) {
         var check = guard(input, { requireFullImei: true });
         if (!check.ok) {
@@ -3575,22 +3579,51 @@
         }
       }
 
+      function handleUnifiedFormSubmit(e) {
+        if (e && typeof e.preventDefault === "function") {
+          e.preventDefault();
+        }
+        if (e && typeof e.stopImmediatePropagation === "function") {
+          e.stopImmediatePropagation();
+        }
+
+        if (isCheckInProgress) {
+          return false;
+        }
+
+        isCheckInProgress = true;
+        if (freeCheckBtn) {
+          freeCheckBtn.disabled = true;
+          freeCheckBtn.classList.add("loading");
+        }
+
+        try {
+          var currentVal = imeiInput ? imeiInput.value.trim() : "";
+          lastVerifiedOrSubmittedImei = currentVal;
+          runAutoFreeCheck(true);
+          setTimeout(function () {
+            resetTurnstileInternal();
+          }, 600);
+        } finally {
+          isCheckInProgress = false;
+          if (freeCheckBtn) {
+            freeCheckBtn.disabled = false;
+            freeCheckBtn.classList.remove("loading");
+          }
+        }
+
+        return false;
+      }
+
+      window.gsmHandleUnifiedFormSubmit = handleUnifiedFormSubmit;
+
       if (imeiInput) {
         imeiInput.addEventListener("input", handleImeiInputReset);
         imeiInput.addEventListener("change", handleImeiInputReset);
       }
 
       if (imeiForm) {
-        imeiForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          if (imeiInput) {
-            lastVerifiedOrSubmittedImei = imeiInput.value.trim();
-          }
-          runAutoFreeCheck(true);
-          setTimeout(function () {
-            resetTurnstileInternal();
-          }, 600);
-        });
+        imeiForm.addEventListener("submit", handleUnifiedFormSubmit, true);
       }
 
       var viewReportBtn = document.getElementById("viewReportBtn");
