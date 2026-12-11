@@ -1,87 +1,217 @@
-const FALLBACK_MODELS_DATA = {
-  version: "1.1.0",
-  models: [],
-};
-
-let modelsCache = null;
-let tacIndexMap = null;
-
-function buildTacIndex(modelsList) {
-  const map = new Map();
-  if (!Array.isArray(modelsList)) return map;
-
-  for (const item of modelsList) {
-    if (!item || !Array.isArray(item.tac_prefixes)) continue;
-    for (const prefix of item.tac_prefixes) {
-      const cleanPrefix = String(prefix || "").trim();
-      if (/^\d{6,8}$/.test(cleanPrefix) && !map.has(cleanPrefix)) {
-        map.set(cleanPrefix, item);
-      }
-    }
-  }
-  return map;
-}
-
-async function loadModelsCatalog(url = "./iphone_models.json") {
-  if (modelsCache && tacIndexMap) {
-    return { catalog: modelsCache, tacIndex: tacIndexMap };
-  }
-
-  try {
-    const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) {
-      modelsCache = FALLBACK_MODELS_DATA;
-      tacIndexMap = buildTacIndex(modelsCache.models);
-      return { catalog: modelsCache, tacIndex: tacIndexMap };
-    }
-
-    const parsed = await res.json();
-    if (!parsed || !Array.isArray(parsed.models)) {
-      modelsCache = FALLBACK_MODELS_DATA;
-      tacIndexMap = buildTacIndex(modelsCache.models);
-      return { catalog: modelsCache, tacIndex: tacIndexMap };
-    }
-
-    modelsCache = parsed;
-    tacIndexMap = buildTacIndex(parsed.models);
-    return { catalog: modelsCache, tacIndex: tacIndexMap };
-  } catch {
-    modelsCache = FALLBACK_MODELS_DATA;
-    tacIndexMap = buildTacIndex(modelsCache.models);
-    return { catalog: modelsCache, tacIndex: tacIndexMap };
-  }
-}
-
-async function lookupModelByImei(imei) {
-  const digits = String(imei || "").replace(/\D+/g, "");
-  const tac8 = digits.slice(0, 8);
-  const tac6 = digits.slice(0, 6);
-
-  const { tacIndex } = await loadModelsCatalog("./iphone_models.json");
-  const matched = tacIndex.get(tac8) || tacIndex.get(tac6) || null;
-
-  if (!matched) {
-    return {
-      found: false,
-      tac: tac8,
-      modelName: "غير مسجل في القائمة المحلية",
-      chip: "",
-      os: "",
-      releaseYear: "",
-      basicInfo:
-        "بادئة TAC غير مسجلة في القائمة المحلية؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب.",
-    };
-  }
-
-  return {
-    found: true,
-    tac: tac8,
-    modelName: matched.model,
-    modelNumbers: Array.isArray(matched.model_number) ? matched.model_number : [],
-    tacVerified: Boolean(matched.tac_verified),
-    chip: matched.chip || "",
-    os: matched.os || "",
-    releaseYear: matched.release_year || "",
-    basicInfo: matched.basic_info || "",
-  };
-}
+{
+  "version": "1.1.0",
+  "updated_at": "2026-12-05",
+  "models": [
+    {
+      "model": "iPhone 17 Pro Max",
+      "model_number": ["A3257", "A3525", "A3526", "A3527"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2025",
+      "os": "iOS 26 / أحدث إصدار متوافق",
+      "chip": "Apple A19 Pro",
+      "basic_info": "فئة Pro Max الرائدة • شاشة كبيرة عالية السلاسة • نظام كاميرات احترافي. هذا ملخص مبدئي؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 17 Pro",
+      "model_number": ["A3255", "A3256"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2025",
+      "os": "iOS 26 / أحدث إصدار متوافق",
+      "chip": "Apple A19 Pro",
+      "basic_info": "فئة Pro • أداء عالٍ ومواصفات تصوير متقدمة. هذا ملخص مبدئي؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 17",
+      "model_number": ["A3258", "A3519", "A3520", "A3521"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2025",
+      "os": "iOS 26 / أحدث إصدار متوافق",
+      "chip": "Apple A19",
+      "basic_info": "الجيل الأساسي • توازن بين الأداء والبطارية والوزن. هذا ملخص مبدئي؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 16 Pro Max",
+      "model_number": ["A3084", "A3295", "A3296", "A3297"],
+      "tac_verified": true,
+      "tac_prefixes": ["35194680", "35742255"],
+      "release_year": "2024",
+      "os": "iOS 18",
+      "chip": "Apple A18 Pro",
+      "basic_info": "هيكل تيتانيوم • شاشة 6.9 بوصة ProMotion • منفذ USB-C • تقريب بصري 5x. الفحص المجاني يوضح البيانات العامة فقط؛ التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 16 Pro",
+      "model_number": ["A3083", "A3292", "A3293", "A3294"],
+      "tac_verified": true,
+      "tac_prefixes": ["35194580", "35742155"],
+      "release_year": "2024",
+      "os": "iOS 18",
+      "chip": "Apple A18 Pro",
+      "basic_info": "هيكل تيتانيوم • شاشة 6.3 بوصة ProMotion • منفذ USB-C • كاميرا 48MP. الفحص المجاني يوضح البيانات العامة فقط؛ التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 16 Plus",
+      "model_number": ["A3082", "A3289", "A3290", "A3291"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2024",
+      "os": "iOS 18",
+      "chip": "Apple A18",
+      "basic_info": "شاشة 6.7 بوصة • بطارية كبيرة • منفذ USB-C. الفحص المجاني يوضح البيانات العامة فقط؛ التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 16",
+      "model_number": ["A3081", "A3286", "A3287", "A3288"],
+      "tac_verified": true,
+      "tac_prefixes": ["35194280", "35741955"],
+      "release_year": "2024",
+      "os": "iOS 18",
+      "chip": "Apple A18",
+      "basic_info": "شاشة OLED مقاس 6.1 بوصة • منفذ USB-C • زر Action وCamera Control. الفحص المجاني يوضح البيانات العامة فقط؛ التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 16e",
+      "model_number": ["A3212", "A3408", "A3409", "A3410"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2025",
+      "os": "iOS 18",
+      "chip": "Apple A18",
+      "basic_info": "شاشة 6.1 بوصة OLED • منفذ USB-C • مودم Apple C1. الفحص المجاني يوضح المواصفات المبدئية فقط؛ اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 15 Pro Max",
+      "model_number": ["A2849", "A3105", "A3106", "A3108"],
+      "tac_verified": true,
+      "tac_prefixes": ["35483010", "35847220"],
+      "release_year": "2023",
+      "os": "iOS 17 - iOS 18",
+      "chip": "Apple A17 Pro",
+      "basic_info": "هيكل تيتانيوم • شاشة ProMotion 120Hz مقاس 6.7 بوصة • منفذ USB-C • تقريب بصري 5x. الفحص المجاني يوضح المواصفات المبدئية فقط؛ اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 15 Pro",
+      "model_number": ["A2848", "A3101", "A3102", "A3104"],
+      "tac_verified": true,
+      "tac_prefixes": ["35482910", "35847120"],
+      "release_year": "2023",
+      "os": "iOS 17 - iOS 18",
+      "chip": "Apple A17 Pro",
+      "basic_info": "هيكل تيتانيوم • شاشة ProMotion 120Hz مقاس 6.1 بوصة • منفذ USB-C • زر Action. الفحص المجاني يوضح المواصفات المبدئية فقط؛ اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 15 Plus",
+      "model_number": ["A2847", "A3093", "A3094", "A3096"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2023",
+      "os": "iOS 17 - iOS 18",
+      "chip": "Apple A16 Bionic",
+      "basic_info": "شاشة 6.7 بوصة Dynamic Island • منفذ USB-C. الفحص المجاني يوضح المواصفات المبدئية فقط؛ اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 15",
+      "model_number": ["A2846", "A3089", "A3090", "A3092"],
+      "tac_verified": true,
+      "tac_prefixes": ["35271492", "35601841"],
+      "release_year": "2023",
+      "os": "iOS 17 - iOS 18",
+      "chip": "Apple A16 Bionic",
+      "basic_info": "شاشة Super Retina XDR OLED مع Dynamic Island مقاس 6.1 بوصة • منفذ USB-C • كاميرا 48MP. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 14 Pro Max",
+      "model_number": ["A2651", "A2893", "A2894", "A2895", "A2896"],
+      "tac_verified": true,
+      "tac_prefixes": ["35903035"],
+      "release_year": "2022",
+      "os": "iOS 16 - iOS 18",
+      "chip": "Apple A16 Bionic",
+      "basic_info": "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.7 بوصة • كاميرا 48MP. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 14 Pro",
+      "model_number": ["A2650", "A2889", "A2890", "A2891", "A2892"],
+      "tac_verified": true,
+      "tac_prefixes": ["35902935", "35449431"],
+      "release_year": "2022",
+      "os": "iOS 16 - iOS 18",
+      "chip": "Apple A16 Bionic",
+      "basic_info": "شاشة ProMotion 120Hz مع Dynamic Island مقاس 6.1 بوصة • كاميرا 48MP. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 14 Plus",
+      "model_number": ["A2632", "A2885", "A2886", "A2888"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2022",
+      "os": "iOS 16 - iOS 18",
+      "chip": "Apple A15 Bionic",
+      "basic_info": "شاشة 6.7 بوصة • عمر بطارية طويل. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 14",
+      "model_number": ["A2649", "A2881", "A2882", "A2883", "A2884"],
+      "tac_verified": true,
+      "tac_prefixes": ["35481554", "35758272"],
+      "release_year": "2022",
+      "os": "iOS 16 - iOS 18",
+      "chip": "Apple A15 Bionic",
+      "basic_info": "شاشة Super Retina XDR OLED مقاس 6.1 بوصة • اكتشاف الحوادث • سعات 128GB - 512GB. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 13 Pro Max",
+      "model_number": ["A2484", "A2641", "A2643", "A2644", "A2645"],
+      "tac_verified": true,
+      "tac_prefixes": ["35694328", "35968410"],
+      "release_year": "2021",
+      "os": "iOS 15 - iOS 18",
+      "chip": "Apple A15 Bionic",
+      "basic_info": "شاشة ProMotion 120Hz مقاس 6.7 بوصة • ثلاث كاميرات مع LiDAR • سعات 128GB - 1TB. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 13 Pro",
+      "model_number": ["A2483", "A2636", "A2638", "A2639", "A2640"],
+      "tac_verified": true,
+      "tac_prefixes": ["35694228", "35362162"],
+      "release_year": "2021",
+      "os": "iOS 15 - iOS 18",
+      "chip": "Apple A15 Bionic",
+      "basic_info": "شاشة ProMotion 120Hz مقاس 6.1 بوصة • ثلاث كاميرات مع LiDAR • سعات 128GB - 1TB. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 13",
+      "model_number": ["A2482", "A2631", "A2633", "A2634", "A2635"],
+      "tac_verified": true,
+      "tac_prefixes": ["35610857", "35189167", "35404764"],
+      "release_year": "2021",
+      "os": "iOS 15 - iOS 18",
+      "chip": "Apple A15 Bionic",
+      "basic_info": "شاشة Super Retina XDR OLED مقاس 6.1 بوصة • دعم 5G • سعات 128GB - 512GB. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 13 mini",
+      "model_number": ["A2481", "A2626", "A2628", "A2629"],
+      "tac_verified": false,
+      "tac_prefixes": [],
+      "release_year": "2021",
+      "os": "iOS 15 - iOS 18",
+      "chip": "Apple A15 Bionic",
+      "basic_info": "شاشة 5.4 بوصة مدمجة. للفحص الدقيق قبل الشراء أو البيع اطلب التقرير الكامل PDF عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 12 Pro Max",
+      "model_number": ["A2342", "A2410", "A2411", "A2412"],
+      "tac_verified": true,
+      "tac_prefixes": ["35671911", "35672011"],
+      "release_year": "2020",
+      "os": "iOS 14.1 - iOS 18",
+      "chip": "Apple A14 Bionic",
+      "basic_info": "شاشة 6.7 بوصة Super Retina XDR • ماسح LiDAR • دعم 5G • سعات 128GB - 512GB. للفحص التفصيلي وتقرير PDF تواصل عبر واتساب (ادفع بعد استلام التقرير)."
+    },
+    {
+      "model": "iPhone 12 Pro",
+      "model_number": ["A2341
