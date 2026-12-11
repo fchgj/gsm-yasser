@@ -2950,7 +2950,8 @@
         return fromDom || currentTurnstileToken || window.__gsmTurnstileToken || "";
       }
 
-      async function runRemoteFreeLookup(imei) {
+      async function checkImeiDirectly(imei) {
+        var cleanImei = String(imei || "").replace(/\D/g, "");
         var tokenInput = document.querySelector('[name="cf-turnstile-response"]');
         var turnstileToken = tokenInput && tokenInput.value ? tokenInput.value.trim() : getTurnstileToken();
 
@@ -2960,20 +2961,21 @@
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            imei: imei,
+            imei: cleanImei,
             turnstileToken: turnstileToken
           })
         });
 
         var payload = await response.json();
         if (!response.ok) {
-          throw new Error(payload.error || ("HTTP " + response.status));
+          throw new Error((payload && payload.error) || ("HTTP " + response.status));
         }
 
         return payload;
       }
 
-      window.gsmRunRemoteFreeLookup = runRemoteFreeLookup;
+      window.checkImeiDirectly = checkImeiDirectly;
+      window.gsmRunRemoteFreeLookup = checkImeiDirectly;
 
       function onTurnstileSuccess(token) {
         currentTurnstileToken = token || "";
@@ -3691,7 +3693,7 @@
 
         if (isPure15Digits) {
           try {
-            var remotePayload = await runRemoteFreeLookup(digitsOnly);
+            var remotePayload = await checkImeiDirectly(digitsOnly);
             renderFreeCheckOutput(rawText, remotePayload, true);
             return;
           } catch (_) {
