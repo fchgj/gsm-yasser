@@ -2614,11 +2614,14 @@
             />
             <div id="imeiHint" class="imei-hint" aria-live="polite"></div>
 
-            <div class="captcha-row">
+            <div class="captcha-row" id="turnstileFormGroup">
               <div class="captcha-frame-box">
                 <div
                   id="gsmTurnstileContainer"
+                  class="cf-turnstile"
                   data-sitekey="0x4AAAAAAGhl1EccXo0geuOR"
+                  data-callback="onGsmTurnstileSuccess"
+                  data-expired-callback="onGsmTurnstileExpired"
                   data-theme="dark"
                   data-language="ar"
                 ></div>
@@ -2921,6 +2924,7 @@
 
       var WA_NUMBER = "213657241710";
       var MANIFEST_PATH = "./manifest.json";
+      var TURNSTILE_SITE_KEY = "0x4AAAAAAGhl1EccXo0geuOR";
       var turnstileWidgetId = null;
       var lastRenderedKey = "";
       var renderTimer = null;
@@ -2935,6 +2939,8 @@
       var freeCheckBtn = null;
       var formSubmitBound = false;
       var inputListenersBound = false;
+
+      window.__gsmTurnstileToken = "";
 
       var TAC_DB = {
         "35677108": {
@@ -3172,9 +3178,10 @@
 
         var safeTheme = normalizeTheme(theme);
         var safeLang = normalizeLang(lang);
-        var siteKey = container.getAttribute("data-sitekey") || "0x4AAAAAAGhl1EccXo0geuOR";
+        var siteKey = container.getAttribute("data-sitekey") || TURNSTILE_SITE_KEY;
         var desiredKey = siteKey + "|" + safeTheme + "|" + safeLang;
 
+        container.setAttribute("data-sitekey", siteKey);
         container.setAttribute("data-theme", safeTheme);
         container.setAttribute("data-language", safeLang);
 
