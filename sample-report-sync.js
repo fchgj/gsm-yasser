@@ -95,13 +95,13 @@
       var stored = localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("gsm_lang");
       if (stored && I18N[stored]) return stored;
     } catch (_) {}
-    var attr = (document.documentElement.getAttribute("lang") || "ar").toLowerCase();
+    var attr = (document.documentElement.getAttribute("lang") || "ar").toLowerCase().slice(0, 2);
     return I18N[attr] ? attr : "ar";
   }
 
   function cleanText(val, maxLen) {
     if (val === null || val === undefined) return "";
-    var s = String(val).replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    var s = String(val).replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "").trim();
     if (typeof maxLen === "number" && maxLen > 0) {
       s = s.slice(0, maxLen);
     }
@@ -144,15 +144,42 @@
     return base + ep;
   }
 
+  function hasSampleFields(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    return Boolean(
+      obj.model ||
+      obj.device ||
+      obj.title ||
+      obj.imei ||
+      obj.sampleImei ||
+      obj.sample_imei ||
+      obj.gsx ||
+      obj.coverage ||
+      obj.gsxSummary ||
+      obj.gsx_summary ||
+      obj.service
+    );
+  }
+
   function extractSamplePayload(raw) {
     if (!raw || typeof raw !== "object") return null;
-    var item = raw;
-    if (Array.isArray(raw.reports) && raw.reports.length) item = raw.reports[0];
-    else if (Array.isArray(raw.items) && raw.items.length) item = raw.items[0];
-    else if (Array.isArray(raw.data) && raw.data.length) item = raw.data[0];
-    else if (raw.sample && typeof raw.sample === "object") item = raw.sample;
-    else if (raw.report && typeof raw.report === "object") item = raw.report;
-    else if (raw.data && typeof raw.data === "object") item = raw.data;
+    var item = null;
+
+    if (Array.isArray(raw.reports) && raw.reports.length && hasSampleFields(raw.reports[0])) {
+      item = raw.reports[0];
+    } else if (Array.isArray(raw.items) && raw.items.length && hasSampleFields(raw.items[0])) {
+      item = raw.items[0];
+    } else if (Array.isArray(raw.data) && raw.data.length && hasSampleFields(raw.data[0])) {
+      item = raw.data[0];
+    } else if (raw.sample && typeof raw.sample === "object" && hasSampleFields(raw.sample)) {
+      item = raw.sample;
+    } else if (raw.report && typeof raw.report === "object" && hasSampleFields(raw.report)) {
+      item = raw.report;
+    } else if (raw.data && typeof raw.data === "object" && hasSampleFields(raw.data)) {
+      item = raw.data;
+    } else if (hasSampleFields(raw)) {
+      item = raw;
+    }
 
     if (!item || typeof item !== "object") return null;
 
@@ -240,7 +267,7 @@
       var boxes = preview.querySelectorAll(".sample-field-box");
       if (boxes[0]) renderModelField(boxes[0], dict.lblModel, s.model, s.modelNumber);
       if (boxes[1]) renderSimpleField(boxes[1], dict.lblImei, s.imei, true);
-      if (boxes[2]) renderSimpleField(boxes[2], dict.lblGsx, s.gsx, true);
+      if (boxes[2]) renderSimpleField(boxes[2], dict.lblGsx, s.gsx, false);
       if (boxes[3]) renderSimpleField(boxes[3], dict.lblDelivery, dict.valDelivery, false);
     }
 
@@ -288,7 +315,8 @@
         renderSampleReport();
         return state.sample;
       })
-      .catch(function () {
+      .catch(function (err) {
+        console.warn("SampleReportSync fetch fallback:", err);
         renderSampleReport();
         return state.sample;
       })
@@ -302,7 +330,14 @@
     state.initialized = true;
 
     window.addEventListener("storage", function (e) {
-      if (!e || !e.key || e.key === "gsm_lang" || e.key === "gsm_yasser_lang" || e.key === "gsm_theme" || e.key === "gsm_yasser_theme") {
+      if (
+        !e ||
+        !e.key ||
+        e.key === "gsm_lang" ||
+        e.key === "gsm_yasser_lang" ||
+        e.key === "gsm_theme" ||
+        e.key === "gsm_yasser_theme"
+      ) {
         renderSampleReport();
       }
     });
@@ -317,10 +352,12 @@
       }
     });
 
-    var imeiInput = document.getElementById("imeiInput") || document.getElementById("imei-input");
-    if (imeiInput) {
-      imeiInput.addEventListener("input", renderSampleReport);
-    }
+    document.addEventListener("input", function (e) {
+      var target = e.target;
+      if (target && (target.id === "imeiInput" || target.id === "imei-input")) {
+        renderSampleReport();
+      }
+    });
   }
 
   function init(options) {
