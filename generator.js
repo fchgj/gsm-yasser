@@ -168,8 +168,15 @@
     }
   ];
 
+  const FALLBACK_MODELS_DATA = {
+    version: "1.1.0",
+    models: FALLBACK_MODELS
+  };
+
   let cachedModels = FALLBACK_MODELS.slice();
   let catalogLoaded = false;
+  let modelsCache = null;
+  let tacIndexMap = null;
 
   /**
    * التحقق من صحة رقم IMEI المكون من 15 رقماً عبر خوارزمية Luhn
@@ -269,4 +276,237 @@
       tac_prefixes: prefixes,
       model_number: normalizeModelNumbers(item.model_number),
       release_year: sanitizeText(item.release_year, 16) || "—",
-      os: sanitizeText(item.os, 40)
+      os: sanitizeText(item.os, 40) || "—",
+      chip: sanitizeText(item.chip, 50) || "—",
+      basic_info: sanitizeText(item.basic_info, 260)
+    };
+  }
+
+  function normalizeCatalog(data) {
+    const list = Array.isArray(data)
+      ? data
+      : data && Array.isArray(data.models)
+        ? data.models
+        : [];
+
+    return list.slice(0, 1000).map(sanitizeModelItem).filter(Boolean);
+  }
+
+  function buildTacIndex(modelsList, requireVerified = false) {
+    const map = new Map();
+    if (!Array.isArray(modelsList)) return map;
+
+    for (const item of modelsList) {
+      if (!item || typeof item !== "object") continue;
+      if (requireVerified && item.tac_verified !== true) continue;
+      if (!Array.isArray(item.tac_prefixes)) continue;
+
+      for (const prefix of item.tac_prefixes) {
+        const cleanPrefix = cleanDigits(prefix, 15);
+        if (/^\d{6,8}$/.test(cleanPrefix) && !map.has(cleanPrefix)) {
+          map.set(cleanPrefix, item);
+        }
+      }
+    }
+    return map;
+  }
+
+  function sanitizeCatalogUrl(rawUrl) {
+    const candidate = sanitizeText(rawUrl, 300) || CATALOG_URL;
+    if (candidate.startsWith("./") || candidate.startsWith("/")) {
+      return candidate;
+    }
+    try {
+      const base = global.location && global.location.href ? global.location.href : "https://localhost/";
+      const parsed = new URL(candidate, base);
+      if (parsed.protocol === "https:") {
+        return parsed.toString();
+      }
+    } catch (_) {}
+    return CATALOG_URL;
+  }
+
+  function syncSharedCatalog(models, loadedFlag) {
+    if (global.GSMServer && global.GSMServer.state) {
+      global.GSMServer.state.catalog = models.slice();
+      global.GSMServer.state.catalogLoaded = Boolean(loadedFlag);
+    }
+    if (global.GSMServer && global.GSMServer.events) {
+      global.GSMServer.events.dispatchEvent(
+        new CustomEvent("gsm:catalog-updated", {
+          detail: { count: models.length, loaded: Boolean(loadedFlag) }
+        })
+      );
+    }
+  }
+
+  function setModelsCatalog(models) {
+    const list = normalizeCatalog(models);
+    if (!list.length) return false;
+
+    cachedModels = list;
+    modelsCache = {
+      version: FALLBACK_MODELS_DATA.version,
+      models: cachedModels
+    };
+    tacIndexMap = buildTacIndex(cachedModels, false);
+    catalogLoaded = true;
+    syncSharedCatalog(cachedModels, true);
+    return true;
+  }
+
+  async function loadModelsFromJson(url) {
+    const target = sanitizeCatalogUrl(url);
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), CATALOG_TIMEOUT) : null;
+
+    try {
+      const response = await fetch(target, {
+        method: "GET",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      });
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const data = await response.json();
+      const models = normalizeCatalog(data);
+
+      if (!models.length) {
+        throw new Error("ملف JSON فارغ أو غير صالح");
+      }
+
+      cachedModels = models;
+      modelsCache = {
+        version: (data && typeof data === "object" && sanitizeText(data.version, 20)) || FALLBACK_MODELS_DATA.version,
+        models: cachedModels
+      };
+      tacIndexMap = buildTacIndex(cachedModels, false);
+      catalogLoaded = true;
+      syncSharedCatalog(cachedModels, true);
+      return cachedModels;
+    } catch (error) {
+      console.warn(
+        "GSM YASSER: تعذر تحميل iphone_models.json، سيتم الاعتماد على القائمة المحلية:",
+        error && error.message ? error.message : String(error)
+      );
+      if (!catalogLoaded) {
+        cachedModels = FALLBACK_MODELS.slice();
+      }
+      modelsCache = {
+        version: FALLBACK_MODELS_DATA.version,
+        models: cachedModels
+      };
+      tacIndexMap = buildTacIndex(cachedModels, false);
+      syncSharedCatalog(cachedModels, catalogLoaded);
+      return cachedModels;
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  }
+
+  async function loadModelsCatalog(url = CATALOG_URL) {
+    if (modelsCache && tacIndexMap) {
+      return { catalog: modelsCache, tacIndex: tacIndexMap };
+    }
+    const models = await loadModelsFromJson(url);
+    if (!modelsCache) {
+      modelsCache = {
+        version: FALLBACK_MODELS_DATA.version,
+        models
+      };
+    }
+    if (!tacIndexMap) {
+      tacIndexMap = buildTacIndex(models, false);
+    }
+    return { catalog: modelsCache, tacIndex: tacIndexMap };
+  }
+
+  function findVerifiedTacMatch(tac, catalog) {
+    const cleanTac = cleanDigits(tac, 10);
+    if (!/^\d{8}$/.test(cleanTac)) return null;
+
+    const list = Array.isArray(catalog) ? catalog : cachedModels;
+
+    return list.find((item) => {
+      if (!item || item.tac_verified !== true) return false;
+      const prefixes = Array.isArray(item.tac_prefixes) ? item.tac_prefixes : [];
+      return prefixes.some((prefix) => cleanDigits(prefix, 15) === cleanTac);
+    }) || null;
+  }
+
+  function lookupModelByTacOrName(value, hint, catalog) {
+    const list = Array.isArray(catalog) ? catalog : cachedModels;
+    const digits = cleanDigits(value, 20);
+    const tac = digits.length >= 8 ? digits.slice(0, 8) : digits;
+
+    const tacMatch = findVerifiedTacMatch(tac, list);
+    if (tacMatch) return tacMatch;
+
+    const search = sanitizeText(hint, 80).toLowerCase();
+    if (!search || search === "iphone") return null;
+
+    const exactMatch = list.find((item) => {
+      if (!item) return false;
+      const numbers = normalizeModelNumbers(item.model_number);
+      if (numbers.some((number) => number.toLowerCase() === search)) return true;
+      return sanitizeText(item.model, 80).toLowerCase() === search;
+    });
+    if (exactMatch) return exactMatch;
+
+    return list.find((item) => {
+      if (!item) return false;
+      const name = sanitizeText(item.model, 80).toLowerCase();
+      return Boolean(name && name.includes(search));
+    }) || null;
+  }
+
+  async function lookupModelByImei(imei) {
+    const digits = cleanDigits(imei, 20);
+    const tac8 = digits.slice(0, 8);
+    const tac6 = digits.slice(0, 6);
+
+    const { tacIndex } = await loadModelsCatalog(CATALOG_URL);
+    const matched = (tac8 && tacIndex.get(tac8)) || (tac6 && tacIndex.get(tac6)) || null;
+
+    if (!matched) {
+      return {
+        found: false,
+        tac: tac8,
+        modelName: "غير مسجل في القائمة المحلية",
+        chip: "",
+        os: "",
+        releaseYear: "",
+        basicInfo:
+          "بادئة TAC غير مسجلة في القائمة المحلية؛ لطلب الفحص الشامل وتقرير PDF تواصل عبر واتساب (الدفع بعد الاستلام)."
+      };
+    }
+
+    return {
+      found: true,
+      tac: tac8,
+      modelName: matched.model,
+      modelNumbers: Array.isArray(matched.model_number) ? matched.model_number : [],
+      tacVerified: Boolean(matched.tac_verified),
+      chip: matched.chip || "",
+      os: matched.os || "",
+      releaseYear: matched.release_year || "",
+      basicInfo: matched.basic_info || ""
+    };
+  }
+
+  async function getModelDetailsByImei(imeiValue) {
+    await loadModelsFromJson();
+    const digits = cleanDigits(imeiValue, 20);
+    const tac8 = digits.slice(0, 8);
+    const match = findVerifiedTacMatch(tac8, cachedModels);
+
+    if (!match) {
+      return {
+        found: false,
+        tac: tac8,
+        model: "غير مسجل في القائمة المحلية",
+        modelNumbers: [],
+        release
