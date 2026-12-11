@@ -106,13 +106,14 @@
     return row;
   }
 
-  function parseInfoPayload(rawInfo, fallbackImei) {
-    if (!rawInfo) return { imei: fallbackImei };
-    if (typeof rawInfo === "object") return rawInfo;
+  function parseInfoPayload(data, fallbackImei) {
+    const raw = data?.info ?? data?.data ?? {};
+    if (!raw) return { imei: fallbackImei };
+    if (typeof raw === "object") return raw;
     try {
-      return JSON.parse(rawInfo);
+      return JSON.parse(raw);
     } catch {
-      return { imei: fallbackImei, summary_ar: String(rawInfo) };
+      return { imei: fallbackImei, summary_ar: String(raw) };
     }
   }
 
@@ -125,12 +126,18 @@
   }
 
   function renderResult(box, data, imei) {
-    const infoObj = parseInfoPayload(data?.info, imei);
+    const infoObj = parseInfoPayload(data, imei);
     const safeImei = String(infoObj.imei || imei).replace(/\D+/g, "").slice(0, 15) || imei;
     const tac = String(infoObj.tac || safeImei.slice(0, 8)).slice(0, 10);
     const serialPreview = String(infoObj.serial_preview || `${safeImei.slice(8, 10)}****`).slice(0, 12);
     const checkDigit = String(infoObj.check_digit || safeImei.slice(14)).slice(0, 2);
-    const cacheStatus = data?.cached ? "من الذاكرة المؤقتة (Cache)" : "فحص جديد وتم حفظه";
+
+    const isCached =
+      typeof data?.cached === "boolean"
+        ? data.cached
+        : String(data?.source || "").toLowerCase() === "cache";
+
+    const cacheStatus = isCached ? "من الذاكرة المؤقتة (Cache)" : "فحص جديد وتم حفظه";
     const summaryText =
       typeof infoObj.summary_ar === "string" && infoObj.summary_ar.trim()
         ? infoObj.summary_ar.trim()
@@ -201,7 +208,9 @@
       });
 
       const data = await response.json().catch(() => null);
-      if (!response.ok || !data || !data.ok) {
+      const isSuccess = response.ok && data && (data.ok === true || Boolean(data.data || data.info));
+
+      if (!isSuccess) {
         const errMsg = data?.error || `فشل الطلب برمز حالة ${response.status}`;
         renderError(box, errMsg);
         return;
@@ -216,6 +225,15 @@
   function bindUiEvents() {
     const inputEl = findImeiInput();
     const buttonEl = findSubmitButton(inputEl);
+    const formEl = inputEl?.closest("form") || buttonEl?.closest("form");
+
+    if (formEl && !formEl.dataset.workerBound) {
+      formEl.dataset.workerBound = "1";
+      formEl.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        runWorkerFreeCheck(inputEl?.value);
+      });
+    }
 
     if (buttonEl && !buttonEl.dataset.workerBound) {
       buttonEl.dataset.workerBound = "1";
@@ -236,7 +254,6 @@
     }
   }
 
-  // إتاحة الدالة للاستدعاء المباشر من Console أو من أي سكريبت آخر عند الحاجة
   window.runWorkerFreeCheck = runWorkerFreeCheck;
 
   if (document.readyState === "loading") {
