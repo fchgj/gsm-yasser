@@ -2620,8 +2620,8 @@
                   id="gsmTurnstileContainer"
                   class="cf-turnstile"
                   data-sitekey="0x4AAAAAAGhl1EccXo0geuOR"
-                  data-callback="onGsmTurnstileSuccess"
-                  data-expired-callback="onGsmTurnstileExpired"
+                  data-callback="onTurnstileSuccess"
+                  data-expired-callback="resetTurnstileBox"
                   data-theme="dark"
                   data-language="ar"
                 ></div>
@@ -2940,7 +2940,42 @@
       var formSubmitBound = false;
       var inputListenersBound = false;
 
+      let currentTurnstileToken = "";
       window.__gsmTurnstileToken = "";
+
+      function onTurnstileSuccess(token) {
+        currentTurnstileToken = token || "";
+        window.__gsmTurnstileToken = currentTurnstileToken;
+        var fb = document.getElementById("captchaFallbackNote");
+        if (fb) fb.classList.remove("visible");
+        var refs = refreshDomRefs();
+        var imeiEl = refs.imeiInput;
+        if (imeiEl && imeiEl.value.trim()) {
+          lastVerifiedOrSubmittedImei = imeiEl.value.trim();
+        }
+        var statusEl = document.getElementById("statusMsg");
+        if (statusEl && statusEl.classList.contains("err")) {
+          statusEl.textContent = "";
+          statusEl.className = "msg";
+        }
+      }
+
+      function resetTurnstileBox() {
+        currentTurnstileToken = "";
+        window.__gsmTurnstileToken = "";
+        try {
+          if (window.turnstile && typeof window.turnstile.reset === "function") {
+            if (turnstileWidgetId !== null && turnstileWidgetId !== undefined) {
+              window.turnstile.reset(turnstileWidgetId);
+            } else {
+              window.turnstile.reset();
+            }
+          }
+        } catch (_) {}
+      }
+
+      window.onTurnstileSuccess = onTurnstileSuccess;
+      window.resetTurnstileBox = resetTurnstileBox;
 
       var TAC_DB = {
         "35677108": {
@@ -3135,42 +3170,9 @@
         });
       }
 
-      function resetTurnstileInternal() {
-        window.__gsmTurnstileToken = "";
-        try {
-          if (window.turnstile && typeof window.turnstile.reset === "function") {
-            if (turnstileWidgetId !== null && turnstileWidgetId !== undefined) {
-              window.turnstile.reset(turnstileWidgetId);
-            } else {
-              window.turnstile.reset();
-            }
-          }
-        } catch (_) {}
-      }
-
-      window.onGsmTurnstileSuccess = function (token) {
-        window.__gsmTurnstileToken = token || "";
-        var fb = document.getElementById("captchaFallbackNote");
-        if (fb) fb.classList.remove("visible");
-        var refs = refreshDomRefs();
-        var imeiEl = refs.imeiInput;
-        if (imeiEl && imeiEl.value.trim()) {
-          lastVerifiedOrSubmittedImei = imeiEl.value.trim();
-        }
-        var statusEl = document.getElementById("statusMsg");
-        if (statusEl && statusEl.classList.contains("err")) {
-          statusEl.textContent = "";
-          statusEl.className = "msg";
-        }
-      };
-
-      window.onGsmTurnstileExpired = function () {
-        resetTurnstileInternal();
-      };
-
-      window.gsmResetTurnstile = function () {
-        resetTurnstileInternal();
-      };
+      window.onGsmTurnstileSuccess = onTurnstileSuccess;
+      window.onGsmTurnstileExpired = resetTurnstileBox;
+      window.gsmResetTurnstile = resetTurnstileBox;
 
       function mountTurnstile(theme, lang, forceRedraw) {
         var container = document.getElementById("gsmTurnstileContainer");
@@ -3203,6 +3205,7 @@
         } catch (_) {}
 
         container.textContent = "";
+        currentTurnstileToken = "";
         window.__gsmTurnstileToken = "";
 
         try {
@@ -3210,8 +3213,8 @@
             sitekey: siteKey,
             theme: safeTheme,
             language: safeLang,
-            callback: window.onGsmTurnstileSuccess,
-            "expired-callback": window.onGsmTurnstileExpired,
+            callback: onTurnstileSuccess,
+            "expired-callback": resetTurnstileBox,
             "error-callback": function () {
               var fbErr = document.getElementById("captchaFallbackNote");
               if (fbErr) fbErr.classList.add("visible");
@@ -3663,7 +3666,7 @@
           resetOnInputTimer = setTimeout(function () {
             var latest = refreshDomRefs().imeiInput;
             lastVerifiedOrSubmittedImei = latest ? latest.value.trim() : "";
-            resetTurnstileInternal();
+            resetTurnstileBox();
           }, 220);
         }
       }
@@ -3695,7 +3698,7 @@
           lastVerifiedOrSubmittedImei = currentVal;
           runAutoFreeCheck(true);
           setTimeout(function () {
-            resetTurnstileInternal();
+            resetTurnstileBox();
           }, 600);
         } finally {
           isCheckInProgress = false;
