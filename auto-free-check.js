@@ -87,6 +87,25 @@
     return box;
   }
 
+  function createLine(label, value, valueColor) {
+    const row = document.createElement("div");
+    row.style.marginTop = "4px";
+
+    if (label) {
+      const strong = document.createElement("strong");
+      strong.textContent = label;
+      row.appendChild(strong);
+    }
+
+    const textEl = document.createElement("span");
+    textEl.textContent = value;
+    if (valueColor) {
+      textEl.style.color = valueColor;
+    }
+    row.appendChild(textEl);
+    return row;
+  }
+
   function parseInfoPayload(rawInfo, fallbackImei) {
     if (!rawInfo) return { imei: fallbackImei };
     if (typeof rawInfo === "object") return rawInfo;
@@ -97,31 +116,56 @@
     }
   }
 
+  function renderLoading(box, message) {
+    box.replaceChildren();
+    const loadingEl = document.createElement("div");
+    loadingEl.style.color = "#cbd5e1";
+    loadingEl.textContent = String(message || "");
+    box.appendChild(loadingEl);
+  }
+
   function renderResult(box, data, imei) {
     const infoObj = parseInfoPayload(data?.info, imei);
-    const tac = infoObj.tac || imei.slice(0, 8);
-    const serialPreview = infoObj.serial_preview || `${imei.slice(8, 10)}****`;
-    const checkDigit = infoObj.check_digit || imei.slice(14);
+    const safeImei = String(infoObj.imei || imei).replace(/\D+/g, "").slice(0, 15) || imei;
+    const tac = String(infoObj.tac || safeImei.slice(0, 8)).slice(0, 10);
+    const serialPreview = String(infoObj.serial_preview || `${safeImei.slice(8, 10)}****`).slice(0, 12);
+    const checkDigit = String(infoObj.check_digit || safeImei.slice(14)).slice(0, 2);
     const cacheStatus = data?.cached ? "من الذاكرة المؤقتة (Cache)" : "فحص جديد وتم حفظه";
     const summaryText =
-      infoObj.summary_ar ||
-      "نتيجة فحص أولية مختصرة لرقم IMEI — لطلب تقرير PDF مفصل عبر WhatsApp استخدم قسم الفحص المدفوع.";
+      typeof infoObj.summary_ar === "string" && infoObj.summary_ar.trim()
+        ? infoObj.summary_ar.trim()
+        : "نتيجة فحص أولية مختصرة لرقم IMEI — لطلب تقرير PDF مفصل عبر WhatsApp استخدم قسم الفحص المدفوع.";
 
-    box.innerHTML = `
-      <div style="font-weight:700;margin-bottom:6px;color:#38bdf8;">
-        تم الفحص الأولي المختصر بنجاح (${cacheStatus})
-      </div>
-      <div><strong>IMEI:</strong> ${infoObj.imei || imei}</div>
-      <div><strong>TAC:</strong> ${tac} | <strong>Serial Preview:</strong> ${serialPreview} | <strong>Check Digit:</strong> ${checkDigit}</div>
-      <div style="margin-top:6px;color:#e2e8f0;">${summaryText}</div>
-    `;
+    box.replaceChildren();
+
+    const heading = document.createElement("div");
+    heading.style.fontWeight = "700";
+    heading.style.marginBottom = "6px";
+    heading.style.color = "#38bdf8";
+    heading.textContent = `تم الفحص الأولي المختصر بنجاح (${cacheStatus})`;
+    box.appendChild(heading);
+
+    box.appendChild(createLine("IMEI: ", safeImei, "#f8fafc"));
+    box.appendChild(
+      createLine(
+        "TAC / Serial / Check: ",
+        `${tac} | ${serialPreview} | ${checkDigit}`,
+        "#e2e8f0"
+      )
+    );
+    box.appendChild(createLine("", summaryText, "#cbd5e1"));
   }
 
   function renderError(box, message) {
-    box.innerHTML = `
-      <div style="font-weight:700;color:#f87171;">تعذر إتمام الفحص الآن</div>
-      <div style="margin-top:4px;color:#fecaca;">${message}</div>
-    `;
+    box.replaceChildren();
+
+    const title = document.createElement("div");
+    title.style.fontWeight = "700";
+    title.style.color = "#f87171";
+    title.textContent = "تعذر إتمام الفحص الآن";
+    box.appendChild(title);
+
+    box.appendChild(createLine("", String(message || "حدث خطأ غير متوقع"), "#fecaca"));
   }
 
   async function runWorkerFreeCheck(manualImei) {
@@ -147,7 +191,7 @@
       payload.turnstileToken = token;
     }
 
-    box.innerHTML = `<div style="color:#cbd5e1;">جاري الفحص الأولي المختصر عبر الخادم...</div>`;
+    renderLoading(box, "جاري الفحص الأولي المختصر عبر الخادم...");
 
     try {
       const response = await fetch(WORKER_URL, {
