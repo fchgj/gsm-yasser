@@ -1,6 +1,19 @@
-async function presentFoundResult(resultData, imeiValue, lang, source) {
+const INVALID_REMOTE_VALUES = new Set(["", "-", "—", "n/a", "na", "null", "undefined", "none", "unknown"]);
+
+  function isMeaningfulValue(val) {
+    if (val === undefined || val === null) return false;
+    const str = String(val).trim();
+    if (!str) return false;
+    return !INVALID_REMOTE_VALUES.has(str.toLowerCase());
+  }
+
+  async function presentFoundResult(resultData, imeiValue, lang, source) {
+    const cleanValue = String(imeiValue || "").trim();
     await displayFreeCheckResult(resultData);
-    lastFinishedValue = imeiValue;
+    lastFinishedValue = cleanValue;
+    if (typeof window.lastVerifiedOrSubmittedImei !== "undefined") {
+      window.lastVerifiedOrSubmittedImei = cleanValue;
+    }
     finishAutoCheckHint("found", i18nText(lang, "doneOk"));
     if (source === "manual") {
       notifyFreeCheckMessage(i18nText(lang, "doneOk"), "ok");
@@ -8,19 +21,32 @@ async function presentFoundResult(resultData, imeiValue, lang, source) {
   }
 
   function mergeDeviceData(localMatch, remoteData, fallbackImei) {
-    const base = localMatch ? { ...localMatch } : {};
-    if (!remoteData || typeof remoteData !== "object") {
-      return Object.keys(base).length ? { ...base, imei: base.imei || fallbackImei } : null;
+    const hasLocal = localMatch && typeof localMatch === "object";
+    const hasRemote = remoteData && typeof remoteData === "object";
+
+    if (!hasLocal && !hasRemote) {
+      return null;
     }
 
-    const merged = { ...base };
-    for (const [key, val] of Object.entries(remoteData)) {
-      if (val !== undefined && val !== null && String(val).trim() !== "") {
-        merged[key] = val;
+    const merged = hasLocal ? { ...localMatch } : {};
+
+    if (hasRemote) {
+      for (const [key, val] of Object.entries(remoteData)) {
+        if (isMeaningfulValue(val)) {
+          merged[key] = typeof val === "string" ? val.trim() : val;
+        }
       }
     }
-    merged.imei = merged.imei || fallbackImei;
-    return merged;
+
+    const resolvedImei = isMeaningfulValue(merged.imei)
+      ? String(merged.imei).trim()
+      : (isMeaningfulValue(fallbackImei) ? String(fallbackImei).trim() : "");
+
+    if (resolvedImei) {
+      merged.imei = resolvedImei;
+    }
+
+    return Object.keys(merged).length ? merged : null;
   }
 
   async function runFreeCheck(source = "manual") {
@@ -29,12 +55,13 @@ async function presentFoundResult(resultData, imeiValue, lang, source) {
 
     const lang = getLang();
     const input = document.getElementById("imeiInput") || document.getElementById("imei-input");
-    const rawValue = input ? input.value : "";
-    const info = analyzeInputValue(rawValue);
+    const rawValue = input ? String(input.value || "").trim() : "";
+    const info = analyzeInputValue(rawValue) || { kind: "empty", value: "", luhnOk: false };
+    const normalizedQuery = String(info.value || rawValue).trim();
 
-    syncWhatsAppLinksWithQuery(info.value || rawValue);
+    syncWhatsAppLinksWithQuery(normalizedQuery);
 
-    if (info.kind === "empty") {
+    if (info.kind === "empty" || !normalizedQuery) {
       if (source === "manual") {
         notifyFreeCheckMessage(i18nText(lang, "enterQuery"), "warn");
       }
@@ -42,27 +69,39 @@ async function presentFoundResult(resultData, imeiValue, lang, source) {
       return;
     }
 
+    if (source === "auto" && lastFinishedValue && normalizedQuery === lastFinishedValue) {
+      isCheckingNow = false;
+      return;
+    }
+
     try {
+      const localMatchPromise = resolveLocalDevice(rawValue).catch(() => null);
+
       if (info.kind === "imei15" && info.luhnOk && ENABLE_REMOTE_WORKER) {
-        const remoteData = await fetchRemoteWorkerCheck(info.value);
-        if (remoteData) {
-          const localMatch = await resolveLocalDevice(rawValue).catch(() => null);
-          const mergedData = mergeDeviceData(localMatch, remoteData, info.value);
-          if (mergedData) {
-            await presentFoundResult(mergedData, info.value, lang, source);
-            return;
-          }
+        let remoteData = null;
+        try {
+          remoteData = await fetchRemoteWorkerCheck(info.value);
+        } catch (remoteErr) {
+          console.warn("Remote worker check fallback to local:", remoteErr);
+        }
+
+        const localMatch = await localMatchPromise;
+        const mergedData = mergeDeviceData(localMatch, remoteData, info.value);
+
+        if (mergedData) {
+          await presentFoundResult(mergedData, info.value, lang, source);
+          return;
         }
       }
 
-      const localMatch = await resolveLocalDevice(rawValue);
+      const localMatch = await localMatchPromise;
       if (localMatch) {
-        await presentFoundResult(localMatch, info.value || rawValue, lang, source);
+        await presentFoundResult(localMatch, normalizedQuery, lang, source);
         return;
       }
 
       showFriendlyNoLocalMatch(rawValue);
-      lastFinishedValue = info.value;
+      lastFinishedValue = normalizedQuery;
       finishAutoCheckHint("not_found", i18nText(lang, "noLocalWa"));
     } catch (_) {
       finishAutoCheckHint("error", i18nText(lang, "checkErr"));
