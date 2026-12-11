@@ -13,24 +13,24 @@
     content="
       default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev;
       manifest-src 'self';
-      script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://pagead2.googlesyndication.com https://www.googletagmanager.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+      script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
       font-src 'self' data: https://fonts.gstatic.com;
-      img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https://cdn.jsdelivr.net https:;
+      img-src 'self' data: blob: https://cdn.jsdelivr.net https:;
       media-src 'self' data: blob: https:;
-      frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://www.youtube.com https://player.vimeo.com;
-      connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net https:;
+      frame-src 'self' https://challenges.cloudflare.com;
+      connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://cdn.jsdelivr.net https:;
       object-src 'none';
       base-uri 'self';
       form-action 'self';
     "
   />
   <title>GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية | منصة استعلام مستقلة</title>
-  <meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI مجاناً، وطلب تقارير فحص مفصلة بصيغة PDF عبر واتساب، وتقديم خدمات برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب." />
+  <meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب، إلى جانب خدمات برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://fchgj.github.io/gsm-yasser/" />
   <meta property="og:title" content="GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية | منصة استعلام مستقلة" />
-  <meta property="og:description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI، وتقديم خدمات البرامج مثل ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، والتواصل المباشر عبر واتساب." />
+  <meta property="og:description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب، إلى جانب برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -2224,7 +2224,7 @@
             </a>
 
             <a href="#platformFaqSection" data-smart-route="news" class="drawer-item" id="menuNews">
-              <span>📰 أخبار <span class="en-term">iPhone</span></span>
+              <span>📰 أخبار وتحديثات المنصة</span>
               <span>→</span>
             </a>
 
@@ -2233,13 +2233,13 @@
               <span>→</span>
             </a>
 
-            <a href="#paidServicesSection" data-smart-route="ads" class="drawer-item" id="menuAds">
-              <span>📣 الإعلانات</span>
+            <a href="#paidServicesSection" data-smart-route="services" class="drawer-item" id="menuServicesGuide">
+              <span>🛠️ الخدمات الرقمية المتاحة</span>
               <span>→</span>
             </a>
 
             <a href="#sampleReportSection" data-smart-route="report" class="drawer-item" id="menuReportPage">
-              <span>📑 صفحة التقرير</span>
+              <span>📑 تفاصيل التقرير</span>
               <span>→</span>
             </a>
 
@@ -2925,6 +2925,7 @@
       var WA_NUMBER = "213657241710";
       var MANIFEST_PATH = "./manifest.json";
       var TURNSTILE_SITE_KEY = "0x4AAAAAAGhl1EccXo0geuOR";
+      var WORKER_API_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
       var turnstileWidgetId = null;
       var lastRenderedKey = "";
       var renderTimer = null;
@@ -2942,6 +2943,37 @@
 
       let currentTurnstileToken = "";
       window.__gsmTurnstileToken = "";
+
+      function getTurnstileToken() {
+        var tokenInput = document.querySelector('[name="cf-turnstile-response"]');
+        var fromDom = tokenInput && tokenInput.value ? tokenInput.value.trim() : "";
+        return fromDom || currentTurnstileToken || window.__gsmTurnstileToken || "";
+      }
+
+      async function runRemoteFreeLookup(imei) {
+        var tokenInput = document.querySelector('[name="cf-turnstile-response"]');
+        var turnstileToken = tokenInput && tokenInput.value ? tokenInput.value.trim() : getTurnstileToken();
+
+        var response = await fetch(WORKER_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            imei: imei,
+            turnstileToken: turnstileToken
+          })
+        });
+
+        var payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error || ("HTTP " + response.status));
+        }
+
+        return payload;
+      }
+
+      window.gsmRunRemoteFreeLookup = runRemoteFreeLookup;
 
       function onTurnstileSuccess(token) {
         currentTurnstileToken = token || "";
@@ -2976,6 +3008,9 @@
 
       window.onTurnstileSuccess = onTurnstileSuccess;
       window.resetTurnstileBox = resetTurnstileBox;
+      window.onGsmTurnstileSuccess = onTurnstileSuccess;
+      window.onGsmTurnstileExpired = resetTurnstileBox;
+      window.gsmResetTurnstile = resetTurnstileBox;
 
       var TAC_DB = {
         "35677108": {
@@ -3020,16 +3055,17 @@
             { h: "تقرير PDF المفصل", b: "يشمل بيانات GSX وSold By وRepairs ويُرسل للعميل عبر واتساب بعد تأكيد الطلب." }
           ]
         },
+        services: {
+          title: "الخدمات الرقمية المتاحة",
+          items: [
+            { h: "الاستعلام وتقارير PDF", b: "فحص معلومات IMEI الأولية وتوفير تقارير PDF مفصلة عبر واتساب." },
+            { h: "البرامج والخدمات الرقمية", b: "برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب (مع استثناء خدمات استرجاع حسابات الهواتف)." }
+          ]
+        },
         news: {
           title: "أخبار وتحديثات المنصة",
           items: [
             { h: "منصة استعلام مستقلة", b: "تحديث واجهة الفحص المجاني وطلب تقارير PDF عبر واتساب إلى جانب الخدمات الرقمية المتاحة." }
-          ]
-        },
-        ads: {
-          title: "الإعلانات والخدمات",
-          items: [
-            { h: "الخدمات الرقمية المتاحة", b: "فحص IMEI وتقارير PDF، وبرامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب (مع استثناء خدمات استرجاع حسابات الهواتف)." }
           ]
         },
         legal: {
@@ -3169,10 +3205,6 @@
           el.setAttribute("href", buildPaidWhatsAppUrl(srv, imeiVal, lang));
         });
       }
-
-      window.onGsmTurnstileSuccess = onTurnstileSuccess;
-      window.onGsmTurnstileExpired = resetTurnstileBox;
-      window.gsmResetTurnstile = resetTurnstileBox;
 
       function mountTurnstile(theme, lang, forceRedraw) {
         var container = document.getElementById("gsmTurnstileContainer");
@@ -3462,13 +3494,18 @@
       window.gsmGuard = guard;
       window.gsmRunStrictDeviceCheck = runStrictDeviceCheck;
 
-      function buildTwelveFields(rawText, digitsOnly, tac, matched, validFormat) {
+      function buildTwelveFields(rawText, digitsOnly, tac, matched, validFormat, remoteData) {
         var lang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
         var labels = REPORT_12_LABELS[lang] || REPORT_12_LABELS.ar;
-        var modelLabel = matched ? ((matched.entry.brand ? matched.entry.brand + " " : "") + matched.entry.model + (matched.entry.codeName ? " (" + matched.entry.codeName + ")" : "")) : (lang === "en" ? "Unlisted TAC / Model" : lang === "fr" ? "Modèle / TAC non listé" : "غير مدرج في قاعدة TAC");
-        var mpnLabel = matched ? matched.entry.mpn : "—";
-        var netLabel = matched ? matched.entry.network : "3G / 4G / 5G";
-        var simLabel = matched ? matched.entry.sim : "Physical SIM / eSIM";
+        var remoteObj = remoteData && typeof remoteData === "object" ? (remoteData.data || remoteData) : null;
+
+        var modelLabel = (remoteObj && (remoteObj.model || remoteObj.device)) ||
+          (matched ? ((matched.entry.brand ? matched.entry.brand + " " : "") + matched.entry.model + (matched.entry.codeName ? " (" + matched.entry.codeName + ")" : "")) :
+          (lang === "en" ? "Unlisted TAC / Model" : lang === "fr" ? "Modèle / TAC non listé" : "غير مدرج في قاعدة TAC"));
+
+        var mpnLabel = (remoteObj && (remoteObj.mpn || remoteObj.model_number)) || (matched ? matched.entry.mpn : "—");
+        var netLabel = (remoteObj && remoteObj.network) || (matched ? matched.entry.network : "3G / 4G / 5G");
+        var simLabel = (remoteObj && remoteObj.sim) || (matched ? matched.entry.sim : "Physical SIM / eSIM");
         var serialLabel = digitsOnly.length === 15 ? ("IMEI: " + digitsOnly) : (rawText || "—");
         var luhnText = digitsOnly.length === 15 ? (validFormat ? "Luhn OK" : "Luhn Check Failed") : "Initial Lookup";
         var freeInitialNote = lang === "en" ? "Initial result (free check)" : lang === "fr" ? "Résultat initial (test gratuit)" : "نتيجة أولية لفحص مجاني";
@@ -3477,14 +3514,14 @@
           modelLabel,
           mpnLabel,
           serialLabel,
-          freeInitialNote,
-          freeInitialNote,
-          freeInitialNote,
-          freeInitialNote,
-          freeInitialNote,
-          freeInitialNote,
+          (remoteObj && remoteObj.activation_status) || freeInitialNote,
+          (remoteObj && remoteObj.purchase_date) || freeInitialNote,
+          (remoteObj && remoteObj.warranty_status) || freeInitialNote,
+          (remoteObj && remoteObj.support_status) || freeInitialNote,
+          (remoteObj && remoteObj.refurbished_status) || freeInitialNote,
+          (remoteObj && remoteObj.sold_by) || freeInitialNote,
           netLabel,
-          freeInitialNote,
+          (remoteObj && remoteObj.applecare_status) || freeInitialNote,
           simLabel + " (" + luhnText + ")"
         ];
 
@@ -3493,11 +3530,13 @@
         });
       }
 
-      function renderTwelveReportBox(reportBoxEl, rawText, digitsOnly, tac, matched, validFormat) {
+      function renderTwelveReportBox(reportBoxEl, rawText, digitsOnly, tac, matched, validFormat, remoteData) {
         if (!reportBoxEl) return;
-        var fields = buildTwelveFields(rawText, digitsOnly, tac, matched, validFormat);
+        var fields = buildTwelveFields(rawText, digitsOnly, tac, matched, validFormat, remoteData);
+        var remoteObj = remoteData && typeof remoteData === "object" ? (remoteData.data || remoteData) : null;
         var heading = document.createElement("h3");
-        heading.textContent = matched ? ((matched.entry.brand ? matched.entry.brand + " " : "") + matched.entry.model) : ("Query: " + rawText);
+        heading.textContent = (remoteObj && (remoteObj.model || remoteObj.device)) ||
+          (matched ? ((matched.entry.brand ? matched.entry.brand + " " : "") + matched.entry.model) : ("Query: " + rawText));
 
         var grid = document.createElement("div");
         grid.className = "twelve-fields-grid";
@@ -3552,12 +3591,67 @@
         }
       }
 
-      function runAutoFreeCheck(isManualSubmit) {
-        var refs = refreshDomRefs();
-        var inputEl = refs.imeiInput;
+      function renderFreeCheckOutput(rawText, remoteData, fromRemote) {
         var resEl = document.getElementById("resultPanel");
         var summaryEl = document.getElementById("resultSummary");
         var notFoundEl = document.getElementById("notFoundNotice");
+        var reportBoxEl = document.getElementById("reportBox");
+        var stEl = document.getElementById("statusMsg");
+        if (!resEl) return;
+
+        var digitsOnly = rawText.replace(/\D/g, "");
+        var isPure15Digits = /^\d{15}$/.test(rawText);
+        var matched = findTacEntry(rawText);
+        var validFormat = isPure15Digits && isValidLuhn(digitsOnly);
+        var tac = digitsOnly.length >= 8 ? digitsOnly.slice(0, 8) : (digitsOnly || "—");
+
+        try {
+          localStorage.setItem("gsm_yasser_last_imei", rawText);
+          localStorage.setItem("gsm_last_imei", rawText);
+        } catch (_) {}
+
+        resEl.classList.add("visible");
+        resEl.hidden = false;
+        resEl.style.display = "block";
+
+        setStatus(
+          stEl,
+          "ok",
+          fromRemote
+            ? "تم الفحص المجاني عبر الخادم بنجاح."
+            : "تم الفحص التلقائي المجاني بنجاح (IMEI صحيح)."
+        );
+
+        if (summaryEl) {
+          summaryEl.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac + " | Luhn: " + (validFormat ? "VALID" : "CHECK");
+        }
+
+        if (matched || fromRemote) {
+          if (notFoundEl) {
+            notFoundEl.style.display = "none";
+            notFoundEl.replaceChildren();
+          }
+        } else {
+          renderFallbackNotice(
+            notFoundEl,
+            "بادئة TAC غير مسجلة في القائمة المحلية (" + tac + ")",
+            "رقم IMEI: " + digitsOnly + " — صيغة صحيحة من 15 رقماً ومطابقة لخوارزمية Luhn."
+          );
+        }
+
+        renderTwelveReportBox(reportBoxEl, rawText, digitsOnly, tac, matched, validFormat, remoteData);
+        if (reportBoxEl) {
+          reportBoxEl.classList.add("open");
+          reportBoxEl.style.display = "block";
+        }
+
+        refreshPaidWhatsAppLinks();
+      }
+
+      async function runAutoFreeCheck(isManualSubmit) {
+        var refs = refreshDomRefs();
+        var inputEl = refs.imeiInput;
+        var resEl = document.getElementById("resultPanel");
         var reportBoxEl = document.getElementById("reportBox");
         var stEl = document.getElementById("statusMsg");
         if (!inputEl || !resEl) return;
@@ -3595,49 +3689,22 @@
           }
         }
 
-        try {
-          localStorage.setItem("gsm_yasser_last_imei", rawText);
-          localStorage.setItem("gsm_last_imei", rawText);
-        } catch (_) {}
-
-        resEl.classList.add("visible");
-        resEl.hidden = false;
-        resEl.style.display = "block";
-
-        var matched = findTacEntry(rawText);
-        var validFormat = isPure15Digits && isValidLuhn(digitsOnly);
-        var tac = digitsOnly.length >= 8 ? digitsOnly.slice(0, 8) : (digitsOnly || "—");
-
-        setStatus(stEl, "ok", "تم الفحص التلقائي المجاني بنجاح (IMEI صحيح).");
-
-        if (summaryEl) {
-          summaryEl.textContent = "IMEI: " + digitsOnly + " | TAC: " + tac + " | Luhn: " + (validFormat ? "VALID" : "CHECK");
-        }
-
-        if (matched) {
-          if (notFoundEl) {
-            notFoundEl.style.display = "none";
-            notFoundEl.replaceChildren();
+        if (isPure15Digits) {
+          try {
+            var remotePayload = await runRemoteFreeLookup(digitsOnly);
+            renderFreeCheckOutput(rawText, remotePayload, true);
+            return;
+          } catch (_) {
+            renderFreeCheckOutput(rawText, null, false);
+            return;
           }
-        } else {
-          renderFallbackNotice(
-            notFoundEl,
-            "بادئة TAC غير مسجلة في القائمة المحلية (" + tac + ")",
-            "رقم IMEI: " + digitsOnly + " — صيغة صحيحة من 15 رقماً ومطابقة لخوارزمية Luhn."
-          );
         }
 
-        renderTwelveReportBox(reportBoxEl, rawText, digitsOnly, tac, matched, validFormat);
-        if (reportBoxEl) {
-          reportBoxEl.classList.add("open");
-          reportBoxEl.style.display = "block";
-        }
-
-        refreshPaidWhatsAppLinks();
+        renderFreeCheckOutput(rawText, null, false);
       }
 
       window.gsmRunLocalFreeCheck = function () {
-        runAutoFreeCheck(true);
+        return runAutoFreeCheck(true);
       };
 
       function handleImeiInputReset() {
@@ -3671,7 +3738,7 @@
         }
       }
 
-      function handleUnifiedFormSubmit(e) {
+      async function handleUnifiedFormSubmit(e) {
         var refs = refreshDomRefs();
         var activeInput = refs.imeiInput;
         var activeBtn = refs.freeCheckBtn;
@@ -3696,7 +3763,7 @@
         try {
           var currentVal = activeInput ? activeInput.value.trim() : "";
           lastVerifiedOrSubmittedImei = currentVal;
-          runAutoFreeCheck(true);
+          await runAutoFreeCheck(true);
           setTimeout(function () {
             resetTurnstileBox();
           }, 600);
@@ -3855,7 +3922,7 @@
           if (window.SampleReportSync && typeof window.SampleReportSync.init === "function") {
             window.SampleReportSync.init({
               endpoint: "/api/reports",
-              apiBase: "https://gsm-yasser-api.yasserkhelifi125.workers.dev"
+              apiBase: WORKER_API_URL
             });
           }
         } catch (_) {}
