@@ -87,7 +87,7 @@ async function postJson(path, payload, timeoutMs = DEFAULT_TIMEOUT_MS, keepalive
   }
 }
 
-export async function checkFreeImei(imei, tac, device, captchaToken) {
+export async function checkFreeImei(imei, tac, device, captchaToken, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const cleanImei = String(imei || "").replace(/\D+/g, "").slice(0, 15);
   const cleanTac = String(tac || cleanImei.slice(0, 8) || "").replace(/\D+/g, "").slice(0, 8);
   const cleanDevice = String(device || "iPhone").trim().slice(0, 60) || "iPhone";
@@ -101,12 +101,16 @@ export async function checkFreeImei(imei, tac, device, captchaToken) {
     return { ok: false, error: "يرجى إتمام التحقق من الكابتشا أولاً." };
   }
 
-  const res = await postJson("/api/check-free", {
-    imei: cleanImei,
-    tac: cleanTac,
-    device: cleanDevice,
-    captchaToken: token
-  });
+  const res = await postJson(
+    "/api/check-free",
+    {
+      imei: cleanImei,
+      tac: cleanTac,
+      device: cleanDevice,
+      captchaToken: token
+    },
+    timeoutMs
+  );
 
   if (!res.ok) {
     return res;
@@ -127,13 +131,24 @@ export async function checkFreeImei(imei, tac, device, captchaToken) {
   };
 }
 
-export async function createServiceOrder({ imei, serviceName, refId, notes = "", keepalive = false } = {}) {
+export async function createServiceOrder({
+  imei,
+  serviceName,
+  refId,
+  notes = "",
+  keepalive = false,
+  timeoutMs = DEFAULT_TIMEOUT_MS
+} = {}) {
   const cleanImei = String(imei || "").replace(/\D+/g, "").slice(0, 15);
   const cleanRef =
     String(refId || "")
       .replace(/[^A-Za-z0-9_-]/g, "")
       .slice(0, 32) || generateOrderRef("GY");
   const service = String(serviceName || "Paid IMEI Check").trim().slice(0, 100) || "Paid IMEI Check";
+  const cleanNotes = String(notes || "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, 300);
 
   if (!isValidImeiLuhn(cleanImei)) {
     return { ok: false, error: "رقم IMEI غير صالح لتسجيل الطلب." };
@@ -146,10 +161,10 @@ export async function createServiceOrder({ imei, serviceName, refId, notes = "",
       imei: cleanImei,
       serviceName: service,
       deliveryMethod: "WhatsApp PDF after payment",
-      notes: String(notes || "").trim().slice(0, 300),
+      notes: cleanNotes,
       createdAt: new Date().toISOString()
     },
-    DEFAULT_TIMEOUT_MS,
+    timeoutMs,
     keepalive
   );
 }
