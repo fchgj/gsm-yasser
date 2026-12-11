@@ -9,7 +9,20 @@
   <link rel="canonical" href="https://fchgj.github.io/gsm-yasser/" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https://cdn.jsdelivr.net https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;"
+    content="
+      default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev;
+      manifest-src 'self';
+      script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://pagead2.googlesyndication.com https://www.googletagmanager.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+      font-src 'self' data: https://fonts.gstatic.com;
+      img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https://cdn.jsdelivr.net https:;
+      media-src 'self' data: blob: https:;
+      frame-src 'self' https://challenges.cloudflare.com https://googleads.g.doubleclick.net https://www.youtube.com https://player.vimeo.com;
+      connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://api.rss2json.com https://cdn.jsdelivr.net https:;
+      object-src 'none';
+      base-uri 'self';
+      form-action 'self';
+    "
   />
   <title>GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية | منصة استعلام مستقلة</title>
   <meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI مجاناً، وطلب تقارير فحص مفصلة بصيغة PDF عبر واتساب، وتقديم خدمات برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب." />
@@ -3650,20 +3663,28 @@
         var loader = document.getElementById("pageLoader");
         if (loader) loader.classList.add("hidden");
       }
+
       window.addEventListener("load", function () {
         refreshDomRefs();
         hidePageLoader();
-      });
-      setTimeout(hidePageLoader, 1200);
 
-      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        window.addEventListener("load", function () {
+        if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
           navigator.serviceWorker.register("./sw.js").catch(function () {});
-          var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
-          var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
-          scheduleTurnstileSync(curTheme, curLang, turnstileWidgetId === null);
-        });
-      }
+        }
+
+        var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
+        var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
+        scheduleTurnstileSync(curTheme, curLang, turnstileWidgetId === null);
+
+        setTimeout(function () {
+          var inp = (typeof window.gsmRefreshDomRefs === "function" ? window.gsmRefreshDomRefs().imeiInput : null) || document.getElementById("imeiInput");
+          if (inp && /^\d{15}$/.test(inp.value.trim()) && typeof window.gsmRunLocalFreeCheck === "function") {
+            window.gsmRunLocalFreeCheck();
+          }
+        }, 300);
+      });
+
+      setTimeout(hidePageLoader, 1200);
 
       var tipsBtn = document.getElementById("tipsIconBtn");
       var tipsPopover = document.getElementById("tipsPopover");
@@ -3766,6 +3787,15 @@
         });
         syncManifestAndTheme(savedTheme, savedLang, true);
         syncReportLinks();
+
+        try {
+          if (window.SampleReportSync && typeof window.SampleReportSync.init === "function") {
+            window.SampleReportSync.init({
+              endpoint: "/api/reports",
+              apiBase: "https://gsm-yasser-api.yasserkhelifi125.workers.dev"
+            });
+          }
+        } catch (_) {}
       });
     })();
   </script>
@@ -3778,26 +3808,6 @@
   <script src="./manual-model-tool.js" defer onerror="void(0)"></script>
   <script src="./free-check-runner.js" defer onerror="void(0)"></script>
   <script src="./sample-report-sync.js" defer onerror="void(0)"></script>
-  <script>
-    window.addEventListener("DOMContentLoaded", function () {
-      try {
-        if (window.SampleReportSync && typeof window.SampleReportSync.init === "function") {
-          window.SampleReportSync.init({
-            endpoint: "/api/reports",
-            apiBase: "https://gsm-yasser-api.yasserkhelifi125.workers.dev"
-          });
-        }
-      } catch (_) {}
-    });
-    window.addEventListener("load", function () {
-      setTimeout(function () {
-        var inp = (typeof window.gsmRefreshDomRefs === "function" ? window.gsmRefreshDomRefs().imeiInput : null) || document.getElementById("imeiInput");
-        if (inp && /^\d{15}$/.test(inp.value.trim()) && typeof window.gsmRunLocalFreeCheck === "function") {
-          window.gsmRunLocalFreeCheck();
-        }
-      }, 300);
-    });
-  </script>
   <script src="./assistant.js" defer onerror="void(0)"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=gsmTurnstileReady" async defer></script>
 </body>
