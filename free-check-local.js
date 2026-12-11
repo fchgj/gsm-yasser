@@ -11,6 +11,7 @@
   let isCheckingNow = false;
   let autoCheckTimer = null;
   let lastAutoCheckedKey = "";
+  let lastFinishedValue = "";
 
   function getLang() {
     try {
@@ -82,18 +83,19 @@
       queryLabel: { ar: "الاستعلام / IMEI:", fr: "Requête / IMEI :", en: "Query / IMEI:" },
       statusLabel: { ar: "حالة الفحص المجاني:", fr: "Statut du test gratuit :", en: "Free check status:" },
       verifiedStatus: {
-        ar: "نتيجة فعلية من بيانات الفحص المجاني",
-        fr: "Résultat réel issu du test gratuit",
-        en: "Actual result from free check data"
+        ar: "نتيجة أولية لفحص مجاني — منصة استعلام مستقلة",
+        fr: "Résultat initial du test gratuit — Plateforme indépendante",
+        en: "Initial free check result — Independent Lookup Platform"
       }
     };
     return (dict[key] && dict[key][lang]) || (dict[key] && dict[key].ar) || "";
   }
 
   function getFreeCheckElements() {
+    const refs = typeof window.gsmRefreshDomRefs === "function" ? window.gsmRefreshDomRefs() : {};
     return {
-      form: document.getElementById("check-form") || document.getElementById("imeiForm"),
-      input: document.getElementById("imei-input") || document.getElementById("imeiInput")
+      form: refs.imeiForm || document.getElementById("check-form") || document.getElementById("imeiForm"),
+      input: refs.imeiInput || document.getElementById("imei-input") || document.getElementById("imeiInput")
     };
   }
 
@@ -101,7 +103,9 @@
     if (typeof window.gsmResetTurnstile === "function") {
       try {
         window.gsmResetTurnstile();
-      } catch (_) {}
+      } catch (err) {
+        console.warn("Failed to reset Turnstile:", err);
+      }
     }
   }
 
@@ -109,8 +113,43 @@
     if (window.GsmAutoFreeCheck && typeof window.GsmAutoFreeCheck.finishHint === "function") {
       try {
         window.GsmAutoFreeCheck.finishHint(stateType, customText);
+      } catch (err) {
+        console.warn("Failed to sync auto-check hint:", err);
+      }
+    }
+  }
+
+  function syncRelatedLinks(queryVal) {
+    const clean = String(queryVal || "").trim();
+    if (clean) {
+      try {
+        window.localStorage.setItem("gsm_yasser_last_imei", clean);
+        window.localStorage.setItem("gsm_last_imei", clean);
       } catch (_) {}
     }
+
+    if (typeof window.gsmRefreshWhatsAppLinks === "function") {
+      try {
+        window.gsmRefreshWhatsAppLinks();
+      } catch (_) {}
+    }
+
+    const reportHref = clean ? `./report.html?imei=${encodeURIComponent(clean)}` : "./report.html";
+    ["openReportPageBtn", "menuReportPage"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute("href", reportHref);
+    });
+
+    const waText = encodeURIComponent(
+      clean
+        ? `مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF للرقم/الاستعلام: ${clean}`
+        : "مرحباً GSM Yasser Server، أرغب بطلب خدمة / تقرير PDF."
+    );
+    document.querySelectorAll("a.wa-btn[data-service]").forEach((el) => {
+      if (!el.getAttribute("href")) {
+        el.setAttribute("href", `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`);
+      }
+    });
   }
 
   function normalizeDigitsLocal(val, maxLen = 20) {
@@ -148,7 +187,9 @@
     if (typeof window.showToast === "function") {
       try {
         window.showToast(text, type);
-      } catch (_) {}
+      } catch (err) {
+        console.warn("showToast error:", err);
+      }
     }
 
     const statusEl = document.getElementById("statusMsg");
@@ -378,7 +419,6 @@
       .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .trim();
 
-    // لا نحذف الحروف من رقم الطراز (مثل A2848)؛ الأرقام فقط تُعتبر IMEI/TAC
     const isPureNumber = /^[\d\s\-٠-٩۰-۹]+$/.test(cleanedText);
     const digits = isPureNumber ? normalizeDigitsLocal(cleanedText, 15) : "";
 
@@ -432,200 +472,3 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS);
     const imeiToSend = normalizedDigits || rawValue;
-
-    try {
-      const response = await fetch(FREE_CHECK_WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          imei: imeiToSend,
-          rawQuery: rawValue,
-          turnstileToken: window.__gsmTurnstileToken || ""
-        }),
-        signal: controller.signal
-      });
-
-      let payload = {};
-      try {
-        payload = await response.json();
-      } catch (_) {
-        payload = {};
-      }
-
-      if (!response.ok || payload.ok === false) {
-        throw new Error(payload.error || payload.message || t("remoteFailed"));
-      }
-
-      return {
-        brand: payload.brand || "APPLE",
-        model: payload.model || "iPhone",
-        imei: payload.imei || imeiToSend,
-        codeName: payload.codeName || payload.tac || "-",
-        releaseYear: payload.releaseYear || "-",
-        os: payload.os || "iOS",
-        chipset: payload.chipset || "-"
-      };
-    } catch (err) {
-      if (err && err.name === "AbortError") {
-        throw new Error(t("timeoutError"));
-      }
-      throw err;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  async function fetchFromApi(imei15) {
-    const token = window.__gsmTurnstileToken || "";
-    if (!token) {
-      return { ok: false, captcha: true, error: t("captchaNeeded") };
-    }
-    try {
-      const api = await import("./api.js");
-      const res = await api.checkFreeImei(imei15, imei15.slice(0, 8), "iPhone", token);
-      if (!res.ok) return { ok: false, error: res.error || t("remoteFailed") };
-      const d = res.data || {};
-      return {
-        ok: true,
-        result: {
-          brand: d.brand || "APPLE",
-          model: d.model || d.device || res.device || "iPhone",
-          imei: res.imei,
-          codeName: d.modelNumber || d.model_number || d.codeName || res.tac || "-",
-          releaseYear: d.releaseYear || d.release_year || "-",
-          os: d.os || "iOS",
-          chipset: d.chipset || d.chip || "-"
-        }
-      };
-    } catch (_) {
-      return { ok: false, error: t("remoteFailed") };
-    }
-  }
-
-  async function executeFreeCheck(rawInput, options = {}) {
-    const isAuto = Boolean(options.isAuto);
-    if (isCheckingNow) return;
-    isCheckingNow = true;
-    let skipCaptchaReset = false;
-
-    const { form: checkForm } = getFreeCheckElements();
-    const rawValue = String(rawInput || "").trim();
-    if (!rawValue) {
-      if (!isAuto) {
-        clearPreviousResult("", t("emptyInput"));
-        notifyFreeCheckMessage(t("emptyInput"), "warn");
-      }
-      syncHintState("error");
-      resetCaptchaAfterCheck();
-      isCheckingNow = false;
-      return;
-    }
-
-    const normalizedDigits = normalizeDigitsLocal(rawValue, 15);
-    const isPureNumber = /^[\d\s\-٠-٩۰-۹]+$/.test(rawValue);
-    const submitBtn = checkForm ? checkForm.querySelector('button[type="submit"]') : null;
-    if (submitBtn) submitBtn.disabled = true;
-
-    try {
-      const localResult = await resolveLocalDevice(rawValue);
-      if (localResult) {
-        await displayFreeCheckResult(localResult);
-        lastAutoCheckedKey = rawValue;
-        notifyFreeCheckMessage(t("localMatch"), "ok");
-        syncHintState("found");
-        return;
-      }
-
-      if (isPureNumber && normalizedDigits.length === 15) {
-        const remote = await fetchFromApi(normalizedDigits);
-        if (remote.ok) {
-          await displayFreeCheckResult(remote.result);
-          lastAutoCheckedKey = rawValue;
-          notifyFreeCheckMessage(t("remoteOk"), "ok");
-          syncHintState("found");
-        } else if (remote.captcha) {
-          skipCaptchaReset = true;
-          clearPreviousResult(rawValue, remote.error);
-          notifyFreeCheckMessage(remote.error, "warn");
-          syncHintState("error");
-        } else {
-          lastAutoCheckedKey = rawValue;
-          clearPreviousResult(rawValue, remote.error);
-          notifyFreeCheckMessage(remote.error, "err");
-          syncHintState("error");
-        }
-        return;
-      }
-
-      if (!ENABLE_REMOTE_WORKER) {
-        clearPreviousResult(rawValue, t("noLocalMatch"));
-        lastAutoCheckedKey = rawValue;
-        notifyFreeCheckMessage(t("noLocalMatch"), "warn");
-        syncHintState("not_found");
-        return;
-      }
-
-      const remoteResult = await fetchRemoteFreeCheck(rawValue, normalizedDigits);
-      await displayFreeCheckResult(remoteResult);
-      lastAutoCheckedKey = rawValue;
-      notifyFreeCheckMessage(t("remoteOk"), "ok");
-      syncHintState("found");
-    } catch (error) {
-      console.error(error);
-      const errMsg = error && error.message ? error.message : t("genericError");
-      clearPreviousResult(rawValue, errMsg);
-      lastAutoCheckedKey = rawValue;
-      notifyFreeCheckMessage(errMsg, "err");
-      syncHintState("error");
-    } finally {
-      isCheckingNow = false;
-      if (submitBtn) submitBtn.disabled = false;
-      if (!skipCaptchaReset) resetCaptchaAfterCheck();
-    }
-  }
-
-  function scheduleAutoCheck(rawVal) {
-    const cleaned = String(rawVal || "").trim();
-    if (!cleaned) {
-      lastAutoCheckedKey = "";
-    }
-
-    const digits = normalizeDigitsLocal(cleaned, 15);
-    const isFullImei15 = digits.length === 15 && digits === cleaned;
-
-    if (autoCheckTimer) {
-      window.clearTimeout(autoCheckTimer);
-      autoCheckTimer = null;
-    }
-
-    if (!isFullImei15 || digits === lastAutoCheckedKey) return;
-
-    autoCheckTimer = window.setTimeout(() => {
-      executeFreeCheck(digits, { isAuto: true });
-    }, 320);
-  }
-
-  window.runFreeCheck = executeFreeCheck;
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const { form: checkForm, input: imeiInput } = getFreeCheckElements();
-    if (!checkForm || !imeiInput) return;
-
-    const triggerInputCheck = () => scheduleAutoCheck(imeiInput.value.trim());
-
-    imeiInput.addEventListener("input", triggerInputCheck);
-    imeiInput.addEventListener("change", triggerInputCheck);
-    imeiInput.addEventListener("paste", () => {
-      window.setTimeout(triggerInputCheck, 30);
-    });
-
-    checkForm.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      if (autoCheckTimer) {
-        window.clearTimeout(autoCheckTimer);
-        autoCheckTimer = null;
-      }
-      await executeFreeCheck(imeiInput.value.trim(), { isAuto: false });
-    });
-  });
-})();
