@@ -1,0 +1,114 @@
+<form id="gsmOrderForm" action="/submit-order.php" method="POST" dir="rtl">
+  <div>
+    <label for="service_type">نوع الخدمة</label>
+    <select id="service_type" name="service_type" required>
+      <option value="GSX Check">GSX Check</option>
+      <option value="Sold By Info">Sold By Info</option>
+      <option value="Warranty Status">Warranty Status</option>
+      <option value="Software / Flashing">Software / Flashing</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="target_identifier">المعرّف (IMEI أو Serial)</label>
+    <input
+      type="text"
+      id="target_identifier"
+      name="target_identifier"
+      placeholder="351234567890123"
+      required
+    />
+  </div>
+
+  <div>
+    <label for="price_amount">السعر (DZD)</label>
+    <input
+      type="number"
+      id="price_amount"
+      name="price_amount"
+      min="0"
+      step="any"
+      value="500"
+      required
+    />
+  </div>
+
+  <div>
+    <label for="customer_name">اسم العميل</label>
+    <input
+      type="text"
+      id="customer_name"
+      name="customer_name"
+      placeholder="الاسم الكامل"
+    />
+  </div>
+
+  <div>
+    <label for="customer_contact">وسيلة التواصل (WhatsApp أو Telegram أو هاتف)</label>
+    <input
+      type="text"
+      id="customer_contact"
+      name="customer_contact"
+      placeholder="@username أو رقم الهاتف"
+    />
+  </div>
+
+  <div>
+    <label for="notes">ملاحظات إضافية</label>
+    <textarea
+      id="notes"
+      name="notes"
+      rows="3"
+      placeholder="أي تفاصيل إضافية للطلب"
+    ></textarea>
+  </div>
+
+  <button type="submit" id="submitOrderBtn">إرسال الطلب</button>
+  <p id="orderFormStatus" role="status"></p>
+</form>
+
+<script>
+document.getElementById("gsmOrderForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const statusEl = document.getElementById("orderFormStatus");
+  const btn = document.getElementById("submitOrderBtn");
+
+  btn.disabled = true;
+  statusEl.style.color = "#334155";
+  statusEl.textContent = "جاري إرسال الطلب...";
+
+  const payload = {
+    service_type: form.service_type.value.trim(),
+    target_identifier: form.target_identifier.value.trim(),
+    price_amount: Number(form.price_amount.value || 0),
+    currency: "DZD",
+    customer_name: form.customer_name.value.trim(),
+    customer_contact: form.customer_contact.value.trim(),
+    notes: form.notes.value.trim()
+  };
+
+  try {
+    const res = await fetch(form.action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "تعذر إرسال الطلب");
+    }
+
+    statusEl.style.color = "#15803d";
+    statusEl.textContent = `تم تسجيل طلبك بنجاح — رمز الطلب: ${data.order_code} (الحالة: ${data.status})`;
+    form.reset();
+    form.price_amount.value = "500";
+  } catch (err) {
+    statusEl.style.color = "#dc2626";
+    statusEl.textContent = "خطأ أثناء الإرسال: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
