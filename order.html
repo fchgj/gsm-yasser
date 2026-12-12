@@ -1,0 +1,323 @@
+const ALLOWED_ORIGINS = [
+  "https://fchgj.github.io",
+  "https://yasserserver.com",
+  "https://www.yasserserver.com"
+];
+
+const ADMIN_CHAT_ID = "8000865745";
+
+function corsHeaders(origin) {
+  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Webhook-Secret"
+  };
+}
+
+function jsonResponse(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data, null, 2), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...extraHeaders
+    }
+  });
+}
+
+function generateOrderCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 8; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `ORD-${code}`;
+}
+
+function escapeHtml(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function notifyAdminTelegram(env, order) {
+  if (!env.BOT_TOKEN) {
+    return { sent: false, error: "BOT_TOKEN is missing" };
+  }
+
+  const chatId = env.ADMIN_CHAT_ID || ADMIN_CHAT_ID;
+  const text = [
+    "🌐 <b>طلب جديد من الموقع</b>",
+    `📌 <b>رمز الطلب:</b> <code>${escapeHtml(order.order_code)}</code>`,
+    `🛠 <b>الخدمة:</b> ${escapeHtml(order.service_type)}`,
+    `🔢 <b>المعرّف:</b> <code>${escapeHtml(order.target_identifier)}</code>`,
+    `💰 <b>السعر:</b> ${escapeHtml(order.price_amount)} ${escapeHtml(order.currency)}`,
+    order.customer_name ? `👤 <b>العميل:</b> ${escapeHtml(order.customer_name)}` : null,
+    order.customer_contact ? `📞 <b>التواصل:</b> ${escapeHtml(order.customer_contact)}` : null,
+    order.notes ? `📝 <b>ملاحظات:</b> ${escapeHtml(order.notes)}` : null,
+    `⏳ <b>الحالة:</b> <code>${escapeHtml(order.status)}</code>`
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const replyMarkup = {
+    inline_keyboard: [
+      [
+        { text: "✅ completed", callback_data: `status:${order.order_code}:completed` },
+        { text: "⚙️ processing", callback_data: `status:${order.order_code}:processing` }
+      ],
+      [
+        { text: "❌ cancelled", callback_data: `status:${order.order_code}:cancelled` },
+        { text: "⏳ pending", callback_data: `status:${order.order_code}:pending` }
+      ]
+    ]
+  };
+
+  try {
+    const tgRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: "HTML",
+        reply_markup: replyMarkup
+      })
+    });
+
+    const tgData = await tgRes.json().catch(() => null);
+    return { sent: Boolean(tgRes.ok && tgData && tgData.ok), tgData };
+  } catch (err) {
+    return { sent: false, error: err && err.message ? err.message : "Telegram send error" };
+  }
+}
+
+async function createOrderAndNotify(env, input) {
+  if (!env.DB) {
+    return { ok: false, statusCode: 500, error: "Database binding DB is missing" };
+  }
+
+  const serviceType = String(input.service_type || "").trim();
+  const targetIdentifier = String(input.target_identifier || "").trim();
+  const parsedPrice = Number(input.price_amount ?? 0);
+  const priceAmount = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
+  const currency = (String(input.currency || "DZD").trim().toUpperCase()) || "DZD";
+  const customerName = String(input.customer_name || "").trim();
+  const customerContact = String(input.customer_contact || "").trim();
+  const notes = String(input.notes || "").trim();
+
+  if (!serviceType || !targetIdentifier) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: "service_type and target_identifier are required"
+    };
+  }
+
+  const orderCode = generateOrderCode();
+  const status = "pending";
+  const createdAt = new Date().toISOString();
+
+  const combinedNotes = [
+    customerName ? `العميل: ${customerName}` : null,
+    customerContact ? `التواصل: ${customerContact}` : null,
+    notes ? `ملاحظات: ${notes}` : null
+  ]
+    .filter(Boolean)
+    .join(" | ");
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO service_orders
+        (order_code, service_type, target_identifier, status, price_amount, currency, notes, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        orderCode,
+        serviceType,
+        targetIdentifier,
+        status,
+        priceAmount,
+        currency,
+        combinedNotes || null,
+        createdAt
+      )
+      .run();
+  } catch (dbErr) {
+    return {
+      ok: false,
+      statusCode: 500,
+      error: dbErr && dbErr.message ? dbErr.message : "Failed to insert order into D1"
+    };
+  }
+
+  const orderRecord = {
+    order_code: orderCode,
+    service_type: serviceType,
+    target_identifier: targetIdentifier,
+    status,
+    price_amount: priceAmount,
+    currency,
+    customer_name: customerName,
+    customer_contact: customerContact,
+    notes
+  };
+
+  const telegramResult = await notifyAdminTelegram(env, orderRecord);
+
+  return {
+    ok: true,
+    statusCode: 200,
+    order_code: orderCode,
+    status,
+    price_amount: priceAmount,
+    currency,
+    telegram_notified: telegramResult.sent
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
+    const headersCors = corsHeaders(origin);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: headersCors });
+    }
+
+    if (url.pathname === "/" && request.method === "GET") {
+      return new Response("GSM Yasser Telegram Bot Worker is running.", {
+        status: 200,
+        headers: { "Content-Type": "text/plain; charset=utf-8", ...headersCors }
+      });
+    }
+
+    if (url.pathname === "/api/order-status") {
+      if (request.method !== "GET") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, headersCors);
+      }
+
+      const rawCode = String(url.searchParams.get("code") || "").trim().toUpperCase();
+      if (!/^ORD-[A-Z0-9]{4,16}$/.test(rawCode)) {
+        return jsonResponse(
+          { ok: false, error: "صيغة رمز الطلب غير صحيحة (مثال: ORD-13EKIACL)" },
+          400,
+          headersCors
+        );
+      }
+
+      if (!env.DB) {
+        return jsonResponse({ ok: false, error: "Database binding DB is missing" }, 500, headersCors);
+      }
+
+      try {
+        const row = await env.DB.prepare(
+          `SELECT order_code, service_type, status, price_amount, currency, created_at
+           FROM service_orders
+           WHERE UPPER(order_code) = ?
+           LIMIT 1`
+        )
+          .bind(rawCode)
+          .first();
+
+        if (!row) {
+          return jsonResponse({ ok: false, error: "لم يتم العثور على طلب بهذا الرمز" }, 404, headersCors);
+        }
+
+        return jsonResponse(
+          {
+            ok: true,
+            order: {
+              order_code: row.order_code,
+              service_type: row.service_type,
+              status: row.status,
+              price_amount: row.price_amount,
+              currency: row.currency,
+              created_at: row.created_at
+            }
+          },
+          200,
+          headersCors
+        );
+      } catch (err) {
+        return jsonResponse(
+          { ok: false, error: err && err.message ? err.message : "Database query error" },
+          500,
+          headersCors
+        );
+      }
+    }
+
+    if (url.pathname === "/api/public-order") {
+      if (request.method !== "POST") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, headersCors);
+      }
+
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+        return jsonResponse({ ok: false, error: "Origin not allowed" }, 403, headersCors);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400, headersCors);
+      }
+
+      const result = await createOrderAndNotify(env, body || {});
+      return jsonResponse(
+        {
+          ok: result.ok,
+          order_code: result.order_code,
+          status: result.status,
+          price_amount: result.price_amount,
+          currency: result.currency,
+          telegram_notified: result.telegram_notified,
+          error: result.error
+        },
+        result.statusCode || (result.ok ? 200 : 400),
+        headersCors
+      );
+    }
+
+    if (url.pathname === "/api/website-order") {
+      if (request.method !== "POST") {
+        return jsonResponse({ ok: false, error: "Method not allowed" }, 405, headersCors);
+      }
+
+      const providedSecret = request.headers.get("X-Webhook-Secret") || "";
+      const expectedSecret = env.WEBSITE_WEBHOOK_SECRET || "";
+
+      if (!expectedSecret || providedSecret !== expectedSecret) {
+        return jsonResponse({ ok: false, error: "Unauthorized" }, 401, headersCors);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400, headersCors);
+      }
+
+      const result = await createOrderAndNotify(env, body || {});
+      return jsonResponse(
+        {
+          ok: result.ok,
+          order_code: result.order_code,
+          status: result.status,
+          price_amount: result.price_amount,
+          currency: result.currency,
+          telegram_notified: result.telegram_notified,
+          error: result.error
+        },
+        result.statusCode || (result.ok ? 200 : 400),
+        headersCors
+      );
+    }
+
+    return jsonResponse({ ok: false, error: "Not found" }, 404, headersCors);
+  }
+};
