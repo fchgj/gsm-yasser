@@ -31,12 +31,47 @@
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       line-height: 1.6;
       min-height: 100vh;
-      padding: 28px 16px 48px;
+      padding: 24px 16px 48px;
     }
 
     .container {
       max-width: 780px;
       margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #061224;
     }
 
     .header {
@@ -280,36 +315,44 @@
 </head>
 <body>
   <div class="container">
-    <header class="header">
+    <div class="topbar">
       <div class="badge">GSM YASSER SERVER</div>
-      <h1>بوابة الطلبات ومتابعة الحالة</h1>
-      <p>أرسل طلب الخدمة مباشرة واحتفظ برمز الطلب <strong>ORD-...</strong> لمتابعة حالته لحظياً</p>
+      <div class="lang-switcher" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="ar">العربية</button>
+        <button type="button" class="lang-btn" data-lang="fr">Français</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+
+    <header class="header">
+      <h1 id="pageTitle">بوابة الطلبات ومتابعة الحالة</h1>
+      <p id="pageSubtitle">أرسل طلب الخدمة مباشرة واحتفظ برمز الطلب <strong>ORD-...</strong> لمتابعة حالته لحظياً</p>
     </header>
 
     <section class="card">
-      <h2>📝 إرسال طلب جديد</h2>
+      <h2 id="formCardTitle">📝 إرسال طلب جديد</h2>
       <form id="gsmOrderForm" novalidate>
         <div class="grid">
           <div>
-            <label for="service_type">نوع الخدمة</label>
+            <label for="service_type" id="labelServiceType">نوع الخدمة</label>
             <select id="service_type" name="service_type" required>
-              <optgroup label="فحوصات iPhone / GSX">
+              <optgroup id="groupGsmChecks" label="فحوصات iPhone / GSX">
                 <option value="GSX Check" data-price="500">GSX Check (500 DZD)</option>
                 <option value="Sold By Info" data-price="500">Sold By Info (500 DZD)</option>
                 <option value="Warranty Status" data-price="300">Warranty Status (300 DZD)</option>
                 <option value="Carrier / SIM Lock Check" data-price="400">Carrier / SIM Lock Check (400 DZD)</option>
                 <option value="Full Diagnostic Report" data-price="800">Full Diagnostic Report (800 DZD)</option>
               </optgroup>
-              <optgroup label="البرمجيات والخدمات التقنية">
+              <optgroup id="groupSoftwareServices" label="البرمجيات والخدمات التقنية">
                 <option value="Software / Flashing" data-price="1000">Software / Flashing (1000 DZD)</option>
                 <option value="Tool / License Activation" data-price="1500">Tool / License Activation (1500 DZD)</option>
-                <option value="Custom Service" data-price="0">Custom Service / خدمة مخصصة</option>
+                <option value="Custom Service" data-price="0" id="optCustomService">خدمة مخصصة (Custom Service)</option>
               </optgroup>
             </select>
           </div>
 
           <div>
-            <label for="price_amount">السعر (DZD)</label>
+            <label for="price_amount" id="labelPriceAmount">السعر (DZD)</label>
             <input
               type="number"
               id="price_amount"
@@ -319,11 +362,11 @@
               value="500"
               required
             />
-            <span class="hint">يُحدّث تلقائياً حسب الخدمة ويمكن تعديله يدوياً</span>
+            <span class="hint" id="priceHint">يُحدّث تلقائياً حسب الخدمة ويمكن تعديله يدوياً</span>
           </div>
 
           <div class="full">
-            <label for="target_identifier">المعرّف (IMEI أو Serial أو معرف الحساب)</label>
+            <label for="target_identifier" id="labelTargetIdentifier">المعرّف (IMEI أو Serial أو معرف الحساب)</label>
             <input
               type="text"
               id="target_identifier"
@@ -335,7 +378,7 @@
           </div>
 
           <div>
-            <label for="customer_name">اسم العميل</label>
+            <label for="customer_name" id="labelCustomerName">اسم العميل</label>
             <input
               type="text"
               id="customer_name"
@@ -345,7 +388,7 @@
           </div>
 
           <div>
-            <label for="customer_contact">وسيلة التواصل (WhatsApp أو Telegram)</label>
+            <label for="customer_contact" id="labelCustomerContact">وسيلة التواصل (WhatsApp أو Telegram)</label>
             <input
               type="text"
               id="customer_contact"
@@ -355,7 +398,7 @@
           </div>
 
           <div class="full">
-            <label for="notes">ملاحظات إضافية</label>
+            <label for="notes" id="labelNotes">ملاحظات إضافية</label>
             <textarea
               id="notes"
               name="notes"
@@ -373,7 +416,7 @@
     </section>
 
     <section class="card">
-      <h2>🔎 متابعة حالة الطلب</h2>
+      <h2 id="trackerCardTitle">🔎 متابعة حالة الطلب</h2>
       <div class="tracker-row">
         <input
           type="text"
@@ -392,16 +435,10 @@
     const ORDER_API_URL = `${WORKER_BASE_URL}/api/public-order`;
     const ORDER_STATUS_API_URL = `${WORKER_BASE_URL}/api/order-status`;
 
-    const orderForm = document.getElementById("gsmOrderForm");
-    const serviceSelect = document.getElementById("service_type");
-    const priceInput = document.getElementById("price_amount");
-    const statusEl = document.getElementById("orderFormStatus");
-    const submitBtn = document.getElementById("submitOrderBtn");
-
-    const orderCodeInput = document.getElementById("orderCodeInput");
-    const trackOrderBtn = document.getElementById("trackOrderBtn");
-    const trackerResultEl = document.getElementById("orderTrackerResult");
-
-    const STATUS_META = {
-      pending: { label: "⏳ قيد الانتظار (pending)", cls: "pill-pending" },
-      processing
+    const TRANSLATIONS = {
+      ar: {
+        dir: "rtl",
+        lang: "ar",
+        title: "GSM Yasser Server — إرسال طلب ومتابعة الحالة",
+        pageTitle: "بوابة الطلبات ومتابعة الحالة",
+        pageSubtitle: "أرسل طلب الخدمة مباشرة واحتفظ برمز الطلب <strong>ORD-...</strong> لمت
