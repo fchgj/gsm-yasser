@@ -16,7 +16,6 @@
       --accent-hover: #0ea5e9;
       --whatsapp: #22c55e;
       --whatsapp-hover: #16a34a;
-      --negotiate: #f59e0b;
       --danger: #ef4444;
       --radius: 14px;
     }
@@ -364,7 +363,7 @@
     <section class="card">
       <h2 id="formCardTitle">📝 إرسال طلب جديد</h2>
       <div class="negotiate-banner" id="negotiateBanner">
-        💬 ملاحظة: الأسعار الحالية قابلة للتفاوض مع العميل عبر واتساب ولا تُعد نهائية قبل الاتفاق.
+        💬 ملاحظة: الأسعار مفتوحة للتفاوض مع العميل عبر واتساب ولا يوجد سعر ثابت مفروض مسبقاً.
       </div>
       <form id="gsmOrderForm" novalidate>
         <div class="grid">
@@ -372,31 +371,31 @@
             <label for="service_type" id="labelServiceType">نوع الخدمة</label>
             <select id="service_type" name="service_type" required>
               <optgroup id="groupGsmChecks" label="فحوصات iPhone / GSX">
-                <option value="GSX Check" data-price="500">GSX Check (مقترح: 500 DZD)</option>
-                <option value="Sold By Info" data-price="500">Sold By Info (مقترح: 500 DZD)</option>
-                <option value="Warranty Status" data-price="300">Warranty Status (مقترح: 300 DZD)</option>
-                <option value="Carrier / SIM Lock Check" data-price="400">Carrier / SIM Lock Check (مقترح: 400 DZD)</option>
-                <option value="Full Diagnostic Report" data-price="800">Full Diagnostic Report (مقترح: 800 DZD)</option>
+                <option value="GSX Check">GSX Check</option>
+                <option value="Sold By Info">Sold By Info</option>
+                <option value="Warranty Status">Warranty Status</option>
+                <option value="Carrier / SIM Lock Check">Carrier / SIM Lock Check</option>
+                <option value="Full Diagnostic Report">Full Diagnostic Report</option>
               </optgroup>
               <optgroup id="groupSoftwareServices" label="البرمجيات والخدمات التقنية">
-                <option value="Software / Flashing" data-price="1000">Software / Flashing (مقترح: 1000 DZD)</option>
-                <option value="Tool / License Activation" data-price="1500">Tool / License Activation (مقترح: 1500 DZD)</option>
-                <option value="Custom Service" data-price="0" id="optCustomService">خدمة مخصصة (Custom Service)</option>
+                <option value="Software / Flashing">Software / Flashing</option>
+                <option value="Tool / License Activation">Tool / License Activation</option>
+                <option value="Custom Service" id="optCustomService">خدمة مخصصة (Custom Service)</option>
               </optgroup>
             </select>
           </div>
 
           <div>
-            <label for="price_amount" id="labelPriceAmount">السعر المقترح للتفاوض (DZD)</label>
+            <label for="price_amount" id="labelPriceAmount">السعر للتفاوض (اختياري - DZD)</label>
             <input
               type="number"
               id="price_amount"
               name="price_amount"
               min="0"
               step="any"
-              value="500"
+              placeholder="قيد التفاوض"
             />
-            <span class="hint" id="priceHint">السعر قيد التفاوض — يمكنك تعديله أو تركه حسب الاتفاق على واتساب</span>
+            <span class="hint" id="priceHint">السعر في تفاوض مع العميل — يمكنك تركه فارغاً أو كتابة مبلغ مقترح</span>
           </div>
 
           <div class="full">
@@ -432,11 +431,11 @@
           </div>
 
           <div class="full">
-            <label for="notes" id="labelNotes">ملاحظات أو عرض سعر مقترح</label>
+            <label for="notes" id="labelNotes">ملاحظات أو تفاصيل التفاوض</label>
             <textarea
               id="notes"
               name="notes"
-              placeholder="اكتب ملاحظاتك أو السعر الذي تود التفاوض عليه..."
+              placeholder="اكتب ملاحظاتك أو أي تفاصيل للتفاوض على السعر..."
             ></textarea>
           </div>
 
@@ -481,21 +480,22 @@
         pageTitle: "بوابة الطلبات ومتابعة الحالة",
         pageSubtitle: "أرسل طلب الخدمة مباشرة وسيتم تحويلك إلى واتساب للتفاوض على السعر ومتابعة رمز الطلب <strong>ORD-...</strong>",
         formCardTitle: "📝 إرسال طلب جديد",
-        negotiateBanner: "💬 ملاحظة: الأسعار الحالية قابلة للتفاوض مع العميل عبر واتساب ولا تُعد نهائية قبل الاتفاق.",
+        negotiateBanner: "💬 ملاحظة: الأسعار مفتوحة للتفاوض مع العميل عبر واتساب ولا يوجد سعر ثابت مفروض مسبقاً.",
         labelServiceType: "نوع الخدمة",
         groupGsmChecks: "فحوصات iPhone / GSX",
         groupSoftwareServices: "البرمجيات والخدمات التقنية",
         optCustomService: "خدمة مخصصة (Custom Service)",
-        labelPriceAmount: "السعر المقترح للتفاوض (DZD)",
-        priceHint: "السعر قيد التفاوض — يمكنك تعديله أو تركه حسب الاتفاق على واتساب",
+        labelPriceAmount: "السعر للتفاوض (اختياري - DZD)",
+        placeholderPrice: "قيد التفاوض",
+        priceHint: "السعر في تفاوض مع العميل — يمكنك تركه فارغاً أو كتابة مبلغ مقترح",
         labelTargetIdentifier: "المعرّف (IMEI أو Serial أو معرف الحساب)",
         placeholderTarget: "مثال: 351234567890123",
         labelCustomerName: "اسم العميل",
         placeholderName: "الاسم الكامل",
         labelCustomerContact: "وسيلة التواصل (WhatsApp أو Telegram)",
         placeholderContact: "@username أو رقم الهاتف",
-        labelNotes: "ملاحظات أو عرض سعر مقترح",
-        placeholderNotes: "اكتب ملاحظاتك أو السعر الذي تود التفاوض عليه...",
+        labelNotes: "ملاحظات أو تفاصيل التفاوض",
+        placeholderNotes: "اكتب ملاحظاتك أو أي تفاصيل للتفاوض على السعر...",
         submitOrderBtn: "إرسال الطلب والتفاوض عبر واتساب",
         submittingText: "جاري تسجيل الطلب وتحويلك إلى واتساب...",
         missingFieldsError: "يرجى إدخال نوع الخدمة والمعرّف (IMEI أو Serial).",
@@ -516,17 +516,23 @@
         fetchStatusFailed: "تعذر جلب حالة الطلب",
         serviceLabel: "الخدمة",
         priceLabel: "السعر",
-        negotiableTag: "قابل للتفاوض",
+        negotiableText: "قيد التفاوض",
         trackErrorPrefix: "تعذر الاستعلام",
-        waMessage: (o) => [
-          "مرحباً GSM Yasser Server، أرغب في التفاوض ومتابعة طلبي:",
-          `• رمز الطلب: ${o.order_code}`,
-          `• الخدمة: ${o.service_type}`,
-          `• المعرّف: ${o.target_identifier}`,
-          `• السعر: ${o.price_amount} DZD (قابل للتفاوض)`,
-          o.customer_name ? `• الاسم: ${o.customer_name}` : null,
-          o.notes ? `• ملاحظات / عرض السعر: ${o.notes}` : null
-        ].filter(Boolean).join("\n"),
+        waMessage: (o) => {
+          const hasPrice = Number(o.price_amount) > 0;
+          const priceLine = hasPrice
+            ? `• السعر: ${o.price_amount} DZD (قيد التفاوض)`
+            : "• السعر: قيد التفاوض مع العميل";
+          return [
+            "مرحباً GSM Yasser Server، أرغب في التفاوض ومتابعة طلبي:",
+            `• رمز الطلب: ${o.order_code}`,
+            `• الخدمة: ${o.service_type}`,
+            `• المعرّف: ${o.target_identifier}`,
+            priceLine,
+            o.customer_name ? `• الاسم: ${o.customer_name}` : null,
+            o.notes ? `• ملاحظات التفاوض: ${o.notes}` : null
+          ].filter(Boolean).join("\n");
+        },
         statuses: {
           pending: { label: "⏳ قيد الانتظار (pending)", cls: "pill-pending" },
           processing: { label: "⚙️ قيد التنفيذ (processing)", cls: "pill-processing" },
@@ -541,21 +547,22 @@
         pageTitle: "Portail de commandes et suivi",
         pageSubtitle: "Soumettez votre demande et poursuivez sur WhatsApp pour négocier le prix avec le code <strong>ORD-...</strong>",
         formCardTitle: "📝 Nouvelle commande",
-        negotiateBanner: "💬 Note : Les prix affichés sont négociables avec le client sur WhatsApp avant confirmation finale.",
+        negotiateBanner: "💬 Note : Les prix sont ouverts à la négociation avec le client sur WhatsApp, sans tarif fixe imposé.",
         labelServiceType: "Type de service",
         groupGsmChecks: "Vérifications iPhone / GSX",
         groupSoftwareServices: "Logiciels et services techniques",
         optCustomService: "Service personnalisé (Custom Service)",
-        labelPriceAmount: "Prix proposé / négociation (DZD)",
-        priceHint: "Prix en négociation — modifiable selon accord sur WhatsApp",
+        labelPriceAmount: "Prix à négocier (optionnel - DZD)",
+        placeholderPrice: "À négocier",
+        priceHint: "Prix en négociation avec le client — laissez vide ou indiquez un montant indicatif",
         labelTargetIdentifier: "Identifiant (IMEI, Serial ou compte)",
         placeholderTarget: "Ex. : 351234567890123",
         labelCustomerName: "Nom du client",
         placeholderName: "Nom complet",
         labelCustomerContact: "Contact (WhatsApp ou Telegram)",
         placeholderContact: "@username ou numéro de téléphone",
-        labelNotes: "Notes ou proposition de prix",
-        placeholderNotes: "Indiquez vos remarques ou le prix à négocier...",
+        labelNotes: "Notes ou détails de négociation",
+        placeholderNotes: "Indiquez vos remarques ou détails pour négocier le prix...",
         submitOrderBtn: "Envoyer et négocier sur WhatsApp",
         submittingText: "Enregistrement de la commande et redirection vers WhatsApp...",
         missingFieldsError: "Veuillez saisir le type de service et l'identifiant (IMEI ou Serial).",
@@ -576,17 +583,23 @@
         fetchStatusFailed: "Impossible de récupérer le statut de la commande",
         serviceLabel: "Service",
         priceLabel: "Prix",
-        negotiableTag: "Négociable",
+        negotiableText: "À négocier",
         trackErrorPrefix: "Échec de la recherche",
-        waMessage: (o) => [
-          "Bonjour GSM Yasser Server, je souhaite négocier et suivre ma commande :",
-          `• Code : ${o.order_code}`,
-          `• Service : ${o.service_type}`,
-          `• Identifiant : ${o.target_identifier}`,
-          `• Prix : ${o.price_amount} DZD (Négociable)`,
-          o.customer_name ? `• Nom : ${o.customer_name}` : null,
-          o.notes ? `• Notes / Proposition : ${o.notes}` : null
-        ].filter(Boolean).join("\n"),
+        waMessage: (o) => {
+          const hasPrice = Number(o.price_amount) > 0;
+          const priceLine = hasPrice
+            ? `• Prix : ${o.price_amount} DZD (À négocier)`
+            : "• Prix : À négocier avec le client";
+          return [
+            "Bonjour GSM Yasser Server, je souhaite négocier et suivre ma commande :",
+            `• Code : ${o.order_code}`,
+            `• Service : ${o.service_type}`,
+            `• Identifiant : ${o.target_identifier}`,
+            priceLine,
+            o.customer_name ? `• Nom : ${o.customer_name}` : null,
+            o.notes ? `• Notes de négociation : ${o.notes}` : null
+          ].filter(Boolean).join("\n");
+        },
         statuses: {
           pending: { label: "⏳ En attente (pending)", cls: "pill-pending" },
           processing: { label: "⚙️ En cours (processing)", cls: "pill-processing" },
@@ -601,21 +614,22 @@
         pageTitle: "Order Portal & Status Tracker",
         pageSubtitle: "Submit your order and continue on WhatsApp to negotiate pricing with your <strong>ORD-...</strong> code",
         formCardTitle: "📝 Submit a New Order",
-        negotiateBanner: "💬 Note: Listed prices are negotiable with the customer on WhatsApp and are not final until agreed.",
+        negotiateBanner: "💬 Note: Prices are open to negotiation with the customer on WhatsApp with no fixed price imposed upfront.",
         labelServiceType: "Service Type",
         groupGsmChecks: "iPhone / GSX Checks",
         groupSoftwareServices: "Software & Technical Services",
         optCustomService: "Custom Service",
-        labelPriceAmount: "Proposed / Negotiable Price (DZD)",
-        priceHint: "Price under negotiation — editable or flexible via WhatsApp agreement",
+        labelPriceAmount: "Negotiable Price (Optional - DZD)",
+        placeholderPrice: "Negotiable",
+        priceHint: "Price under negotiation with customer — leave blank or enter a suggested amount",
         labelTargetIdentifier: "Identifier (IMEI, Serial, or Account)",
         placeholderTarget: "e.g. 351234567890123",
         labelCustomerName: "Customer Name",
         placeholderName: "Full name",
         labelCustomerContact: "Contact (WhatsApp or Telegram)",
         placeholderContact: "@username or phone number",
-        labelNotes: "Notes or Proposed Price",
-        placeholderNotes: "Add notes or the price you would like to negotiate...",
+        labelNotes: "Notes or Negotiation Details",
+        placeholderNotes: "Add notes or details for negotiating the price...",
         submitOrderBtn: "Submit & Negotiate on WhatsApp",
         submittingText: "Saving your order and redirecting to WhatsApp...",
         missingFieldsError: "Please enter both service type and identifier (IMEI or Serial).",
@@ -636,17 +650,23 @@
         fetchStatusFailed: "Unable to fetch order status",
         serviceLabel: "Service",
         priceLabel: "Price",
-        negotiableTag: "Negotiable",
+        negotiableText: "Negotiable",
         trackErrorPrefix: "Lookup failed",
-        waMessage: (o) => [
-          "Hello GSM Yasser Server, I would like to negotiate and follow up on my order:",
-          `• Order Code: ${o.order_code}`,
-          `• Service: ${o.service_type}`,
-          `• Identifier: ${o.target_identifier}`,
-          `• Price: ${o.price_amount} DZD (Negotiable)`,
-          o.customer_name ? `• Name: ${o.customer_name}` : null,
-          o.notes ? `• Notes / Offer: ${o.notes}` : null
-        ].filter(Boolean).join("\n"),
+        waMessage: (o) => {
+          const hasPrice = Number(o.price_amount) > 0;
+          const priceLine = hasPrice
+            ? `• Price: ${o.price_amount} DZD (Negotiable)`
+            : "• Price: Negotiable with customer";
+          return [
+            "Hello GSM Yasser Server, I would like to negotiate and follow up on my order:",
+            `• Order Code: ${o.order_code}`,
+            `• Service: ${o.service_type}`,
+            `• Identifier: ${o.target_identifier}`,
+            priceLine,
+            o.customer_name ? `• Name: ${o.customer_name}` : null,
+            o.notes ? `• Negotiation Notes: ${o.notes}` : null
+          ].filter(Boolean).join("\n");
+        },
         statuses: {
           pending: { label: "⏳ Pending (pending)", cls: "pill-pending" },
           processing: { label: "⚙️ Processing (processing)", cls: "pill-processing" },
@@ -703,6 +723,15 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatPriceDisplay(amount, currency) {
+      const tr = t();
+      const num = Number(amount);
+      if (Number.isFinite(num) && num > 0) {
+        return `${escapeHtml(num)} ${escapeHtml(currency || "DZD")} (${escapeHtml(tr.negotiableText)})`;
+      }
+      return escapeHtml(tr.negotiableText);
+    }
+
     function buildWhatsAppUrl(orderObj) {
       const cleanPhone = String(WHATSAPP_NUMBER || "").replace(/[^\d]/g, "");
       const text = t().waMessage(orderObj);
@@ -751,7 +780,7 @@
             <div><strong>${escapeHtml(tr.orderCodeLabel)}:</strong> ${escapeHtml(o.order_code)}</div>
             <div><strong>${escapeHtml(tr.statusLabel)}:</strong> <span class="pill ${meta.cls}">${meta.label}</span></div>
             <div><strong>${escapeHtml(tr.serviceLabel)}:</strong> ${escapeHtml(o.service_type)}</div>
-            <div><strong>${escapeHtml(tr.priceLabel)}:</strong> ${escapeHtml(o.price_amount)} ${escapeHtml(o.currency)} (${escapeHtml(tr.negotiableTag)})</div>
+            <div><strong>${escapeHtml(tr.priceLabel)}:</strong> ${formatPriceDisplay(o.price_amount, o.currency)}</div>
           </div>
         </div>
       `;
@@ -779,6 +808,7 @@
       document.getElementById("groupSoftwareServices").label = tr.groupSoftwareServices;
       document.getElementById("optCustomService").textContent = tr.optCustomService;
       document.getElementById("labelPriceAmount").textContent = tr.labelPriceAmount;
+      priceInput.placeholder = tr.placeholderPrice;
       document.getElementById("priceHint").textContent = tr.priceHint;
       document.getElementById("labelTargetIdentifier").textContent = tr.labelTargetIdentifier;
       orderForm.target_identifier.placeholder = tr.placeholderTarget;
@@ -804,16 +834,6 @@
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
-    });
-
-    function getDefaultPriceForService() {
-      const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
-      const defaultPrice = Number(selectedOption?.dataset?.price);
-      return Number.isFinite(defaultPrice) && defaultPrice >= 0 ? defaultPrice : 0;
-    }
-
-    serviceSelect.addEventListener("change", () => {
-      priceInput.value = String(getDefaultPriceForService());
     });
 
     window.copyOrderCode = async function (code) {
@@ -901,7 +921,6 @@
           orderCodeInput.value = orderCode;
         }
         orderForm.reset();
-        priceInput.value = String(getDefaultPriceForService());
 
         const waUrl = buildWhatsAppUrl(lastSubmittedOrder);
         window.location.href = waUrl;
