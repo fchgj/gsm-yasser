@@ -318,7 +318,7 @@
     <div class="topbar">
       <div class="badge">GSM YASSER SERVER</div>
       <div class="lang-switcher" role="group" aria-label="Language switcher">
-        <button type="button" class="lang-btn active" data-lang="ar">العربية</button>
+        <button type="button" class="lang-btn" data-lang="ar">العربية</button>
         <button type="button" class="lang-btn" data-lang="fr">Français</button>
         <button type="button" class="lang-btn" data-lang="en">English</button>
       </div>
@@ -435,10 +435,61 @@
     const ORDER_API_URL = `${WORKER_BASE_URL}/api/public-order`;
     const ORDER_STATUS_API_URL = `${WORKER_BASE_URL}/api/order-status`;
 
+    const SUPPORTED_LANGS = ["ar", "fr", "en"];
+    const FALLBACK_LANG = "ar";
+
     const TRANSLATIONS = {
       ar: {
         dir: "rtl",
         lang: "ar",
         title: "GSM Yasser Server — إرسال طلب ومتابعة الحالة",
         pageTitle: "بوابة الطلبات ومتابعة الحالة",
-        pageSubtitle: "أرسل طلب الخدمة مباشرة واحتفظ برمز الطلب <strong>ORD-...</strong> لمت
+        pageSubtitle: "أرسل طلب الخدمة مباشرة واحتفظ برمز الطلب <strong>ORD-...</strong> لمتابعة حالته لحظياً",
+        formCardTitle: "📝 إرسال طلب جديد",
+        labelServiceType: "نوع الخدمة",
+        groupGsmChecks: "فحوصات iPhone / GSX",
+        groupSoftwareServices: "البرمجيات والخدمات التقنية",
+        optCustomService: "خدمة مخصصة (Custom Service)",
+        labelPriceAmount: "السعر (DZD)",
+        priceHint: "يُحدّث تلقائياً حسب الخدمة ويمكن تعديله يدوياً",
+        labelTargetIdentifier: "المعرّف (IMEI أو Serial أو معرف الحساب)",
+        placeholderTarget: "مثال: 351234567890123",
+        labelCustomerName: "اسم العميل",
+        placeholderName: "الاسم الكامل",
+        labelCustomerContact: "وسيلة التواصل (WhatsApp أو Telegram)",
+        placeholderContact: "@username أو رقم الهاتف",
+        labelNotes: "ملاحظات إضافية",
+        placeholderNotes: "أي تفاصيل إضافية تساعد في تنفيذ الطلب...",
+        submitOrderBtn: "إرسال الطلب",
+        submittingText: "جاري إرسال الطلب وتسجيله...",
+        missingFieldsError: "يرجى إدخال نوع الخدمة والمعرّف (IMEI أو Serial).",
+        unexpectedResponse: (code) => `استجابة غير متوقعة من الخادم (HTTP ${code})`,
+        submitFailed: (code) => `تعذر إرسال الطلب (HTTP ${code})`,
+        submitSuccessTitle: "تم تسجيل طلبك بنجاح!",
+        orderCodeLabel: "رمز الطلب",
+        statusLabel: "الحالة",
+        copyBtn: "نسخ الرمز",
+        submitErrorPrefix: "خطأ أثناء الإرسال",
+        unknownError: "خطأ غير معروف",
+        trackerCardTitle: "🔎 متابعة حالة الطلب",
+        placeholderOrderCode: "أدخل رمز الطلب مثل: ORD-13EKIACL",
+        trackOrderBtn: "استعلام",
+        emptyOrderCodeError: "يرجى إدخال رمز الطلب أولاً.",
+        searchingOrderText: "جاري البحث عن الطلب...",
+        fetchStatusFailed: "تعذر جلب حالة الطلب",
+        serviceLabel: "الخدمة",
+        priceLabel: "السعر",
+        trackErrorPrefix: "تعذر الاستعلام",
+        statuses: {
+          pending: { label: "⏳ قيد الانتظار (pending)", cls: "pill-pending" },
+          processing: { label: "⚙️ قيد التنفيذ (processing)", cls: "pill-processing" },
+          completed: { label: "✅ مكتمل (completed)", cls: "pill-completed" },
+          cancelled: { label: "❌ ملغى (cancelled)", cls: "pill-cancelled" }
+        }
+      },
+      fr: {
+        dir: "ltr",
+        lang: "fr",
+        title: "GSM Yasser Server — Soumission et suivi de commande",
+        pageTitle: "Portail de commandes et suivi",
+        pageSubtitle: "Soumettez votre demande directement et gardez le code <strong>ORD-...</strong> pour
