@@ -102,6 +102,13 @@
       font-weight: 500;
     }
 
+    .hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     input,
     select,
     textarea {
@@ -286,10 +293,18 @@
           <div>
             <label for="service_type">نوع الخدمة</label>
             <select id="service_type" name="service_type" required>
-              <option value="GSX Check" data-price="500">GSX Check</option>
-              <option value="Sold By Info" data-price="500">Sold By Info</option>
-              <option value="Warranty Status" data-price="300">Warranty Status</option>
-              <option value="Software / Flashing" data-price="1000">Software / Flashing</option>
+              <optgroup label="فحوصات iPhone / GSX">
+                <option value="GSX Check" data-price="500">GSX Check (500 DZD)</option>
+                <option value="Sold By Info" data-price="500">Sold By Info (500 DZD)</option>
+                <option value="Warranty Status" data-price="300">Warranty Status (300 DZD)</option>
+                <option value="Carrier / SIM Lock Check" data-price="400">Carrier / SIM Lock Check (400 DZD)</option>
+                <option value="Full Diagnostic Report" data-price="800">Full Diagnostic Report (800 DZD)</option>
+              </optgroup>
+              <optgroup label="البرمجيات والخدمات التقنية">
+                <option value="Software / Flashing" data-price="1000">Software / Flashing (1000 DZD)</option>
+                <option value="Tool / License Activation" data-price="1500">Tool / License Activation (1500 DZD)</option>
+                <option value="Custom Service" data-price="0">Custom Service / خدمة مخصصة</option>
+              </optgroup>
             </select>
           </div>
 
@@ -304,12 +319,89 @@
               value="500"
               required
             />
+            <span class="hint">يُحدّث تلقائياً حسب الخدمة ويمكن تعديله يدوياً</span>
           </div>
 
           <div class="full">
-            <label for="target_identifier">المعرّف (IMEI أو Serial)</label>
+            <label for="target_identifier">المعرّف (IMEI أو Serial أو معرف الحساب)</label>
             <input
               type="text"
               id="target_identifier"
               name="target_identifier"
-              placeholder="مثال: 35123456
+              placeholder="مثال: 351234567890123"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="customer_name">اسم العميل</label>
+            <input
+              type="text"
+              id="customer_name"
+              name="customer_name"
+              placeholder="الاسم الكامل"
+            />
+          </div>
+
+          <div>
+            <label for="customer_contact">وسيلة التواصل (WhatsApp أو Telegram)</label>
+            <input
+              type="text"
+              id="customer_contact"
+              name="customer_contact"
+              placeholder="@username أو رقم الهاتف"
+            />
+          </div>
+
+          <div class="full">
+            <label for="notes">ملاحظات إضافية</label>
+            <textarea
+              id="notes"
+              name="notes"
+              placeholder="أي تفاصيل إضافية تساعد في تنفيذ الطلب..."
+            ></textarea>
+          </div>
+
+          <div class="full">
+            <button type="submit" id="submitOrderBtn" class="btn">إرسال الطلب</button>
+          </div>
+        </div>
+
+        <div id="orderFormStatus" class="status-box" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>🔎 متابعة حالة الطلب</h2>
+      <div class="tracker-row">
+        <input
+          type="text"
+          id="orderCodeInput"
+          placeholder="أدخل رمز الطلب مثل: ORD-13EKIACL"
+          autocomplete="off"
+        />
+        <button type="button" id="trackOrderBtn" class="btn">استعلام</button>
+      </div>
+      <div id="orderTrackerResult" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script>
+    const WORKER_BASE_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
+    const ORDER_API_URL = `${WORKER_BASE_URL}/api/public-order`;
+    const ORDER_STATUS_API_URL = `${WORKER_BASE_URL}/api/order-status`;
+
+    const orderForm = document.getElementById("gsmOrderForm");
+    const serviceSelect = document.getElementById("service_type");
+    const priceInput = document.getElementById("price_amount");
+    const statusEl = document.getElementById("orderFormStatus");
+    const submitBtn = document.getElementById("submitOrderBtn");
+
+    const orderCodeInput = document.getElementById("orderCodeInput");
+    const trackOrderBtn = document.getElementById("trackOrderBtn");
+    const trackerResultEl = document.getElementById("orderTrackerResult");
+
+    const STATUS_META = {
+      pending: { label: "⏳ قيد الانتظار (pending)", cls: "pill-pending" },
+      processing
