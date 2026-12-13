@@ -26,11 +26,11 @@
     "
   />
   <title>GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية | منصة استعلام مستقلة</title>
-  <meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب، إلى جانب خدمات برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
+  <meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب وبوت تيليغرام، إلى جانب خدمات برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://fchgj.github.io/gsm-yasser/" />
   <meta property="og:title" content="GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية | منصة استعلام مستقلة" />
-  <meta property="og:description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب، إلى جانب برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
+  <meta property="og:description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب وبوت تيليغرام، إلى جانب برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -584,6 +584,23 @@
       align-items: center;
       gap: 7px;
       cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .hero-secondary-btn:hover {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .hero-tg-bot-btn {
+      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(0, 136, 204, 0.24);
+    }
+
+    .hero-tg-bot-btn:hover {
+      background: #0088cc;
+      border-color: #7dd3fc;
     }
 
     .hero-perks-row {
@@ -1618,7 +1635,25 @@
     .sc-fb:hover { background-color: #1877f2; }
     .sc-tt:hover { background-color: #111827; border-color: #334155; }
     .sc-tg:hover { background-color: #0088cc; }
+    .sc-tg-bot { border-color: rgba(56, 189, 248, 0.65); }
+    .sc-tg-bot:hover { background-color: #0284c7; }
     .sc-gm:hover { background-color: #ea4335; }
+
+    .sc-bot-tag {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 0.56rem;
+      font-weight: 900;
+      line-height: 1;
+      padding: 2px 3px;
+      border-radius: 4px;
+      border: 1px solid var(--surface);
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
 
     .footer-pills {
       display: flex;
@@ -2243,8 +2278,13 @@
               <span>→</span>
             </a>
 
+            <a href="https://t.me/YASSERGSMBOT" target="_blank" rel="noopener noreferrer" aria-label="Telegram Bot" class="drawer-item" id="menuTelegramBot">
+              <span>🤖 بوت تيليغرام (<span class="en-term">@YASSERGSMBOT</span>)</span>
+              <span>↗</span>
+            </a>
+
             <button type="button" class="drawer-item" id="menuFaq">
-              <span>🤖 المساعد الذكي</span>
+              <span>💬 المساعد الذكي</span>
               <span>↗</span>
             </button>
 
@@ -2482,7 +2522,7 @@
       <div class="hero-content">
         <div class="hero-kicker" id="heroKicker">مرحباً بكم في</div>
         <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
-        <p id="mainSub" class="mixed-line">منصة استعلام مستقلة لفحص معلومات الهواتف عبر <span class="en-term">IMEI</span> وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span>، إلى جانب خدمات البرامج الرقمية</p>
+        <p id="mainSub" class="mixed-line">منصة استعلام مستقلة لفحص معلومات الهواتف عبر <span class="en-term">IMEI</span> وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> وبوت <span class="en-term">Telegram</span>، إلى جانب خدمات البرامج الرقمية</p>
 
         <div class="hero-cta-row">
           <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn">
@@ -2492,6 +2532,12 @@
           <a href="#sampleReportSection" class="hero-secondary-btn" id="heroSampleBtn">
             <span>📄</span>
             <span id="heroSampleBtnText">نموذج تقرير</span>
+          </a>
+          <a href="https://t.me/YASSERGSMBOT" target="_blank" rel="noopener noreferrer" aria-label="Telegram Bot" class="hero-secondary-btn hero-tg-bot-btn" id="heroTgBotBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            <span id="heroTgBotText">بوت تيليغرام</span>
           </a>
         </div>
 
@@ -2739,14 +2785,14 @@
     <section class="platform-faq-section" id="platformFaqSection" aria-label="حول المنصة والأسئلة الشائعة">
       <h2>منصة استعلام مستقلة للخدمات الرقمية</h2>
       <p>
-        توفر المنصة أداة استعلام سريعة عبر رقم <span class="en-term">IMEI</span> لعرض معلومات مختصرة مجانية للزوار، مع إمكانية طلب تقارير فحص مفصلة بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span>. كما تشمل الخدمات برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، وغيرها من الخدمات الرقمية.
+        توفر المنصة أداة استعلام سريعة عبر رقم <span class="en-term">IMEI</span> لعرض معلومات مختصرة مجانية للزوار، مع إمكانية طلب تقارير فحص مفصلة بصيغة <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> وبوت <span class="en-term">Telegram</span>. كما تشمل الخدمات برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، وغيرها من الخدمات الرقمية.
       </p>
 
       <h3>الأسئلة الشائعة</h3>
       <div class="faq-accordion-list">
         <details>
           <summary>ما الفرق بين الفحص المجاني وتقرير PDF عبر واتساب؟</summary>
-          <p>الفحص المجاني يعرض نتيجة أولية مجانية تلقائية لكل عميل داخل المنصة، بينما يتم طلب الفحص المدفوع وتقرير <span class="en-term">PDF</span> عبر التواصل المباشر على <span class="en-term">WhatsApp</span>.</p>
+          <p>الفحص المجاني يعرض نتيجة أولية مجانية تلقائية لكل عميل داخل المنصة، بينما يتم طلب الفحص المدفوع وتقرير <span class="en-term">PDF</span> عبر التواصل المباشر على <span class="en-term">WhatsApp</span> أو بوت <span class="en-term">Telegram</span>.</p>
         </details>
         <details>
           <summary>هل تشمل الخدمات استرجاع حسابات الهواتف؟</summary>
@@ -2786,6 +2832,14 @@
             </svg>
           </a>
 
+          <a href="https://t.me/YASSERGSMBOT" target="_blank" rel="noopener noreferrer"
+             id="socialTgBot" data-label="Telegram Bot" aria-label="Telegram Bot" title="Telegram Bot (@YASSERGSMBOT)" class="sc-icon sc-tg sc-tg-bot">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            <span class="sc-bot-tag" aria-hidden="true">BOT</span>
+          </a>
+
           <a href="mailto:yasserkhelifi125@gmail.com"
              id="socialGm" data-label="Gmail" aria-label="Gmail" class="sc-icon sc-gm">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
@@ -2823,6 +2877,7 @@
       <div class="info-list" id="smartRouteBody"></div>
       <div class="info-links-row">
         <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="chip-btn active wa-btn" data-service="GSX + Sold By + Repairs">WhatsApp</a>
+        <a href="https://t.me/YASSERGSMBOT" target="_blank" rel="noopener noreferrer" aria-label="Telegram Bot" class="chip-btn">Telegram Bot</a>
         <button type="button" class="chip-btn" id="smartRouteDoneBtn">إغلاق</button>
       </div>
     </div>
@@ -2836,14 +2891,16 @@
       </div>
       <div class="info-list">
         <div class="info-box" id="paymentMethodsText">
-          يتم إرسال تقرير <span class="en-term">PDF</span> إلى العميل عبر <span class="en-term">WhatsApp</span> لطلبات الفحص المفصل.
+          يتم إرسال تقرير <span class="en-term">PDF</span> إلى العميل عبر <span class="en-term">WhatsApp</span> أو بوت <span class="en-term">Telegram</span> لطلبات الفحص المفصل.
         </div>
         <div class="info-box">
-          <strong><span class="en-term">WhatsApp</span>:</strong> <span class="ltr-num">+213657241710</span>
+          <strong><span class="en-term">WhatsApp</span>:</strong> <span class="ltr-num">+213657241710</span><br>
+          <strong><span class="en-term">Telegram Bot</span>:</strong> <span class="en-term">@YASSERGSMBOT</span>
         </div>
       </div>
       <div class="info-links-row">
         <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="chip-btn active wa-btn" data-service="GSX + Sold By + Repairs">WhatsApp</a>
+        <a href="https://t.me/YASSERGSMBOT" target="_blank" rel="noopener noreferrer" aria-label="Telegram Bot" class="chip-btn">Telegram Bot</a>
         <a href="mailto:yasserkhelifi125@gmail.com" class="chip-btn">Gmail</a>
         <button type="button" class="chip-btn" data-smart-route="legal" id="paymentTermsLink">شروط الاستخدام</button>
       </div>
@@ -2926,6 +2983,7 @@
       var MANIFEST_PATH = "./manifest.json";
       var TURNSTILE_SITE_KEY = "0x4AAAAAAGhl1EccXo0geuOR";
       var WORKER_API_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+      var HISTORY_STORAGE_KEY = "gsm_yasser_history_v1";
       var turnstileWidgetId = null;
       var lastRenderedKey = "";
       var renderTimer = null;
@@ -2941,8 +2999,109 @@
       var formSubmitBound = false;
       var inputListenersBound = false;
 
-      let currentTurnstileToken = "";
+      var currentTurnstileToken = "";
       window.__gsmTurnstileToken = "";
+
+      function showToast(text, type) {
+        var container = document.getElementById("toastContainer");
+        if (!container || !text) return;
+        var el = document.createElement("div");
+        el.className = "toast " + (type || "ok");
+        el.textContent = text;
+        container.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3200);
+      }
+
+      function getHistoryItems() {
+        try {
+          var raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveHistoryItem(imeiVal, modelLabel) {
+        if (!imeiVal) return;
+        var list = getHistoryItems().filter(function (item) {
+          return item && item.imei !== imeiVal;
+        });
+        list.unshift({
+          imei: imeiVal,
+          model: modelLabel || "",
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+        if (list.length > 20) list.length = 20;
+        try {
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
+        } catch (_) {}
+        updateHistoryCounter();
+      }
+
+      function updateHistoryCounter() {
+        var countEl = document.getElementById("menuHistoryCount");
+        if (countEl) {
+          countEl.textContent = String(getHistoryItems().length);
+        }
+      }
+
+      function renderHistoryModal() {
+        var listEl = document.getElementById("historyList");
+        if (!listEl) return;
+        var items = getHistoryItems();
+        listEl.replaceChildren();
+
+        if (!items.length) {
+          var empty = document.createElement("div");
+          empty.className = "empty-history";
+          empty.textContent = "لا توجد عمليات فحص محفوظة بعد.";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        items.forEach(function (item) {
+          var row = document.createElement("div");
+          row.className = "history-item";
+          row.setAttribute("role", "button");
+          row.setAttribute("tabindex", "0");
+
+          var left = document.createElement("div");
+          var code = document.createElement("div");
+          code.className = "history-imei";
+          code.textContent = item.imei;
+          left.appendChild(code);
+
+          if (item.model) {
+            var sub = document.createElement("div");
+            sub.className = "history-time";
+            sub.textContent = item.model;
+            left.appendChild(sub);
+          }
+
+          var right = document.createElement("span");
+          right.className = "history-time";
+          right.textContent = item.time || "";
+
+          row.appendChild(left);
+          row.appendChild(right);
+
+          row.addEventListener("click", function () {
+            var refs = refreshDomRefs();
+            if (refs.imeiInput) {
+              refs.imeiInput.value = item.imei;
+              lastAutoCheckedDigits = "";
+              runAutoFreeCheck(true);
+            }
+            var ov = document.getElementById("historyOverlay");
+            if (ov) ov.classList.remove("visible");
+          });
+
+          listEl.appendChild(row);
+        });
+      }
 
       function getTurnstileToken() {
         var tokenInput = document.querySelector('[name="cf-turnstile-response"]');
@@ -3047,27 +3206,27 @@
           items: [
             { h: "1. معرفة رقم IMEI", b: "اطلب *#06# على لوحة الاتصال في هاتفك لعرض رقم IMEI المكوّن من 15 رقماً." },
             { h: "2. الفحص المجاني الأولي", b: "أدخل الرقم في حقل الفحص المجاني لعرض النتيجة الأولية فوراً داخل المنصة." },
-            { h: "3. طلب تقرير PDF والخدمات الرقمية", b: "تواصل عبر واتساب +213657241710 لطلب تقارير PDF أو برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." }
+            { h: "3. طلب تقرير PDF والخدمات الرقمية", b: "تواصل عبر واتساب +213657241710 أو بوت تيليغرام @YASSERGSMBOT لطلب تقارير PDF أو برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." }
           ]
         },
         report: {
           title: "تفاصيل التقرير",
           items: [
             { h: "النتيجة الأولية المجانية", b: "تعرض بيانات الطراز الأولية ومطابقة الصيغة والبادئة داخل صفحة الفحص مباشرة." },
-            { h: "تقرير PDF المفصل", b: "يشمل بيانات GSX وSold By وRepairs ويُرسل للعميل عبر واتساب بعد تأكيد الطلب." }
+            { h: "تقرير PDF المفصل", b: "يشمل بيانات GSX وSold By وRepairs ويُرسل للعميل عبر واتساب أو بوت تيليغرام بعد تأكيد الطلب." }
           ]
         },
         services: {
           title: "الخدمات الرقمية المتاحة",
           items: [
-            { h: "الاستعلام وتقارير PDF", b: "فحص معلومات IMEI الأولية وتوفير تقارير PDF مفصلة عبر واتساب." },
+            { h: "الاستعلام وتقارير PDF", b: "فحص معلومات IMEI الأولية وتوفير تقارير PDF مفصلة عبر واتساب وبوت تيليغرام." },
             { h: "البرامج والخدمات الرقمية", b: "برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب (مع استثناء خدمات استرجاع حسابات الهواتف)." }
           ]
         },
         news: {
           title: "أخبار وتحديثات المنصة",
           items: [
-            { h: "منصة استعلام مستقلة", b: "تحديث واجهة الفحص المجاني وطلب تقارير PDF عبر واتساب إلى جانب الخدمات الرقمية المتاحة." }
+            { h: "إضافة بوت تيليغرام (@YASSERGSMBOT)", b: "تم ربط بوت تيليغرام لتسهيل الاستعلام السريع وطلب التقارير إلى جانب الفحص المجاني المباشر على المنصة." }
           ]
         },
         legal: {
@@ -3157,7 +3316,15 @@
         return String(theme || "").toLowerCase() === "light" ? "light" : "dark";
       }
 
+      function closeHeaderDropdown() {
+        var menu = document.getElementById("headerDropdownMenu");
+        var btn = document.getElementById("drawerOpenBtn");
+        if (menu) menu.classList.remove("open");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+
       function openSmartRouteModal(routeKey) {
+        closeHeaderDropdown();
         var key = SMART_ROUTE_CONTENT[routeKey] ? routeKey : "steps";
         var pack = SMART_ROUTE_CONTENT[key];
         var overlay = document.getElementById("smartRouteOverlay");
@@ -3606,11 +3773,14 @@
         var matched = findTacEntry(rawText);
         var validFormat = isPure15Digits && isValidLuhn(digitsOnly);
         var tac = digitsOnly.length >= 8 ? digitsOnly.slice(0, 8) : (digitsOnly || "—");
+        var modelName = matched ? ((matched.entry.brand ? matched.entry.brand + " " : "") + matched.entry.model) : "";
 
         try {
           localStorage.setItem("gsm_yasser_last_imei", rawText);
           localStorage.setItem("gsm_last_imei", rawText);
         } catch (_) {}
+
+        saveHistoryItem(digitsOnly || rawText, modelName);
 
         resEl.classList.add("visible");
         resEl.hidden = false;
@@ -3788,8 +3958,171 @@
         if (loader) loader.classList.add("hidden");
       }
 
+      function initInteractiveControls() {
+        var drawerBtn = document.getElementById("drawerOpenBtn");
+        var dropdownMenu = document.getElementById("headerDropdownMenu");
+        if (drawerBtn && dropdownMenu && !drawerBtn.dataset.bound) {
+          drawerBtn.dataset.bound = "1";
+          drawerBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var isOpen = dropdownMenu.classList.toggle("open");
+            drawerBtn.setAttribute("aria-expanded", String(isOpen));
+          });
+        }
+
+        var themeToggleBtn = document.getElementById("themeToggle");
+        if (themeToggleBtn && !themeToggleBtn.dataset.bound) {
+          themeToggleBtn.dataset.bound = "1";
+          themeToggleBtn.addEventListener("click", function () {
+            var cur = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
+            var next = cur === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            try {
+              localStorage.setItem("gsm_yasser_theme", next);
+              localStorage.setItem("gsm_theme", next);
+            } catch (_) {}
+          });
+        }
+
+        document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (btn) {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = "1";
+          btn.addEventListener("click", function () {
+            var nextLang = normalizeLang(btn.getAttribute("data-lang"));
+            document.documentElement.setAttribute("lang", nextLang);
+            document.documentElement.setAttribute("dir", nextLang === "ar" ? "rtl" : "ltr");
+            document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (b) {
+              b.classList.toggle("active", b.getAttribute("data-lang") === nextLang);
+            });
+            try {
+              localStorage.setItem("gsm_yasser_lang", nextLang);
+              localStorage.setItem("gsm_lang", nextLang);
+            } catch (_) {}
+          });
+        });
+
+        var copyBtn = document.getElementById("copyImeiBtn");
+        if (copyBtn && !copyBtn.dataset.bound) {
+          copyBtn.dataset.bound = "1";
+          copyBtn.addEventListener("click", function () {
+            var refs = refreshDomRefs();
+            var val = refs.imeiInput && refs.imeiInput.value ? refs.imeiInput.value.trim() : "";
+            if (!val) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(val).then(function () {
+                showToast("تم نسخ رقم IMEI: " + val, "ok");
+              }).catch(function () {
+                showToast("تعذّر النسخ التلقائي", "warn");
+              });
+            }
+          });
+        }
+
+        var menuPayment = document.getElementById("menuPayment");
+        var paymentOverlay = document.getElementById("paymentOverlay");
+        var closePaymentBtn = document.getElementById("closePaymentBtn");
+        if (menuPayment && paymentOverlay && !menuPayment.dataset.bound) {
+          menuPayment.dataset.bound = "1";
+          menuPayment.addEventListener("click", function () {
+            closeHeaderDropdown();
+            paymentOverlay.classList.add("visible");
+          });
+        }
+        if (closePaymentBtn && paymentOverlay) {
+          closePaymentBtn.addEventListener("click", function () {
+            paymentOverlay.classList.remove("visible");
+          });
+        }
+
+        var menuAccount = document.getElementById("menuAccount");
+        var accountOverlay = document.getElementById("accountOverlay");
+        var closeAccountBtn = document.getElementById("closeAccountBtn");
+        if (menuAccount && accountOverlay && !menuAccount.dataset.bound) {
+          menuAccount.dataset.bound = "1";
+          menuAccount.addEventListener("click", function () {
+            closeHeaderDropdown();
+            var lastValEl = document.getElementById("accountLastImeiValue");
+            if (lastValEl) {
+              var saved = "";
+              try {
+                saved = localStorage.getItem("gsm_yasser_last_imei") || localStorage.getItem("gsm_last_imei") || "";
+              } catch (_) {}
+              lastValEl.textContent = saved || "—";
+            }
+            accountOverlay.classList.add("visible");
+          });
+        }
+        if (closeAccountBtn && accountOverlay) {
+          closeAccountBtn.addEventListener("click", function () {
+            accountOverlay.classList.remove("visible");
+          });
+        }
+
+        var menuHistory = document.getElementById("menuAlertsHistory");
+        var accountHistoryBtn = document.getElementById("accountOpenHistoryBtn");
+        var historyOverlay = document.getElementById("historyOverlay");
+        var closeHistoryBtn = document.getElementById("closeHistoryBtn");
+        var clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+        function openHistoryModal() {
+          closeHeaderDropdown();
+          if (accountOverlay) accountOverlay.classList.remove("visible");
+          renderHistoryModal();
+          if (historyOverlay) historyOverlay.classList.add("visible");
+        }
+
+        if (menuHistory && !menuHistory.dataset.bound) {
+          menuHistory.dataset.bound = "1";
+          menuHistory.addEventListener("click", openHistoryModal);
+        }
+        if (accountHistoryBtn && !accountHistoryBtn.dataset.bound) {
+          accountHistoryBtn.dataset.bound = "1";
+          accountHistoryBtn.addEventListener("click", openHistoryModal);
+        }
+        if (closeHistoryBtn && historyOverlay) {
+          closeHistoryBtn.addEventListener("click", function () {
+            historyOverlay.classList.remove("visible");
+          });
+        }
+        if (clearHistoryBtn) {
+          clearHistoryBtn.addEventListener("click", function () {
+            try {
+              localStorage.removeItem(HISTORY_STORAGE_KEY);
+            } catch (_) {}
+            updateHistoryCounter();
+            renderHistoryModal();
+            showToast("تم مسح سجل الفحوصات", "ok");
+          });
+        }
+
+        var fabBtn = document.getElementById("gsmFloatingFab");
+        var menuFaq = document.getElementById("menuFaq");
+        var chatPopup = document.getElementById("gsmFloatingPopup");
+        var chatClose = document.getElementById("gsmChatCloseBtn");
+        if (fabBtn && chatPopup && !fabBtn.dataset.bound) {
+          fabBtn.dataset.bound = "1";
+          fabBtn.addEventListener("click", function () {
+            chatPopup.classList.toggle("open");
+          });
+        }
+        if (menuFaq && chatPopup && !menuFaq.dataset.bound) {
+          menuFaq.dataset.bound = "1";
+          menuFaq.addEventListener("click", function () {
+            closeHeaderDropdown();
+            chatPopup.classList.add("open");
+          });
+        }
+        if (chatClose && chatPopup) {
+          chatClose.addEventListener("click", function () {
+            chatPopup.classList.remove("open");
+          });
+        }
+      }
+
       window.addEventListener("load", function () {
         refreshDomRefs();
+        initInteractiveControls();
+        updateHistoryCounter();
         hidePageLoader();
 
         var curTheme = normalizeTheme(document.documentElement.getAttribute("data-theme") || "dark");
@@ -3847,6 +4180,13 @@
       });
 
       document.addEventListener("click", function (e) {
+        var navWrap = e.target.closest && e.target.closest(".nav-dropdown-wrap");
+        if (!navWrap) {
+          closeHeaderDropdown();
+        } else if (e.target.closest && e.target.closest("a.drawer-item")) {
+          closeHeaderDropdown();
+        }
+
         var waAnchor = e.target.closest && e.target.closest("a.wa-btn[data-service]");
         if (waAnchor) {
           var srv = waAnchor.getAttribute("data-service") || "GSX + Sold By + Repairs";
@@ -3872,6 +4212,7 @@
 
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
+          closeHeaderDropdown();
           document.querySelectorAll(".modal-overlay.visible").forEach(function (m) {
             m.classList.remove("visible");
           });
@@ -3904,6 +4245,8 @@
 
       window.addEventListener("DOMContentLoaded", function () {
         refreshDomRefs();
+        initInteractiveControls();
+        updateHistoryCounter();
         var savedTheme = "dark";
         var savedLang = "ar";
         try {
