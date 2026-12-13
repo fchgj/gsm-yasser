@@ -1,15 +1,10 @@
-$workerUrl = "https://YOUR_AI_WORKER_URL"
-$appPath = ".\app.js"
-$marker = "/* GSM_YASSER_AI_WIDGET_V1 */"
-
-$snippet = @'
 /* GSM_YASSER_AI_WIDGET_V1 */
 (function () {
   if (window.__gsmYasserAiInitialized) return;
   window.__gsmYasserAiInitialized = true;
 
   function initWidget() {
-    const WORKER_URL = "__WORKER_URL__";
+    const WORKER_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
     const logEl = document.getElementById("gsm-ai-log");
     const inputEl = document.getElementById("gsm-ai-input");
     const sendBtn = document.getElementById("gsm-ai-send");
@@ -50,10 +45,17 @@ $snippet = @'
           }),
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          data = null;
+        }
+
         typingNode.remove();
 
-        if (data.ok && data.reply) {
+        if (res.ok && data && data.ok && data.reply) {
           appendLine("المساعد", data.reply);
           history.push({ role: "user", text: msg });
           history.push({ role: "assistant", text: data.reply });
@@ -61,7 +63,8 @@ $snippet = @'
             history.splice(0, history.length - 10);
           }
         } else {
-          appendLine("تنبيه", data.error || "تعذر الحصول على رد حالياً.");
+          const errMsg = (data && data.error) || `HTTP ${res.status}: تعذر الحصول على رد حالياً.`;
+          appendLine("تنبيه", errMsg);
         }
       } catch (err) {
         typingNode.remove();
@@ -94,14 +97,3 @@ $snippet = @'
     initWidget();
   }
 })();
-'@.Replace("__WORKER_URL__", $workerUrl)
-
-$existing = if (Test-Path $appPath) { Get-Content $appPath -Raw -Encoding utf8 } else { "" }
-
-if ($existing -notlike "*$marker*") {
-  $updated = ($existing.TrimEnd() + "`r`n`r`n" + $snippet).TrimStart()
-  Set-Content -Path $appPath -Value $updated -Encoding utf8
-  Write-Host "Merged without duplication."
-} else {
-  Write-Host "Already merged; skipped to prevent duplication."
-}
