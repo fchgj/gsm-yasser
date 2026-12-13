@@ -2983,6 +2983,7 @@
       var MANIFEST_PATH = "./manifest.json";
       var TURNSTILE_SITE_KEY = "0x4AAAAAAGhl1EccXo0geuOR";
       var WORKER_API_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+      var AI_WORKER_URL = "https://gsm-yasser-ai.yasserkhelifi125.workers.dev";
       var HISTORY_STORAGE_KEY = "gsm_yasser_history_v1";
       var turnstileWidgetId = null;
       var lastRenderedKey = "";
@@ -3001,6 +3002,42 @@
 
       var currentTurnstileToken = "";
       window.__gsmTurnstileToken = "";
+
+      var ASSISTANT_UI_I18N = {
+        ar: {
+          localBadge: "محلي (مجاني)",
+          aiBadge: "AI متصل",
+          zoomTitle: "تكبير الخط",
+          aiTitle: "تبديل وضع المساعد الذكي (AI)",
+          closeLabel: "إغلاق",
+          placeholder: "اكتب سؤالك أو أدخل رقم IMEI...",
+          send: "إرسال",
+          quick: ["كيف أجد IMEI؟", "تقرير PDF عبر واتساب", "الخدمات الرقمية"],
+          welcome: "مرحباً بك في مساعد GSM Yasser Server. يمكنني مساعدتك في معرفة رقم IMEI، وطلب تقارير PDF عبر واتساب أو بوت تيليغرام، وشرح الخدمات الرقمية المتاحة."
+        },
+        fr: {
+          localBadge: "Local (Gratuit)",
+          aiBadge: "IA Connectée",
+          zoomTitle: "Agrandir le texte",
+          aiTitle: "Basculer le mode IA",
+          closeLabel: "Fermer",
+          placeholder: "Posez votre question ou saisissez un IMEI...",
+          send: "Envoyer",
+          quick: ["Trouver l'IMEI ?", "Rapport PDF WhatsApp", "Services numériques"],
+          welcome: "Bienvenue sur l'assistant GSM Yasser Server. Je peux vous aider à trouver l'IMEI, commander un rapport PDF via WhatsApp ou Telegram Bot, et présenter nos services numériques."
+        },
+        en: {
+          localBadge: "Local (Free)",
+          aiBadge: "AI Connected",
+          zoomTitle: "Increase font size",
+          aiTitle: "Toggle AI assistant mode",
+          closeLabel: "Close",
+          placeholder: "Ask a question or enter an IMEI...",
+          send: "Send",
+          quick: ["Find IMEI?", "WhatsApp PDF Report", "Digital Services"],
+          welcome: "Welcome to GSM Yasser Server Assistant. I can help you find your IMEI, request PDF reports via WhatsApp or Telegram Bot, and explain available digital services."
+        }
+      };
 
       function showToast(text, type) {
         var container = document.getElementById("toastContainer");
@@ -3316,11 +3353,80 @@
         return String(theme || "").toLowerCase() === "light" ? "light" : "dark";
       }
 
+      function syncAssistantLangUI(lang) {
+        var safeLang = normalizeLang(lang);
+        var pack = ASSISTANT_UI_I18N[safeLang] || ASSISTANT_UI_I18N.ar;
+
+        var tagEl = document.getElementById("gsmActiveLangTag");
+        if (tagEl) tagEl.textContent = safeLang.toUpperCase();
+
+        document.querySelectorAll("#gsmTranslateMenu .gsm-tr-opt").forEach(function (opt) {
+          opt.classList.toggle("active", opt.getAttribute("data-chat-lang") === safeLang);
+        });
+
+        var zoomBtn = document.getElementById("gsmFontZoomBtn");
+        if (zoomBtn) zoomBtn.setAttribute("title", pack.zoomTitle);
+
+        var aiBtn = document.getElementById("gsmAiToggleBtn");
+        if (aiBtn) aiBtn.setAttribute("title", pack.aiTitle);
+
+        var closeBtn = document.getElementById("gsmChatCloseBtn");
+        if (closeBtn) closeBtn.setAttribute("aria-label", pack.closeLabel);
+
+        var inputEl = document.getElementById("gsmChatInput");
+        if (inputEl) inputEl.setAttribute("placeholder", pack.placeholder);
+
+        var sendBtn = document.getElementById("gsmChatSendBtn");
+        if (sendBtn) sendBtn.textContent = pack.send;
+
+        var badgeEl = document.getElementById("gsmModeBadge");
+        if (badgeEl) {
+          var isAi = aiBtn && aiBtn.classList.contains("active");
+          badgeEl.textContent = isAi ? pack.aiBadge : pack.localBadge;
+        }
+
+        var quickBar = document.getElementById("gsmQuickBar");
+        if (quickBar && (!quickBar.children.length || quickBar.dataset.lang !== safeLang)) {
+          quickBar.dataset.lang = safeLang;
+          quickBar.replaceChildren();
+          pack.quick.forEach(function (label) {
+            var chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "gsm-q-chip";
+            chip.textContent = label;
+            chip.addEventListener("click", function () {
+              var chatInput = document.getElementById("gsmChatInput");
+              var chatForm = document.getElementById("gsmChatForm");
+              if (chatInput) chatInput.value = label;
+              if (chatForm && typeof chatForm.requestSubmit === "function") {
+                chatForm.requestSubmit();
+              } else if (chatForm) {
+                chatForm.dispatchEvent(new Event("submit", { cancelable: true }));
+              }
+            });
+            quickBar.appendChild(chip);
+          });
+        }
+
+        var chatBody = document.getElementById("gsmChatBody");
+        if (chatBody && !chatBody.children.length) {
+          var welcomeBubble = document.createElement("div");
+          welcomeBubble.className = "gsm-bubble bot";
+          welcomeBubble.textContent = pack.welcome;
+          chatBody.appendChild(welcomeBubble);
+        }
+      }
+
       function closeHeaderDropdown() {
         var menu = document.getElementById("headerDropdownMenu");
         var btn = document.getElementById("drawerOpenBtn");
         if (menu) menu.classList.remove("open");
         if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+
+      function closeAssistantTranslateMenu() {
+        var trMenu = document.getElementById("gsmTranslateMenu");
+        if (trMenu) trMenu.classList.remove("open");
       }
 
       function openSmartRouteModal(routeKey) {
@@ -3477,6 +3583,8 @@
         if (themeIcon) {
           themeIcon.textContent = safeTheme === "light" ? "🌙" : "☀️";
         }
+
+        syncAssistantLangUI(safeLang);
 
         if (redrawCaptcha) {
           scheduleTurnstileSync(safeTheme, safeLang, true);
@@ -3953,6 +4061,53 @@
 
       window.gsmHandleUnifiedFormSubmit = handleUnifiedFormSubmit;
 
+      window.gsmAssistantBridge = {
+        apiUrl: WORKER_API_URL,
+        aiUrl: AI_WORKER_URL,
+        waNumber: WA_NUMBER,
+        getLang: function () {
+          return normalizeLang(document.documentElement.getAttribute("lang") || "ar");
+        },
+        getCurrentImei: function () {
+          var inp = refreshDomRefs().imeiInput;
+          return inp ? inp.value.trim() : "";
+        },
+        checkImei: async function (imeiValue) {
+          var inp = refreshDomRefs().imeiInput;
+          if (inp && typeof imeiValue === "string" && imeiValue.trim()) {
+            inp.value = imeiValue.trim();
+            lastAutoCheckedDigits = "";
+          }
+          await runAutoFreeCheck(true);
+          var summaryEl = document.getElementById("resultSummary");
+          var statusEl = document.getElementById("statusMsg");
+          return {
+            summary: summaryEl ? summaryEl.textContent.trim() : "",
+            status: statusEl ? statusEl.textContent.trim() : ""
+          };
+        },
+        openPopup: function () {
+          var popup = document.getElementById("gsmFloatingPopup");
+          if (popup) popup.classList.add("open");
+        },
+        closePopup: function () {
+          var popup = document.getElementById("gsmFloatingPopup");
+          if (popup) popup.classList.remove("open");
+        },
+        openHistory: function () {
+          renderHistoryModal();
+          var ov = document.getElementById("historyOverlay");
+          if (ov) ov.classList.add("visible");
+        },
+        openPayment: function () {
+          var ov = document.getElementById("paymentOverlay");
+          if (ov) ov.classList.add("visible");
+        },
+        buildWhatsAppUrl: function (serviceName, imeiVal) {
+          return buildPaidWhatsAppUrl(serviceName, imeiVal, this.getLang());
+        }
+      };
+
       function hidePageLoader() {
         var loader = document.getElementById("pageLoader");
         if (loader) loader.classList.add("hidden");
@@ -3965,6 +4120,7 @@
           drawerBtn.dataset.bound = "1";
           drawerBtn.addEventListener("click", function (e) {
             e.stopPropagation();
+            closeAssistantTranslateMenu();
             var isOpen = dropdownMenu.classList.toggle("open");
             drawerBtn.setAttribute("aria-expanded", String(isOpen));
           });
@@ -4028,7 +4184,8 @@
             paymentOverlay.classList.add("visible");
           });
         }
-        if (closePaymentBtn && paymentOverlay) {
+        if (closePaymentBtn && paymentOverlay && !closePaymentBtn.dataset.bound) {
+          closePaymentBtn.dataset.bound = "1";
           closePaymentBtn.addEventListener("click", function () {
             paymentOverlay.classList.remove("visible");
           });
@@ -4052,7 +4209,8 @@
             accountOverlay.classList.add("visible");
           });
         }
-        if (closeAccountBtn && accountOverlay) {
+        if (closeAccountBtn && accountOverlay && !closeAccountBtn.dataset.bound) {
+          closeAccountBtn.dataset.bound = "1";
           closeAccountBtn.addEventListener("click", function () {
             accountOverlay.classList.remove("visible");
           });
@@ -4079,12 +4237,14 @@
           accountHistoryBtn.dataset.bound = "1";
           accountHistoryBtn.addEventListener("click", openHistoryModal);
         }
-        if (closeHistoryBtn && historyOverlay) {
+        if (closeHistoryBtn && historyOverlay && !closeHistoryBtn.dataset.bound) {
+          closeHistoryBtn.dataset.bound = "1";
           closeHistoryBtn.addEventListener("click", function () {
             historyOverlay.classList.remove("visible");
           });
         }
-        if (clearHistoryBtn) {
+        if (clearHistoryBtn && !clearHistoryBtn.dataset.bound) {
+          clearHistoryBtn.dataset.bound = "1";
           clearHistoryBtn.addEventListener("click", function () {
             try {
               localStorage.removeItem(HISTORY_STORAGE_KEY);
@@ -4099,9 +4259,15 @@
         var menuFaq = document.getElementById("menuFaq");
         var chatPopup = document.getElementById("gsmFloatingPopup");
         var chatClose = document.getElementById("gsmChatCloseBtn");
+        var trBtn = document.getElementById("gsmTranslateBtn");
+        var trMenu = document.getElementById("gsmTranslateMenu");
+        var zoomBtn = document.getElementById("gsmFontZoomBtn");
+        var aiBtn = document.getElementById("gsmAiToggleBtn");
+
         if (fabBtn && chatPopup && !fabBtn.dataset.bound) {
           fabBtn.dataset.bound = "1";
           fabBtn.addEventListener("click", function () {
+            closeAssistantTranslateMenu();
             chatPopup.classList.toggle("open");
           });
         }
@@ -4112,9 +4278,44 @@
             chatPopup.classList.add("open");
           });
         }
-        if (chatClose && chatPopup) {
+        if (chatClose && chatPopup && !chatClose.dataset.bound) {
+          chatClose.dataset.bound = "1";
           chatClose.addEventListener("click", function () {
+            closeAssistantTranslateMenu();
             chatPopup.classList.remove("open");
+          });
+        }
+        if (trBtn && trMenu && !trBtn.dataset.bound) {
+          trBtn.dataset.bound = "1";
+          trBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            trMenu.classList.toggle("open");
+          });
+        }
+        document.querySelectorAll("#gsmTranslateMenu .gsm-tr-opt[data-chat-lang]").forEach(function (opt) {
+          if (opt.dataset.bound) return;
+          opt.dataset.bound = "1";
+          opt.addEventListener("click", function () {
+            var chosen = normalizeLang(opt.getAttribute("data-chat-lang"));
+            syncAssistantLangUI(chosen);
+            closeAssistantTranslateMenu();
+          });
+        });
+        if (zoomBtn && chatPopup && !zoomBtn.dataset.bound) {
+          zoomBtn.dataset.bound = "1";
+          zoomBtn.addEventListener("click", function () {
+            var isZoomed = chatPopup.classList.toggle("font-xl");
+            zoomBtn.classList.toggle("active", isZoomed);
+          });
+        }
+        if (aiBtn && !aiBtn.dataset.bound) {
+          aiBtn.dataset.bound = "1";
+          aiBtn.addEventListener("click", function () {
+            var isAi = aiBtn.classList.toggle("active");
+            var curLang = normalizeLang(document.documentElement.getAttribute("lang") || "ar");
+            var pack = ASSISTANT_UI_I18N[curLang] || ASSISTANT_UI_I18N.ar;
+            var badgeEl = document.getElementById("gsmModeBadge");
+            if (badgeEl) badgeEl.textContent = isAi ? pack.aiBadge : pack.localBadge;
           });
         }
       }
@@ -4142,13 +4343,15 @@
       var tipsBtn = document.getElementById("tipsIconBtn");
       var tipsPopover = document.getElementById("tipsPopover");
       var tipsClose = document.getElementById("tipsPopoverClose");
-      if (tipsBtn && tipsPopover) {
+      if (tipsBtn && tipsPopover && !tipsBtn.dataset.bound) {
+        tipsBtn.dataset.bound = "1";
         tipsBtn.addEventListener("click", function () {
           var isOpen = tipsPopover.classList.toggle("open");
           tipsBtn.setAttribute("aria-expanded", String(isOpen));
         });
       }
-      if (tipsClose && tipsPopover && tipsBtn) {
+      if (tipsClose && tipsPopover && tipsBtn && !tipsClose.dataset.bound) {
+        tipsClose.dataset.bound = "1";
         tipsClose.addEventListener("click", function () {
           tipsPopover.classList.remove("open");
           tipsBtn.setAttribute("aria-expanded", "false");
@@ -4158,7 +4361,8 @@
       refreshDomRefs();
 
       var viewReportBtn = document.getElementById("viewReportBtn");
-      if (viewReportBtn) {
+      if (viewReportBtn && !viewReportBtn.dataset.bound) {
+        viewReportBtn.dataset.bound = "1";
         viewReportBtn.addEventListener("click", function () {
           runAutoFreeCheck(true);
           var box = document.getElementById("reportBox");
@@ -4171,7 +4375,8 @@
 
       ["closeSmartRouteBtn", "smartRouteDoneBtn"].forEach(function (id) {
         var btn = document.getElementById(id);
-        if (btn) {
+        if (btn && !btn.dataset.bound) {
+          btn.dataset.bound = "1";
           btn.addEventListener("click", function () {
             var ov = document.getElementById("smartRouteOverlay");
             if (ov) ov.classList.remove("visible");
@@ -4185,6 +4390,11 @@
           closeHeaderDropdown();
         } else if (e.target.closest && e.target.closest("a.drawer-item")) {
           closeHeaderDropdown();
+        }
+
+        var trArea = e.target.closest && e.target.closest("#gsmTranslateBtn, #gsmTranslateMenu");
+        if (!trArea) {
+          closeAssistantTranslateMenu();
         }
 
         var waAnchor = e.target.closest && e.target.closest("a.wa-btn[data-service]");
@@ -4213,6 +4423,7 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
           closeHeaderDropdown();
+          closeAssistantTranslateMenu();
           document.querySelectorAll(".modal-overlay.visible").forEach(function (m) {
             m.classList.remove("visible");
           });
