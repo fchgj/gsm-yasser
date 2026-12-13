@@ -18,38 +18,43 @@
   let lastUserQuery = "";
   const conversationHistory = [];
 
-  /* ---------- Helpers ---------- */
+  /* ---------- Mobile on-screen debug (افتح الموقع مع ?gsmdebug=1) ---------- */
 
-  function normalizeLang(lang) {
-    const val = String(lang || "").trim().toLowerCase();
-    return ["ar", "fr", "en"].includes(val) ? val : null;
-  }
+  const DBG_KEY = "gsm_dbg_log";
 
-  function sanitizePhone(num) {
-    const digits = String(num || "").replace(/\D+/g, "");
-    return digits || "213657241710";
-  }
-
-  function getStoredLang() {
+  function dbgEnabled() {
     try {
-      const saved = normalizeLang(window.localStorage.getItem("gsm_yasser_lang"));
-      if (saved) return saved;
+      if (/[?&]gsmdebug=1/.test(location.search)) sessionStorage.setItem("gsm_dbg_on", "1");
+      if (/[?&]gsmdebug=0/.test(location.search)) sessionStorage.removeItem("gsm_dbg_on");
+      return sessionStorage.getItem("gsm_dbg_on") === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function renderDbg() {
+    const el = document.getElementById("gsmDbgBox");
+    if (!el) return;
+    try {
+      const pre = el.querySelector("pre");
+      pre.textContent = JSON.parse(sessionStorage.getItem(DBG_KEY) || "[]").join("\n");
+      pre.scrollTop = pre.scrollHeight;
     } catch (_) {}
-    const docLang = normalizeLang(document.documentElement.getAttribute("lang"));
-    return docLang || "ar";
   }
 
-  function t(ar, fr, en) {
-    return chatLang === "fr" ? fr : chatLang === "en" ? en : ar;
+  function dbg(msg) {
+    try {
+      if (sessionStorage.getItem("gsm_dbg_on") !== "1") return;
+      const arr = JSON.parse(sessionStorage.getItem(DBG_KEY) || "[]");
+      arr.push(new Date().toLocaleTimeString() + " " + String(msg).slice(0, 200));
+      while (arr.length > 40) arr.shift();
+      sessionStorage.setItem(DBG_KEY, JSON.stringify(arr));
+      renderDbg();
+    } catch (_) {}
   }
 
-  function buildWhatsAppOrderUrl(queryText) {
-    const safePhone = sanitizePhone(WA_NUMBER);
-    const clean = String(queryText || lastUserQuery || "")
-      .replace(/[\u0000-\u001F\u007F]/g, "")
-      .trim()
-      .slice(0, 120);
+  function setupDebug() {
+    if (!dbgEnabled()) return;
 
-    const header = t(
-      "مرحباً GSM Yasser Server، أود طلب تقرير PDF (GSX + Sold By + Repairs) — ادفع بعد استلام التقرير:",
-      "Bonjour GSM Yasser Server, je souhaite commander le
+    window.addEventListener("error", (e) => dbg("ERROR: " + e.message));
+    window.addEventListener("unhandledrejection", (e)
