@@ -67,6 +67,10 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .drawer-item-channel:hover{border-color:#8774e1;background:rgba(135,116,225,.25)}
 .hero-showcase{order:1;position:relative;background:radial-gradient(circle at 16% 50%,rgba(250,204,21,.14),transparent 36%),radial-gradient(circle at 80% 25%,rgba(37,99,235,.24),transparent 45%),linear-gradient(135deg,#040d1e 0%,#091d42 52%,#051126 100%);border:1px solid rgba(56,189,248,.45);border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center;overflow:hidden;color:#fff}
 .hero-phones-art{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+/* ===== Aflou-style Wide Banner (1200×330) ===== */
+.hero-logo-frame{width:100%;max-width:1200px;aspect-ratio:1200/330;border-radius:16px;overflow:hidden;border:2px solid rgba(56,189,248,.55);box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 0 4px rgba(0,184,255,.12),0 0 34px rgba(0,184,255,.22);background:radial-gradient(circle at 50% 50%,rgba(0,184,255,.35) 0%,rgba(4,11,24,1) 70%);display:flex;align-items:center;justify-content:center;position:relative}
+.hero-logo-frame::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,184,255,.18) 0%,transparent 45%,rgba(135,116,225,.18) 100%);pointer-events:none;z-index:2}
+.hero-logo-frame img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center;display:block;filter:drop-shadow(0 0 18px rgba(0,184,255,.45))}
 .hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:#fff;grid-column:1/-1}
 .hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
 .hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;color:#fff;direction:ltr;unicode-bidi:isolate}
@@ -79,8 +83,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .hero-secondary-btn:hover{border-color:#38bdf8;background:rgba(2,132,199,.26);transform:translateY(-1px)}
 .hero-tg-bot-btn{border-color:rgba(56,189,248,.7);background:rgba(0,136,204,.24)}
 .hero-tg-bot-btn:hover{background:#0088cc;border-color:#7dd3fc}
-.hero-tg-channel-btn{border-color:rgba(135,116,225,.7);background:rgba(135,116,225,.22)}
-.hero-tg-channel-btn:hover{background:#8774e1;border-color:#c4b5fd}
 .hero-perks-row{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;font-size:.94rem;font-weight:800;color:#f8fafc}
 .hero-perk{display:inline-flex;align-items:center;gap:6px}
 .hero-perk-dot{width:18px;height:18px;border-radius:50%;background:#38bdf8;color:#041024;font-size:.78rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
@@ -104,8 +106,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .trust-items{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:.94rem;font-weight:800}
 .trust-cta-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .trust-cta-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;text-decoration:none;border-radius:999px;padding:6px 15px;font-size:.92rem;font-weight:900;display:inline-flex;align-items:center;gap:6px}
-.trust-channel-btn{background:linear-gradient(90deg,#8774e1 0%,#6d5bd0 100%);color:#fff;text-decoration:none;border-radius:999px;padding:6px 15px;font-size:.92rem;font-weight:900;display:inline-flex;align-items:center;gap:6px}
-.trust-channel-btn:hover{filter:brightness(1.1)}
 .main-layout{order:4;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;width:100%;max-width:100%;min-width:0}
 .left-column{order:1;display:flex;flex-direction:column;width:100%;min-width:0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;width:100%;max-width:100%;min-width:0}
@@ -138,7 +138,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .imei-hint.ok{color:var(--ok)}
 .imei-hint.err{color:var(--err)}
 .captcha-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-top:10px;width:100%;max-width:100%;min-width:0}
-.captcha-frame-box{width:100%;max-width:340px;padding:6px 8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;min-height:68px;overflow:visible}
+.captcha-frame-box{width:100%;max-width:340px;padding:8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;min-height:74px;overflow:visible}
 #gsmTurnstileContainer{min-width:280px;min-height:65px;display:flex;align-items:center;justify-content:center}
 .captcha-fallback-note{display:none;font-size:.8rem;font-weight:700;color:var(--muted);text-align:center;unicode-bidi:isolate}
 .captcha-fallback-note.visible{display:block}
@@ -175,21 +175,27 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .result-actions{display:flex;gap:6px;flex-wrap:wrap}
 .result-actions>*{flex:1;min-width:100px;min-height:36px;justify-content:center}
 .copy-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:5px 10px;font-size:.88rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.services-grid{display:flex;flex-direction:column;flex:1;width:100%;max-width:100%;min-width:0}
-.service-item{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:12px;width:100%;max-width:100%;min-width:0;transition:border-color .2s ease,transform .15s ease,box-shadow .2s ease}
-.service-item:hover{border-color:#38bdf8;transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,184,255,.14)}
-.service-item.featured{border-color:rgba(56,189,248,.7);background:linear-gradient(180deg,rgba(0,196,255,.15) 0%,var(--surface-2) 100%)}
-.service-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-bottom:6px;max-width:100%;min-width:0}
-.service-name{font-size:1.04rem;font-weight:900;line-height:1.3;color:var(--text);min-width:0;direction:ltr;unicode-bidi:isolate}
-.badges-wrap{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;flex-shrink:0}
-.section-badge{background:var(--badge-bg);color:var(--badge-text);font-size:.82rem;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.badge-pro{background:rgba(56,189,248,.24);color:#bae6fd;font-size:.82rem;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
-[data-theme="light"] .badge-pro{background:#e0f2fe;color:#0369a1}
-.service-desc{color:var(--muted);font-size:.94rem;line-height:1.65;margin-bottom:0;min-width:0;unicode-bidi:isolate}
-.service-desc strong{color:var(--text)}
+/* ===== Product Cards (Aflou-style) ===== */
+.services-grid{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;margin-top:6px}
+.product-row{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;text-decoration:none;color:var(--text);transition:transform .16s ease,border-color .2s ease,box-shadow .2s ease;min-width:0}
+.product-row:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 20px rgba(0,184,255,.16)}
+.product-thumb{width:78px;height:78px;flex-shrink:0;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:900;color:#fff;font-size:1rem;text-align:center;line-height:1.1;padding:4px}
+.product-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.product-thumb.t-eft{background:linear-gradient(135deg,#16a34a,#065f46)}
+.product-thumb.t-prime{background:linear-gradient(135deg,#00a8e1,#0073bb)}
+.product-thumb.t-honor{background:linear-gradient(135deg,#f5f5f5,#d4d4d8);color:#0b3b8c}
+.product-thumb.t-gsx{background:linear-gradient(135deg,#facc15,#b45309)}
+.product-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.product-name{font-size:1.02rem;font-weight:900;color:var(--text);line-height:1.35;overflow-wrap:anywhere}
+.product-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip-price{background:rgba(148,163,184,.18);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 10px;font-size:.9rem;font-weight:900;direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
+.chip-duration{background:rgba(245,158,11,.22);color:#fdba74;border:1px solid rgba(245,158,11,.45);border-radius:8px;padding:3px 10px;font-size:.82rem;font-weight:900;direction:ltr;unicode-bidi:isolate;letter-spacing:.03em}
+[data-theme="light"] .chip-duration{color:#9a3412}
+.chip-chip{background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);border-radius:8px;padding:3px 10px;font-size:.82rem;font-weight:900;letter-spacing:.03em}
+[data-theme="light"] .chip-chip{color:#0369a1}
+.service-item.featured .wa-btn{background:linear-gradient(90deg,#00b8ff 0%,#0284c7 100%);color:#fff;border-color:#38bdf8}
 .wa-btn{width:100%;min-height:40px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:.95rem;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:border-color .2s ease,background .2s ease,color .2s ease}
 .wa-btn:hover{border-color:#25d366;background:rgba(37,211,102,.18)}
-.service-item.featured .wa-btn{background:linear-gradient(90deg,#00b8ff 0%,#0284c7 100%);color:#fff;border-color:#38bdf8}
 .sample-report-section,.platform-faq-section{order:5;margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);width:100%;min-width:0}
 .sample-report-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:5px}
 .sample-tag{background:var(--accent-soft);color:#bae6fd;border:1px solid rgba(56,189,248,.45);font-size:.84rem;font-weight:800;padding:2px 10px;border-radius:999px}
@@ -213,20 +219,20 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .faq-accordion-list details p{margin-top:7px;padding-top:7px;border-top:1px solid var(--border);color:var(--muted);font-size:.92rem;line-height:1.6;unicode-bidi:isolate}
 .footer-box{order:6;text-align:center;margin-top:14px;padding:14px 18px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;font-size:.94rem;color:var(--muted);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;min-width:0}
 .footer-top-row{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
-.social-icons-only{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
-.sc-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--border);color:var(--text);text-decoration:none;transition:transform .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
-.sc-icon svg{width:22px;height:22px}
-.sc-icon:hover{transform:translateY(-3px) scale(1.05);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.sc-wa:hover{background-color:#25d366}
-.sc-fb:hover{background-color:#1877f2}
-.sc-tt:hover{background-color:#111827;border-color:#334155}
-.sc-tg:hover{background-color:#0088cc}
-.sc-tg-bot{border-color:rgba(56,189,248,.65)}
-.sc-tg-bot:hover{background-color:#0284c7}
-.sc-channel{border-color:rgba(135,116,225,.75);background:rgba(135,116,225,.1)}
-.sc-channel:hover{background-color:#8774e1;border-color:transparent}
-.sc-gm:hover{background-color:#ea4335}
-.sc-bot-tag,.sc-channel-tag{position:absolute;bottom:-6px;right:-6px;color:#fff;font-size:.52rem;font-weight:900;line-height:1;padding:3px 4px;border-radius:5px;border:1.5px solid var(--surface);letter-spacing:.03em;pointer-events:none}
+/* ===== Modern Colorful Social Icons ===== */
+.social-icons-only{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+.sc-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;color:#fff;text-decoration:none;border:none;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,filter .25s ease;overflow:visible}
+.sc-icon svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.sc-icon:hover{transform:translateY(-4px) scale(1.07);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 20px var(--glow,rgba(0,184,255,.5));filter:brightness(1.1)}
+.sc-icon:active{transform:translateY(-1px) scale(.98)}
+.sc-wa{background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);--glow:rgba(37,211,102,.55)}
+.sc-fb{background:linear-gradient(135deg,#1877f2 0%,#0a58ca 100%);--glow:rgba(24,119,242,.55)}
+.sc-tt{background:linear-gradient(135deg,#000000 0%,#333333 100%);--glow:rgba(255,255,255,.4)}
+.sc-tg-bot{background:linear-gradient(135deg,#0088cc 0%,#006ba6 100%);--glow:rgba(0,136,204,.55)}
+.sc-channel{background:linear-gradient(135deg,#8774e1 0%,#6d5bd0 100%);--glow:rgba(135,116,225,.55)}
+.sc-tg{background:linear-gradient(135deg,#2AABEE 0%,#229ED9 100%);--glow:rgba(42,171,238,.55)}
+.sc-gm{background:linear-gradient(135deg,#ea4335 0%,#c5221f 100%);--glow:rgba(234,67,53,.55)}
+.sc-bot-tag,.sc-channel-tag{position:absolute;bottom:-7px;right:-7px;color:#fff;font-size:.5rem;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;border:2px solid var(--surface);letter-spacing:.03em;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .sc-bot-tag{background:#0284c7}
 .sc-channel-tag{background:#8774e1}
 .footer-pills{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
@@ -284,7 +290,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .card-title{font-size:1.08rem}
 .main-layout{gap:11px}
 .card,.sample-report-section,.platform-faq-section{padding:11px 12px;border-radius:13px}
-.service-item{padding:11px 12px}
 .chip-btn{min-height:34px;padding:4px 9px;font-size:.86rem}
 .lang-pill-btn{padding:3px 6px;font-size:.78rem}
 .theme-switch-pill{padding:2px 7px;min-height:32px;font-size:.8rem;gap:4px}
@@ -292,9 +297,9 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .theme-switch-thumb{width:11px;height:11px}
 .sample-report-preview{grid-template-columns:minmax(0,1fr);gap:7px}
 .footer-box{padding:14px 12px 12px;gap:10px}
-.sc-icon{width:38px;height:38px}
-.sc-icon svg{width:20px;height:20px}
-.social-icons-only{gap:10px}
+.sc-icon{width:42px;height:42px;border-radius:13px}
+.sc-icon svg{width:22px;height:22px}
+.social-icons-only{gap:11px}
 .toast-container{bottom:148px}
 .gsm-fab-btn{bottom:18px;width:46px;height:46px;font-size:1.2rem}
 [dir="rtl"] .gsm-fab-btn{right:12px}
@@ -302,6 +307,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .gsm-chat-popup{bottom:74px}
 [dir="rtl"] .gsm-chat-popup{right:12px}
 [dir="ltr"] .gsm-chat-popup{left:12px}
+.product-thumb{width:66px;height:66px}
+.product-name{font-size:.95rem}
 }
 @media(min-width:768px){
 .main-layout{grid-template-columns:minmax(370px,440px) minmax(0,1fr);gap:14px;align-items:stretch}
@@ -380,7 +387,9 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 
     <section class="hero-showcase" id="top" aria-label="مقدمة المنصة">
       <div class="hero-phones-art" style="grid-column:1/-1;margin-bottom:10px">
-        <img src="./logo.png" alt="GSM Yasser Server" style="max-width:100%;height:auto;max-height:340px;border-radius:18px;box-shadow:0 10px 30px rgba(0,184,255,.2);object-fit:contain;" />
+        <div class="hero-logo-frame">
+          <img src="./logo.png" alt="GSM Yasser Server" loading="eager" decoding="async" />
+        </div>
       </div>
 
       <div class="hero-content">
@@ -397,9 +406,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           </a>
           <a href="https://t.me/YASSERGSMBOT?start=web_check" target="_blank" rel="noopener noreferrer" class="hero-secondary-btn hero-tg-bot-btn" id="heroTgBotBtn">
             <span aria-hidden="true">🤖</span><span data-i18n="heroBot">افتح بوت تيليغرام</span>
-          </a>
-          <a href="https://t.me/GSM_YASSER_DZ" target="_blank" rel="noopener noreferrer" class="hero-secondary-btn hero-tg-channel-btn" id="heroTgChannelBtn">
-            <span aria-hidden="true">📢</span><span data-i18n="heroChannel">قناة تلغرام</span>
           </a>
         </div>
 
@@ -422,7 +428,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       </div>
 
       <div class="featured-4-grid">
-        <!-- Blacklist -->
         <div class="mini-srv-card">
           <div class="mini-srv-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z" fill="#00b8ff" opacity=".18" stroke="#38bdf8" stroke-width="1.6"/><path d="M9 9l6 6M15 9l-6 6" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/></svg>
@@ -431,7 +436,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           <div class="mini-srv-sub" data-i18n="feat1Sub">فحص سجل الفقدان أو السرقة أو الحظر الدولي GSMA</div>
           <a class="mini-srv-btn wa-btn" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب الخدمة</span> 🛒</a>
         </div>
-        <!-- GSX -->
         <div class="mini-srv-card">
           <div class="mini-srv-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="3" width="16" height="18" rx="3" fill="#00b8ff" opacity=".15" stroke="#38bdf8" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h4" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -440,7 +444,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           <div class="mini-srv-sub" data-i18n="feat2Sub">بيانات GSX، ومصدر البيع Sold By، وسجل الإصلاحات Repairs</div>
           <a class="mini-srv-btn wa-btn" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب الخدمة</span> 🛒</a>
         </div>
-        <!-- Carrier -->
         <div class="mini-srv-card">
           <div class="mini-srv-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="#00b8ff" opacity=".15" stroke="#38bdf8" stroke-width="1.6"/><path d="M11 6h2M11 9h2" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/><path d="M3 12h2M19 12h2" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -449,7 +452,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           <div class="mini-srv-sub" data-i18n="feat3Sub">معرفة حالة قفل المشغل Carrier وشريحة SIM</div>
           <a class="mini-srv-btn wa-btn" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب الخدمة</span> 🛒</a>
         </div>
-        <!-- iCloud -->
         <div class="mini-srv-card">
           <div class="mini-srv-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.6-1.5A3.75 3.75 0 0 1 18 18H7z" fill="#00b8ff" opacity=".15" stroke="#38bdf8" stroke-width="1.6"/><path d="M12 11v5M10 14l2 2 2-2" stroke="#facc15" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -469,7 +471,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         <span>🤝 <strong data-i18n="trust4">خدمة احترافية</strong></span>
       </div>
       <div class="trust-cta-group">
-        <a href="https://t.me/GSM_YASSER_DZ" target="_blank" rel="noopener noreferrer" class="trust-channel-btn"><span>📢</span><span data-i18n="joinChannel">انضم للقناة</span></a>
         <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="trust-cta-btn wa-btn"><span>💬</span><span data-i18n="contactUs">تواصل معنا</span></a>
       </div>
     </div>
@@ -543,32 +544,73 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 
       <section class="card" id="paidServicesSection">
         <div>
-          <div class="card-header-row"><h2 class="card-title" data-i18n="paidTitle">خدمات الفحص المدفوعة والرقمية</h2></div>
+          <div class="card-header-row"><h2 class="card-title" data-i18n="paidTitle">الخدمات المضافة حديثاً</h2></div>
           <p class="card-sub">
-            <span data-i18n="paidSub">اطلب الفحص المدفوع عبر WhatsApp مع إرسال تقرير PDF</span>
+            <span data-i18n="paidSub">اطلب الخدمة عبر WhatsApp مع إرسال التقرير/التنشيط فوراً</span>
             <span class="ltr-num">+213657241710</span>
           </p>
         </div>
 
         <div class="services-grid">
-          <div class="service-item featured">
-            <div>
-              <div class="service-top">
-                <span class="service-name">GSX + Sold By + Repairs</span>
-                <div class="badges-wrap">
-                  <span class="badge-pro" data-i18n="mostOrdered">الأكثر طلباً</span>
-                  <span class="section-badge" data-i18n="paidBadge">مدفوع</span>
-                </div>
-              </div>
-              <p class="service-desc">
-                <strong data-i18n="shortDesc">شرح مختصر:</strong>
-                <span data-i18n="gsxDesc">تقرير متقدم شامل لبيانات GSX، ومصدر البيع Sold By، وسجل الإصلاحات Repairs، ويتم إرسال التقرير بصيغة PDF عبر WhatsApp.</span><br>
-                <strong data-i18n="extraServices">خدمات إضافية:</strong>
-                <span data-i18n="extraDesc">برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، والخدمات الرقمية المتاحة.</span>
-              </p>
+          <!-- EFT_Pro Rent -->
+          <a class="product-row" href="https://wa.me/213657241710?text=EFT_Pro%20Rent%201%20Hour" target="_blank" rel="noopener noreferrer">
+            <div class="product-thumb t-eft">
+              <img src="./img/svc-eft.png" alt="EFT_Pro" onerror="this.remove()" />
+              <span>FOR RENT</span>
             </div>
-            <a class="wa-btn" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          </div>
+            <div class="product-info">
+              <div class="product-name">EFT_Pro Rent Digital 1 Hour</div>
+              <div class="product-chips">
+                <span class="chip-price">484.38 DZD</span>
+                <span class="chip-duration">MINUTES</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Amazon Prime -->
+          <a class="product-row" href="https://wa.me/213657241710?text=Amazon%20Prime%20Video%201%20Month" target="_blank" rel="noopener noreferrer">
+            <div class="product-thumb t-prime">
+              <img src="./img/svc-prime.png" alt="Amazon Prime" onerror="this.remove()" />
+              <span>prime video</span>
+            </div>
+            <div class="product-info">
+              <div class="product-name">Amazon Prime Vidéo 1 Month</div>
+              <div class="product-chips">
+                <span class="chip-price">1074.6 DZD</span>
+                <span class="chip-duration">1–60 MINUTES</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Honor FRP -->
+          <a class="product-row" href="https://wa.me/213657241710?text=Honor%20FRP%20Removal%20Key" target="_blank" rel="noopener noreferrer">
+            <div class="product-thumb t-honor">
+              <img src="./img/svc-honor.png" alt="Honor" onerror="this.remove()" />
+              <span>HONOR</span>
+            </div>
+            <div class="product-info">
+              <div class="product-name">Honor FRP Removal Key — By Serial or IMEI</div>
+              <div class="product-chips">
+                <span class="chip-price">عند الطلب</span>
+                <span class="chip-duration">1–30 MINUTES</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- GSX + iCloud -->
+          <a class="product-row" href="https://wa.me/213657241710?text=GSX%20%2B%20Sold%20By%20%2B%20Repairs%20Report" target="_blank" rel="noopener noreferrer">
+            <div class="product-thumb t-gsx">
+              <img src="./img/svc-gsx.png" alt="GSX" onerror="this.remove()" />
+              <span>GSX</span>
+            </div>
+            <div class="product-info">
+              <div class="product-name">GSX + Sold By + Repairs + iCloud Check</div>
+              <div class="product-chips">
+                <span class="chip-price">عند الطلب</span>
+                <span class="chip-chip">PDF REPORT</span>
+              </div>
+            </div>
+          </a>
         </div>
       </section>
     </div>
@@ -621,35 +663,28 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     <footer class="footer-box">
       <div class="footer-top-row">
         <div class="social-icons-only">
-          <!-- WhatsApp -->
           <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="sc-icon sc-wa">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
           </a>
-          <!-- Facebook -->
           <a href="https://www.facebook.com/profile.php?id=61565963716522" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" class="sc-icon sc-fb">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
           </a>
-          <!-- TikTok -->
           <a href="https://www.tiktok.com/@yasser.gsm" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" class="sc-icon sc-tt">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
           </a>
-          <!-- Telegram Channel -->
           <a href="https://t.me/GSM_YASSER_DZ" target="_blank" rel="noopener noreferrer" aria-label="قناة تلغرام" class="sc-icon sc-channel">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             <span class="sc-channel-tag">CANAL</span>
           </a>
-          <!-- Telegram Bot -->
           <a href="https://t.me/YASSERGSMBOT?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             <span class="sc-bot-tag">BOT</span>
           </a>
-          <!-- Telegram Personal -->
           <a href="https://t.me/YASSERGSM" target="_blank" rel="noopener noreferrer" aria-label="تيليغرام" class="sc-icon sc-tg">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.54 1.74z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.54 1.74z"/></svg>
           </a>
-          <!-- Gmail -->
           <a href="mailto:yasserkhelifi125@gmail.com" aria-label="البريد" class="sc-icon sc-gm">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-.733.593-1.326 1.326-1.326h2.073L12 10.91l8.601-6.78h2.073c.733 0 1.326.593 1.326 1.327z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-.733.593-1.326 1.326-1.326h2.073L12 10.91l8.601-6.78h2.073c.733 0 1.326.593 1.326 1.327z"/></svg>
           </a>
         </div>
 
@@ -702,11 +737,13 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
   <button type="button" class="gsm-fab-btn" id="gsmFabBtn" aria-label="فتح المساعد الذكي">💬</button>
 
-  <!-- ====== I18N + LANGUAGE SWITCHER ====== -->
+  <!-- Cloudflare Turnstile -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
+  <!-- I18N + LANGUAGE -->
   <script>
   (function(){
     "use strict";
-
     var I18N = {
       ar: {
         menu:"القائمة", menuCheck:"🔍 فحص واستعلام رقم IMEI", menuServices:"📱 خدمات iPhone و IMEI",
@@ -717,7 +754,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         menuLegal:"⚖️ إخلاء المسؤولية والشروط",
         heroKicker:"مرحباً بكم في",
         heroSub:"منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر WhatsApp وبوت Telegram، إلى جانب خدمات البرامج الرقمية",
-        heroJump:"انتقل إلى نموذج فحص رقم IMEI", heroSample:"نموذج تقرير", heroBot:"افتح بوت تلغرام", heroChannel:"قناة تلغرام",
+        heroJump:"انتقل إلى نموذج فحص رقم IMEI", heroSample:"نموذج تقرير", heroBot:"افتح بوت تلغرام",
         perk1:"فحص سريع وآمن", perk2:"نتائج دقيقة وموثوقة", perk3:"دعم متعدد اللغات",
         featuredTitle:"خدماتنا المميزة",
         feat1Sub:"فحص سجل الفقدان أو السرقة أو الحظر الدولي GSMA",
@@ -726,7 +763,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         feat4Sub:"التحقق من حالة iCloud وميزة Find My iPhone",
         orderService:"طلب الخدمة",
         trust1:"سرعة في الإنجاز", trust2:"أمان تام لبياناتك", trust3:"دعم فني متميز", trust4:"خدمة احترافية",
-        contactUs:"تواصل معنا", joinChannel:"انضم للقناة",
+        contactUs:"تواصل معنا",
         freeCheckTitle:"فحص مجاني", freePill:"مجاني 100%",
         freeCheckSub:"فحص مجاني تلقائي لكل عميل: أدخل رقم IMEI (15 رقماً) أو بادئة TAC أو رقم الطراز لعرض النتيجة الأولية فوراً",
         tipsTitle:"💡 نصائح سريعة",
@@ -737,11 +774,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         freeBtn:"فحص مجاني", copyImei:"📋 نسخ رقم IMEI", viewReport:"عرض التقرير",
         reportPage:"صفحة التقرير", usageSteps:"خطوات الاستخدام",
         helpLine:"لا تعرف رقم IMEI؟ اطلب", whereImei:"أين أجد رقم IMEI؟",
-        paidTitle:"خدمات الفحص المدفوعة والرقمية",
-        paidSub:"اطلب الفحص المدفوع عبر WhatsApp مع إرسال تقرير PDF",
-        mostOrdered:"الأكثر طلباً", paidBadge:"مدفوع", shortDesc:"شرح مختصر:",
-        gsxDesc:"تقرير متقدم شامل لبيانات GSX، ومصدر البيع Sold By، وسجل الإصلاحات Repairs، ويتم إرسال التقرير بصيغة PDF عبر WhatsApp.",
-        extraServices:"خدمات إضافية:", extraDesc:"برامج ويندوز وأوفيس، وفتح القنوات، وشحن الألعاب، والخدمات الرقمية المتاحة.",
+        paidTitle:"الخدمات المضافة حديثاً",
+        paidSub:"اطلب الخدمة عبر WhatsApp مع إرسال التقرير/التنشيط فوراً",
         sampleTitle:"نموذج تقرير", sampleTag:"مثال توضيحي",
         sampleDesc:"معاينة لشكل البيانات التوضيحية لجهاز APPLE iPhone 8 Plus (A1897) وإمكانية طلب التقرير المفصل GSX + Sold By + Repairs بصيغة PDF عبر WhatsApp.",
         sampleImei:"رقم IMEI", sampleBrand:"العلامة والطراز", sampleBasic:"المعلومات الأساسية",
@@ -760,13 +794,10 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         pillImei:"فحص IMEI", pillServices:"الخدمات", pillSample:"نموذج تقرير", pillFaq:"الأسئلة الشائعة",
         legal1:"إخلاء المسؤولية", legal2:"الشروط والأحكام", legal3:"سياسة الخصوصية",
         copy:"GSM Yasser Server — جميع الحقوق محفوظة.",
-        assistantMode:"مساعد ذكي", chip1:"كيف أفحص IMEI؟", chip2:"خدمات GSX", chip3:"طلب تقرير PDF", chip4:"طرق الدفع", chip5:"قناة تلغرام",
+        assistantMode:"مساعد ذكي", chip1:"كيف أفحص IMEI؟", chip2:"خدمات GSX", chip3:"طلب تقرير PDF", chip5:"قناة تلغرام",
         chatWelcome:"مرحباً 👋 أنا المساعد الذكي لمنصة GSM Yasser Server. اسألني عن فحص IMEI، خدمات GSX، تقارير PDF، أو طرق الدفع.",
         sendBtn:"إرسال",
-        notFoundTxt:"لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصّل عبر واتساب أو بوت تلغرام.",
-        foundTxt:"تم العثور على بيانات أولية للجهاز.",
-        notFoundSummary:"لا توجد بيانات أولية.",
-        reportNote:"للتقرير الكامل (GSX) بصيغة PDF، تواصل عبر واتساب:"
+        notFoundTxt:"لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصّل عبر واتساب أو بوت تلغرام."
       },
       en: {
         menu:"Menu", menuCheck:"🔍 Check IMEI Number", menuServices:"📱 iPhone & IMEI Services",
@@ -777,7 +808,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         menuLegal:"⚖️ Disclaimer & Terms",
         heroKicker:"Welcome to",
         heroSub:"An independent lookup platform for phone info via IMEI and PDF reports through WhatsApp and Telegram bot, plus digital software services.",
-        heroJump:"Go to IMEI Check", heroSample:"Sample Report", heroBot:"Open Telegram Bot", heroChannel:"Telegram Channel",
+        heroJump:"Go to IMEI Check", heroSample:"Sample Report", heroBot:"Open Telegram Bot",
         perk1:"Fast & Secure Check", perk2:"Accurate Results", perk3:"Multi-language Support",
         featuredTitle:"Featured Services",
         feat1Sub:"Check lost, stolen, or internationally blacklisted status (GSMA).",
@@ -786,7 +817,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         feat4Sub:"Check iCloud and Find My iPhone status.",
         orderService:"Order Now",
         trust1:"Fast Delivery", trust2:"Data Security", trust3:"Expert Support", trust4:"Professional Service",
-        contactUs:"Contact Us", joinChannel:"Join Channel",
+        contactUs:"Contact Us",
         freeCheckTitle:"Free Check", freePill:"100% Free",
         freeCheckSub:"Free automatic lookup: enter IMEI (15 digits), TAC prefix, or model number to get an instant summary.",
         tipsTitle:"💡 Quick Tips",
@@ -797,11 +828,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         freeBtn:"Free Check", copyImei:"📋 Copy IMEI", viewReport:"View Report",
         reportPage:"Report Page", usageSteps:"Usage Steps",
         helpLine:"Don't know your IMEI? Dial", whereImei:"Where to find IMEI?",
-        paidTitle:"Paid & Digital Services",
-        paidSub:"Order a paid check via WhatsApp with a PDF report",
-        mostOrdered:"Most Ordered", paidBadge:"Paid", shortDesc:"Brief:",
-        gsxDesc:"Advanced report including GSX data, Sold By, and Repairs, delivered as a PDF via WhatsApp.",
-        extraServices:"Extra Services:", extraDesc:"Windows & Office software, channels unlock, game top-ups, and other digital services.",
+        paidTitle:"Recently Added Services",
+        paidSub:"Order via WhatsApp to receive the report/activation instantly",
         sampleTitle:"Sample Report", sampleTag:"Preview",
         sampleDesc:"Preview of a sample report for APPLE iPhone 8 Plus (A1897) and how to request the full GSX + Sold By + Repairs report as PDF via WhatsApp.",
         sampleImei:"IMEI", sampleBrand:"Brand & Model", sampleBasic:"Basic Info",
@@ -820,13 +848,10 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         pillImei:"IMEI Check", pillServices:"Services", pillSample:"Sample Report", pillFaq:"FAQ",
         legal1:"Disclaimer", legal2:"Terms", legal3:"Privacy Policy",
         copy:"GSM Yasser Server — All rights reserved.",
-        assistantMode:"AI Assistant", chip1:"How to check IMEI?", chip2:"GSX Services", chip3:"Request PDF Report", chip4:"Payment Methods", chip5:"Telegram Channel",
+        assistantMode:"AI Assistant", chip1:"How to check IMEI?", chip2:"GSX Services", chip3:"Request PDF Report", chip5:"Telegram Channel",
         chatWelcome:"Hi 👋 I'm the GSM Yasser Server assistant. Ask me about IMEI checks, GSX services, PDF reports, or payment.",
         sendBtn:"Send",
-        notFoundTxt:"No data found for this number. You can request a detailed report via WhatsApp or Telegram bot.",
-        foundTxt:"Basic device data found.",
-        notFoundSummary:"No basic data.",
-        reportNote:"For the full (GSX) PDF report, contact via WhatsApp:"
+        notFoundTxt:"No data found for this number. You can request a detailed report via WhatsApp or Telegram bot."
       },
       fr: {
         menu:"Menu", menuCheck:"🔍 Vérifier un IMEI", menuServices:"📱 Services iPhone et IMEI",
@@ -837,7 +862,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         menuLegal:"⚖️ Avertissement et conditions",
         heroKicker:"Bienvenue sur",
         heroSub:"Plateforme indépendante de consultation d'informations téléphone via IMEI et rapports PDF via WhatsApp et bot Telegram, plus des services logiciels numériques.",
-        heroJump:"Aller à la vérification IMEI", heroSample:"Exemple de rapport", heroBot:"Ouvrir le bot Telegram", heroChannel:"Canal Telegram",
+        heroJump:"Aller à la vérification IMEI", heroSample:"Exemple de rapport", heroBot:"Ouvrir le bot Telegram",
         perk1:"Vérification rapide et sûre", perk2:"Résultats précis", perk3:"Support multilingue",
         featuredTitle:"Services en vedette",
         feat1Sub:"Vérifiez le statut perdu, volé ou blacklisté (GSMA).",
@@ -846,7 +871,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         feat4Sub:"Vérifiez iCloud et Find My iPhone.",
         orderService:"Commander",
         trust1:"Livraison rapide", trust2:"Sécurité des données", trust3:"Support expert", trust4:"Service professionnel",
-        contactUs:"Contactez-nous", joinChannel:"Rejoindre le canal",
+        contactUs:"Contactez-nous",
         freeCheckTitle:"Vérification gratuite", freePill:"100% gratuit",
         freeCheckSub:"Vérification automatique gratuite : saisissez l'IMEI (15 chiffres), un préfixe TAC ou un numéro de modèle pour obtenir un résumé instantané.",
         tipsTitle:"💡 Astuces rapides",
@@ -857,11 +882,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         freeBtn:"Vérification gratuite", copyImei:"📋 Copier l'IMEI", viewReport:"Voir le rapport",
         reportPage:"Page du rapport", usageSteps:"Étapes d'utilisation",
         helpLine:"Vous ne connaissez pas votre IMEI ? Composez", whereImei:"Où trouver l'IMEI ?",
-        paidTitle:"Services payants et numériques",
-        paidSub:"Commandez une vérification payante via WhatsApp avec rapport PDF",
-        mostOrdered:"Le plus demandé", paidBadge:"Payant", shortDesc:"Résumé :",
-        gsxDesc:"Rapport avancé comprenant GSX, Sold By et Repairs, livré en PDF via WhatsApp.",
-        extraServices:"Services supplémentaires :", extraDesc:"Logiciels Windows & Office, déblocage de chaînes, recharges de jeux, et autres services numériques.",
+        paidTitle:"Services récemment ajoutés",
+        paidSub:"Commandez via WhatsApp pour recevoir le rapport/l'activation instantanément",
         sampleTitle:"Exemple de rapport", sampleTag:"Aperçu",
         sampleDesc:"Aperçu d'un exemple de rapport pour APPLE iPhone 8 Plus (A1897) et comment demander le rapport complet GSX + Sold By + Repairs en PDF via WhatsApp.",
         sampleImei:"IMEI", sampleBrand:"Marque & Modèle", sampleBasic:"Infos de base",
@@ -880,19 +902,14 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         pillImei:"Vérification IMEI", pillServices:"Services", pillSample:"Exemple de rapport", pillFaq:"FAQ",
         legal1:"Avertissement", legal2:"Conditions", legal3:"Confidentialité",
         copy:"GSM Yasser Server — Tous droits réservés.",
-        assistantMode:"Assistant IA", chip1:"Comment vérifier l'IMEI ?", chip2:"Services GSX", chip3:"Demander un rapport PDF", chip4:"Moyens de paiement", chip5:"Canal Telegram",
+        assistantMode:"Assistant IA", chip1:"Comment vérifier l'IMEI ?", chip2:"Services GSX", chip3:"Demander un rapport PDF", chip5:"Canal Telegram",
         chatWelcome:"Bonjour 👋 Je suis l'assistant de GSM Yasser Server. Posez-moi des questions sur la vérification IMEI, les services GSX, les rapports PDF ou le paiement.",
         sendBtn:"Envoyer",
-        notFoundTxt:"Aucune donnée trouvée pour ce numéro. Vous pouvez demander un rapport détaillé via WhatsApp ou le bot Telegram.",
-        foundTxt:"Données de base trouvées.",
-        notFoundSummary:"Aucune donnée de base.",
-        reportNote:"Pour le rapport complet (GSX) en PDF, contactez via WhatsApp :"
+        notFoundTxt:"Aucune donnée trouvée pour ce numéro. Vous pouvez demander un rapport détaillé via WhatsApp ou le bot Telegram."
       }
     };
-
     var currentLang = localStorage.getItem("gsm_lang") || "ar";
     var langConfig = { ar:{html:"ar",dir:"rtl"}, en:{html:"en",dir:"ltr"}, fr:{html:"fr",dir:"ltr"} };
-
     function applyLanguage(lang){
       var code = langConfig[lang] ? lang : "ar";
       currentLang = code;
@@ -915,7 +932,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       localStorage.setItem("gsm_lang", code);
     }
     window.applyLanguage = applyLanguage;
-
     document.querySelectorAll(".lang-pill-btn").forEach(function(btn){
       btn.addEventListener("click", function(){
         var lang = btn.getAttribute("data-lang");
@@ -925,12 +941,11 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         );
       });
     });
-
     if (currentLang !== "ar") applyLanguage(currentLang);
   })();
   </script>
 
-  <!-- ====== MAIN LOGIC ====== -->
+  <!-- MAIN LOGIC -->
   <script>
   (function () {
     "use strict";
@@ -965,6 +980,12 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       if (icon) icon.textContent = t === "dark" ? "☀️" : "🌙";
       if (text) text.textContent = t === "dark" ? "داكن" : "فاتح";
       localStorage.setItem(STORAGE.theme, t);
+      try {
+        if (window.turnstile && window.turnstile.reset) {
+          const widget = document.querySelector("#gsmTurnstileContainer iframe");
+          if (widget) window.turnstile.reset();
+        }
+      } catch (_) {}
     }
     (function initTheme() {
       const saved = localStorage.getItem(STORAGE.theme);
@@ -1002,17 +1023,47 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       tipsBtn?.setAttribute("aria-expanded", "false");
     });
 
+    /* Turnstile */
     window.onTurnstileSuccess = function (token) {
       turnstileToken = token;
       $("#captchaFallbackNote")?.classList.remove("visible");
     };
     window.resetTurnstileBox = function () { turnstileToken = ""; };
+    window.onTurnstileError = function () {
+      $("#captchaFallbackNote")?.classList.add("visible");
+    };
+    function initTurnstile() {
+      if (window.turnstile && typeof window.turnstile.render === "function") {
+        const container = document.getElementById("gsmTurnstileContainer");
+        if (container && !container.dataset.rendered) {
+          try {
+            window.turnstile.render(container, {
+              sitekey: "0x4AAAAAAGhl1EccXo0geuOR",
+              callback: window.onTurnstileSuccess,
+              "expired-callback": window.resetTurnstileBox,
+              "error-callback": window.onTurnstileError,
+              theme: document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark",
+              language: "ar",
+              appearance: "interactive",
+              retry: "auto"
+            });
+            container.dataset.rendered = "1";
+          } catch (e) {
+            console.warn("Turnstile render error:", e);
+          }
+        }
+      } else {
+        setTimeout(initTurnstile, 300);
+      }
+    }
+    setTimeout(initTurnstile, 500);
     setTimeout(() => {
       const box = $("#gsmTurnstileContainer");
-      if (box && !turnstileToken && box.children.length === 0) {
+      const hasWidget = box && (box.children.length > 0 || box.querySelector("iframe"));
+      if (!hasWidget && !turnstileToken) {
         $("#captchaFallbackNote")?.classList.add("visible");
       }
-    }, 5000);
+    }, 8000);
 
     function luhnValid(imei) {
       if (!/^\d{15}$/.test(imei)) return false;
@@ -1037,7 +1088,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       imeiHint.textContent = "";
       imeiHint.className = "imei-hint";
       if (!v) return;
-
       if (/^\d{15}$/.test(v)) {
         if (luhnValid(v)) {
           imeiInput.classList.add("valid");
@@ -1101,7 +1151,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       const nf = $("#notFoundNotice");
       if (nf) {
         nf.style.display = data.found ? "none" : "block";
-        nf.textContent = data.found ? "" : (window.I18N_CURRENT?.["notFoundTxt"] || "لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصّل عبر واتساب أو بوت تيليغرام.");
+        nf.textContent = data.found ? "" : (window.I18N_CURRENT?.["notFoundTxt"] || "لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصّل عبر واتساب أو بوت تلغرام.");
       }
       const specs = $("#sixSpecsCard");
       if (specs && data.found) {
@@ -1185,7 +1235,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       }));
     });
 
-    /* ===== المساعد الذكي ===== */
+    /* AI Assistant */
     const chatPopup = $("#gsmChatPopup");
     function openChat() { chatPopup?.classList.add("open"); }
     function closeChat() { chatPopup?.classList.remove("open"); }
@@ -1201,13 +1251,11 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       { k: ["قناة", "channel", "قنات"], a: "انضم لقناة تلغرام الرسمية @GSM_YASSER_DZ لمتابعة آخر التحديثات والعروض: https://t.me/GSM_YASSER_DZ" },
       { k: ["دفع", "طرق", "سعر"], a: "طرق الدفع المتاحة: تحويل بنكي، بريدي، وبعض المحافظ الإلكترونية. يُتفق على التفاصيل عبر واتساب." }
     ];
-
     function localAnswer(q) {
       const s = q.toLowerCase();
       const hit = FAQ.find(f => f.k.some(k => s.includes(k)));
       return hit ? hit.a : "يمكنني مساعدتك في: فحص IMEI، خدمات GSX، تقارير PDF، قناة تلغرام، وطرق الدفع. للتواصل: +213657241710";
     }
-
     function addBubble(text, who = "bot") {
       const body = $("#gsmChatBody");
       if (!body) return null;
@@ -1218,7 +1266,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       body.scrollTop = body.scrollHeight;
       return el;
     }
-
     async function askAI(message) {
       try {
         const controller = new AbortController();
@@ -1240,7 +1287,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       }
       return { text: localAnswer(message), source: "local" };
     }
-
     $("#gsmChatForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = $("#gsmChatInput");
@@ -1249,9 +1295,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       input.value = "";
       addBubble(q, "user");
       const loading = addBubble("⏳ جاري التفكير...", "bot");
-
       const result = await askAI(q);
-
       if (loading) {
         loading.textContent = result.text;
         if (result.source === "ai") {
@@ -1264,7 +1308,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         addBubble(result.text, "bot");
       }
     });
-
     $$(".gsm-q-chip").forEach(b => b.addEventListener("click", () => {
       const input = $("#gsmChatInput");
       if (input) { input.value = b.getAttribute("data-q"); input.focus(); }
@@ -1273,7 +1316,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     const fy = $("#footerYear");
     if (fy) fy.textContent = new Date().getFullYear();
 
-    /* Bot deep link - copy IMEI to clipboard if valid */
     const botBtn = $("#heroTgBotBtn");
     botBtn?.addEventListener("click", function(){
       const v = imeiInput?.value.trim();
@@ -1281,8 +1323,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         navigator.clipboard?.writeText(v).catch(()=>{});
       }
     });
-
   })();
   </script>
 </body>
-      </html>
+  </html>
