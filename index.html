@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
@@ -68,7 +67,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 @media(min-width:900px){.hero-showcase{grid-template-columns:270px minmax(0,1fr);padding:20px 26px}}
 .hero-phones-art{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 .hero-phone-photo-wrap{position:relative;width:100%;max-width:260px;height:196px;border-radius:22px;overflow:hidden;border:2px solid rgba(250,204,21,.65);background:#040c1a;box-shadow:0 12px 26px rgba(0,0,0,.55),0 0 0 3px rgba(56,189,248,.22);display:flex;align-items:center;justify-content:center}
-.hero-phone-photo-wrap img,.hero-phone-photo-wrap svg{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.hero-phone-photo-wrap img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .hero-content{display:flex;flex-direction:column;align-items:flex-start;text-align:start;min-width:0;color:#fff}
 .hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
 .hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;color:#fff;direction:ltr;unicode-bidi:isolate}
@@ -232,17 +231,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .toast.ok{border-inline-start:4px solid var(--ok)}
 .toast.err{border-inline-start:4px solid var(--err)}
 .toast.warn{border-inline-start:4px solid var(--warn)}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:980;align-items:center;justify-content:center;padding:20px}
-.modal-overlay.visible{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;max-width:560px;width:100%;max-height:84vh;overflow-y:auto;box-shadow:var(--shadow)}
-.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.modal h3{font-size:1.18rem}
-.clear-btn{background:transparent;color:var(--err);border:1px solid var(--border);border-radius:9px;padding:5px 11px;font-size:.9rem;font-weight:800;cursor:pointer}
-.info-list{display:flex;flex-direction:column;gap:10px;font-size:.96rem;color:var(--muted)}
-.info-box{background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:11px 13px;color:var(--text);unicode-bidi:isolate}
-.info-box h4{font-size:1rem;color:#7dd3fc;margin-bottom:4px}
-[data-theme="light"] .info-box h4{color:var(--accent)}
-.info-links-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .history-item{background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:8px;font-size:.96rem;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
 .history-item:hover{border-color:var(--accent)}
 .history-imei{font-family:var(--mono);font-size:.96rem;direction:ltr;unicode-bidi:isolate;font-weight:800}
@@ -263,12 +251,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .gsm-head-actions{display:flex;align-items:center;gap:6px;position:relative}
 .gsm-mini-btn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;min-height:34px;padding:4px 9px;font-size:.88rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .gsm-mini-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.gsm-translate-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:150px;box-shadow:var(--shadow);z-index:955;flex-direction:column;gap:4px}
-[dir="rtl"] .gsm-translate-menu{right:auto;left:0}
-.gsm-translate-menu.open{display:flex}
-.gsm-tr-opt{background:transparent;color:var(--text);border:1px solid transparent;border-radius:8px;padding:7px 10px;font-size:.92rem;font-weight:800;text-align:start;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
-.gsm-tr-opt.active{background:var(--accent-soft);border-color:var(--accent);color:#bae6fd}
-[data-theme="light"] .gsm-tr-opt.active{background:#e0f2fe;color:#0369a1}
 .gsm-chat-quick{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
 .gsm-q-chip{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:.86rem;font-weight:800;cursor:pointer;unicode-bidi:isolate}
 .gsm-chat-body{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;flex:1;min-height:190px}
@@ -329,7 +311,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 </style>
 </head>
 <body>
-    <div id="pageLoader" aria-hidden="true">
+  <div id="pageLoader" aria-hidden="true">
     <div class="page-spinner"></div>
     <div class="page-loader-text" id="pageLoaderText">جاري تجهيز المنصة...</div>
   </div>
@@ -383,32 +365,22 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     </header>
 
     <section class="hero-showcase" id="top" aria-label="مقدمة المنصة">
-      <div class="hero-phones-art">
-        <div class="hero-phone-photo-wrap">
-          <svg id="heroPhoneLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="100%" height="100%" role="img" aria-label="GSM Yasser Server">
-            <rect width="520" height="400" rx="26" fill="#071a38"/>
-            <circle cx="260" cy="196" r="144" fill="#071a38" stroke="#0284c7" stroke-width="3" opacity="0.95"/>
-            <rect x="182" y="74" width="156" height="240" rx="34" fill="#050d1f" stroke="#facc15" stroke-width="7"/>
-            <rect x="198" y="88" width="124" height="208" rx="16" fill="#040b18"/>
-            <text x="260" y="150" fill="#facc15" font-family="Segoe UI, Arial" font-size="29" font-weight="900" letter-spacing="3" text-anchor="middle">GSM</text>
-            <text x="260" y="174" fill="#bae6fd" font-family="Consolas" font-size="11" letter-spacing="2" text-anchor="middle">IMEI CHECK</text>
-            <text x="260" y="376" fill="#e0f2fe" font-family="Segoe UI, Arial" font-size="15" font-weight="700" letter-spacing="3" text-anchor="middle">GLOBAL iPHONE IMEI PLATFORM</text>
-          </svg>
-        </div>
+      <div class="hero-phones-art" style="width: 100%; grid-column: 1 / -1; margin-bottom: 10px; display: flex; justify-content: center;">
+        <img src="./logo.png" alt="GSM Yasser Server - Mobile Unlock & Digital Services" style="max-width: 100%; height: auto; max-height: 350px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 184, 255, 0.2); object-fit: contain;" />
       </div>
 
-      <div class="hero-content">
+      <div class="hero-content" style="align-items: center !important; text-align: center !important; grid-column: 1 / -1;">
         <div class="hero-kicker" id="heroKicker">مرحباً بكم في</div>
         <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
-        <p id="mainSub" class="mixed-line">منصة استعلام مستقلة لفحص معلومات الهواتف عبر <span class="en-term">IMEI</span> وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> وبوت <span class="en-term">Telegram</span>، إلى جانب خدمات البرامج الرقمية</p>
+        <p id="mainSub" class="mixed-line" style="max-width: 800px;">منصة استعلام مستقلة لفحص معلومات الهواتف عبر <span class="en-term">IMEI</span> وطلب تقارير <span class="en-term">PDF</span> عبر <span class="en-term">WhatsApp</span> وبوت <span class="en-term">Telegram</span>، إلى جانب خدمات البرامج الرقمية</p>
 
-        <div class="hero-cta-row">
+        <div class="hero-cta-row" style="justify-content: center !important;">
           <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn"><span>🔍</span><span>انتقل إلى نموذج فحص رقم IMEI</span></a>
           <a href="#sampleReportSection" class="hero-secondary-btn" id="heroSampleBtn"><span>📄</span><span>نموذج تقرير</span></a>
           <a href="https://t.me/YASSERGSMBOT" target="_blank" rel="noopener noreferrer" class="hero-secondary-btn hero-tg-bot-btn" id="heroTgBotBtn"><span>🤖</span><span>بوت تيليغرام</span></a>
         </div>
 
-        <div class="hero-perks-row" id="heroPerksRow">
+        <div class="hero-perks-row" id="heroPerksRow" style="justify-content: center !important;">
           <span class="hero-perk"><span class="hero-perk-dot">✓</span><span>فحص سريع وآمن</span></span>
           <span class="hero-perk"><span class="hero-perk-dot">✓</span><span>نتائج دقيقة وموثوقة</span></span>
           <span class="hero-perk"><span class="hero-perk-dot">✓</span><span>دعم متعدد اللغات</span></span>
@@ -974,4 +946,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   })();
   </script>
 </body>
-              </html>
+    </html>
