@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعديل صورة البانر</title>
+<style>
+  body { margin:0; background:#04122c; color:#fff; font-family:sans-serif; text-align:center; direction:rtl; }
+  #controls { padding:12px; background:#0a1e3f; }
+  input[type=range] { width:85%; margin:8px auto; display:block; }
+  button, input[type=file] {
+    padding:10px 18px; margin:6px; border-radius:8px; border:none;
+    font-size:15px; cursor:pointer;
+  }
+  button { background:#1e88e5; color:#fff; font-weight:bold; }
+  #download { background:#2e7d32; }
+  #preview {
+    width:100%; height:55vh;
+    background: linear-gradient(180deg, #04122c, #0a2a5e);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  #bannerPreview { max-height:95%; max-width:100%; transition:width 0.2s; }
+  canvas { display:none; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <div>1. اختر صورة البانر الحالية:</div>
+  <input type="file" id="upload" accept="image/*">
+  <div>2. نسبة عرض الصورة: <span id="val">60%</span></div>
+  <input type="range" id="ratio" min="30" max="100" value="60">
+  <button id="download">3. تحميل الصورة المعدلة (1920x1080)</button>
+</div>
+
+<div id="preview">
+  <img id="bannerPreview" alt="المعاينة ستظهر هنا">
+</div>
+
+<canvas id="canvas" width="1920" height="1080"></canvas>
+
+<script>
+const ratioSlider = document.getElementById('ratio');
+const valSpan = document.getElementById('val');
+const upload = document.getElementById('upload');
+const bannerPreview = document.getElementById('bannerPreview');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let currentImg = null;
+
+ratioSlider.addEventListener('input', () => {
+  valSpan.textContent = ratioSlider.value + '%';
+  if (currentImg) {
+    bannerPreview.style.width = (window.innerWidth * ratioSlider.value / 100) + 'px';
+  }
+});
+
+upload.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    currentImg = img;
+    bannerPreview.src = img.src;
+    bannerPreview.style.width = (window.innerWidth * ratioSlider.value / 100) + 'px';
+  };
+  img.src = URL.createObjectURL(file);
+});
+
+document.getElementById('download').addEventListener('click', () => {
+  if (!currentImg) { alert('اختر صورة البانر أولاً'); return; }
+
+  // خلفية متدرجة أزرق داكن مثل الموقع
+  const grad = ctx.createLinearGradient(0, 0, 0, 1080);
+  grad.addColorStop(0, '#04122c');
+  grad.addColorStop(1, '#0a2a5e');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1920, 1080);
+
+  // حساب أبعاد الصورة
+  const ratio = ratioSlider.value / 100;
+  const targetW = 1920 * ratio;
+  const scale = targetW / currentImg.width;
+  const w = currentImg.width * scale;
+  const h = currentImg.height * scale;
+  const x = (1920 - w) / 2;
+  const y = (1080 - h) / 2;
+
+  ctx.drawImage(currentImg, x, y, w, h);
+
+  // تعتيم خفيف لوضوح النصوص
+  ctx.fillStyle = 'rgba(0, 8, 20, 0.25)';
+  ctx.fillRect(0, 0, 1920, 1080);
+
+  const link = document.createElement('a');
+  link.download = 'background_new.jpg';
+  link.href = canvas.toDataURL('image/jpeg', 0.92);
+  link.click();
+});
+</script>
+</body>
+</html>
