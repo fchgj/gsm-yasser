@@ -1,267 +1,366 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="theme-color" content="#040b18" />
-  <link rel="icon" href="data:," />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="canonical" href="https://fchgj.github.io/gsm-yasser/" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="
-      default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev;
-      manifest-src 'self';
-      script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
-      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
-      font-src 'self' data: https://fonts.gstatic.com;
-      img-src 'self' data: blob: https://cdn.jsdelivr.net https://fchgj.github.io;
-      media-src 'self' data: blob:;
-      frame-src 'self' https://challenges.cloudflare.com;
-      connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://cdn.jsdelivr.net;
-      object-src 'none';
-      base-uri 'self';
-      form-action 'self';
-    "
-  />
-  <title>GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية</title>
-  <meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب وبوت تيليغرام، إلى جانب خدمات برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #040b18;
-      --surface: #091730;
-      --surface-2: #0d2144;
-      --surface-3: #143163;
-      --text: #ffffff;
-      --muted: #e2e8f0;
-      --accent: #00b8ff;
-      --accent-soft: rgba(0, 184, 255, 0.18);
-      --border: rgba(56, 189, 248, 0.42);
-      --ok: #4ade80;
-      --err: #fca5a5;
-      --warn: #fcd34d;
-      --shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-      --mono: "Consolas", "Courier New", monospace;
-      --font-ar: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
-      --font-lat: "Inter", "Segoe UI", Tahoma, Arial, sans-serif;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="theme-color" content="#040b18" />
+<link rel="icon" href="data:," />
+<link rel="manifest" href="./manifest.json" />
+<link rel="canonical" href="https://fchgj.github.io/gsm-yasser/" />
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev;
+  manifest-src 'self';
+  script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+  font-src 'self' data: https://fonts.gstatic.com;
+  img-src 'self' data: blob: https://cdn.jsdelivr.net https:;
+  media-src 'self' data: blob: https:;
+  frame-src 'self' https://challenges.cloudflare.com;
+  connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://cdn.jsdelivr.net https:;
+  object-src 'none';
+  base-uri 'self';
+  form-action 'self';
+" />
+<title>GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية | منصة استعلام مستقلة</title>
+<meta name="description" content="منصة استعلام مستقلة لفحص معلومات الهواتف عبر IMEI وطلب تقارير PDF عبر واتساب وبوت تيليغرام، إلى جانب خدمات برامج ويندوز وأوفيس وفتح القنوات وشحن الألعاب." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://fchgj.github.io/gsm-yasser/" />
+<meta property="og:title" content="GSM Yasser Server — فحص IMEI وخدمات الهواتف والبرامج الرقمية" />
+<meta property="og:description" content="منصة استعلام مستقلة لفحص IMEI وطلب تقارير PDF عبر واتساب وتيليغرام." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#040b18;--surface:#091730;--surface-2:#0d2144;--surface-3:#143163;
+  --text:#ffffff;--muted:#e2e8f0;--accent:#00b8ff;--accent-hover:#0099db;
+  --accent-soft:rgba(0,184,255,.18);--gold:#facc15;--gold-soft:rgba(250,204,21,.2);
+  --border:rgba(56,189,248,.42);--badge-bg:rgba(245,158,11,.24);--badge-text:#fde047;
+  --ok:#4ade80;--err:#fca5a5;--warn:#fcd34d;--shadow:0 12px 28px rgba(0,0,0,.5);
+  --mono:"Consolas","Courier New",monospace;
+  --font-ar:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+  --font-lat:"Inter","Segoe UI",Tahoma,Arial,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#eef4fb;--surface:#ffffff;--surface-2:#f4f8fd;--surface-3:#e2ecf8;
+  --text:#091120;--muted:#1e293b;--accent:#0284c7;--accent-hover:#0369a1;
+  --accent-soft:rgba(2,132,199,.15);--gold:#92400e;--gold-soft:#fef3c7;
+  --border:#64748b;--badge-bg:#fef3c7;--badge-text:#78350f;
+  --ok:#15803d;--err:#b91c1c;--warn:#92400e;
+  --shadow:0 8px 22px rgba(15,23,42,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body,button,input,select,textarea,a{font-family:var(--font-ar)}
+[dir="ltr"] body,[dir="ltr"] button,[dir="ltr"] input,[dir="ltr"] a{font-family:var(--font-lat)}
+html{scroll-behavior:smooth;font-size:16.5px;overflow-x:hidden;max-width:100%}
+body{
+  background:radial-gradient(circle at 18% 22%,rgba(0,184,255,.15),transparent 36%),
+             radial-gradient(circle at 82% 16%,rgba(37,99,235,.2),transparent 42%),var(--bg);
+  color:var(--text);line-height:1.65;min-height:100vh;overflow-x:hidden;max-width:100%;
+  transition:background .2s ease,color .2s ease;
+}
+#pageLoader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;z-index:2000;
+  transition:opacity .25s ease,visibility .25s ease}
+#pageLoader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.page-spinner{width:38px;height:38px;border:3px solid var(--accent-soft);
+  border-top-color:var(--accent);border-radius:50%;animation:pageSpin .8s linear infinite}
+.page-loader-text{font-size:.96rem;font-weight:800;color:var(--muted)}
+@keyframes pageSpin{to{transform:rotate(360deg)}}
 
-    [data-theme="light"] {
-      --bg: #eef4fb;
-      --surface: #ffffff;
-      --surface-2: #f4f8fd;
-      --surface-3: #e2ecf8;
-      --text: #091120;
-      --muted: #1e293b;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.15);
-      --border: #64748b;
-      --ok: #15803d;
-      --err: #b91c1c;
-      --warn: #92400e;
-      --shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-    }
+a[href^="tel:"],a[href*="wa.me"],.phone,.imei,.imei-value,.ltr-num,
+input[inputmode="numeric"],#imeiInput{
+  direction:ltr!important;unicode-bidi:isolate!important;font-variant-numeric:tabular-nums
+}
+a[href^="tel:"],a[href*="wa.me"],.phone,.imei,.imei-value,.ltr-num{display:inline-block}
+.ltr-num,.imei,.imei-value{font-family:var(--mono)}
+.en-term,bdi,[lang="en"],.bidi-isolate{unicode-bidi:isolate;direction:ltr;display:inline}
+.mixed-line{unicode-bidi:isolate}
+.btn,button,a.button{unicode-bidi:plaintext;display:inline-flex;align-items:center;gap:8px}
+input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),
+input[type="tel"]:not([inputmode="numeric"]){text-align:start;unicode-bidi:plaintext}
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body, button, input, a { font-family: var(--font-ar); }
-    [dir="ltr"] body, [dir="ltr"] button, [dir="ltr"] input, [dir="ltr"] a { font-family: var(--font-lat); }
+.wrap{width:100%;max-width:1320px;margin:0 auto;padding:10px 16px 156px;
+  display:flex;flex-direction:column;min-width:0}
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+/* ===== topbar ===== */
+.topbar{order:0;background:linear-gradient(90deg,#030a17 0%,#071b3b 50%,#030a17 100%);
+  border:1px solid var(--border);border-radius:14px;padding:8px 14px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;box-shadow:var(--shadow);max-width:100%;min-width:0;
+  position:relative;z-index:40}
+[data-theme="light"] .topbar{background:var(--surface)}
+.brand-mini{display:inline-flex;align-items:center;gap:9px;text-decoration:none;
+  color:var(--text);min-width:0}
+.brand-mini-icon{width:34px;height:34px;border-radius:9px;background:rgba(0,184,255,.16);
+  border:1px solid rgba(56,189,248,.5);display:inline-flex;align-items:center;
+  justify-content:center;flex-shrink:0}
+.brand-mini-title{font-weight:900;font-size:1.06rem;white-space:nowrap;
+  direction:ltr;unicode-bidi:isolate}
+.brand-mini-title span{color:#38bdf8}
+[data-theme="light"] .brand-mini-title span{color:var(--accent)}
+.topbar-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang-pill-box{display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:999px;padding:2px 5px}
+.lang-pill-btn{background:transparent;color:var(--muted);border:none;border-radius:999px;
+  padding:4px 9px;font-size:.86rem;font-weight:800;cursor:pointer}
+.lang-pill-btn.active{background:#0284c7;color:#fff}
+.theme-switch-pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:999px;padding:3px 10px;min-height:34px;
+  cursor:pointer;color:var(--text);font-size:.88rem;font-weight:800}
+.theme-switch-track{width:32px;height:17px;border-radius:999px;background:#0284c7;
+  position:relative;display:inline-flex;align-items:center;padding:2px}
+.theme-switch-thumb{width:13px;height:13px;border-radius:50%;background:#fff;
+  transition:transform .2s ease}
+[data-theme="light"] .theme-switch-thumb{transform:translateX(-15px)}
+[dir="ltr"] [data-theme="light"] .theme-switch-thumb{transform:translateX(15px)}
+.nav-dropdown-wrap{position:relative;flex-shrink:0}
+.chip-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+  border-radius:10px;min-height:36px;padding:5px 12px;font-size:.94rem;font-weight:800;
+  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;white-space:nowrap;
+  transition:border-color .2s ease,background .2s ease,transform .08s ease}
+.chip-btn:hover{border-color:var(--accent)}
+.chip-btn:active{transform:scale(.98)}
+.chip-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.header-dropdown-menu{display:none;position:absolute;top:calc(100% + 8px);
+  width:min(305px,calc(100vw - 24px));max-height:76vh;overflow-y:auto;
+  background:var(--surface);border:1.5px solid var(--border);border-radius:16px;
+  padding:10px;box-shadow:0 18px 42px rgba(0,0,0,.58);z-index:960;
+  flex-direction:column;gap:7px}
+[dir="rtl"] .header-dropdown-menu{left:0;right:auto}
+[dir="ltr"] .header-dropdown-menu{right:0;left:auto}
+.header-dropdown-menu.open{display:flex}
+.drawer-item{width:100%;text-align:start;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--border);border-radius:11px;min-height:40px;padding:8px 12px;
+  font-size:.94rem;font-weight:800;text-decoration:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  transition:border-color .2s ease,background .2s ease}
+.drawer-item>span:first-child{min-width:0;overflow-wrap:anywhere}
+.drawer-item:hover{border-color:var(--accent);background:var(--accent-soft)}
 
-    #pageLoader {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      z-index: 2000;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-    }
-    #pageLoader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .page-spinner {
-      width: 38px; height: 38px;
-      border: 3px solid var(--accent-soft);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+/* ===== hero ===== */
+.hero-showcase{order:1;position:relative;
+  background:radial-gradient(circle at 16% 50%,rgba(250,204,21,.14),transparent 36%),
+             radial-gradient(circle at 80% 25%,rgba(37,99,235,.24),transparent 45%),
+             linear-gradient(135deg,#040d1e 0%,#091d42 52%,#051126 100%);
+  border:1px solid rgba(56,189,248,.45);border-radius:18px;padding:18px 20px;
+  margin-bottom:14px;box-shadow:var(--shadow);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center;
+  overflow:hidden;color:#fff}
+@media(min-width:900px){
+  .hero-showcase{grid-template-columns:270px minmax(0,1fr);padding:20px 26px}
+}
+.hero-phones-art{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.hero-phone-photo-wrap{position:relative;width:100%;max-width:260px;height:196px;
+  border-radius:22px;overflow:hidden;border:2px solid rgba(250,204,21,.65);
+  background:#040c1a;box-shadow:0 12px 26px rgba(0,0,0,.55),0 0 0 3px rgba(56,189,248,.22);
+  display:flex;align-items:center;justify-content:center}
+.hero-phone-photo-wrap img,.hero-phone-photo-wrap svg{width:100%;height:100%;
+  object-fit:contain;object-position:center;display:block}
+.hero-content{display:flex;flex-direction:column;align-items:flex-start;
+  text-align:start;min-width:0;color:#fff}
+.hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
+.hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;
+  color:#fff;direction:ltr;unicode-bidi:isolate}
+.hero-content h1 span{color:#38bdf8}
+.hero-content p{color:#f1f5f9;font-size:1.02rem;margin-bottom:12px;max-width:740px;unicode-bidi:isolate}
+.hero-cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.hero-jump-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;
+  text-decoration:none;border:none;border-radius:11px;min-height:42px;padding:0 18px;
+  font-size:.98rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;
+  gap:7px;box-shadow:0 6px 18px rgba(0,196,255,.32);
+  transition:transform .12s ease,filter .15s ease}
+.hero-jump-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.hero-secondary-btn{background:rgba(15,23,42,.78);color:#fff;text-decoration:none;
+  border:1px solid rgba(186,230,253,.5);border-radius:11px;min-height:42px;padding:0 16px;
+  font-size:.96rem;font-weight:800;display:inline-flex;align-items:center;gap:7px;
+  cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .12s ease}
+.hero-secondary-btn:hover{border-color:#38bdf8;background:rgba(2,132,199,.26);transform:translateY(-1px)}
+.hero-tg-bot-btn{border-color:rgba(56,189,248,.7);background:rgba(0,136,204,.24)}
+.hero-tg-bot-btn:hover{background:#0088cc;border-color:#7dd3fc}
+.hero-perks-row{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;
+  gap:10px 18px;font-size:.94rem;font-weight:800;color:#f8fafc}
+.hero-perk{display:inline-flex;align-items:center;gap:6px}
+.hero-perk-dot{width:18px;height:18px;border-radius:50%;background:#38bdf8;color:#041024;
+  font-size:.78rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
 
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .field {
-      width: 100%; min-height: 42px;
-      background: var(--surface-2); color: var(--text);
-      border: 1.5px solid var(--border); border-radius: 10px;
-      padding: 8px 12px; font-family: var(--mono);
-    }
-    .primary-btn {
-      width: 100%; min-height: 42px; margin-top: 10px;
-      background: linear-gradient(90deg, #00b8ff 0%, #0284c7 100%);
-      color: #fff; border: none; border-radius: 10px;
-      font-weight: 900; cursor: pointer;
-    }
-    .msg { margin-top: 8px; font-weight: 800; }
-    .msg.ok { color: var(--ok); }
-    .msg.err { color: var(--err); }
-    .result-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .result-panel.visible { display: block; }
-    .twelve-fields-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .twelve-field-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-    }
-    .twelve-field-title { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 800; }
-    .twelve-field-val { display: block; font-size: 0.9rem; font-weight: 800; word-break: break-word; }
-  </style>
-</head>
-<body>
-  <div id="pageLoader" aria-hidden="true">
-    <div class="page-spinner"></div>
-    <div id="pageLoaderText">جاري تجهيز المنصة...</div>
-  </div>
+/* ===== featured strip ===== */
+.featured-strip{order:2;margin-bottom:14px}
+.featured-strip-head{display:flex;align-items:center;justify-content:center;
+  gap:12px;margin-bottom:10px}
+.featured-strip-line{flex:1;max-width:240px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,.65),transparent)}
+.featured-strip-title{font-size:1.16rem;font-weight:900;color:var(--text);white-space:nowrap}
+.featured-4-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:640px){.featured-4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.featured-4-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mini-srv-card{background:linear-gradient(180deg,#0b234d 0%,#071632 100%);
+  border:1px solid rgba(56,189,248,.4);border-radius:14px;padding:13px 12px;
+  text-align:center;display:flex;flex-direction:column;align-items:center;
+  justify-content:space-between;gap:7px;box-shadow:var(--shadow);color:#fff;
+  transition:transform .16s ease,border-color .2s ease}
+[data-theme="light"] .mini-srv-card{background:var(--surface);color:var(--text)}
+.mini-srv-card:hover{transform:translateY(-2px);border-color:#38bdf8}
+.mini-srv-icon{font-size:1.4rem;line-height:1}
+.mini-srv-name{font-size:.98rem;font-weight:900;line-height:1.3;
+  direction:ltr;unicode-bidi:isolate}
+.mini-srv-sub{font-size:.9rem;color:var(--muted);line-height:1.45;unicode-bidi:isolate}
+.mini-srv-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;
+  text-decoration:none;border-radius:999px;padding:6px 15px;font-size:.9rem;
+  font-weight:900;display:inline-flex;align-items:center;gap:5px;
+  box-shadow:0 4px 14px rgba(0,196,255,.28)}
 
-  <div class="wrap">
-    <section class="card" id="imeiCheckSection">
-      <h2>فحص مجاني — GSM Yasser Server</h2>
-      <form id="imeiForm" novalidate>
-        <input type="text" id="imeiInput" name="imei" class="field" maxlength="40" dir="ltr" placeholder="356771081825578" autocomplete="off" />
-        <div style="margin-top:10px; display:flex; justify-content:center;">
-          <div id="gsmTurnstileContainer" class="cf-turnstile" data-sitekey="0x4AAAAAAGhl1EccXo0geuOR" data-theme="dark" data-language="ar"></div>
-        </div>
-        <button type="submit" class="primary-btn" id="freeCheckBtn">فحص مجاني</button>
-      </form>
-      <div id="statusMsg" class="msg" role="status" aria-live="polite"></div>
+/* ===== trust bar ===== */
+.trust-bar{order:3;background:linear-gradient(90deg,#06142e 0%,#0c2654 50%,#06142e 100%);
+  border:1px solid rgba(56,189,248,.4);border-radius:14px;padding:9px 16px;
+  margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;color:#fff}
+[data-theme="light"] .trust-bar{background:var(--surface);color:var(--text)}
+.trust-items{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;
+  font-size:.94rem;font-weight:800}
+.trust-cta-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;
+  text-decoration:none;border-radius:999px;padding:6px 15px;font-size:.92rem;
+  font-weight:900;display:inline-flex;align-items:center;gap:6px}
 
-      <div id="resultPanel" class="result-panel">
-        <div id="resultSummary" style="font-family:var(--mono); margin-bottom:8px;"></div>
-        <div id="reportBox"></div>
-      </div>
-    </section>
-  </div>
+/* ===== main layout ===== */
+.main-layout{order:4;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+  align-items:start;width:100%;max-width:100%;min-width:0}
+.left-column{order:1;display:flex;flex-direction:column;width:100%;min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;
+  width:100%;max-width:100%;min-width:0}
+#imeiCheckSection{border-color:rgba(56,189,248,.52)}
+#paidServicesSection{order:2;justify-content:space-between}
+.card-header-row{display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.card-title{font-size:1.16rem;font-weight:900}
+.header-actions-inline{display:inline-flex;align-items:center;gap:6px;position:relative}
+.free-pill{background:rgba(34,197,94,.22);color:var(--ok);font-size:.84rem;
+  font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tips-icon-btn{width:28px;height:28px;border-radius:50%;background:var(--gold-soft);
+  color:var(--gold);border:1px solid rgba(250,204,21,.55);font-size:.9rem;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:transform .15s ease,background .2s ease}
+.tips-icon-btn:hover,.tips-icon-btn[aria-expanded="true"]{
+  transform:scale(1.06);background:rgba(250,204,21,.28)}
+.tips-popover{display:none;margin-top:6px;margin-bottom:6px;background:var(--surface-2);
+  border:1px solid rgba(250,204,21,.55);border-radius:10px;padding:8px 11px;
+  font-size:.9rem;color:var(--muted);animation:fadeIn .2s ease}
+.tips-popover.open{display:block}
+.tips-popover-head{display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin-bottom:4px;color:var(--text);font-weight:800}
+.tips-popover-close{background:transparent;border:none;color:var(--text);
+  font-size:.94rem;font-weight:800;cursor:pointer;padding:2px 6px}
+.tips-popover ul{margin:0;padding-inline-start:18px}
+.tips-popover li{margin-bottom:3px;unicode-bidi:isolate}
+.card-sub{color:var(--muted);font-size:.93rem;line-height:1.5;margin-bottom:10px;unicode-bidi:isolate}
+#imeiForm{display:flex;flex-direction:column;width:100%;min-width:0}
+.field{width:100%;max-width:100%;min-height:42px;background:var(--surface-2);
+  color:var(--text);border:1.5px solid var(--border);border-radius:10px;
+  padding:8px 12px;font-size:.98rem;outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#imeiInput.imei-field{display:block;width:100%;font-family:var(--mono);
+  letter-spacing:.08em;font-size:1.05rem;font-weight:800;
+  direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important}
+#imeiInput.imei-field::placeholder{font-family:var(--mono);letter-spacing:.04em;
+  font-size:.94rem;font-weight:700;direction:ltr;unicode-bidi:isolate;
+  text-align:left;color:var(--muted);opacity:.92}
+#imeiInput.valid{border-color:var(--ok)}
+#imeiInput.invalid{border-color:var(--err)}
+.imei-hint{font-size:.85rem;font-weight:800;margin-top:5px;color:var(--muted);unicode-bidi:isolate}
+.imei-hint:empty{display:none}
+.imei-hint.ok{color:var(--ok)}
+.imei-hint.err{color:var(--err)}
+.captcha-row{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;margin-top:10px;width:100%;max-width:100%;min-width:0}
+.captcha-frame-box{width:100%;max-width:340px;padding:6px 8px;border-radius:10px;
+  background:var(--surface-2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;min-height:68px;overflow:visible}
+#gsmTurnstileContainer{min-width:280px;min-height:65px;display:flex;
+  align-items:center;justify-content:center}
+.captcha-fallback-note{display:none;font-size:.8rem;font-weight:700;
+  color:var(--muted);text-align:center;unicode-bidi:isolate}
+.captcha-fallback-note.visible{display:block}
+.primary-btn{width:100%;max-width:100%;min-height:42px;margin-top:10px;
+  background:linear-gradient(90deg,#00b8ff 0%,#0284c7 100%);color:#fff;border:none;
+  border-radius:10px;padding:8px 14px;font-size:.98rem;font-weight:900;cursor:pointer;
+  position:relative;overflow:hidden;box-shadow:0 5px 15px rgba(0,184,255,.26);
+  transition:filter .2s ease,transform .08s ease}
+.primary-btn:hover{filter:brightness(1.06)}
+.primary-btn:active{transform:scale(.99)}
+.primary-btn:disabled{opacity:.65;cursor:not-allowed}
+.primary-btn .progress{position:absolute;inset:0;background:rgba(255,255,255,.18);
+  transform-origin:left;transform:scaleX(0);transition:transform .3s ease;pointer-events:none}
+[dir="rtl"] .primary-btn .progress{transform-origin:right}
+.primary-btn.loading .progress{transform:scaleX(1)}
+.help-line{text-align:center;margin-top:8px;font-size:.88rem;color:var(--muted);
+  max-width:100%;unicode-bidi:isolate}
+.help-line a{color:#7dd3fc;text-decoration:none;font-weight:800}
+[data-theme="light"] .help-line a{color:var(--accent)}
+.help-line a:hover{text-decoration:underline}
+.msg{margin-top:8px;font-size:.92rem;font-weight:800;unicode-bidi:isolate}
+.msg:empty{display:none}
+.msg.err{color:var(--err)}
+.msg.ok{color:var(--ok)}
+.msg.warn{color:var(--warn)}
+.result-panel{display:none;margin-top:10px;padding-top:10px;
+  border-top:1px solid var(--border);animation:fadeIn .3s ease}
+.result-panel.visible{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.result-summary{background:var(--surface-2);border:1px solid var(--border);
+  border-radius:10px;padding:8px 10px;font-size:.9rem;margin-bottom:8px;
+  font-family:var(--mono);word-break:break-all;direction:ltr;
+  unicode-bidi:isolate;text-align:left}
+.six-specs-card{background:var(--surface-2);border:1px solid var(--border);
+  border-radius:12px;padding:10px;margin-bottom:8px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:7px}
+.six-spec-item{background:var(--surface);border:1px solid var(--border);
+  border-radius:9px;padding:7px 9px;min-width:0}
+.six-spec-label{display:block;font-size:.8rem;font-weight:800;color:var(--muted);
+  margin-bottom:2px;unicode-bidi:isolate}
+.six-spec-val{display:block;font-size:.9rem;font-weight:800;color:var(--text);
+  word-break:break-word;unicode-bidi:isolate}
+.report-box{display:none;background:var(--surface-2);border:1.5px solid #38bdf8;
+  border-radius:12px;padding:11px 12px;margin-top:8px;font-size:.9rem;
+  line-height:1.55;color:var(--text)}
+.report-box.open,.report-box.visible{display:block}
+.report-box h3{font-size:1rem;margin-bottom:5px;color:#7dd3fc;unicode-bidi:isolate}
+[data-theme="light"] .report-box h3{color:var(--accent)}
+.report-box p{margin-bottom:4px;unicode-bidi:isolate}
+.not-found-box{background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.55);
+  border-radius:10px;padding:8px 10px;margin-bottom:8px;color:var(--text);
+  font-size:.9rem;line-height:1.5;unicode-bidi:isolate}
+.result-actions{display:flex;gap:6px;flex-wrap:wrap}
+.result-actions>*{flex:1;min-width:100px;min-height:36px;justify-content:center}
+.copy-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+  border-radius:9px;padding:5px 10px;font-size:.88rem;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 
-  <script>
-    (function () {
-      "use strict";
-      var WORKER_API_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
-      var turnstileWidgetId = null;
-
-      function hideLoader() {
-        var loader = document.getElementById("pageLoader");
-        if (loader) loader.classList.add("hidden");
-      }
-
-      function isValidLuhn(digits) {
-        if (!/^\d{15}$/.test(digits)) return false;
-        var sum = 0;
-        for (var i = 0; i < 15; i++) {
-          var n = parseInt(digits[14 - i], 10);
-          if (i % 2 === 1) {
-            n *= 2;
-            if (n > 9) n -= 9;
-          }
-          sum += n;
-        }
-        return sum % 10 === 0;
-      }
-
-      window.gsmTurnstileReady = function () {
-        var container = document.getElementById("gsmTurnstileContainer");
-        if (!container || !window.turnstile || turnstileWidgetId !== null) return;
-        turnstileWidgetId = window.turnstile.render(container, {
-          sitekey: container.getAttribute("data-sitekey"),
-          theme: "dark",
-          language: "ar"
-        });
-      };
-
-      async function runCheck(rawVal) {
-        var statusEl = document.getElementById("statusMsg");
-        var panelEl = document.getElementById("resultPanel");
-        var summaryEl = document.getElementById("resultSummary");
-        var reportEl = document.getElementById("reportBox");
-
-        var digits = String(rawVal || "").replace(/\D/g, "");
-        if (!/^\d{15}$/.test(digits) || !isValidLuhn(digits)) {
-          if (panelEl) panelEl.classList.remove("visible");
-          if (statusEl) {
-            statusEl.className = "msg err";
-            statusEl.textContent = "يرجى إدخال رقم IMEI صحيح مكوّن من 15 رقماً.";
-          }
-          return;
-        }
-
-        var tokenInput = document.querySelector('[name="cf-turnstile-response"]');
-        var token = tokenInput ? tokenInput.value.trim() : "";
-
-        try {
-          var res = await fetch(WORKER_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ imei: digits, turnstileToken: token })
-          });
-          var data = await res.json();
-          if (!res.ok) throw new Error((data && data.error) || ("HTTP " + res.status));
-
-          if (panelEl) panelEl.classList.add("visible");
-          if (summaryEl) summaryEl.textContent = "IMEI: " + digits + " | TAC: " + digits.slice(0, 8) + " | Luhn: VALID";
-          if (statusEl) {
-            statusEl.className = "msg ok";
-            statusEl.textContent = "تم الفحص بنجاح.";
-          }
-          if (reportEl) {
-            reportEl.textContent = JSON.stringify(data.data || data, null, 2);
-          }
-        } catch (err) {
-          if (statusEl) {
-            statusEl.className = "msg err";
-            statusEl.textContent = err && err.message ? err.message : "تعذّر إتمام الفحص.";
-          }
-        }
-      }
-
-      document.addEventListener("DOMContentLoaded", function () {
-        hideLoader();
-        var form = document.getElementById("imeiForm");
-        var input = document.getElementById("imeiInput");
-        if (form && input) {
-          form.addEventListener("submit", function (e) {
-            e.preventDefault();
-            runCheck(input.value);
-          });
-        }
-      });
-
-      setTimeout(hideLoader, 1000);
-    })();
-  </script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=gsmTurnstileReady" async defer></script>
-</body>
-</html>
+/* ===== services ===== */
+.services-grid{display:flex;flex-direction:column;flex:1;width:100%;max-width:100%;min-width:0}
+.service-item{background:var(--surface-2);border:1px solid var(--border);
+  border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;
+  justify-content:space-between;flex:1;gap:12px;width:100%;max-width:100%;min-width:0;
+  transition:border-color .2s ease,transform .15s ease,box-shadow .2s ease}
+.service-item:hover{border-color:#38bdf8;transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(0,184,255,.14)}
+.service-item.featured{border-color:rgba(56,189,248,.7);
+  background:linear-gradient(180deg,rgba(0,196,255,.15) 0%,var(--surface-2) 100%)}
+.service-top{display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:5px 8px;margin-bottom:6px;max-width:100%;min-width:0}
+.service-name{font-size:1.04rem;font-weight:900;line-height:1.3;color:var(--text);
+  min-width:0;direction:ltr;unicode-bidi:isolate}
+.badges-wrap{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;
+  gap:5px;flex-shrink:0}
+.section-badge{background:var(--badge-bg);color:var(--badge-text);font-size:.82rem;
+  font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.badge-pro{background:rgba(56,189,248,.24);color:#bae6fd;font-size:.82rem;
+  font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+[data-theme="light"] .badge-pro{background:#e0f2fe;color:#0369a1}
+.service-desc{color:var(--muted);font-size:.94rem;line-height:1.65;
+  margin-bottom:0;min-width:0;unicode-bidi:isolate}
+.service-desc strong{color:var(--text)}
+.wa-btn{width:100%;min-height:40px;
