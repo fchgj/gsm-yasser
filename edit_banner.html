@@ -12,12 +12,12 @@
   button { background:#1e88e5; color:#fff; font-weight:bold; }
   #download { background:#2e7d32; width:90%; }
   #preview {
-    width:100%; height:50vh;
+    width:100%; height:45vh;
     background: linear-gradient(180deg, #04122c, #0a2a5e);
     display:flex; align-items:center; justify-content:center;
     overflow:hidden;
   }
-  #bannerPreview { transition:width 0.2s, height 0.2s; max-width:100%; }
+  #bannerPreview { transition:width 0.2s, height 0.2s; max-width:100%; object-fit:contain; }
   canvas { display:none; }
 </style>
 </head>
@@ -27,9 +27,9 @@
   <div>1. اختر صورة البانر:</div>
   <input type="file" id="upload" accept="image/*">
 
-  <div>2. نسبة العرض: <span id="valW">60%</span> | نسبة الطول: <span id="valH">60%</span></div>
-  <input type="range" id="ratioW" min="30" max="100" value="60">
-  <input type="range" id="ratioH" min="30" max="100" value="60">
+  <div>2. نسبة العرض: <span id="valW">55%</span> | نسبة الطول: <span id="valH">55%</span></div>
+  <input type="range" id="ratioW" min="30" max="100" value="55">
+  <input type="range" id="ratioH" min="30" max="100" value="55">
 
   <button id="download">3. تحميل الصورة المعدلة (1920x1080)</button>
 </div>
@@ -51,24 +51,48 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 let currentImg = null;
 
-// إزالة الخلفية الرمادية/البيضاء
-function removeGrayBackground(img) {
+// دالة قصّ الحواف الخلفية بناءً على كثافة الشبكة الرمادية
+function autoCrop(img) {
   const temp = document.createElement('canvas');
   temp.width = img.width;
   temp.height = img.height;
   const tctx = temp.getContext('2d');
   tctx.drawImage(img, 0, 0);
-  const imageData = tctx.getImageData(0, 0, temp.width, temp.height);
-  const d = imageData.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i], g = d[i+1], b = d[i+2];
-    const diff = Math.max(r,g,b) - Math.min(r,g,b);
-    if (diff < 25 && r > 160 && g > 160 && b > 160) {
-      d[i+3] = 0;
+  const data = tctx.getImageData(0, 0, temp.width, temp.height).data;
+
+  let left = temp.width, right = 0, top = temp.height, bottom = 0;
+
+  // نعتبر البكسل "جزءاً من الشعار" إذا كان لونه مشبعاً (أزرق/أصفر/جلد)
+  for (let y = 0; y < temp.height; y++) {
+    for (let x = 0; x < temp.width; x++) {
+      const i = (y * temp.width + x) * 4;
+      const r = data[i], g = data[i+1], b = data[i+2];
+      const diff = Math.max(r,g,b) - Math.min(r,g,b);
+      // البكسلات المشبعة (غير الرمادية) تعتبر شعاراً
+      if (diff > 40 || (r > 180 && g > 140 && b < 100)) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
     }
   }
-  tctx.putImageData(imageData, 0, 0);
-  return temp.toDataURL('image/png');
+
+  // هامش صغير
+  const pad = 10;
+  left = Math.max(0, left - pad);
+  top = Math.max(0, top - pad);
+  right = Math.min(temp.width, right + pad);
+  bottom = Math.min(temp.height, bottom + pad);
+
+  const cropW = right - left;
+  const cropH = bottom - top;
+
+  const out = document.createElement('canvas');
+  out.width = cropW;
+  out.height = cropH;
+  out.getContext('2d').drawImage(img, left, top, cropW, cropH, 0, 0, cropW, cropH);
+  return out.toDataURL('image/png');
 }
 
 function updatePreview() {
@@ -76,8 +100,7 @@ function updatePreview() {
   valH.textContent = ratioH.value + '%';
   if (!currentImg) return;
   bannerPreview.style.width = (window.innerWidth * ratioW.value / 100) + 'px';
-  bannerPreview.style.height = (window.innerHeight * 0.5 * ratioH.value / 100) + 'px';
-  bannerPreview.style.objectFit = 'contain';
+  bannerPreview.style.height = (window.innerHeight * 0.45 * ratioH.value / 100) + 'px';
 }
 
 ratioW.addEventListener('input', updatePreview);
@@ -88,14 +111,14 @@ upload.addEventListener('change', (e) => {
   if (!file) return;
   const img = new Image();
   img.onload = () => {
-    const cleanedSrc = removeGrayBackground(img);
-    const cleaned = new Image();
-    cleaned.onload = () => {
-      currentImg = cleaned;
-      bannerPreview.src = cleanedSrc;
+    const croppedSrc = autoCrop(img);
+    const cropped = new Image();
+    cropped.onload = () => {
+      currentImg = cropped;
+      bannerPreview.src = croppedSrc;
       updatePreview();
     };
-    cleaned.src = cleanedSrc;
+    cropped.src = croppedSrc;
   };
   img.src = URL.createObjectURL(file);
 });
@@ -103,18 +126,15 @@ upload.addEventListener('change', (e) => {
 document.getElementById('download').addEventListener('click', () => {
   if (!currentImg) { alert('اختر صورة أولاً'); return; }
 
-  // خلفية متدرجة
   const grad = ctx.createLinearGradient(0, 0, 0, 1080);
   grad.addColorStop(0, '#04122c');
   grad.addColorStop(1, '#0a2a5e');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1920, 1080);
 
-  // حساب الأبعاد حسب نسبتي العرض والطول
   const w = 1920 * (ratioW.value / 100);
   const h = 1080 * (ratioH.value / 100);
 
-  // الحفاظ على نسبة الصورة الأصلية داخل الإطار المحدد
   const scale = Math.min(w / currentImg.width, h / currentImg.height);
   const finalW = currentImg.width * scale;
   const finalH = currentImg.height * scale;
