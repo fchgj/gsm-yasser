@@ -11,8 +11,6 @@
   button, input[type=file] { padding:10px 18px; margin:6px; border-radius:8px; border:none; font-size:15px; cursor:pointer; }
   button { background:#1e88e5; color:#fff; font-weight:bold; }
   #download { background:#2e7d32; width:90%; }
-
-  /* خلفية المعاينة مطابقة تماماً لخلفية موقعك */
   #preview {
     width:100%; height:50vh;
     background: radial-gradient(circle at center, #0a2a5e 0%, #04122c 100%);
@@ -29,8 +27,8 @@
   <div>1. اختر صورة البانر:</div>
   <input type="file" id="upload" accept="image/*">
 
-  <div>2. نسبة العرض: <span id="valW">60%</span> | نسبة الطول: <span id="valH">60%</span></div>
-  <input type="range" id="ratioW" min="20" max="100" value="60">
+  <div>2. نسبة العرض: <span id="valW">57%</span> | نسبة الطول: <span id="valH">60%</span></div>
+  <input type="range" id="ratioW" min="20" max="100" value="57">
   <input type="range" id="ratioH" min="20" max="100" value="60">
 
   <button id="download">3. تحميل الصورة المعدلة (1920x1080)</button>
@@ -53,8 +51,8 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 let currentImg = null;
 
-// دالة قوية لإزالة المربعات الرمادية/البيضاء (الشفافية الوهمية)
-function removeCheckerboard(img) {
+// دالة قصّ الحواف الرمادية + جعل البكسلات الرمادية شفافة
+function cleanBanner(img) {
   const temp = document.createElement('canvas');
   temp.width = img.width;
   temp.height = img.height;
@@ -63,24 +61,45 @@ function removeCheckerboard(img) {
   const imageData = tctx.getImageData(0, 0, temp.width, temp.height);
   const d = imageData.data;
 
+  // الخطوة 1: جعل الرمادي/الأبيض شفافاً (مع حماية درجات الجلد والأزرق والأصفر)
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i+1], b = d[i+2];
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const diff = max - min;
-
-    // اكتشاف الرمادي والأبيض (المربعات) وجعلها شفافة
-    // مع استثناء المناطق الفاتحة جداً المرتبطة بالشعار أو الوجه
-    if (diff < 35 && r > 130 && g > 130 && b > 130) {
-      d[i+3] = 0; // شفاف
+    const diff = Math.max(r,g,b) - Math.min(r,g,b);
+    // رمادي فاتح → شفاف
+    if (diff < 25 && r > 150 && g > 150 && b > 150) {
+      d[i+3] = 0;
     }
-    // إزالة الحواف الرمادية الخفيفة حول الشعار
-    else if (diff < 20 && r > 100 && g > 100 && b > 100) {
+    // رمادي متوسط → شفاف أيضاً (لإزالة الحواف)
+    else if (diff < 18 && r > 110 && g > 110 && b > 110) {
       d[i+3] = 0;
     }
   }
   tctx.putImageData(imageData, 0, 0);
-  return temp.toDataURL('image/png');
+
+  // الخطوة 2: قصّ الفراغات الشفافة حول الشعار
+  const bounds = getContentBounds(tctx, temp.width, temp.height);
+  const out = document.createElement('canvas');
+  out.width = bounds.w;
+  out.height = bounds.h;
+  out.getContext('2d').drawImage(temp, bounds.x, bounds.y, bounds.w, bounds.h, 0, 0, bounds.w, bounds.h);
+  return out.toDataURL('image/png');
+}
+
+function getContentBounds(tctx, w, h) {
+  const data = tctx.getImageData(0, 0, w, h).data;
+  let left = w, right = 0, top = h, bottom = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (data[i+3] > 20) { // بكسل غير شفاف
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
+  }
+  return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
 }
 
 function updatePreview() {
@@ -99,7 +118,7 @@ upload.addEventListener('change', (e) => {
   if (!file) return;
   const img = new Image();
   img.onload = () => {
-    const cleanedSrc = removeCheckerboard(img);
+    const cleanedSrc = cleanBanner(img);
     const cleaned = new Image();
     cleaned.onload = () => {
       currentImg = cleaned;
@@ -114,7 +133,6 @@ upload.addEventListener('change', (e) => {
 document.getElementById('download').addEventListener('click', () => {
   if (!currentImg) { alert('اختر صورة أولاً'); return; }
 
-  // خلفية متدرجة بنفس لون الموقع
   const grad = ctx.createRadialGradient(960, 540, 50, 960, 540, 1100);
   grad.addColorStop(0, '#0d3b7a');
   grad.addColorStop(0.5, '#062247');
@@ -122,7 +140,6 @@ document.getElementById('download').addEventListener('click', () => {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1920, 1080);
 
-  // حساب الأبعاد
   const targetW = 1920 * (ratioW.value / 100);
   const targetH = 1080 * (ratioH.value / 100);
 
@@ -133,7 +150,6 @@ document.getElementById('download').addEventListener('click', () => {
   const x = (1920 - finalW) / 2;
   const y = (1080 - finalH) / 2;
 
-  // إضافة توهج أزرق خفيف خلف الشعار
   ctx.shadowColor = 'rgba(30, 136, 229, 0.6)';
   ctx.shadowBlur = 25;
   ctx.drawImage(currentImg, x, y, finalW, finalH);
