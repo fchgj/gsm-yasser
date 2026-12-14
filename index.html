@@ -603,7 +603,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     <div class="gsm-chat-head">
       <div class="gsm-chat-title-wrap">
         <span class="gsm-chat-title">GSM Yasser AI</span>
-        <span class="gsm-mode-pill">مساعد محلي</span>
+        <span class="gsm-mode-pill" id="gsmModePill">مساعد ذكي</span>
       </div>
       <div class="gsm-head-actions">
         <button type="button" class="gsm-mini-btn" id="gsmFontBtn" aria-label="تكبير الخط">A+</button>
@@ -636,6 +636,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
     const STORAGE = { theme: "gsm_theme", lang: "gsm_lang", history: "gsm_history" };
     const API_BASE = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+    const AI_BASE  = "https://gsm-yasser-ai.yasserkhelifi125.workers.dev";
     let turnstileToken = "";
 
     function toast(msg, type = "ok", ms = 3200) {
@@ -882,6 +883,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       }));
     });
 
+    /* ===== المساعد الذكي ===== */
     const chatPopup = $("#gsmChatPopup");
     function openChat() { chatPopup?.classList.add("open"); }
     function closeChat() { chatPopup?.classList.remove("open"); }
@@ -905,22 +907,59 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 
     function addBubble(text, who = "bot") {
       const body = $("#gsmChatBody");
-      if (!body) return;
+      if (!body) return null;
       const el = document.createElement("div");
       el.className = "gsm-bubble " + who;
       el.textContent = text;
       body.appendChild(el);
       body.scrollTop = body.scrollHeight;
+      return el;
     }
 
-    $("#gsmChatForm")?.addEventListener("submit", (e) => {
+    async function askAI(message) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        const res = await fetch(`${AI_BASE}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const data = await res.json();
+          const reply = data.reply || data.answer || data.response || data.message;
+          if (reply && String(reply).trim()) return { text: String(reply).trim(), source: "ai" };
+        }
+      } catch (err) {
+        console.warn("AI API failed:", err);
+      }
+      return { text: localAnswer(message), source: "local" };
+    }
+
+    $("#gsmChatForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = $("#gsmChatInput");
       const q = input?.value.trim();
       if (!q) return;
       input.value = "";
       addBubble(q, "user");
-      setTimeout(() => addBubble(localAnswer(q), "bot"), 300);
+      const loading = addBubble("⏳ جاري التفكير...", "bot");
+
+      const result = await askAI(q);
+
+      if (loading) {
+        loading.textContent = result.text;
+        if (result.source === "ai") {
+          const tag = document.createElement("div");
+          tag.style.cssText = "font-size:.72rem;opacity:.65;margin-top:4px;";
+          tag.textContent = "— GSM Yasser AI";
+          loading.appendChild(tag);
+        }
+      } else {
+        addBubble(result.text, "bot");
+      }
     });
 
     $$(".gsm-q-chip").forEach(b => b.addEventListener("click", () => {
@@ -946,4 +985,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   })();
   </script>
 </body>
-    </html>
+  </html>
