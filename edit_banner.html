@@ -68,9 +68,7 @@ function cleanBanner(img) {
     const diff = max - min;
     const brightness = (r + g + b) / 3;
 
-    // المربعات الرمادية تكون قريبة من اللون الحيادي (diff صغير) ودرجة لمعانها متوسطة/فاتحة
-    // نتجنب الأبيض الناصع جداً (brightness > 230) لأنه قد يكون حروف GSM
-    if (diff < 22 && brightness > 135 && brightness < 225) {
+    if (diff < 18 && brightness > 150 && brightness < 210) {
       d[i+3] = 0;
     }
   }
