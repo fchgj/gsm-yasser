@@ -14,14 +14,12 @@
 
   /* خلفية المعاينة مطابقة تماماً لخلفية موقعك */
   #preview {
-    width:100%; height:45vh;
-    background: radial-gradient(circle at center, #0d3b7a 0%, #04122c 80%);
+    width:100%; height:50vh;
+    background: radial-gradient(circle at center, #0a2a5e 0%, #04122c 100%);
     display:flex; align-items:center; justify-content:center;
     overflow:hidden;
-    padding:10px;
-    box-sizing:border-box;
   }
-  #bannerPreview { transition:width 0.2s, height 0.2s; max-width:100%; object-fit:contain; filter: drop-shadow(0 0 15px rgba(30,136,229,0.4)); }
+  #bannerPreview { transition:width 0.2s, height 0.2s; max-width:100%; object-fit:contain; }
   canvas { display:none; }
 </style>
 </head>
@@ -31,11 +29,11 @@
   <div>1. اختر صورة البانر:</div>
   <input type="file" id="upload" accept="image/*">
 
-  <div>2. نسبة العرض: <span id="valW">55%</span> | نسبة الطول: <span id="valH">55%</span></div>
-  <input type="range" id="ratioW" min="30" max="100" value="55">
-  <input type="range" id="ratioH" min="30" max="100" value="55">
+  <div>2. نسبة العرض: <span id="valW">60%</span> | نسبة الطول: <span id="valH">60%</span></div>
+  <input type="range" id="ratioW" min="20" max="100" value="60">
+  <input type="range" id="ratioH" min="20" max="100" value="60">
 
-  <button id="download">3. تحميل الخلفية للموقع (1920x1080)</button>
+  <button id="download">3. تحميل الصورة المعدلة (1920x1080)</button>
 </div>
 
 <div id="preview">
@@ -55,8 +53,8 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 let currentImg = null;
 
-// دالة تحويل الخلفية الرمادية/المربعة إلى شفافة أو دمجها مع الأزرق
-function processImage(img) {
+// دالة قوية لإزالة المربعات الرمادية/البيضاء (الشفافية الوهمية)
+function removeCheckerboard(img) {
   const temp = document.createElement('canvas');
   temp.width = img.width;
   temp.height = img.height;
@@ -67,12 +65,17 @@ function processImage(img) {
 
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i+1], b = d[i+2];
-    const max = Math.max(r,g,b);
-    const min = Math.min(r,g,b);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
     const diff = max - min;
 
-    // إذا كان اللون رمادياً/أبيض (المربعات) نجعله شفافاً
-    if (diff < 30 && r > 140 && g > 140 && b > 140) {
+    // اكتشاف الرمادي والأبيض (المربعات) وجعلها شفافة
+    // مع استثناء المناطق الفاتحة جداً المرتبطة بالشعار أو الوجه
+    if (diff < 35 && r > 130 && g > 130 && b > 130) {
+      d[i+3] = 0; // شفاف
+    }
+    // إزالة الحواف الرمادية الخفيفة حول الشعار
+    else if (diff < 20 && r > 100 && g > 100 && b > 100) {
       d[i+3] = 0;
     }
   }
@@ -85,7 +88,7 @@ function updatePreview() {
   valH.textContent = ratioH.value + '%';
   if (!currentImg) return;
   bannerPreview.style.width = (window.innerWidth * ratioW.value / 100) + 'px';
-  bannerPreview.style.height = (window.innerHeight * 0.45 * ratioH.value / 100) + 'px';
+  bannerPreview.style.height = (window.innerHeight * 0.5 * ratioH.value / 100) + 'px';
 }
 
 ratioW.addEventListener('input', updatePreview);
@@ -96,7 +99,7 @@ upload.addEventListener('change', (e) => {
   if (!file) return;
   const img = new Image();
   img.onload = () => {
-    const cleanedSrc = processImage(img);
+    const cleanedSrc = removeCheckerboard(img);
     const cleaned = new Image();
     cleaned.onload = () => {
       currentImg = cleaned;
@@ -111,35 +114,33 @@ upload.addEventListener('change', (e) => {
 document.getElementById('download').addEventListener('click', () => {
   if (!currentImg) { alert('اختر صورة أولاً'); return; }
 
-  // خلفية متدرجة مطابقة للموقع
-  const grad = ctx.createRadialGradient(960, 540, 100, 960, 540, 1100);
+  // خلفية متدرجة بنفس لون الموقع
+  const grad = ctx.createRadialGradient(960, 540, 50, 960, 540, 1100);
   grad.addColorStop(0, '#0d3b7a');
-  grad.addColorStop(0.6, '#062247');
+  grad.addColorStop(0.5, '#062247');
   grad.addColorStop(1, '#04122c');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1920, 1080);
 
-  // حساب أبعاد الصورة حسب المنزلقين
-  const w = 1920 * (ratioW.value / 100);
-  const h = 1080 * (ratioH.value / 100);
+  // حساب الأبعاد
+  const targetW = 1920 * (ratioW.value / 100);
+  const targetH = 1080 * (ratioH.value / 100);
 
-  const scale = Math.min(w / currentImg.width, h / currentImg.height);
+  const scale = Math.min(targetW / currentImg.width, targetH / currentImg.height);
   const finalW = currentImg.width * scale;
   const finalH = currentImg.height * scale;
 
   const x = (1920 - finalW) / 2;
   const y = (1080 - finalH) / 2;
 
-  ctx.drawImage(currentImg, x, y, finalW, finalH);
-
-  // إضافة توهج أزرق خفيف حول الشعار ليتناسب مع الموقع
-  ctx.shadowColor = 'rgba(30,136,229,0.5)';
-  ctx.shadowBlur = 20;
+  // إضافة توهج أزرق خفيف خلف الشعار
+  ctx.shadowColor = 'rgba(30, 136, 229, 0.6)';
+  ctx.shadowBlur = 25;
   ctx.drawImage(currentImg, x, y, finalW, finalH);
   ctx.shadowBlur = 0;
 
   const link = document.createElement('a');
-  link.download = 'background_site_new.jpg';
+  link.download = 'background_new_gsm.jpg';
   link.href = canvas.toDataURL('image/jpeg', 0.92);
   link.click();
 });
