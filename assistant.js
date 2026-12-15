@@ -1,5 +1,5 @@
 /**
- * assistant.js (v4.2 — كامل ومُختبر)
+ * assistant.js (v4.2 — نهائي جاهز للنشر)
  * GSM Assistant لموقع GSM Yasser Server
  * فحص: ?gsmdebug=1
  */
@@ -13,7 +13,7 @@
 
   const AI_WORKER_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
   const WA_NUMBER = "213657241710";
-  const TG_BOT = "https://t.me/YOUR_BOT_USERNAME"; // ← ضع اسم البوت الحقيقي
+  const TG_BOT = "https://t.me/YOUR_BOT_USERNAME"; // ← ✏️ ضع اسم بوت تلغرام هنا (بدون @)
   const ATTEMPT_TIMEOUTS = [15000, 10000, 10000];
   const MAX_HISTORY = 10;
   const MAX_INPUT_LEN = 500;
@@ -964,7 +964,6 @@
   /* ================= تهيئة ================= */
 
   function init() {
-    // استعادة تفضيلات المستخدم
     chatLang = getStoredLang();
     isSoundOn = lsGet(LS_SOUND, "1") !== "0";
     isAiEnabled = lsGet(LS_AI, "1") !== "0";
@@ -973,11 +972,9 @@
     buildFab();
     setupDebug();
 
-    // تفويض على مستوى document ليعمل حتى لو أُعيد بناء العناصر
     document.addEventListener("click", handleActivate, true);
     document.addEventListener("keydown", handleKey, true);
 
-    // دعم اللمس على الهواتف: بعض المتصفحات لا تطلق click على الأزرار العائمة
     let lastTouch = 0;
     document.addEventListener(
       "touchend",
