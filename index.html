@@ -69,9 +69,11 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .hero-showcase{order:1;position:relative;background:radial-gradient(circle at 16% 50%,rgba(250,204,21,.14),transparent 36%),radial-gradient(circle at 80% 25%,rgba(37,99,235,.24),transparent 45%),linear-gradient(135deg,#040d1e 0%,#091d42 52%,#051126 100%);border:1px solid rgba(56,189,248,.45);border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;overflow:hidden;color:#fff}
 .hero-phones-art{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;grid-column:1/-1}
 .hero-logo-frame{width:100%;max-width:1200px;aspect-ratio:1980/675;border-radius:20px;overflow:hidden;border:2px solid rgba(56,189,248,.55);box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 0 4px rgba(0,184,255,.12),0 0 34px rgba(0,184,255,.22);background:#040b18;display:flex;align-items:center;justify-content:center;position:relative}
-.hero-logo-frame::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,184,255,.1) 0%,transparent 45%,rgba(135,116,225,.1) 100%);pointer-events:none;z-index:2}
+.hero-logo-frame::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,184,255,.08) 0%,transparent 45%,rgba(135,116,225,.08) 100%);pointer-events:none;z-index:2}
 .hero-logo-frame a{display:block;width:100%;height:100%}
-.hero-logo-frame img{display:block;width:100%;height:100%;object-fit:cover;border-radius:20px}
+.hero-logo-frame img{display:block;width:100%;height:100%;object-fit:cover;border-radius:18px}
+.hero-banner-fallback{display:none;width:100%;height:100%;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:900;color:#e0f2fe;background:linear-gradient(135deg,#071b3b 0%,#0e2d61 100%)}
+.hero-logo-frame.img-failed .hero-banner-fallback{display:flex}
 .hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:#fff;grid-column:1/-1}
 .hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
 .hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;color:#fff;direction:ltr;unicode-bidi:isolate}
@@ -385,17 +387,16 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           <a href="#imeiCheckSection" aria-label="GSM Yasser Server — IMEI Check &amp; Reports">
             <img
               id="heroBannerImg"
-              src="banner-fr-1980.png"
-              srcset="banner-fr-1980.png 1980w, banner-fr-HD.png 3960w"
-              sizes="(max-width:1200px) 100vw, 1200px"
+              src="./1000128024.jpg"
               width="1980"
               height="675"
               alt="GSM Yasser Server — Vérification IMEI et rapports GSX"
               loading="eager"
               decoding="async"
-              onerror="this.closest('#heroBannerBox').style.display='none';"
+              onerror="this.style.display='none'; this.closest('#heroBannerBox')?.classList.add('img-failed');"
             />
           </a>
+          <div class="hero-banner-fallback">GSM Yasser Server — فحص IMEI وتقارير GSX &amp; PDF</div>
         </div>
       </div>
 
@@ -1813,4 +1814,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   })();
   </script>
 </body>
-      </html>
+  </html>
