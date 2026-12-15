@@ -1,8 +1,7 @@
 /**
- * assistant.js  (v4 — زر عائم + لوحة متناسقة مع موقع GSM Yasser Server)
- * يعمل مباشرة: أضفه في نهاية <body> أو مع defer.
- *
- * وضع الفحص: افتح الموقع مع ?gsmdebug=1
+ * assistant.js (v4.2 — كامل ومُختبر)
+ * GSM Assistant لموقع GSM Yasser Server
+ * فحص: ?gsmdebug=1
  */
 (function () {
   "use strict";
@@ -14,19 +13,26 @@
 
   const AI_WORKER_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
   const WA_NUMBER = "213657241710";
-  const TG_BOT = "https://t.me/YOUR_BOT_USERNAME"; // ← استبدله باسم البوت الحقيقي
+  const TG_BOT = "https://t.me/YOUR_BOT_USERNAME"; // ← ضع اسم البوت الحقيقي
   const ATTEMPT_TIMEOUTS = [15000, 10000, 10000];
   const MAX_HISTORY = 10;
   const MAX_INPUT_LEN = 500;
+
+  const LS_LANG = "gsm_yasser_lang";
+  const LS_CHAT = "gsm_chat_history";
+  const LS_SOUND = "gsm_chat_sound";
+  const LS_AI = "gsm_chat_ai";
 
   /* ================= الحالة ================= */
 
   let isAiEnabled = true;
   let chatLang = "ar";
   let isFontLarge = false;
+  let isSoundOn = true;
   let isBusy = false;
   let lastUserQuery = "";
   let lastAiError = "";
+  let audioCtx = null;
   const conversationHistory = [];
   const refs = { ready: false };
 
@@ -45,11 +51,24 @@
     return d.length >= 8 ? d : "213657241710";
   }
 
-  function getStoredLang() {
+  function lsGet(key, fallback) {
     try {
-      const saved = normalizeLang(localStorage.getItem("gsm_yasser_lang"));
-      if (saved) return saved;
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function lsSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
     } catch (_) {}
+  }
+
+  function getStoredLang() {
+    const saved = normalizeLang(lsGet(LS_LANG, ""));
+    if (saved) return saved;
     return normalizeLang(document.documentElement.getAttribute("lang")) || "ar";
   }
 
@@ -148,7 +167,82 @@
     };
     $("gsmDbgHide").onclick = () => box.remove();
 
-    dbg("--- assistant v4 ---");
+    dbg("--- assistant v4.2 ---");
+  }
+
+  /* ================= صوت ================= */
+
+  function playPing() {
+    if (!isSoundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.18);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.2);
+    } catch (_) {}
+  }
+
+  /* ================= سجل المحادثة ================= */
+
+  function loadHistory() {
+    try {
+      const raw = lsGet(LS_CHAT, "[]");
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter((m) => m && typeof m.text === "string" && (m.role === "user" || m.role === "bot"))
+        .slice(-40);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveHistory() {
+    try {
+      const arr = Array.from(refs.body ? refs.body.querySelectorAll(".gsm-bubble") : [])
+        .map((b) => {
+          const role = b.classList.contains("user") ? "user" : "bot";
+          const txtEl = b.querySelector(".gsm-text") || b.firstChild;
+          const text = txtEl ? (txtEl.textContent || "").trim() : "";
+          if (!text) return null;
+          return { role, text: text.slice(0, 1000), ts: Date.now() };
+        })
+        .filter(Boolean)
+        .slice(-40);
+      lsSet(LS_CHAT, JSON.stringify(arr));
+    } catch (_) {}
+  }
+
+  function restoreHistory() {
+    if (!refs.body) return;
+    if (refs.body.querySelector(".gsm-bubble")) return;
+    const hist = loadHistory();
+    if (!hist.length) return;
+    hist.forEach((m) => {
+      appendBubble(m.role === "user" ? "user" : "bot", m.text, false, false);
+    });
+    refs.body.scrollTop = refs.body.scrollHeight;
+  }
+
+  function clearHistory() {
+    if (!refs.body) return;
+    refs.body.querySelectorAll(".gsm-bubble").forEach((b) => b.remove());
+    lsSet(LS_CHAT, "[]");
+    conversationHistory.length = 0;
+    showWelcomeOnce();
+    dbg("history cleared");
   }
 
   /* ================= CSS ================= */
@@ -159,201 +253,217 @@
     style.id = "gsmAssistantCss";
     style.textContent = `
       #gsmFab {
-        position: fixed;
-        right: 18px;
-        bottom: 18px;
-        width: 58px;
-        height: 58px;
-        border-radius: 50%;
-        border: 0;
-        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
-        color: #fff;
-        font-size: 26px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        box-shadow: 0 6px 20px rgba(14,165,233,.55);
-        z-index: 2147482000;
-        transition: transform .15s ease, box-shadow .15s ease;
+        position: fixed !important;
+        right: 18px !important;
+        bottom: 18px !important;
+        width: 58px !important;
+        height: 58px !important;
+        border-radius: 50% !important;
+        border: 0 !important;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important;
+        color: #fff !important;
+        font-size: 26px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        box-shadow: 0 6px 20px rgba(14,165,233,.55) !important;
+        z-index: 2147482000 !important;
+        transition: transform .15s ease !important;
+        pointer-events: auto !important;
+        touch-action: manipulation !important;
+        user-select: none !important;
+        -webkit-tap-highlight-color: transparent !important;
       }
-      #gsmFab:hover { transform: scale(1.06); }
-      #gsmFab:active { transform: scale(.96); }
+      #gsmFab:hover { transform: scale(1.06) !important; }
+      #gsmFab:active { transform: scale(.96) !important; }
 
       #gsmChatPanel {
-        position: fixed;
-        right: 18px;
-        bottom: 86px;
-        width: min(92vw, 380px);
-        height: min(74vh, 560px);
-        background: #0b1a2b;
-        color: #e5eef8;
-        border-radius: 18px;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        box-shadow: 0 20px 45px rgba(0,0,0,.55), 0 0 0 1px rgba(14,165,233,.25);
-        z-index: 2147482100;
-        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-        transform: translateY(12px) scale(.98);
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity .18s ease, transform .18s ease;
+        position: fixed !important;
+        right: 18px !important;
+        bottom: 86px !important;
+        width: min(92vw, 380px) !important;
+        height: min(74vh, 560px) !important;
+        background: #0b1a2b !important;
+        color: #e5eef8 !important;
+        border-radius: 18px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        box-shadow: 0 20px 45px rgba(0,0,0,.55), 0 0 0 1px rgba(14,165,233,.25) !important;
+        z-index: 2147482100 !important;
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif !important;
+        transform: translateY(12px) scale(.98) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: opacity .18s ease, transform .18s ease !important;
       }
       #gsmChatPanel.gsm-open {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        pointer-events: auto;
+        opacity: 1 !important;
+        transform: translateY(0) scale(1) !important;
+        pointer-events: auto !important;
       }
       #gsmChatPanel .gsm-head {
-        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
-        padding: 10px 12px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #fff;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important;
+        padding: 10px 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        color: #fff !important;
       }
       #gsmChatPanel .gsm-head .gsm-title {
-        flex: 1;
-        font-weight: 700;
-        font-size: 15px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        flex: 1 !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
       }
       #gsmChatPanel .gsm-head button {
-        border: 0;
-        background: rgba(255,255,255,.18);
-        color: #fff;
-        padding: 4px 8px;
-        border-radius: 8px;
-        font-size: 12px;
-        cursor: pointer;
-        font-weight: 600;
+        border: 0 !important;
+        background: rgba(255,255,255,.18) !important;
+        color: #fff !important;
+        padding: 4px 7px !important;
+        border-radius: 8px !important;
+        font-size: 12px !important;
+        cursor: pointer !important;
+        font-weight: 600 !important;
+        touch-action: manipulation !important;
       }
       #gsmChatPanel .gsm-head button.gsm-active {
-        background: #fff;
-        color: #0ea5e9;
+        background: #fff !important;
+        color: #0ea5e9 !important;
       }
       #gsmChatPanel .gsm-head button#gsmChatClose {
-        background: rgba(255,255,255,.25);
-        font-size: 14px;
+        background: rgba(255,255,255,.25) !important;
       }
 
       #gsmChatBody {
-        flex: 1;
-        overflow-y: auto;
-        padding: 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        background: #0b1a2b;
-        scrollbar-width: thin;
+        flex: 1 !important;
+        overflow-y: auto !important;
+        padding: 10px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        background: #0b1a2b !important;
+        scrollbar-width: thin !important;
       }
-      #gsmChatBody::-webkit-scrollbar { width: 6px; }
-      #gsmChatBody::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 3px; }
+      #gsmChatBody::-webkit-scrollbar { width: 6px !important; }
+      #gsmChatBody::-webkit-scrollbar-thumb {
+        background: #1e3a5f !important;
+        border-radius: 3px !important;
+      }
 
       .gsm-bubble {
-        max-width: 88%;
-        padding: 9px 12px;
-        border-radius: 14px;
-        font-size: 14px;
-        line-height: 1.55;
-        white-space: pre-wrap;
-        word-break: break-word;
-        box-sizing: border-box;
+        max-width: 88% !important;
+        padding: 9px 12px !important;
+        border-radius: 14px !important;
+        font-size: 14px !important;
+        line-height: 1.55 !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        box-sizing: border-box !important;
       }
       .gsm-bubble.user {
-        align-self: flex-end;
-        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
-        color: #fff;
-        border-bottom-right-radius: 4px;
+        align-self: flex-end !important;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important;
+        color: #fff !important;
+        border-bottom-right-radius: 4px !important;
       }
       .gsm-bubble.bot {
-        align-self: flex-start;
-        background: #12263f;
-        color: #e5eef8;
-        border-bottom-left-radius: 4px;
-        border: 1px solid #1e3a5f;
+        align-self: flex-start !important;
+        background: #12263f !important;
+        color: #e5eef8 !important;
+        border-bottom-left-radius: 4px !important;
+        border: 1px solid #1e3a5f !important;
       }
       .gsm-bubble .gsm-actions {
-        display: flex;
-        gap: 6px;
-        margin-top: 8px;
-        flex-wrap: wrap;
+        display: flex !important;
+        gap: 6px !important;
+        margin-top: 8px !important;
+        flex-wrap: wrap !important;
       }
       .gsm-bubble .wa-btn,
       .gsm-bubble .tg-btn {
-        display: inline-block;
-        padding: 6px 10px;
-        border-radius: 10px;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 600;
-        color: #fff;
+        display: inline-block !important;
+        padding: 6px 10px !important;
+        border-radius: 10px !important;
+        text-decoration: none !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #fff !important;
       }
-      .gsm-bubble .wa-btn { background: #25d366; }
-      .gsm-bubble .tg-btn { background: #229ed9; }
+      .gsm-bubble .wa-btn { background: #25d366 !important; }
+      .gsm-bubble .tg-btn { background: #229ed9 !important; }
 
       #gsmQuickBar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 8px 10px;
-        border-top: 1px solid rgba(255,255,255,.08);
-        background: #0b1a2b;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        padding: 8px 10px !important;
+        border-top: 1px solid rgba(255,255,255,.08) !important;
+        background: #0b1a2b !important;
       }
       .gsm-q-chip {
-        padding: 6px 10px;
-        border-radius: 14px;
-        border: 1px solid rgba(255,255,255,.18);
-        background: rgba(255,255,255,.05);
-        color: #cfe4ff;
-        font-size: 12px;
-        cursor: pointer;
-        transition: background .12s;
+        padding: 6px 10px !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(255,255,255,.18) !important;
+        background: rgba(255,255,255,.05) !important;
+        color: #cfe4ff !important;
+        font-size: 12px !important;
+        cursor: pointer !important;
+        transition: background .12s !important;
+        touch-action: manipulation !important;
       }
-      .gsm-q-chip:hover { background: rgba(14,165,233,.2); border-color: #0ea5e9; }
+      .gsm-q-chip:hover {
+        background: rgba(14,165,233,.2) !important;
+        border-color: #0ea5e9 !important;
+      }
 
       #gsmChatPanel .gsm-foot {
-        display: flex;
-        gap: 6px;
-        padding: 8px 10px 10px;
-        background: #0b1a2b;
-        border-top: 1px solid rgba(255,255,255,.08);
+        display: flex !important;
+        gap: 6px !important;
+        padding: 8px 10px 10px !important;
+        background: #0b1a2b !important;
+        border-top: 1px solid rgba(255,255,255,.08) !important;
       }
       #gsmChatInput {
-        flex: 1;
-        padding: 10px 12px;
-        border-radius: 12px;
-        border: 1px solid #1e3a5f;
-        background: #12263f;
-        color: #fff;
-        font-size: 14px;
-        outline: none;
+        flex: 1 !important;
+        padding: 10px 12px !important;
+        border-radius: 12px !important;
+        border: 1px solid #1e3a5f !important;
+        background: #12263f !important;
+        color: #fff !important;
+        font-size: 14px !important;
+        outline: none !important;
       }
-      #gsmChatInput::placeholder { color: #7a94b5; }
-      #gsmChatInput:focus { border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(14,165,233,.25); }
-
+      #gsmChatInput::placeholder { color: #7a94b5 !important; }
+      #gsmChatInput:focus {
+        border-color: #0ea5e9 !important;
+        box-shadow: 0 0 0 2px rgba(14,165,233,.25) !important;
+      }
       #gsmChatSendBtn {
-        padding: 0 14px;
-        border-radius: 12px;
-        border: 0;
-        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
-        color: #fff;
-        font-weight: 700;
-        cursor: pointer;
-        font-size: 14px;
+        padding: 0 14px !important;
+        border-radius: 12px !important;
+        border: 0 !important;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important;
+        color: #fff !important;
+        font-weight: 700 !important;
+        cursor: pointer !important;
+        font-size: 14px !important;
+        touch-action: manipulation !important;
       }
-      #gsmChatSendBtn:disabled { opacity: .5; cursor: not-allowed; }
-
+      #gsmChatSendBtn:disabled {
+        opacity: .5 !important;
+        cursor: not-allowed !important;
+      }
       .gsm-badge {
-        font-size: 11px;
-        padding: 2px 6px;
-        border-radius: 6px;
-        background: rgba(255,255,255,.2);
-        color: #fff;
-        margin-inline-start: 4px;
+        font-size: 11px !important;
+        padding: 2px 6px !important;
+        border-radius: 6px !important;
+        background: rgba(255,255,255,.2) !important;
+        color: #fff !important;
+        margin-inline-start: 4px !important;
       }
     `;
     document.head.appendChild(style);
@@ -371,8 +481,8 @@
       refs.ai = $("gsmAiToggleBtn");
       refs.font = $("gsmFontToggleBtn");
       refs.lang = $("gsmLangBtn");
+      refs.sound = $("gsmSoundToggleBtn");
       refs.badge = $("gsmModeBadge");
-      refs.langTag = null;
       refs.ready = !!refs.body;
       return;
     }
@@ -385,8 +495,10 @@
       <div class="gsm-head">
         <span class="gsm-title">GSM Assistant <span class="gsm-badge" id="gsmModeBadge">AI + Local</span></span>
         <button type="button" id="gsmAiToggleBtn" title="AI">AI</button>
+        <button type="button" id="gsmSoundToggleBtn" title="Sound">🔔</button>
         <button type="button" id="gsmFontToggleBtn" title="Font">A+</button>
         <button type="button" id="gsmLangBtn" title="Language">AR</button>
+        <button type="button" id="gsmClearHistoryBtn" title="Clear">🗑</button>
         <button type="button" id="gsmChatClose" title="Close">✕</button>
       </div>
       <div id="gsmChatBody" dir="rtl"></div>
@@ -406,12 +518,10 @@
     refs.ai = $("gsmAiToggleBtn");
     refs.font = $("gsmFontToggleBtn");
     refs.lang = $("gsmLangBtn");
+    refs.sound = $("gsmSoundToggleBtn");
     refs.badge = $("gsmModeBadge");
-    refs.langTag = null;
     refs.ready = true;
   }
-
-  /* ================= بناء الزر العائم ================= */
 
   function buildFab() {
     if ($("gsmFab")) return;
@@ -423,12 +533,15 @@
     document.body.appendChild(fab);
   }
 
-  /* ================= إظهار/إخفاء اللوحة ================= */
+  /* ================= فتح/إغلاق ================= */
 
   function openPanel() {
     buildPanel();
     updateModeUi();
-    showWelcomeOnce();
+    if (!refs.body.querySelector(".gsm-bubble")) {
+      restoreHistory();
+      showWelcomeOnce();
+    }
     const p = $("gsmChatPanel");
     if (p) p.classList.add("gsm-open");
     setTimeout(() => refs.input && refs.input.focus(), 100);
@@ -445,8 +558,6 @@
     if (p && p.classList.contains("gsm-open")) closePanel();
     else openPanel();
   }
-
-  /* ================= ترحيب ================= */
 
   function showWelcomeOnce() {
     if (!refs.body) return;
@@ -466,21 +577,20 @@
   function updateModeUi() {
     if (!refs.ready) return;
 
-    if (refs.lang) {
-      refs.lang.textContent = chatLang.toUpperCase();
-    }
-
+    if (refs.lang) refs.lang.textContent = chatLang.toUpperCase();
     if (refs.ai) {
       refs.ai.classList.toggle("gsm-active", isAiEnabled);
       refs.ai.setAttribute("aria-pressed", String(isAiEnabled));
     }
-
+    if (refs.sound) {
+      refs.sound.classList.toggle("gsm-active", isSoundOn);
+      refs.sound.textContent = isSoundOn ? "🔔" : "🔕";
+    }
     if (refs.badge) {
       refs.badge.textContent = isAiEnabled
         ? t("AI + محلي", "AI + Local", "AI + Local")
         : t("محلي", "Local", "Local");
     }
-
     if (refs.input) {
       refs.input.placeholder = t(
         "اكتب سؤالك أو IMEI أو طراز A2848...",
@@ -490,17 +600,14 @@
       refs.input.maxLength = MAX_INPUT_LEN;
       refs.input.dir = chatLang === "ar" ? "rtl" : "ltr";
     }
-
     if (refs.send) {
       refs.send.textContent = t("إرسال", "Envoyer", "Send");
       refs.send.disabled = isBusy;
     }
-
     if (refs.body) {
       refs.body.dir = chatLang === "ar" ? "rtl" : "ltr";
       refs.body.style.fontSize = isFontLarge ? "1.15em" : "";
     }
-
     renderQuickChips();
   }
 
@@ -542,12 +649,13 @@
 
   /* ================= فقاعات ================= */
 
-  function appendBubble(role, text, withActions) {
+  function appendBubble(role, text, withActions, shouldSave) {
     if (!refs.body) return null;
     const bubble = document.createElement("div");
     bubble.className = "gsm-bubble " + (role === "user" ? "user" : "bot");
 
     const txt = document.createElement("div");
+    txt.className = "gsm-text";
     txt.textContent = text;
     bubble.appendChild(txt);
 
@@ -576,6 +684,7 @@
 
     refs.body.appendChild(bubble);
     refs.body.scrollTop = refs.body.scrollHeight;
+    if (shouldSave !== false) saveHistory();
     return bubble;
   }
 
@@ -750,64 +859,97 @@
 
       if (typing && typing.parentNode) typing.remove();
       appendBubble("bot", reply, wantsContact(text));
+      playPing();
     } catch (err) {
       if (typing && typing.parentNode) typing.remove();
       dbg("submit ERROR: " + (err && err.message ? err.message : err));
       appendBubble("bot", localReply(text), wantsContact(text));
+      playPing();
     } finally {
       isBusy = false;
       updateModeUi();
     }
   }
 
-  /* ================= تفويض ================= */
+  /* ================= تفويض الأحداث ================= */
 
-  function handleClick(e) {
-    if (e.target && e.target.id === "gsmFab") {
+  function handleActivate(e) {
+    const target = e.target;
+    if (!target || !target.closest) return;
+
+    // زر FAB
+    if (target.closest("#gsmFab")) {
       stopEvent(e);
+      dbg("FAB click");
       togglePanel();
       return;
     }
-    if (e.target && e.target.closest && e.target.closest("#gsmChatClose")) {
+
+    // إغلاق
+    if (target.closest("#gsmChatClose")) {
       stopEvent(e);
       closePanel();
       return;
     }
-    if (e.target && e.target.id === "gsmChatSendBtn") {
+
+    // إرسال
+    if (target.closest("#gsmChatSendBtn")) {
       stopEvent(e);
       submitUserMessage(refs.input ? refs.input.value : "");
       return;
     }
-    if (e.target && e.target.id === "gsmAiToggleBtn") {
+
+    // مسح السجل
+    if (target.closest("#gsmClearHistoryBtn")) {
+      stopEvent(e);
+      clearHistory();
+      return;
+    }
+
+    // AI
+    if (target.closest("#gsmAiToggleBtn")) {
       stopEvent(e);
       isAiEnabled = !isAiEnabled;
+      lsSet(LS_AI, isAiEnabled ? "1" : "0");
       updateModeUi();
       return;
     }
-    if (e.target && e.target.id === "gsmFontToggleBtn") {
+
+    // صوت
+    if (target.closest("#gsmSoundToggleBtn")) {
+      stopEvent(e);
+      isSoundOn = !isSoundOn;
+      lsSet(LS_SOUND, isSoundOn ? "1" : "0");
+      updateModeUi();
+      if (isSoundOn) playPing();
+      return;
+    }
+
+    // حجم الخط
+    if (target.closest("#gsmFontToggleBtn")) {
       stopEvent(e);
       isFontLarge = !isFontLarge;
       updateModeUi();
       return;
     }
-    if (e.target && e.target.id === "gsmLangBtn") {
+
+    // لغة
+    if (target.closest("#gsmLangBtn")) {
       stopEvent(e);
       const order = ["ar", "fr", "en"];
       const idx = order.indexOf(chatLang);
       chatLang = order[(idx + 1) % order.length];
-      try { localStorage.setItem("gsm_yasser_lang", chatLang); } catch (_) {}
+      lsSet(LS_LANG, chatLang);
       updateModeUi();
       return;
     }
+
     // إغلاق عند النقر خارج اللوحة
-    if (
-      $("gsmChatPanel") &&
-      $("gsmChatPanel").classList.contains("gsm-open") &&
-      e.target.closest &&
-      !e.target.closest("#gsmChatPanel") &&
-      e.target.id !== "gsmFab"
-    ) {
-      closePanel();
+    const p = $("gsmChatPanel");
+    if (p && p.classList.contains("gsm-open")) {
+      if (!target.closest("#gsmChatPanel") && !target.closest("#gsmFab")) {
+        closePanel();
+      }
     }
   }
 
@@ -822,15 +964,39 @@
   /* ================= تهيئة ================= */
 
   function init() {
+    // استعادة تفضيلات المستخدم
     chatLang = getStoredLang();
+    isSoundOn = lsGet(LS_SOUND, "1") !== "0";
+    isAiEnabled = lsGet(LS_AI, "1") !== "0";
+
     injectCss();
     buildFab();
     setupDebug();
 
-    document.addEventListener("click", handleClick, true);
+    // تفويض على مستوى document ليعمل حتى لو أُعيد بناء العناصر
+    document.addEventListener("click", handleActivate, true);
     document.addEventListener("keydown", handleKey, true);
 
-    dbg("v4 init OK");
+    // دعم اللمس على الهواتف: بعض المتصفحات لا تطلق click على الأزرار العائمة
+    let lastTouch = 0;
+    document.addEventListener(
+      "touchend",
+      (e) => {
+        const tgt = e.target;
+        if (!tgt || !tgt.closest) return;
+        if (tgt.closest("#gsmFab")) {
+          const now = Date.now();
+          if (now - lastTouch < 400) return;
+          lastTouch = now;
+          stopEvent(e);
+          dbg("FAB touchend");
+          togglePanel();
+        }
+      },
+      true
+    );
+
+    dbg("v4.2 init OK");
   }
 
   if (document.readyState === "loading") {
