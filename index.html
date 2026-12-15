@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23040b18'/%3E%3Crect x='9' y='4' width='14' height='24' rx='3' stroke='%23facc15' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='12' r='2.5' stroke='%2338bdf8' stroke-width='1.6' fill='none'/%3E%3C/svg%3E" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="canonical" href="https://fchgj.github.io/gsm-yasser/" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https:; media-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://cdn.jsdelivr.net https:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://gsm-yasser-bot.yasserkhelifi125.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https:; media-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://gsm-yasser-bot.yasserkhelifi125.workers.dev https://challenges.cloudflare.com https://cdn.jsdelivr.net https://wa.me https://t.me https:; object-src 'none'; base-uri 'self'; form-action 'self';" />
 <title>GSM Yasser Server — فحص IMEI وخدمات آيفون | منصة استعلام مستقلة</title>
 <meta name="description" content="منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وطلب تقارير PDF عبر واتساب وبوت تلغرام." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -179,7 +179,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .result-actions{display:flex;gap:6px;flex-wrap:wrap}
 .result-actions>*{flex:1;min-width:100px;min-height:36px;justify-content:center}
 .copy-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:5px 10px;font-size:.88rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-/* ===== Services (new Verdict style) ===== */
+/* ===== Services ===== */
 .services-grid{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;margin-top:6px}
 .product-row{display:flex;align-items:center;gap:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;text-decoration:none;color:var(--text);transition:transform .16s ease,border-color .2s ease,box-shadow .2s ease;min-width:0}
 .product-row:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 20px rgba(0,184,255,.16)}
@@ -192,7 +192,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .chip-price{background:rgba(148,163,184,.18);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 10px;font-size:.9rem;font-weight:900;direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
 .chip-chip{background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);border-radius:8px;padding:3px 10px;font-size:.82rem;font-weight:900;letter-spacing:.03em}
 [data-theme="light"] .chip-chip{color:#0369a1}
-/* Featured Verdict */
 .product-row.featured-product{background:linear-gradient(135deg,rgba(22,163,74,.14) 0%,var(--surface-2) 55%,rgba(250,204,21,.08) 100%);border:1.5px solid rgba(22,163,74,.55);padding:16px 14px;position:relative;overflow:hidden}
 .product-row.featured-product::before{content:"";position:absolute;top:-40%;right:-20%;width:180px;height:180px;background:radial-gradient(circle,rgba(22,163,74,.35),transparent 70%);pointer-events:none}
 .product-row.featured-product:hover{border-color:#22c55e;box-shadow:0 10px 26px rgba(22,163,74,.25)}
@@ -212,15 +211,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .product-row.featured-product:hover .product-cta{transform:scale(1.1)}
 .wa-btn{width:100%;min-height:40px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:.95rem;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:border-color .2s ease,background .2s ease,color .2s ease}
 .wa-btn:hover{border-color:#25d366;background:rgba(37,211,102,.18)}
-.faq-accordion-list{display:flex;flex-direction:column;gap:8px}
-.faq-accordion-list details{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;transition:border-color .2s ease}
-.faq-accordion-list details[open]{border-color:var(--accent)}
-.faq-accordion-list summary{font-weight:800;font-size:.95rem;color:var(--text);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.faq-accordion-list summary::-webkit-details-marker{display:none}
-.faq-accordion-list summary::after{content:"+";font-size:1.15rem;font-weight:900;color:var(--accent);flex-shrink:0}
-.faq-accordion-list details[open] summary::after{content:"−"}
-.faq-accordion-list details p{margin-top:7px;padding-top:7px;border-top:1px solid var(--border);color:var(--muted);font-size:.92rem;line-height:1.6;unicode-bidi:isolate}
-.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
 .footer-box{order:6;text-align:center;margin-top:14px;padding:14px 18px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;font-size:.94rem;color:var(--muted);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;min-width:0}
 .footer-top-row{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
 .social-icons-only{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
@@ -251,9 +241,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .toast.ok{border-inline-start:4px solid var(--ok)}
 .toast.err{border-inline-start:4px solid var(--err)}
 .toast.warn{border-inline-start:4px solid var(--warn)}
-.gsm-fab-btn{position:fixed;bottom:20px;left:16px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#00b8ff 0%,#0284c7 100%);color:#fff;border:1.5px solid rgba(255,255,255,.28);box-shadow:0 10px 24px rgba(0,184,255,.36);font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:940;transition:transform .15s ease}
-.gsm-fab-btn:hover{transform:scale(1.06)}
-[dir="rtl"] .gsm-fab-btn{left:auto;right:16px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:767px){
 .wrap{padding:8px 10px 156px}
@@ -276,9 +263,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .sc-icon svg{width:22px;height:22px}
 .social-icons-only{gap:11px}
 .toast-container{bottom:148px}
-.gsm-fab-btn{bottom:18px;width:46px;height:46px;font-size:1.2rem}
-[dir="rtl"] .gsm-fab-btn{right:12px}
-[dir="ltr"] .gsm-fab-btn{left:12px}
 .product-row.featured-product{flex-wrap:wrap;padding:14px 12px}
 .product-cta{width:38px;height:38px}
 .product-row.featured-product .product-thumb{width:74px;height:74px}
@@ -611,7 +595,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   </div>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-  <button type="button" class="gsm-fab-btn" id="gsmFabBtn" aria-label="تواصل عبر واتساب">💬</button>
 
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
@@ -843,7 +826,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       tipsBtn?.setAttribute("aria-expanded", "false");
     });
 
-    /* Turnstile */
     window.onTurnstileSuccess = function (token) {
       turnstileToken = token;
       $("#captchaFallbackNote")?.classList.remove("visible");
@@ -1079,5 +1061,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     });
   })();
   </script>
+
+  <!-- GSM Assistant v4.3 -->
+  <script src="./assistant.js" defer></script>
 </body>
-        </html>
+  </html>
