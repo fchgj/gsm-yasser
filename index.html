@@ -71,7 +71,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .hero-phones-art{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;grid-column:1/-1}
 .hero-logo-frame{width:100%;max-width:1200px;aspect-ratio:1200/400;border-radius:12px;overflow:hidden;border:2px solid rgba(56,189,248,.55);box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 0 4px rgba(0,184,255,.12),0 0 34px rgba(0,184,255,.22);background:#040b18;display:flex;align-items:center;justify-content:center;position:relative}
 .hero-logo-frame::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,184,255,.12) 0%,transparent 45%,rgba(135,116,225,.12) 100%);pointer-events:none;z-index:2}
-.hero-logo-frame img{width:100%;height:auto;border-radius:12px;object-fit:cover;display:block}
+.hero-logo-frame img{width:100%;height:100%;border-radius:12px;object-fit:cover;display:block}
 .hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:#fff;grid-column:1/-1}
 .hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
 .hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;color:#fff;direction:ltr;unicode-bidi:isolate}
@@ -371,12 +371,14 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       <div class="hero-phones-art">
         <div class="hero-logo-frame" id="heroBannerBox">
           <img
-            src="./gsm-yasser-banner-1200x400.png"
+            id="heroBannerImg"
+            src="./gsm-yasser-banner-1200x.webp"
             alt="GSM Yasser Server"
-            style="width:100%;height:100%;border-radius:12px;object-fit:cover"
             loading="eager"
             decoding="async"
-            onerror="this.closest('#heroBannerBox').style.display='none';"
+            style="display:none;"
+            onload="this.style.display='block';this.closest('#heroBannerBox').classList.remove('fallback-active');"
+            onerror="this.style.display='none';this.closest('#heroBannerBox').style.display='none';"
           />
         </div>
       </div>
@@ -1344,4 +1346,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   <!-- GSM Assistant v4.3 -->
   <script src="./assistant.js" defer></script>
 </body>
-  </html>
+    </html>
