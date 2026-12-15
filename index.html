@@ -687,6 +687,11 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       maxHistory: 30
     };
 
+    const imeiInput = $("#imeiInput");
+    const imeiHint = $("#imeiHint");
+    const statusMsg = $("#statusMsg");
+    const resultPanel = $("#resultPanel");
+
     const I18N = {
       ar: {
         loaderText: "جاري تجهيز المنصة...",
@@ -1152,6 +1157,55 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       return I18N[currentLang] || I18N.ar;
     }
 
+    function luhnValid(imei) {
+      if (!/^\d{15}$/.test(imei)) return false;
+      let sum = 0;
+      for (let i = 0; i < 15; i++) {
+        let d = parseInt(imei[i], 10);
+        if (i % 2 === 1) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        sum += d;
+      }
+      return sum % 10 === 0;
+    }
+
+    function updateHint() {
+      const inputEl = imeiInput || $("#imeiInput");
+      const hintEl = imeiHint || $("#imeiHint");
+      if (!inputEl || !hintEl) return;
+
+      const dict = getDict();
+      const v = inputEl.value.trim();
+      inputEl.classList.remove("valid", "invalid");
+      hintEl.textContent = "";
+      hintEl.className = "imei-hint";
+      if (!v) return;
+
+      if (/^\d{15}$/.test(v)) {
+        if (luhnValid(v)) {
+          inputEl.classList.add("valid");
+          hintEl.textContent = dict.hintValid;
+          hintEl.classList.add("ok");
+        } else {
+          inputEl.classList.add("invalid");
+          hintEl.textContent = dict.hintInvalidLuhn;
+          hintEl.classList.add("err");
+        }
+      } else if (/^\d{8}$/.test(v)) {
+        hintEl.textContent = dict.hintTac;
+        hintEl.classList.add("ok");
+      } else if (/^[Aa]\d{3,4}$/.test(v)) {
+        hintEl.textContent = dict.hintModel;
+        hintEl.classList.add("ok");
+      } else {
+        inputEl.classList.add("invalid");
+        hintEl.textContent = dict.hintFormat;
+        hintEl.classList.add("err");
+      }
+    }
+
     window.toast = function toast(msg, type = "ok", ms = 3200) {
       const box = $("#toastContainer");
       if (!box) return;
@@ -1380,57 +1434,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       tipsPop?.classList.remove("open");
       tipsBtn?.setAttribute("aria-expanded", "false");
     });
-
-    function luhnValid(imei) {
-      if (!/^\d{15}$/.test(imei)) return false;
-      let sum = 0;
-      for (let i = 0; i < 15; i++) {
-        let d = parseInt(imei[i], 10);
-        if (i % 2 === 1) {
-          d *= 2;
-          if (d > 9) d -= 9;
-        }
-        sum += d;
-      }
-      return sum % 10 === 0;
-    }
-
-    const imeiInput = $("#imeiInput");
-    const imeiHint = $("#imeiHint");
-    const statusMsg = $("#statusMsg");
-    const resultPanel = $("#resultPanel");
-
-    function updateHint() {
-      if (!imeiInput || !imeiHint) return;
-      const dict = getDict();
-      const v = imeiInput.value.trim();
-      imeiInput.classList.remove("valid", "invalid");
-      imeiHint.textContent = "";
-      imeiHint.className = "imei-hint";
-      if (!v) return;
-
-      if (/^\d{15}$/.test(v)) {
-        if (luhnValid(v)) {
-          imeiInput.classList.add("valid");
-          imeiHint.textContent = dict.hintValid;
-          imeiHint.classList.add("ok");
-        } else {
-          imeiInput.classList.add("invalid");
-          imeiHint.textContent = dict.hintInvalidLuhn;
-          imeiHint.classList.add("err");
-        }
-      } else if (/^\d{8}$/.test(v)) {
-        imeiHint.textContent = dict.hintTac;
-        imeiHint.classList.add("ok");
-      } else if (/^[Aa]\d{3,4}$/.test(v)) {
-        imeiHint.textContent = dict.hintModel;
-        imeiHint.classList.add("ok");
-      } else {
-        imeiInput.classList.add("invalid");
-        imeiHint.textContent = dict.hintFormat;
-        imeiHint.classList.add("err");
-      }
-    }
 
     imeiInput?.addEventListener("input", () => {
       imeiInput.value = imeiInput.value.replace(/[^\dAa]/g, "").slice(0, 40);
