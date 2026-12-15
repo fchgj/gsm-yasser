@@ -1,22 +1,22 @@
 /**
- * assistant.js (v5 — نهائي جاهز للنشر)
+ * assistant.js (v6 — AI يعمل عبر gsm-yasser-ai + POST فقط)
  * GSM Assistant — GSM Yasser Server
  *
  * - زر أزرق عائم (#gsmFab) يُنشأ تلقائياً
  * - لوحة شات متناسقة مع الموقع
  * - حفظ المحادثة + إشعار صوتي + لغات AR/FR/EN
- * - AI بثلاث محاولات + رد محلي احتياطي
+ * - AI عبر https://gsm-yasser-ai.yasserkhelifi125.workers.dev (POST)
  * - اختبار: ?gsmdebug=1
  */
 (function () {
   "use strict";
 
-  if (window.__GSM_V5__) return;
-  window.__GSM_V5__ = true;
+  if (window.__GSM_V6__) return;
+  window.__GSM_V6__ = true;
 
   /* ================= الإعدادات ================= */
 
-  const AI_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
+  const AI_URL = "https://gsm-yasser-ai.yasserkhelifi125.workers.dev";
   const WA_NUM = "213657241710";
   const TG_BOT = "https://t.me/YASSERGSMBOT";
 
@@ -173,7 +173,7 @@
     };
     $("gsmDbgHide").onclick = () => box.remove();
 
-    dbg("--- assistant v5 ---");
+    dbg("--- assistant v6 ---");
   }
 
   /* ================= صوت ================= */
@@ -798,7 +798,7 @@
     );
   }
 
-  /* ================= AI ================= */
+  /* ================= AI (POST فقط) ================= */
 
   function fetchWithTimeout(url, options, ms) {
     const controller = new AbortController();
@@ -819,8 +819,13 @@
   function extractText(data) {
     if (!data) return "";
     if (typeof data === "string") return data;
-    for (const k of ["reply", "response", "answer", "message", "text", "raw", "result"]) {
+    for (const k of ["reply", "response", "answer", "message", "text", "raw", "result", "content", "output"]) {
       if (typeof data[k] === "string") return data[k];
+    }
+    if (data.data) {
+      if (typeof data.data === "string") return data.data;
+      if (typeof data.data.reply === "string") return data.data.reply;
+      if (typeof data.data.text === "string") return data.data.text;
     }
     if (Array.isArray(data.choices) && data.choices[0]) {
       const c = data.choices[0];
@@ -831,18 +836,36 @@
   }
 
   async function askAi(query, history) {
-    const payload = { message: query, query, lang: chatLang, history: history || [] };
+    const payload = {
+      message: query,
+      query: query,
+      prompt: query,
+      lang: chatLang,
+      history: history || []
+    };
+
     const attempts = [
-      { url: AI_URL, opts: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } },
-      { url: AI_URL.replace(/\/$/, "") + "/chat", opts: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } },
-      { url: AI_URL.replace(/\/$/, "") + "/?message=" + encodeURIComponent(query) + "&lang=" + encodeURIComponent(chatLang), opts: { method: "GET" } }
+      { url: AI_URL, method: "POST" },
+      { url: AI_URL.replace(/\/$/, "") + "/chat", method: "POST" },
+      { url: AI_URL.replace(/\/$/, "") + "/api/ai", method: "POST" },
+      { url: AI_URL.replace(/\/$/, "") + "/api/chat", method: "POST" }
     ];
+
     let lastErr = null;
+
     for (let i = 0; i < attempts.length; i++) {
-      const { url, opts } = attempts[i];
+      const a = attempts[i];
       try {
-        dbg("AI محاولة " + (i + 1));
-        const resp = await fetchWithTimeout(url, opts, ATTEMPT_TIMEOUTS[i] || 10000);
+        dbg("AI POST محاولة " + (i + 1) + " → " + a.url.slice(0, 80));
+        const resp = await fetchWithTimeout(
+          a.url,
+          {
+            method: a.method,
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          },
+          ATTEMPT_TIMEOUTS[i] || 12000
+        );
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const txt = extractText(await tryJson(resp)).trim();
         if (!txt) throw new Error("رد فارغ");
@@ -853,7 +876,8 @@
         dbg("AI FAIL " + (i + 1) + ": " + (err && err.message ? err.message : err));
       }
     }
-    throw lastErr || new Error("فشل الاتصال");
+
+    throw lastErr || new Error("فشل الاتصال بكل المسارات");
   }
 
   /* ================= إرسال ================= */
@@ -1016,7 +1040,7 @@
     setTimeout(hideOldFab, 800);
     setTimeout(hideOldFab, 2000);
 
-    dbg("v5 init OK");
+    dbg("v6 init OK");
   }
 
   if (document.readyState === "loading") {
