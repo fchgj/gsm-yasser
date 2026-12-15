@@ -231,7 +231,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .sc-tt{background:linear-gradient(135deg,#000000 0%,#333333 100%);--glow:rgba(255,255,255,.4)}
 .sc-tg-bot{background:linear-gradient(135deg,#0088cc 0%,#006ba6 100%);--glow:rgba(0,136,204,.55)}
 .sc-channel{background:linear-gradient(135deg,#8774e1 0%,#6d5bd0 100%);--glow:rgba(135,116,225,.55)}
-.sc-tg{background:linear-gradient(135deg,#2AABEE 0%,#229ED9 100%);--glow:rgba(42,171,238,.55)}
 .sc-gm{background:linear-gradient(135deg,#ea4335 0%,#c5221f 100%);--glow:rgba(234,67,53,.55)}
 .sc-bot-tag,.sc-channel-tag{position:absolute;bottom:-7px;right:-7px;color:#fff;font-size:.5rem;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;border:2px solid var(--surface);letter-spacing:.03em;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .sc-bot-tag{background:#0284c7}
@@ -246,7 +245,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .legal-sep{color:var(--border)}
 .copyright-line{font-size:.88rem;color:var(--muted);unicode-bidi:isolate}
 
-/* ===== Info Modal (About Us / Refund Policy / Privacy / IMEI Help) ===== */
+/* ===== Info Modal ===== */
 .info-modal-backdrop{position:fixed;inset:0;background:rgba(2,6,18,.78);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;z-index:1500}
 .info-modal-backdrop.open{display:flex;animation:fadeIn .2s ease}
 .info-modal{width:100%;max-width:620px;max-height:85vh;background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.68);display:flex;flex-direction:column;overflow:hidden}
@@ -358,9 +357,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
             <a href="#paidServicesSection" class="drawer-item"><span data-i18n="menuServices">📱 خدمات الفحص المدفوع</span><span>→</span></a>
             <button type="button" class="drawer-item" data-modal="about"><span data-i18n="menuAbout">ℹ️ من نحن</span><span>→</span></button>
             <button type="button" class="drawer-item" data-modal="refund"><span data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span>→</span></button>
-            <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" class="drawer-item drawer-item-channel"><span data-i18n="menuChannel">📢 قناة تلغرام (@gsm_dz_services)</span><span>↗</span></a>
+            <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" class="drawer-item drawer-item-channel"><span data-i18n="menuChannel">📢 تلغرام (@gsm_dz_services)</span><span>↗</span></a>
             <a href="https://t.me/YASSERGSMBOT?start=web" target="_blank" rel="noopener noreferrer" class="drawer-item"><span data-i18n="menuTelegramBot">🤖 بوت تلغرام (@YASSERGSMBOT)</span><span>↗</span></a>
-            <a href="https://t.me/YASSERGSM" target="_blank" rel="noopener noreferrer" class="drawer-item"><span data-i18n="menuTelegramAccount">👤 حساب تلغرام (@YASSERGSM)</span><span>↗</span></a>
             <button type="button" class="drawer-item" id="menuAlertsHistory"><span data-i18n="menuAlertsHistory">🔔 سجل الفحوصات</span><span class="ltr-num" id="menuHistoryCount">0</span></button>
           </nav>
         </div>
@@ -593,16 +591,13 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           <a href="https://www.tiktok.com/@yasser.gsm" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" class="sc-icon sc-tt">
             <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
           </a>
-          <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" aria-label="قناة تلغرام" class="sc-icon sc-channel">
+          <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" aria-label="تلغرام" class="sc-icon sc-channel">
             <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-            <span class="sc-channel-tag">CANAL</span>
+            <span class="sc-channel-tag">TG</span>
           </a>
           <a href="https://t.me/YASSERGSMBOT?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot">
             <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             <span class="sc-bot-tag">BOT</span>
-          </a>
-          <a href="https://t.me/YASSERGSM" target="_blank" rel="noopener noreferrer" aria-label="تيليغرام" class="sc-icon sc-tg">
-            <svg viewBox="0 0 24 24"><path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.54 1.74z"/></svg>
           </a>
           <a href="mailto:yasserkhelifi125@gmail.com" aria-label="البريد" class="sc-icon sc-gm">
             <svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-.733.593-1.326 1.326-1.326h2.073L12 10.91l8.601-6.78h2.073c.733 0 1.326.593 1.326 1.327z"/></svg>
@@ -613,7 +608,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           <a href="#imeiCheckSection" class="footer-pill"><span>🔍</span><span data-i18n="pillImei">فحص IMEI</span></a>
           <a href="#paidServicesSection" class="footer-pill"><span>📱</span><span data-i18n="pillServices">الخدمات</span></a>
           <button type="button" class="footer-pill" data-modal="about"><span>ℹ️</span><span data-i18n="pillAbout">من نحن</span></button>
-          <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" class="footer-pill"><span>📢</span><span data-i18n="pillChannel">القناة</span></a>
+          <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" class="footer-pill"><span>📢</span><span data-i18n="pillChannel">تلغرام</span></a>
         </div>
       </div>
 
@@ -628,7 +623,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     </footer>
   </div>
 
-  <!-- Info Modal (من نحن / سياسة الاسترجاع / سياسة الخصوصية / أين أجد IMEI) -->
+  <!-- Info Modal -->
   <div class="info-modal-backdrop" id="infoModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
     <div class="info-modal">
       <div class="info-modal-head">
@@ -656,9 +651,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         themeDark:"داكن", themeLight:"فاتح",
         menu:"القائمة", menuCheck:"🔍 فحص واستعلام رقم IMEI", menuServices:"📱 خدمات الفحص المدفوع",
         menuAbout:"ℹ️ من نحن", menuRefund:"📜 سياسة الاسترجاع",
-        menuChannel:"📢 قناة تلغرام (@gsm_dz_services)",
+        menuChannel:"📢 تلغرام (@gsm_dz_services)",
         menuTelegramBot:"🤖 بوت تلغرام (@YASSERGSMBOT)",
-        menuTelegramAccount:"👤 حساب تلغرام (@YASSERGSM)",
         menuAlertsHistory:"🔔 سجل الفحوصات",
         heroKicker:"مرحباً بكم في",
         heroSub:"منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وتقارير PDF، عبر واتساب وبوت تلغرام.",
@@ -691,7 +685,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         badgeNew:"✨ جديد", badgePopular:"⭐ الأكثر طلباً", chipInstant:"⚡ فوري",
         verdictTitle:"الحكم النهائي — يستحق الشراء / لا تشترِ",
         verdictDesc:"فحص شامل لجهاز آيفون مع حكم نهائي واضح: يستحق الشراء أم لا، مع سبب مبني على iCloud + Blacklist + SIMLock + سجل الإصلاحات.",
-        pillImei:"فحص IMEI", pillServices:"الخدمات", pillAbout:"من نحن", pillChannel:"القناة",
+        pillImei:"فحص IMEI", pillServices:"الخدمات", pillAbout:"من نحن", pillChannel:"تلغرام",
         legal1:"سياسة الاسترجاع", legal2:"من نحن", legal3:"سياسة الخصوصية",
         copy:"GSM Yasser Server — جميع الحقوق محفوظة.",
         notFoundTxt:"لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصّل عبر واتساب أو بوت تلغرام.",
@@ -708,9 +702,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         themeDark:"Dark", themeLight:"Light",
         menu:"Menu", menuCheck:"🔍 Check IMEI Number", menuServices:"📱 Paid Check Services",
         menuAbout:"ℹ️ About Us", menuRefund:"📜 Refund Policy",
-        menuChannel:"📢 Telegram Channel (@gsm_dz_services)",
+        menuChannel:"📢 Telegram (@gsm_dz_services)",
         menuTelegramBot:"🤖 Telegram Bot (@YASSERGSMBOT)",
-        menuTelegramAccount:"👤 Telegram Account (@YASSERGSM)",
         menuAlertsHistory:"🔔 Check History",
         heroKicker:"Welcome to",
         heroSub:"An independent platform for iPhone info lookup via IMEI and PDF reports through WhatsApp and Telegram bot.",
@@ -743,7 +736,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         badgeNew:"✨ New", badgePopular:"⭐ Most Popular", chipInstant:"⚡ Instant",
         verdictTitle:"Final Verdict — Worth Buying / Do Not Buy",
         verdictDesc:"Comprehensive iPhone check with a clear verdict: worth buying or not, based on iCloud + Blacklist + SIMLock + repair history.",
-        pillImei:"IMEI Check", pillServices:"Services", pillAbout:"About", pillChannel:"Channel",
+        pillImei:"IMEI Check", pillServices:"Services", pillAbout:"About", pillChannel:"Telegram",
         legal1:"Refund Policy", legal2:"About Us", legal3:"Privacy Policy",
         copy:"GSM Yasser Server — All rights reserved.",
         notFoundTxt:"No data found for this number. You can request a detailed report via WhatsApp or Telegram bot.",
@@ -760,9 +753,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         themeDark:"Sombre", themeLight:"Clair",
         menu:"Menu", menuCheck:"🔍 Vérifier un IMEI", menuServices:"📱 Services payants",
         menuAbout:"ℹ️ À propos", menuRefund:"📜 Politique de remboursement",
-        menuChannel:"📢 Canal Telegram (@gsm_dz_services)",
+        menuChannel:"📢 Telegram (@gsm_dz_services)",
         menuTelegramBot:"🤖 Bot Telegram (@YASSERGSMBOT)",
-        menuTelegramAccount:"👤 Compte Telegram (@YASSERGSM)",
         menuAlertsHistory:"🔔 Historique",
         heroKicker:"Bienvenue sur",
         heroSub:"Plateforme indépendante pour la consultation des infos iPhone via IMEI et rapports PDF via WhatsApp et bot Telegram.",
@@ -795,7 +787,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         badgeNew:"✨ Nouveau", badgePopular:"⭐ Plus demandé", chipInstant:"⚡ Instantané",
         verdictTitle:"Verdict Final — À acheter / Ne pas acheter",
         verdictDesc:"Vérification complète iPhone avec un verdict clair : acheter ou non, basé sur iCloud + Blacklist + SIMLock + historique.",
-        pillImei:"Vérification IMEI", pillServices:"Services", pillAbout:"À propos", pillChannel:"Canal",
+        pillImei:"Vérification IMEI", pillServices:"Services", pillAbout:"À propos", pillChannel:"Telegram",
         legal1:"Politique de remboursement", legal2:"À propos", legal3:"Confidentialité",
         copy:"GSM Yasser Server — Tous droits réservés.",
         notFoundTxt:"Aucune donnée trouvée pour ce numéro. Vous pouvez demander un rapport détaillé via WhatsApp ou le bot Telegram.",
@@ -822,7 +814,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
                 "</ul>" +
                 "<h4>إخلاء مسؤولية</h4>" +
                 "<p>منصة مستقلة تقدم خدمات استعلام ومعلومات تقنية فقط، ولا تتبع لشركة Apple Inc. ولا تقدم خدمات فك التشفير أو تجاوز حسابات الحماية.</p>" +
-                "<p><strong>للتواصل المباشر:</strong> واتساب <span class='ltr-num'>+213657241710</span> أو تلغرام <span class='ltr-num'>@YASSERGSM</span>.</p>"
+                "<p><strong>للتواصل المباشر:</strong> واتساب <span class='ltr-num'>+213657241710</span> أو تلغرام <a href='https://t.me/gsm_dz_services' target='_blank' rel='noopener noreferrer' class='ltr-num'>@gsm_dz_services</a>.</p>"
         },
         refund: {
           title: "📜 سياسة الاسترجاع وضمان الخدمة",
@@ -865,7 +857,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
                 "</ul>" +
                 "<h4>Disclaimer</h4>" +
                 "<p>We are an independent informational query service not affiliated with Apple Inc., and we do not offer unlocking or account bypass services.</p>" +
-                "<p><strong>Direct Contact:</strong> WhatsApp <span class='ltr-num'>+213657241710</span> or Telegram <span class='ltr-num'>@YASSERGSM</span>.</p>"
+                "<p><strong>Direct Contact:</strong> WhatsApp <span class='ltr-num'>+213657241710</span> or Telegram <a href='https://t.me/gsm_dz_services' target='_blank' rel='noopener noreferrer' class='ltr-num'>@gsm_dz_services</a>.</p>"
         },
         refund: {
           title: "📜 Refund Policy & Service Guarantee",
@@ -908,7 +900,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
                 "</ul>" +
                 "<h4>Avis de non-responsabilité</h4>" +
                 "<p>Service indépendant d'information non affilié à Apple Inc. Nous ne proposons aucun service de déblocage ou de contournement de compte.</p>" +
-                "<p><strong>Contact direct :</strong> WhatsApp <span class='ltr-num'>+213657241710</span> ou Telegram <span class='ltr-num'>@YASSERGSM</span>.</p>"
+                "<p><strong>Contact direct :</strong> WhatsApp <span class='ltr-num'>+213657241710</span> ou Telegram <a href='https://t.me/gsm_dz_services' target='_blank' rel='noopener noreferrer' class='ltr-num'>@gsm_dz_services</a>.</p>"
         },
         refund: {
           title: "📜 Politique de remboursement",
@@ -1052,7 +1044,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     });
     $$("#headerDropdownMenu .drawer-item").forEach(item => item.addEventListener("click", closeDropdown));
 
-    /* Info Modal Controller (About Us, Refund Policy, Privacy Policy, IMEI Help) */
+    /* Info Modal Controller */
     const modalBackdrop = $("#infoModalBackdrop");
     const modalTitle = $("#infoModalTitle");
     const modalBody = $("#infoModalBody");
@@ -1123,13 +1115,14 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         const container = document.getElementById("gsmTurnstileContainer");
         if (container && !container.dataset.rendered) {
           try {
+            const langCode = window.GSM_LANG || localStorage.getItem(STORAGE.lang) || "ar";
             window.turnstile.render(container, {
               sitekey: "0x4AAAAAAGhl1EccXo0geuOR",
               callback: window.onTurnstileSuccess,
               "expired-callback": window.resetTurnstileBox,
               "error-callback": window.onTurnstileError,
               theme: document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark",
-              language: "ar",
+              language: langCode,
               appearance: "interactive",
               retry: "auto"
             });
@@ -1353,4 +1346,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   <!-- GSM Assistant v4.3 -->
   <script src="./assistant.js" defer></script>
 </body>
-  </html>
+            </html>
