@@ -372,12 +372,10 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         <div class="hero-logo-frame" id="heroBannerBox">
           <img
             id="heroBannerImg"
-            src="./gsm-yasser-banner-1200x.webp"
-            alt="GSM Yasser Server"
+            src="./hero.jpg"
+            alt="GSM Yasser Server — IMEI Check &amp; GSX Reports"
             loading="eager"
             decoding="async"
-            style="display:none;"
-            onload="this.style.display='block';this.closest('#heroBannerBox').classList.remove('fallback-active');"
             onerror="this.style.display='none';this.closest('#heroBannerBox').style.display='none';"
           />
         </div>
@@ -1017,6 +1015,15 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       if (icon) icon.textContent = t === "dark" ? "☀️" : "🌙";
       if (text) text.textContent = t === "dark" ? (dict.themeDark || "داكن") : (dict.themeLight || "فاتح");
       localStorage.setItem(STORAGE.theme, t);
+      const box = document.getElementById("gsmTurnstileContainer");
+      if (box && box.dataset.rendered && window.turnstile && typeof window.turnstile.remove === "function") {
+        try {
+          turnstileToken = "";
+          window.turnstile.remove(box);
+          box.dataset.rendered = "";
+          initTurnstile();
+        } catch (_) {}
+      }
     }
     (function initTheme() {
       const saved = localStorage.getItem(STORAGE.theme);
@@ -1346,4 +1353,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   <!-- GSM Assistant v4.3 -->
   <script src="./assistant.js" defer></script>
 </body>
-        </html>
+  </html>
