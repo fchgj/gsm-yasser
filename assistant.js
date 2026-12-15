@@ -1,32 +1,20 @@
 /**
- * assistant.js  (v3.1 — النسخة الكاملة المصحّحة)
- * مساعد GSM Assistant لموقع GSM Yasser Server
+ * assistant.js  (v4 — زر عائم + لوحة متناسقة مع موقع GSM Yasser Server)
+ * يعمل مباشرة: أضفه في نهاية <body> أو مع defer.
  *
- * الإصلاحات مقارنة بـ v3:
- *  - إكمال الكود المقطوع (appendBubble + كل الدوال الناقصة)
- *  - تفويض أحداث على مستوى document بوضع capture (يتجاوز أي سكربت قديم)
- *  - MutationObserver لالتقاط اللوحة عند ظهورها لاحقاً
- *  - askAi بثلاث طرق اتصال + AbortController لكل محاولة
- *  - إعادة ضبط isBusy في finally
- *  - إصلاح منطق زر اللغة (حذف hasLangOptions)
- *  - حدود كلمة في setLangLabel
- *  - readDbg محمي من JSON التالف
- *  - قصّ conversationHistory حسب MAX_HISTORY
- *  - sanitizePhone يتحقق من الطول
- *  - CSS بأصناف عادية بدل :where() (توافق WebView قديم)
- *
- * وضع الفحص: افتح الموقع مع ?gsmdebug=1  (وللإيقاف ?gsmdebug=0)
+ * وضع الفحص: افتح الموقع مع ?gsmdebug=1
  */
 (function () {
   "use strict";
 
-  if (window.__GSM_ASSISTANT_V3__) return;
-  window.__GSM_ASSISTANT_V3__ = true;
+  if (window.__GSM_ASSISTANT_V4__) return;
+  window.__GSM_ASSISTANT_V4__ = true;
 
   /* ================= الإعدادات ================= */
 
   const AI_WORKER_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
   const WA_NUMBER = "213657241710";
+  const TG_BOT = "https://t.me/YOUR_BOT_USERNAME"; // ← استبدله باسم البوت الحقيقي
   const ATTEMPT_TIMEOUTS = [15000, 10000, 10000];
   const MAX_HISTORY = 10;
   const MAX_INPUT_LEN = 500;
@@ -40,9 +28,42 @@
   let lastUserQuery = "";
   let lastAiError = "";
   const conversationHistory = [];
-  const refs = { ready: false, panel: null };
+  const refs = { ready: false };
 
-  /* ================= فحص الهاتف ================= */
+  /* ================= أدوات ================= */
+
+  const $ = (id) => document.getElementById(id);
+  const textOf = (el) => (el.textContent || "").replace(/\s+/g, " ").trim();
+
+  function normalizeLang(lang) {
+    const v = String(lang || "").trim().toLowerCase().slice(0, 2);
+    return ["ar", "fr", "en"].includes(v) ? v : null;
+  }
+
+  function sanitizePhone(num) {
+    const d = String(num || "").replace(/\D+/g, "");
+    return d.length >= 8 ? d : "213657241710";
+  }
+
+  function getStoredLang() {
+    try {
+      const saved = normalizeLang(localStorage.getItem("gsm_yasser_lang"));
+      if (saved) return saved;
+    } catch (_) {}
+    return normalizeLang(document.documentElement.getAttribute("lang")) || "ar";
+  }
+
+  function t(ar, fr, en) {
+    return chatLang === "fr" ? fr : chatLang === "en" ? en : ar;
+  }
+
+  function stopEvent(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+  }
+
+  /* ================= فحص ================= */
 
   const DBG_KEY = "gsm_dbg_log";
 
@@ -66,14 +87,12 @@
   }
 
   function renderDbg() {
-    const el = document.getElementById("gsmDbgBox");
-    if (!el) return;
-    try {
-      const pre = el.querySelector("pre");
-      if (!pre) return;
-      pre.textContent = readDbg().join("\n");
-      pre.scrollTop = pre.scrollHeight;
-    } catch (_) {}
+    const box = $("gsmDbgBox");
+    if (!box) return;
+    const pre = box.querySelector("pre");
+    if (!pre) return;
+    pre.textContent = readDbg().join("\n");
+    pre.scrollTop = pre.scrollHeight;
   }
 
   function dbg(msg) {
@@ -88,13 +107,12 @@
   }
 
   function setupDebug() {
-    if (!dbgEnabled() || document.getElementById("gsmDbgBox")) return;
+    if (!dbgEnabled() || $("gsmDbgBox")) return;
 
     window.addEventListener("error", (e) => dbg("ERROR: " + e.message));
     window.addEventListener("unhandledrejection", (e) =>
       dbg("REJECT: " + ((e.reason && e.reason.message) || e.reason))
     );
-    window.addEventListener("beforeunload", () => dbg("!! الصفحة تُغلق/تُعاد"));
 
     const box = document.createElement("div");
     box.id = "gsmDbgBox";
@@ -110,7 +128,7 @@
       '<pre style="margin:0;white-space:pre-wrap;overflow:auto;max-height:24vh"></pre>';
     document.body.appendChild(box);
 
-    document.getElementById("gsmDbgTest").onclick = async () => {
+    $("gsmDbgTest").onclick = async () => {
       dbg("اختبار AI...");
       try {
         const r = await askAi("hello", []);
@@ -119,196 +137,316 @@
         dbg("AI FAIL: " + (err && err.message ? err.message : err));
       }
     };
-    document.getElementById("gsmDbgCopy").onclick = () => {
-      const txt = readDbg().join("\n");
+    $("gsmDbgCopy").onclick = () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(() => {});
+        navigator.clipboard.writeText(readDbg().join("\n")).catch(() => {});
       }
     };
-    document.getElementById("gsmDbgClear").onclick = () => {
+    $("gsmDbgClear").onclick = () => {
       sessionStorage.setItem(DBG_KEY, "[]");
       renderDbg();
     };
-    document.getElementById("gsmDbgHide").onclick = () => box.remove();
+    $("gsmDbgHide").onclick = () => box.remove();
 
-    dbg("--- تم تحميل assistant v3.1 ---");
-    renderDbg();
+    dbg("--- assistant v4 ---");
   }
 
-  /* ================= أدوات ================= */
+  /* ================= CSS ================= */
 
-  const $ = (id) => document.getElementById(id);
-
-  function textOf(el) {
-    return (el.textContent || "").replace(/\s+/g, " ").trim();
-  }
-
-  function normalizeLang(lang) {
-    const val = String(lang || "").trim().toLowerCase().slice(0, 2);
-    return ["ar", "fr", "en"].includes(val) ? val : null;
-  }
-
-  function sanitizePhone(num) {
-    const digits = String(num || "").replace(/\D+/g, "");
-    return digits.length >= 8 ? digits : "213657241710";
-  }
-
-  function getStoredLang() {
-    try {
-      const saved = normalizeLang(window.localStorage.getItem("gsm_yasser_lang"));
-      if (saved) return saved;
-    } catch (_) {}
-    return normalizeLang(document.documentElement.getAttribute("lang")) || "ar";
-  }
-
-  function t(ar, fr, en) {
-    return chatLang === "fr" ? fr : chatLang === "en" ? en : ar;
-  }
-
-  function stopEvent(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-  }
-
-  function buildWhatsAppOrderUrl(queryText) {
-    const safePhone = sanitizePhone(WA_NUMBER);
-    const clean = String(queryText || lastUserQuery || "")
-      .replace(/[\u0000-\u001F\u007F]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 120);
-
-    const header = t(
-      "مرحباً GSM Yasser Server، أود طلب تقرير PDF (GSX + Sold By + Repairs) — ادفع بعد استلام التقرير:",
-      "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (GSX + Sold By + Repairs) — paiement après réception du rapport :",
-      "Hello GSM Yasser Server, I would like to order the PDF report (GSX + Sold By + Repairs) — pay after receiving the report:"
-    );
-
-    const text = clean ? header + "\n" + clean : header;
-    return "https://wa.me/" + safePhone + "?text=" + encodeURIComponent(text);
-  }
-
-  /* ================= اكتشاف عناصر الصفحة ================= */
-
-  function injectFallbackCss() {
-    if ($("gsmAssistantFallbackCss")) return;
+  function injectCss() {
+    if ($("gsmAssistantCss")) return;
     const style = document.createElement("style");
-    style.id = "gsmAssistantFallbackCss";
-    style.textContent =
-      ".gsm-bubble{width:fit-content;max-width:88%;padding:10px 12px;margin:6px 10px;" +
-      "border-radius:14px;line-height:1.6;word-break:break-word;white-space:pre-wrap;box-sizing:border-box}" +
-      ".gsm-bubble.user{background:#0ea5e9;color:#fff;margin-inline-end:auto}" +
-      ".gsm-bubble.bot{background:rgba(255,255,255,.08);margin-inline-start:auto}" +
-      ".gsm-bubble .wa-btn{display:inline-block;margin-top:8px;padding:6px 10px;border-radius:10px;" +
-      "background:#25d366;color:#fff;text-decoration:none;font-size:.9em}" +
-      ".gsm-q-chip{margin:4px;padding:6px 10px;border-radius:12px;" +
-      "border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;cursor:pointer}";
+    style.id = "gsmAssistantCss";
+    style.textContent = `
+      #gsmFab {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        border: 0;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        color: #fff;
+        font-size: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(14,165,233,.55);
+        z-index: 2147482000;
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      #gsmFab:hover { transform: scale(1.06); }
+      #gsmFab:active { transform: scale(.96); }
+
+      #gsmChatPanel {
+        position: fixed;
+        right: 18px;
+        bottom: 86px;
+        width: min(92vw, 380px);
+        height: min(74vh, 560px);
+        background: #0b1a2b;
+        color: #e5eef8;
+        border-radius: 18px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(0,0,0,.55), 0 0 0 1px rgba(14,165,233,.25);
+        z-index: 2147482100;
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        transform: translateY(12px) scale(.98);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease;
+      }
+      #gsmChatPanel.gsm-open {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+      }
+      #gsmChatPanel .gsm-head {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+      }
+      #gsmChatPanel .gsm-head .gsm-title {
+        flex: 1;
+        font-weight: 700;
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #gsmChatPanel .gsm-head button {
+        border: 0;
+        background: rgba(255,255,255,.18);
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      #gsmChatPanel .gsm-head button.gsm-active {
+        background: #fff;
+        color: #0ea5e9;
+      }
+      #gsmChatPanel .gsm-head button#gsmChatClose {
+        background: rgba(255,255,255,.25);
+        font-size: 14px;
+      }
+
+      #gsmChatBody {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: #0b1a2b;
+        scrollbar-width: thin;
+      }
+      #gsmChatBody::-webkit-scrollbar { width: 6px; }
+      #gsmChatBody::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 3px; }
+
+      .gsm-bubble {
+        max-width: 88%;
+        padding: 9px 12px;
+        border-radius: 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+        box-sizing: border-box;
+      }
+      .gsm-bubble.user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+      }
+      .gsm-bubble.bot {
+        align-self: flex-start;
+        background: #12263f;
+        color: #e5eef8;
+        border-bottom-left-radius: 4px;
+        border: 1px solid #1e3a5f;
+      }
+      .gsm-bubble .gsm-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .gsm-bubble .wa-btn,
+      .gsm-bubble .tg-btn {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+      }
+      .gsm-bubble .wa-btn { background: #25d366; }
+      .gsm-bubble .tg-btn { background: #229ed9; }
+
+      #gsmQuickBar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 10px;
+        border-top: 1px solid rgba(255,255,255,.08);
+        background: #0b1a2b;
+      }
+      .gsm-q-chip {
+        padding: 6px 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.18);
+        background: rgba(255,255,255,.05);
+        color: #cfe4ff;
+        font-size: 12px;
+        cursor: pointer;
+        transition: background .12s;
+      }
+      .gsm-q-chip:hover { background: rgba(14,165,233,.2); border-color: #0ea5e9; }
+
+      #gsmChatPanel .gsm-foot {
+        display: flex;
+        gap: 6px;
+        padding: 8px 10px 10px;
+        background: #0b1a2b;
+        border-top: 1px solid rgba(255,255,255,.08);
+      }
+      #gsmChatInput {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid #1e3a5f;
+        background: #12263f;
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+      }
+      #gsmChatInput::placeholder { color: #7a94b5; }
+      #gsmChatInput:focus { border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(14,165,233,.25); }
+
+      #gsmChatSendBtn {
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 0;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      #gsmChatSendBtn:disabled { opacity: .5; cursor: not-allowed; }
+
+      .gsm-badge {
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(255,255,255,.2);
+        color: #fff;
+        margin-inline-start: 4px;
+      }
+    `;
     document.head.appendChild(style);
   }
 
-  function resolveRefs() {
-    const input =
-      $("gsmChatInput") ||
-      Array.from(document.querySelectorAll("textarea, input")).find((el) =>
-        /سؤالك|votre question|your question|posez|ask a question/i.test(el.placeholder || "")
-      );
+  /* ================= بناء اللوحة ================= */
 
-    if (!input) {
-      refs.ready = false;
-      return false;
+  function buildPanel() {
+    if ($("gsmChatPanel")) {
+      refs.panel = $("gsmChatPanel");
+      refs.input = $("gsmChatInput");
+      refs.body = $("gsmChatBody");
+      refs.quickBar = $("gsmQuickBar");
+      refs.send = $("gsmChatSendBtn");
+      refs.ai = $("gsmAiToggleBtn");
+      refs.font = $("gsmFontToggleBtn");
+      refs.lang = $("gsmLangBtn");
+      refs.badge = $("gsmModeBadge");
+      refs.langTag = null;
+      refs.ready = !!refs.body;
+      return;
     }
 
-    // اللوحة: أقرب سلف يحتوي على "GSM Assistant" وبه أزرار
-    let panel = input.parentElement;
-    for (let el = input.parentElement, i = 0; el && i < 12; el = el.parentElement, i++) {
-      if (/GSM Assistant/i.test(el.textContent || "") && el.querySelector("button")) {
-        panel = el;
-        break;
-      }
-    }
+    const panel = document.createElement("div");
+    panel.id = "gsmChatPanel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "GSM Assistant");
+    panel.innerHTML = `
+      <div class="gsm-head">
+        <span class="gsm-title">GSM Assistant <span class="gsm-badge" id="gsmModeBadge">AI + Local</span></span>
+        <button type="button" id="gsmAiToggleBtn" title="AI">AI</button>
+        <button type="button" id="gsmFontToggleBtn" title="Font">A+</button>
+        <button type="button" id="gsmLangBtn" title="Language">AR</button>
+        <button type="button" id="gsmChatClose" title="Close">✕</button>
+      </div>
+      <div id="gsmChatBody" dir="rtl"></div>
+      <div id="gsmQuickBar"></div>
+      <div class="gsm-foot">
+        <input id="gsmChatInput" type="text" placeholder="اكتب سؤالك..." autocomplete="off" />
+        <button id="gsmChatSendBtn" type="button">إرسال</button>
+      </div>
+    `;
+    document.body.appendChild(panel);
 
-    // إن كانت اللوحة مخفية ننتظر ظهورها
-    if (!panel || panel.offsetHeight === 0) {
-      refs.ready = false;
-      return false;
-    }
-
-    const btns = Array.from(panel.querySelectorAll("button, [role=button], a"));
-    const byText = (re) => btns.find((b) => re.test(textOf(b)));
-
-    refs.input = input;
     refs.panel = panel;
-    refs.send = $("gsmChatSendBtn") || byText(/^(إرسال|ارسال|Envoyer|Send)$/i) || null;
-    refs.ai = $("gsmAiToggleBtn") || byText(/^AI\b/i) || null;
-    refs.font = $("gsmFontToggleBtn") || byText(/^A\s*[+\-−]$/) || null;
-    refs.lang = btns.find((b) => /^(AR|FR|EN)\b/i.test(textOf(b))) || null;
-    refs.quickBar = $("gsmQuickBar") || null;
-    refs.langTag = $("gsmActiveLangTag") || null;
-    refs.badge =
-      $("gsmModeBadge") ||
-      Array.from(panel.querySelectorAll("span,small,div")).find((el) => {
-        if (el.children.length || el.closest("button")) return false;
-        const s = textOf(el);
-        return s.length > 0 && s.length < 30 && /^(محلي|Local|AI \+)/i.test(s);
-      }) ||
-      null;
-
-    // منطقة الرسائل
-    let body = $("gsmChatBody");
-    let footer = input;
-    if (refs.send) {
-      while (footer && !footer.contains(refs.send)) footer = footer.parentElement;
-    } else {
-      footer = input.parentElement;
-    }
-    if (!footer || footer === panel) footer = input.parentElement;
-
-    if (!body && footer && footer.parentElement) {
-      let best = null;
-      let bestH = 0;
-      for (let s = footer.previousElementSibling; s; s = s.previousElementSibling) {
-        if (s === refs.quickBar) continue;
-        if (s.offsetHeight > bestH) {
-          best = s;
-          bestH = s.offsetHeight;
-        }
-      }
-      if (best && bestH >= 80) {
-        body = best;
-      } else {
-        body = document.createElement("div");
-        body.id = "gsmChatBody";
-        body.style.cssText = "flex:1;min-height:160px;overflow-y:auto;";
-        footer.parentElement.insertBefore(body, footer);
-      }
-    }
-    if (body) {
-      const ov = window.getComputedStyle(body).overflowY;
-      if (ov !== "auto" && ov !== "scroll") body.style.overflowY = "auto";
-    }
-    refs.body = body || null;
-
-    // ضبط maxLength مبكراً
-    refs.input.maxLength = MAX_INPUT_LEN;
-
-    refs.ready = !!refs.body;
-    return refs.ready;
+    refs.input = $("gsmChatInput");
+    refs.body = $("gsmChatBody");
+    refs.quickBar = $("gsmQuickBar");
+    refs.send = $("gsmChatSendBtn");
+    refs.ai = $("gsmAiToggleBtn");
+    refs.font = $("gsmFontToggleBtn");
+    refs.lang = $("gsmLangBtn");
+    refs.badge = $("gsmModeBadge");
+    refs.langTag = null;
+    refs.ready = true;
   }
 
-  function ensureReady() {
-    if (refs.ready && refs.input && refs.input.isConnected && refs.body && refs.body.isConnected) {
-      return true;
-    }
-    const ok = resolveRefs();
-    if (ok) {
-      injectFallbackCss();
-      updateModeUi();
-      showWelcomeOnce();
-      dbg("عناصر الشات جاهزة");
-    }
-    return ok;
+  /* ================= بناء الزر العائم ================= */
+
+  function buildFab() {
+    if ($("gsmFab")) return;
+    const fab = document.createElement("button");
+    fab.id = "gsmFab";
+    fab.type = "button";
+    fab.setAttribute("aria-label", "GSM Assistant");
+    fab.innerHTML = "💬";
+    document.body.appendChild(fab);
   }
+
+  /* ================= إظهار/إخفاء اللوحة ================= */
+
+  function openPanel() {
+    buildPanel();
+    updateModeUi();
+    showWelcomeOnce();
+    const p = $("gsmChatPanel");
+    if (p) p.classList.add("gsm-open");
+    setTimeout(() => refs.input && refs.input.focus(), 100);
+    dbg("panel opened");
+  }
+
+  function closePanel() {
+    const p = $("gsmChatPanel");
+    if (p) p.classList.remove("gsm-open");
+  }
+
+  function togglePanel() {
+    const p = $("gsmChatPanel");
+    if (p && p.classList.contains("gsm-open")) closePanel();
+    else openPanel();
+  }
+
+  /* ================= ترحيب ================= */
 
   function showWelcomeOnce() {
     if (!refs.body) return;
@@ -316,58 +454,41 @@
     appendBubble(
       "bot",
       t(
-        "أهلاً بك في GSM Yasser Server! اسأل عن IMEI أو طراز الآيفون أو تقرير PDF.",
-        "Bienvenue chez GSM Yasser Server ! Posez vos questions sur l'IMEI, le modèle iPhone ou le rapport PDF.",
-        "Welcome to GSM Yasser Server! Ask about IMEI, iPhone model or the PDF report."
+        "أهلاً بك في GSM Yasser Server! 👋\nاسألني عن:\n• IMEI أو طراز iPhone\n• طلب تقرير PDF (GSX + Sold By + Repairs)\n• الدعم الفني",
+        "Bienvenue chez GSM Yasser Server ! 👋\nDemandez-moi :\n• IMEI ou modèle iPhone\n• Rapport PDF (GSX + Sold By + Repairs)\n• Support technique",
+        "Welcome to GSM Yasser Server! 👋\nAsk me about:\n• IMEI or iPhone model\n• PDF report (GSX + Sold By + Repairs)\n• Technical support"
       )
     );
   }
 
   /* ================= الواجهة ================= */
 
-  function setLangLabel(el) {
-    if (!el) return;
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = walker.nextNode())) {
-      if (/\b(AR|FR|EN)\b/i.test(n.nodeValue)) {
-        n.nodeValue = n.nodeValue.replace(/\b(AR|FR|EN)\b/i, chatLang.toUpperCase());
-        break;
-      }
-    }
-  }
-
   function updateModeUi() {
     if (!refs.ready) return;
 
-    if (refs.langTag) refs.langTag.textContent = chatLang.toUpperCase();
-    else setLangLabel(refs.lang);
-
-    document.querySelectorAll(".gsm-tr-opt").forEach((opt) => {
-      opt.classList.toggle("active", normalizeLang(opt.getAttribute("data-chat-lang")) === chatLang);
-    });
+    if (refs.lang) {
+      refs.lang.textContent = chatLang.toUpperCase();
+    }
 
     if (refs.ai) {
-      refs.ai.classList.toggle("active", isAiEnabled);
+      refs.ai.classList.toggle("gsm-active", isAiEnabled);
       refs.ai.setAttribute("aria-pressed", String(isAiEnabled));
-      refs.ai.style.opacity = isAiEnabled ? "1" : "0.5";
-      refs.ai.style.boxShadow = isAiEnabled ? "0 0 0 2px #0ea5e9 inset" : "";
     }
 
     if (refs.badge) {
       refs.badge.textContent = isAiEnabled
         ? t("AI + محلي", "AI + Local", "AI + Local")
-        : t("محلي (مجاني)", "Local (gratuit)", "Local (free)");
+        : t("محلي", "Local", "Local");
     }
 
     if (refs.input) {
       refs.input.placeholder = t(
-        "اكتب سؤالك أو أدخل IMEI أو طراز مثل A2848...",
-        "Posez votre question ou saisissez IMEI / modèle (ex: A2848)...",
-        "Ask a question or enter IMEI / model (e.g. A2848)..."
+        "اكتب سؤالك أو IMEI أو طراز A2848...",
+        "Votre question, IMEI ou modèle A2848...",
+        "Your question, IMEI or model A2848..."
       );
       refs.input.maxLength = MAX_INPUT_LEN;
-      refs.input.setAttribute("dir", chatLang === "ar" ? "rtl" : "ltr");
+      refs.input.dir = chatLang === "ar" ? "rtl" : "ltr";
     }
 
     if (refs.send) {
@@ -376,8 +497,8 @@
     }
 
     if (refs.body) {
-      refs.body.setAttribute("dir", chatLang === "ar" ? "rtl" : "ltr");
-      refs.body.style.fontSize = isFontLarge ? "1.2em" : "";
+      refs.body.dir = chatLang === "ar" ? "rtl" : "ltr";
+      refs.body.style.fontSize = isFontLarge ? "1.15em" : "";
     }
 
     renderQuickChips();
@@ -385,64 +506,76 @@
 
   function renderQuickChips() {
     if (!refs.quickBar) return;
-
     const chips =
       chatLang === "fr"
         ? [
             { label: "Où trouver l'IMEI ?", q: "Où trouver l'IMEI ?" },
-            { label: "Commander rapport PDF", q: "Comment commander le rapport PDF ?" },
+            { label: "Rapport PDF", q: "Comment commander le rapport PDF ?" },
             { label: "Exemple A2848", q: "A2848" }
           ]
         : chatLang === "en"
         ? [
             { label: "Where is IMEI?", q: "Where can I find the IMEI?" },
-            { label: "Order PDF Report", q: "How to order the PDF report?" },
+            { label: "PDF Report", q: "How to order the PDF report?" },
             { label: "Example A2848", q: "A2848" }
           ]
         : [
             { label: "أين أجد IMEI؟", q: "أين أجد رقم IMEI؟" },
-            { label: "طلب تقرير PDF", q: "كيف أطلب تقرير PDF؟" },
+            { label: "تقرير PDF", q: "كيف أطلب تقرير PDF؟" },
             { label: "مثال A2848", q: "A2848" }
           ];
 
-    const fragment = document.createDocumentFragment();
-    chips.forEach((item) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "gsm-q-chip";
-      btn.textContent = item.label;
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        submitUserMessage(item.q);
+    const frag = document.createDocumentFragment();
+    chips.forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "gsm-q-chip";
+      b.textContent = c.label;
+      b.addEventListener("click", (e) => {
+        stopEvent(e);
+        submitUserMessage(c.q);
       });
-      fragment.appendChild(btn);
+      frag.appendChild(b);
     });
-    refs.quickBar.replaceChildren(fragment);
+    refs.quickBar.replaceChildren(frag);
   }
 
-  function appendBubble(role, text, rawQueryForWa) {
-    const body = refs.body;
-    if (!body) return null;
+  /* ================= فقاعات ================= */
 
+  function appendBubble(role, text, withActions) {
+    if (!refs.body) return null;
     const bubble = document.createElement("div");
     bubble.className = "gsm-bubble " + (role === "user" ? "user" : "bot");
 
-    const textNode = document.createElement("div");
-    textNode.textContent = text;
-    bubble.appendChild(textNode);
+    const txt = document.createElement("div");
+    txt.textContent = text;
+    bubble.appendChild(txt);
 
-    if (role === "bot" && rawQueryForWa) {
-      const a = document.createElement("a");
-      a.className = "wa-btn";
-      a.href = buildWhatsAppOrderUrl(rawQueryForWa);
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = t("اطلب عبر واتساب", "Commander via WhatsApp", "Order via WhatsApp");
-      bubble.appendChild(a);
+    if (role === "bot" && withActions) {
+      const actions = document.createElement("div");
+      actions.className = "gsm-actions";
+
+      const wa = document.createElement("a");
+      wa.className = "wa-btn";
+      wa.href = buildWhatsAppUrl(lastUserQuery);
+      wa.target = "_blank";
+      wa.rel = "noopener";
+      wa.textContent = t("واتساب", "WhatsApp", "WhatsApp");
+      actions.appendChild(wa);
+
+      const tg = document.createElement("a");
+      tg.className = "tg-btn";
+      tg.href = TG_BOT;
+      tg.target = "_blank";
+      tg.rel = "noopener";
+      tg.textContent = t("تلغرام", "Telegram", "Telegram");
+      actions.appendChild(tg);
+
+      bubble.appendChild(actions);
     }
 
-    body.appendChild(bubble);
-    body.scrollTop = body.scrollHeight;
+    refs.body.appendChild(bubble);
+    refs.body.scrollTop = refs.body.scrollHeight;
     return bubble;
   }
 
@@ -457,47 +590,72 @@
     return b;
   }
 
+  /* ================= واتساب ================= */
+
+  function buildWhatsAppUrl(queryText) {
+    const phone = sanitizePhone(WA_NUMBER);
+    const clean = String(queryText || lastUserQuery || "")
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 120);
+    const header = t(
+      "مرحباً GSM Yasser Server، أود طلب تقرير PDF:",
+      "Bonjour GSM Yasser Server, je souhaite commander un rapport PDF :",
+      "Hello GSM Yasser Server, I'd like to order a PDF report:"
+    );
+    return "https://wa.me/" + phone + "?text=" + encodeURIComponent(clean ? header + "\n" + clean : header);
+  }
+
+  function wantsContact(query) {
+    return /(pdf|rapport|report|تقرير|wa|whatsapp|telegram|تلغرام|واتساب|دعم|support)/i.test(String(query || ""));
+  }
+
   /* ================= الرد المحلي ================= */
 
-  function localReply(query) {
-    const q = String(query || "").toLowerCase();
+  function localReply(q) {
+    const s = String(q || "").toLowerCase();
 
-    if (/\b(imei|أين أجد|where.*imei|où.*imei)\b/.test(q)) {
+    if (/\b(imei|أين أجد|where.*imei|où.*imei|où trouver)\b/.test(s)) {
       return t(
-        "رقم IMEI موجود في: الإعدادات ← عام ← حول ← رقم IMEI، أو اطلب *#06#، أو اقرأه على العلبة.",
-        "L'IMEI se trouve dans : Réglages → Général → À propos → Numéro IMEI, ou composez *#06#, ou sur la boîte.",
-        "IMEI is in: Settings → General → About → IMEI, or dial *#06#, or on the box."
+        "رقم IMEI موجود في:\n• الإعدادات ← عام ← حول ← رقم IMEI\n• أو اطلب *#06#\n• أو اقرأه على علبة الهاتف.",
+        "L'IMEI se trouve dans :\n• Réglages → Général → À propos → Numéro IMEI\n• ou composez *#06#\n• ou sur la boîte.",
+        "IMEI is in:\n• Settings → General → About → IMEI\n• or dial *#06#\n• or on the box."
       );
     }
 
-    if (/(pdf|rapport|report|تقرير)/.test(q)) {
+    if (/(pdf|rapport|report|تقرير)/.test(s)) {
       return t(
-        "يمكنك طلب تقرير PDF (GSX + Sold By + Repairs) عبر واتساب، والدفع بعد استلام التقرير.",
-        "Vous pouvez commander le rapport PDF (GSX + Sold By + Repairs) via WhatsApp, paiement après réception.",
-        "You can order the PDF report (GSX + Sold By + Repairs) via WhatsApp, pay after receiving."
+        "لطلب تقرير PDF (GSX + Sold By + Repairs):\n1) أرسل IMEI أو الطراز هنا\n2) اضغط زر واتساب\n3) الدفع بعد استلام التقرير.",
+        "Pour commander le rapport PDF (GSX + Sold By + Repairs) :\n1) Envoyez l'IMEI ou le modèle\n2) Cliquez sur WhatsApp\n3) Paiement après réception.",
+        "To order the PDF report (GSX + Sold By + Repairs):\n1) Send IMEI or model here\n2) Click WhatsApp\n3) Pay after receiving the report."
       );
     }
 
-    if (/a2848|iphone\s*1[1-6]|mod[eè]le/.test(q)) {
+    if (/(a2848|iphone\s*1[1-6]|mod[eè]le|طراز)/.test(s)) {
       return t(
-        "A2848 هو iPhone 14. اذكر الطراز أو IMEI وسأساعدك في تحديد التقرير المناسب.",
-        "A2848 correspond à l'iPhone 14. Donnez le modèle ou l'IMEI et je vous aide à choisir le rapport.",
-        "A2848 is iPhone 14. Give the model or IMEI and I'll help you choose the right report."
+        "A2848 = iPhone 14. أرسل IMEI أو الطراز وسأحدد التقرير المناسب.",
+        "A2848 = iPhone 14. Envoyez l'IMEI ou le modèle et je détermine le rapport adapté.",
+        "A2848 = iPhone 14. Send IMEI or model and I'll pick the right report."
+      );
+    }
+
+    if (/(دعم|support|technique|technicien)/.test(s)) {
+      return t(
+        "الدعم الفني متاح عبر واتساب أو بوت تلغرام — استخدم الأزرار أدناه.",
+        "Support technique via WhatsApp ou bot Telegram — utilisez les boutons ci-dessous.",
+        "Technical support via WhatsApp or Telegram bot — use the buttons below."
       );
     }
 
     return t(
-      "يمكنني مساعدتك في IMEI، طرازات iPhone، أو طلب تقرير PDF. اكتب سؤالك.",
-      "Je peux vous aider pour l'IMEI, les modèles iPhone, ou commander un rapport PDF. Posez votre question.",
-      "I can help with IMEI, iPhone models, or ordering a PDF report. Ask your question."
+      "يمكنني مساعدتك في: IMEI، طرازات iPhone، طلب تقرير PDF، أو الدعم الفني.",
+      "Je peux vous aider : IMEI, modèles iPhone, rapport PDF, ou support technique.",
+      "I can help with: IMEI, iPhone models, PDF report, or technical support."
     );
   }
 
-  function wantsWa(query) {
-    return /(pdf|rapport|report|تقرير|wa|whatsapp|واتساب)/i.test(String(query || ""));
-  }
-
-  /* ================= askAi — ثلاث طرق اتصال ================= */
+  /* ================= AI ================= */
 
   function fetchWithTimeout(url, options, ms) {
     const controller = new AbortController();
@@ -509,104 +667,58 @@
   async function tryJson(resp) {
     const ct = resp.headers.get("content-type") || "";
     if (ct.includes("application/json")) {
-      return resp.json();
+      try { return await resp.json(); } catch (_) {}
     }
     const txt = await resp.text();
-    try {
-      return JSON.parse(txt);
-    } catch (_) {
-      return { raw: txt };
-    }
+    try { return JSON.parse(txt); } catch (_) { return { raw: txt }; }
   }
 
   function extractText(data) {
     if (!data) return "";
     if (typeof data === "string") return data;
-    if (typeof data.reply === "string") return data.reply;
-    if (typeof data.response === "string") return data.response;
-    if (typeof data.answer === "string") return data.answer;
-    if (typeof data.message === "string") return data.message;
-    if (typeof data.text === "string") return data.text;
-    if (typeof data.raw === "string") return data.raw;
+    for (const k of ["reply", "response", "answer", "message", "text", "raw", "result"]) {
+      if (typeof data[k] === "string") return data[k];
+    }
     if (Array.isArray(data.choices) && data.choices[0]) {
       const c = data.choices[0];
       if (c.message && typeof c.message.content === "string") return c.message.content;
       if (typeof c.text === "string") return c.text;
     }
-    if (data.result && typeof data.result === "string") return data.result;
     return "";
   }
 
   async function askAi(query, history) {
-    const payload = {
-      message: query,
-      query: query,
-      lang: chatLang,
-      history: history || []
-    };
-
+    const payload = { message: query, query, lang: chatLang, history: history || [] };
     const attempts = [
-      // 1) POST JSON
-      {
-        url: AI_WORKER_URL,
-        opts: {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        }
-      },
-      // 2) POST JSON إلى /chat
-      {
-        url: AI_WORKER_URL.replace(/\/$/, "") + "/chat",
-        opts: {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        }
-      },
-      // 3) GET مع query string
-      {
-        url:
-          AI_WORKER_URL.replace(/\/$/, "") +
-          "/?message=" +
-          encodeURIComponent(query) +
-          "&lang=" +
-          encodeURIComponent(chatLang),
-        opts: { method: "GET" }
-      }
+      { url: AI_WORKER_URL, opts: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } },
+      { url: AI_WORKER_URL.replace(/\/$/, "") + "/chat", opts: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } },
+      { url: AI_WORKER_URL.replace(/\/$/, "") + "/?message=" + encodeURIComponent(query) + "&lang=" + encodeURIComponent(chatLang), opts: { method: "GET" } }
     ];
-
     let lastErr = null;
-
     for (let i = 0; i < attempts.length; i++) {
       const { url, opts } = attempts[i];
-      const timeout = ATTEMPT_TIMEOUTS[i] || 10000;
       try {
-        dbg("askAi محاولة " + (i + 1) + " → " + opts.method + " " + url.slice(0, 80));
-        const resp = await fetchWithTimeout(url, opts, timeout);
+        dbg("AI محاولة " + (i + 1));
+        const resp = await fetchWithTimeout(url, opts, ATTEMPT_TIMEOUTS[i] || 10000);
         if (!resp.ok) throw new Error("HTTP " + resp.status);
-        const data = await tryJson(resp);
-        const txt = extractText(data);
-        if (!txt || !txt.trim()) throw new Error("رد فارغ");
-        dbg("askAi نجحت المحاولة " + (i + 1));
-        return txt.trim();
+        const txt = extractText(await tryJson(resp)).trim();
+        if (!txt) throw new Error("رد فارغ");
+        dbg("AI OK محاولة " + (i + 1));
+        return txt;
       } catch (err) {
         lastErr = err;
-        dbg("askAi فشلت المحاولة " + (i + 1) + ": " + (err && err.message ? err.message : err));
+        dbg("AI FAIL " + (i + 1) + ": " + (err && err.message ? err.message : err));
       }
     }
-
-    throw lastErr || new Error("فشلت جميع المحاولات");
+    throw lastErr || new Error("فشل الاتصال");
   }
 
-  /* ================= إرسال الرسالة ================= */
+  /* ================= إرسال ================= */
 
   async function submitUserMessage(raw) {
     if (isBusy) return;
     const text = String(raw || "").trim().slice(0, MAX_INPUT_LEN);
     if (!text) return;
-
-    if (!ensureReady()) return;
 
     lastUserQuery = text;
     lastAiError = "";
@@ -619,137 +731,111 @@
 
     isBusy = true;
     updateModeUi();
-
     const typing = showTyping();
 
     try {
-      let replyText = "";
+      let reply = "";
       if (isAiEnabled) {
         try {
-          replyText = await askAi(text, conversationHistory.slice(-MAX_HISTORY));
+          reply = await askAi(text, conversationHistory.slice(-MAX_HISTORY));
         } catch (err) {
           lastAiError = err && err.message ? err.message : String(err);
-          dbg("AI فشل نهائياً: " + lastAiError);
+          dbg("AI فشل: " + lastAiError);
         }
       }
-      if (!replyText) replyText = localReply(text);
+      if (!reply) reply = localReply(text);
 
-      conversationHistory.push({ role: "assistant", content: replyText });
+      conversationHistory.push({ role: "assistant", content: reply });
       while (conversationHistory.length > MAX_HISTORY) conversationHistory.shift();
 
       if (typing && typing.parentNode) typing.remove();
-      appendBubble("bot", replyText, wantsWa(text) ? text : null);
+      appendBubble("bot", reply, wantsContact(text));
     } catch (err) {
       if (typing && typing.parentNode) typing.remove();
-      dbg("submitUserMessage ERROR: " + (err && err.message ? err.message : err));
-      appendBubble("bot", localReply(text));
+      dbg("submit ERROR: " + (err && err.message ? err.message : err));
+      appendBubble("bot", localReply(text), wantsContact(text));
     } finally {
       isBusy = false;
       updateModeUi();
     }
   }
 
-  /* ================= تفويض الأحداث ================= */
+  /* ================= تفويض ================= */
 
-  function handleDelegatedClick(e) {
-    const btn = e.target && e.target.closest ? e.target.closest("button, [role=button]") : null;
-    if (!btn) return;
-    if (!refs.panel || !refs.panel.contains(btn)) return;
-
-    const txt = textOf(btn);
-
-    if (btn === refs.send || /^(إرسال|ارسال|Envoyer|Send)$/i.test(txt)) {
+  function handleClick(e) {
+    if (e.target && e.target.id === "gsmFab") {
+      stopEvent(e);
+      togglePanel();
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("#gsmChatClose")) {
+      stopEvent(e);
+      closePanel();
+      return;
+    }
+    if (e.target && e.target.id === "gsmChatSendBtn") {
       stopEvent(e);
       submitUserMessage(refs.input ? refs.input.value : "");
       return;
     }
-
-    if (btn === refs.ai || /^AI\b/i.test(txt)) {
+    if (e.target && e.target.id === "gsmAiToggleBtn") {
       stopEvent(e);
       isAiEnabled = !isAiEnabled;
       updateModeUi();
-      dbg("AI → " + isAiEnabled);
       return;
     }
-
-    if (btn === refs.font || /^A\s*[+\-−]$/.test(txt)) {
+    if (e.target && e.target.id === "gsmFontToggleBtn") {
       stopEvent(e);
       isFontLarge = !isFontLarge;
       updateModeUi();
       return;
     }
-
-    if (btn === refs.lang || /^(AR|FR|EN)\b/i.test(txt)) {
+    if (e.target && e.target.id === "gsmLangBtn") {
       stopEvent(e);
-      const m = txt.match(/\b(AR|FR|EN)\b/i);
-      if (m) {
-        chatLang = m[1].toLowerCase();
-        try {
-          localStorage.setItem("gsm_yasser_lang", chatLang);
-        } catch (_) {}
-        updateModeUi();
-        dbg("lang → " + chatLang);
-      }
+      const order = ["ar", "fr", "en"];
+      const idx = order.indexOf(chatLang);
+      chatLang = order[(idx + 1) % order.length];
+      try { localStorage.setItem("gsm_yasser_lang", chatLang); } catch (_) {}
+      updateModeUi();
       return;
     }
-
-    // خيارات قائمة اللغة (.gsm-tr-opt)
-    if (btn.classList && btn.classList.contains("gsm-tr-opt")) {
-      stopEvent(e);
-      const l = normalizeLang(btn.getAttribute("data-chat-lang"));
-      if (l) {
-        chatLang = l;
-        try {
-          localStorage.setItem("gsm_yasser_lang", chatLang);
-        } catch (_) {}
-        updateModeUi();
-      }
+    // إغلاق عند النقر خارج اللوحة
+    if (
+      $("gsmChatPanel") &&
+      $("gsmChatPanel").classList.contains("gsm-open") &&
+      e.target.closest &&
+      !e.target.closest("#gsmChatPanel") &&
+      e.target.id !== "gsmFab"
+    ) {
+      closePanel();
     }
   }
 
-  function handleDelegatedKey(e) {
-    if (e.key !== "Enter") return;
-    const el = e.target;
-    if (!refs.input || el !== refs.input) return;
-    if (e.shiftKey) return;
-    stopEvent(e);
-    submitUserMessage(refs.input.value);
+  function handleKey(e) {
+    if (e.key === "Enter" && e.target && e.target.id === "gsmChatInput" && !e.shiftKey) {
+      stopEvent(e);
+      submitUserMessage(e.target.value);
+    }
+    if (e.key === "Escape") closePanel();
   }
 
-  /* ================= مراقبة ظهور اللوحة ================= */
-
-  function watchPanel() {
-    if (typeof MutationObserver === "undefined") return;
-    const mo = new MutationObserver(() => {
-      if (!refs.ready) ensureReady();
-    });
-    try {
-      mo.observe(document.body, { childList: true, subtree: true });
-    } catch (_) {}
-  }
-
-  /* ================= التهيئة ================= */
+  /* ================= تهيئة ================= */
 
   function init() {
     chatLang = getStoredLang();
+    injectCss();
+    buildFab();
     setupDebug();
 
-    // تفويض على مستوى document بوضع capture (يتجاوز أي سكربت قديم)
-    document.addEventListener("click", handleDelegatedClick, true);
-    document.addEventListener("keydown", handleDelegatedKey, true);
+    document.addEventListener("click", handleClick, true);
+    document.addEventListener("keydown", handleKey, true);
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => {
-        ensureReady();
-        watchPanel();
-      });
-    } else {
-      ensureReady();
-      watchPanel();
-    }
-
-    dbg("init اكتمل");
+    dbg("v4 init OK");
   }
 
-  init();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
