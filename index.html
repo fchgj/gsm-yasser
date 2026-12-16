@@ -38,7 +38,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 /* Unified Header & Dropdown Menu */
 .ys-header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#140f05;border:1px solid var(--border);border-radius:14px;margin-bottom:14px;box-shadow:var(--shadow);z-index:100}
 .ys-header>a{display:inline-flex;align-items:center;text-decoration:none;color:#fff;font-weight:900;font-size:1.05rem;min-width:0}
-.ys-header img{display:block;height:70px;width:auto;max-width:100%;object-fit:contain}
+.ys-header img{display:block;height:90px!important;width:auto;max-width:100%;object-fit:contain}
 .ys-header>button{background:none;border:0;color:#fff;font-size:36px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:10px;transition:background .15s ease,transform .1s ease}
 .ys-header>button:hover{background:rgba(255,255,255,.1)}
 .ys-header>button:active{transform:scale(.96)}
@@ -301,7 +301,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 @media(max-width:767px){
 .wrap{padding:8px 10px 104px}
 .ys-header{padding:6px 12px}
-.ys-header img{height:56px}
 .ys-header>button{font-size:30px}
 .ys-header nav a,.ys-header nav .ys-nav-action{padding:12px 16px;font-size:.92rem}
 .ys-nav-bar,.ys-extracted-bar{padding:8px 12px}
@@ -582,7 +581,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
               <div class="product-name" data-i18n="verdictTitle">تقرير الحكم النهائي — يستحق الشراء / لا تشترِ</div>
               <p class="product-desc" data-i18n="verdictDesc">تقرير استعلام شامل لجهاز آيفون مع تقييم نهائي واضح لمساعدتك قبل الشراء، مبني على حالة iCloud + Blacklist + SIMLock + سجل الإصلاحات.</p>
               <div class="product-chips">
-                <span class="chip-price">800 – 1500 DZD</span>
+                <span class="chip-price">1500 DZD</span>
                 <span class="chip-chip">VERDICT</span>
                 <span class="chip-chip chip-fast" data-i18n="chipInstant">⚡ فوري</span>
               </div>
@@ -1949,15 +1948,25 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       });
     })();
 
-    /* Relocate last non-anchor child of #ysMenu right after .ys-header */
+    /* Relocate last non-anchor child of #ysMenu right after .ys-header & normalize price text */
     window.addEventListener("load", function () {
       var menu = document.getElementById("ysMenu");
       var header = document.querySelector(".ys-header");
       var row = menu && menu.lastElementChild;
-      if (!row || !header || row.tagName === "A") return;
-      row.classList.add("ys-extracted-bar");
-      row.style.margin = "8px 0";
-      header.insertAdjacentElement("afterend", row);
+      if (row && header && row.tagName !== "A" && !row.dataset.ysRelocated) {
+        row.dataset.ysRelocated = "1";
+        row.classList.add("ys-extracted-bar");
+        row.style.margin = "8px 0";
+        header.insertAdjacentElement("afterend", row);
+      }
+
+      var w = document.createTreeWalker(document.body, 4);
+      var n;
+      while ((n = w.nextNode())) {
+        if (typeof n.nodeValue === "string") {
+          n.nodeValue = n.nodeValue.replace(/800\s*[-–]\s*1500/g, "1500");
+        }
+      }
     });
   })();
   </script>
