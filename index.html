@@ -48,17 +48,12 @@
       overflow-x: hidden;
     }
 
-    /* حجم الشعار المدمج */
     img[src^="data:image/svg"] {
       width: 46px !important;
       height: 46px !important;
     }
 
     .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-
-    .order-section,
-    #quickOrderSection,
-    #quickOrderForm { display: none !important; }
 
     #pageLoader {
       position: fixed;
@@ -82,10 +77,11 @@
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 
     .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 10px 14px 104px; }
 
-    /* الهيدر والقائمة المنسدلة أسفل زر القائمة */
+    /* الهيدر والقائمة المنسدلة */
     .ys-header {
       position: relative;
       display: flex;
@@ -184,6 +180,7 @@
     .ys-header nav a:hover,
     .ys-header nav .ys-nav-action:hover { background: var(--surface-2); }
 
+    /* شريط اللغة والسمة */
     .ys-extracted-bar {
       display: flex;
       flex-wrap: wrap;
@@ -244,7 +241,7 @@
     }
     [data-theme="dark"] .theme-switch-thumb { transform: translateX(15px); }
 
-    /* البانر الرئيسي مع هاتفين على الجانبين في جميع اللغات (AR / FR / EN) */
+    /* البانر الرئيسي */
     .hero-showcase {
       display: flex;
       flex-direction: column;
@@ -253,11 +250,7 @@
       margin: 12px 0 14px;
       width: 100%;
     }
-    .hero-phones-art {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
+    .hero-phones-art { width: 100%; max-width: 100%; min-width: 0; }
     .banner-stage {
       display: flex;
       flex-direction: column;
@@ -283,7 +276,6 @@
       width: 100%;
     }
 
-    /* مجسما هاتفي آيفون على الجانبين في كل اللغات */
     .iphone-mockup {
       width: 134px;
       height: 274px;
@@ -417,7 +409,6 @@
       margin-top: 1px;
     }
 
-    /* السلايدر الرئيسي (ظاهر في جميع اللغات الثلاث) */
     #ysBannerSlider.ys-slider {
       display: flex !important;
       flex-direction: column;
@@ -458,7 +449,6 @@
       position: relative;
       background: radial-gradient(circle at center top, rgba(15, 36, 76, 0.9) 0%, #050d1d 100%);
     }
-
     .ys-slide-fr-top {
       background: linear-gradient(180deg, #0b2452 0%, #06142e 100%);
     }
@@ -495,7 +485,6 @@
       backdrop-filter: blur(4px);
       pointer-events: none;
     }
-
     .ys-promo-banner {
       width: 100%;
       height: 100%;
@@ -593,7 +582,6 @@
       box-shadow: 0 6px 18px rgba(0, 196, 255, 0.34);
       unicode-bidi: isolate;
     }
-
     .ys-dots {
       display: flex;
       justify-content: center;
@@ -645,6 +633,7 @@
     }
     .hero-jump-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
+    /* الخدمات المميزة */
     .featured-strip { margin-bottom: 14px; }
     .featured-strip-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px; }
     .featured-strip-line { flex: 1; max-width: 240px; height: 1px; background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.65), transparent); }
@@ -693,6 +682,7 @@
       box-shadow: 0 4px 14px rgba(0, 196, 255, 0.28);
     }
 
+    /* شريط الثقة */
     .trust-bar {
       background: linear-gradient(90deg, #06142e 0%, #0c2654 50%, #06142e 100%);
       border: 1px solid rgba(56, 189, 248, 0.4);
@@ -722,6 +712,7 @@
       gap: 6px;
     }
 
+    /* التخطيط الرئيسي والفحص والتقارير */
     .main-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; width: 100%; max-width: 100%; min-width: 0; }
     .left-column { display: flex; flex-direction: column; width: 100%; min-width: 0; }
     .card {
@@ -741,7 +732,6 @@
     #paidServicesSection { justify-content: space-between; gap: 8px; min-height: 0; }
     .card-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
     .card-title { font-size: 1.16rem; font-weight: 900; display: inline-flex; align-items: center; gap: 8px; margin: 0; }
-    .card-title svg { width: 22px; height: 22px; }
     .header-actions-inline { display: inline-flex; align-items: center; gap: 6px; position: relative; }
     .free-pill { background: rgba(34, 197, 94, 0.22); color: var(--ok); font-size: 0.84rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
 
@@ -824,7 +814,7 @@
     .imei-hint.ok { color: var(--ok); }
     .imei-hint.err { color: var(--err); }
 
-    .captcha-row { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; width: 100%; max-width: 100%; min-width: 0; }
+    .captcha-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; width: 100%; max-width: 100%; min-width: 0; }
     .captcha-frame-box {
       width: 100%;
       max-width: 340px;
@@ -880,14 +870,13 @@
 
     .result-panel { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); animation: fadeIn 0.3s ease; }
     .result-panel.visible { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     .result-summary { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.9rem; margin-bottom: 8px; font-family: var(--mono); word-break: break-all; direction: ltr; unicode-bidi: isolate; text-align: left; }
     .six-specs-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 7px; }
     .six-spec-item { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; min-width: 0; }
     .six-spec-label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--muted); margin-bottom: 2px; unicode-bidi: isolate; }
     .six-spec-val { display: block; font-size: 0.9rem; font-weight: 800; color: var(--text); word-break: break-word; unicode-bidi: isolate; }
     .report-box { display: none; background: var(--surface-2); border: 1.5px solid #38bdf8; border-radius: 12px; padding: 11px 12px; margin-top: 8px; font-size: 0.9rem; line-height: 1.55; color: var(--text); }
-    .report-box.open, .report-box.visible { display: block; }
+    .report-box.visible { display: block; }
     .report-box h3 { font-size: 1rem; margin: 0 0 5px; color: #7dd3fc; unicode-bidi: isolate; }
     [data-theme="light"] .report-box h3 { color: var(--accent); }
     .report-box p { margin: 0 0 4px; unicode-bidi: isolate; }
@@ -995,26 +984,8 @@
       transition: transform 0.2s ease;
     }
     .product-row.featured-product:hover .product-cta { transform: scale(1.06); }
-    .wa-btn {
-      width: 100%;
-      min-height: 40px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 0.95rem;
-      font-weight: 900;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-    }
-    .wa-btn:hover { border-color: #25d366; background: rgba(37, 211, 102, 0.18); }
 
+    /* الفوتر */
     .footer-box {
       text-align: center;
       margin-top: 14px;
@@ -1100,6 +1071,7 @@
     .legal-sep { color: var(--border); }
     .copyright-line { font-size: 0.88rem; color: var(--muted); unicode-bidi: isolate; }
 
+    /* النوافذ المنبثقة والمساعد الذكي والتنبيهات */
     .info-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 18, 0.78); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1500; }
     .info-modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
     .info-modal { width: 100%; max-width: 620px; max-height: 85vh; background: var(--surface); color: var(--text); border: 1.5px solid var(--border); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68); display: flex; flex-direction: column; overflow: hidden; }
@@ -1146,24 +1118,14 @@
       .ys-header nav { width: min(236px, calc(100vw - 20px)); padding: 5px; }
       .ys-header nav a, .ys-header nav .ys-nav-action { padding: 6px 9px; font-size: 0.82rem; }
       .ys-extracted-bar { padding: 7px 10px; }
-
       .banner-stage { padding: 10px; border-radius: 15px; }
       .side-phones-banner-row { gap: 8px; }
-      .iphone-mockup {
-        width: 112px;
-        height: 224px;
-        border-radius: 21px;
-        padding: 5px;
-      }
-      .iphone-screen {
-        border-radius: 17px;
-        padding: 7px 5px;
-      }
+      .iphone-mockup { width: 112px; height: 224px; border-radius: 21px; padding: 5px; }
+      .iphone-screen { border-radius: 17px; padding: 7px 5px; }
       .hello-word { font-size: 1.32rem; }
       .keypad-grid { max-width: 92px; gap: 3px; }
       .keypad-key { height: 22px; }
       .keypad-num { font-size: 0.64rem; }
-
       .ys-slide { min-height: 205px; }
       .ys-promo-banner { padding: 14px 14px; gap: 6px; }
       .ys-promo-banner::after { inset: 7px; border-radius: 10px; }
@@ -1373,7 +1335,7 @@
             <span data-i18n="feat1Sub">هل الجهاز مُدرج في القائمة السوداء (مسروق/مفقود)؟</span><br>
             <em data-i18n="deliveryTime">⏱️ التسليم: فوري</em>
           </div>
-          <a class="mini-srv-btn wa-btn" data-service-query="Blacklist & GSMA Check" href="https://wa.me/213657241710?text=Blacklist%20%26%20GSMA%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+          <a class="mini-srv-btn" data-service-query="Blacklist & GSMA Check" href="https://wa.me/213657241710?text=Blacklist%20%26%20GSMA%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
         </div>
         <div class="mini-srv-card">
           <div class="mini-srv-thumb t-gsx" aria-hidden="true">
@@ -1385,7 +1347,7 @@
             <span data-i18n="feat2Sub">تقرير Apple الكامل: بلد البيع + سجل الإصلاحات + الضمان</span><br>
             <em data-i18n="deliveryTimeGSX">⏱️ التسليم: 5–15 دقيقة (PDF)</em>
           </div>
-          <a class="mini-srv-btn wa-btn" data-service-query="GSX Sold By Repairs Report" href="https://wa.me/213657241710?text=GSX%20Sold%20By%20Repairs%20Report" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+          <a class="mini-srv-btn" data-service-query="GSX Sold By Repairs Report" href="https://wa.me/213657241710?text=GSX%20Sold%20By%20Repairs%20Report" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
         </div>
         <div class="mini-srv-card">
           <div class="mini-srv-thumb t-carrier" aria-hidden="true">
@@ -1397,7 +1359,7 @@
             <span data-i18n="feat3Sub">هل الجهاز مقفل على مشغل أم مفتوح لجميع الشبكات؟</span><br>
             <em data-i18n="deliveryTime">⏱️ التسليم: فوري</em>
           </div>
-          <a class="mini-srv-btn wa-btn" data-service-query="Carrier & SIMLock Check" href="https://wa.me/213657241710?text=Carrier%20%26%20SIMLock%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+          <a class="mini-srv-btn" data-service-query="Carrier & SIMLock Check" href="https://wa.me/213657241710?text=Carrier%20%26%20SIMLock%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
         </div>
         <div class="mini-srv-card">
           <div class="mini-srv-thumb t-icloud" aria-hidden="true">
@@ -1409,7 +1371,7 @@
             <span data-i18n="feat4Sub">هل iCloud مفعّل؟ هل Find My iPhone يعمل؟</span><br>
             <em data-i18n="deliveryTime">⏱️ التسليم: فوري</em>
           </div>
-          <a class="mini-srv-btn wa-btn" data-service-query="iCloud & FMI Status Check" href="https://wa.me/213657241710?text=iCloud%20%26%20FMI%20Status%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+          <a class="mini-srv-btn" data-service-query="iCloud & FMI Status Check" href="https://wa.me/213657241710?text=iCloud%20%26%20FMI%20Status%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
         </div>
       </div>
     </section>
@@ -1422,7 +1384,7 @@
         <span>🤝 <strong data-i18n="trust4">خدمة احترافية</strong></span>
       </div>
       <div class="trust-cta-group">
-        <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="trust-cta-btn wa-btn"><span>💬</span><span data-i18n="contactUs">تواصل معنا</span></a>
+        <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="trust-cta-btn"><span>💬</span><span data-i18n="contactUs">تواصل معنا</span></a>
       </div>
     </div>
 
@@ -2110,8 +2072,7 @@
       });
     }
 
-    let currentLang = localStorage.getItem(CONFIG.langKey) || "ar";
-    if (!langConfig[currentLang]) currentLang = "ar";
+    let currentLang = langConfig[localStorage.getItem(CONFIG.langKey)] ? localStorage.getItem(CONFIG.langKey) : "ar";
     let turnstileToken = "";
     let lastCheckedQuery = "";
     let activeModalKey = "";
@@ -2135,37 +2096,34 @@
     }
 
     function updateHint() {
-      const inputEl = imeiInput || $("#imeiInput");
-      const hintEl = imeiHint || $("#imeiHint");
-      if (!inputEl || !hintEl) return;
-
+      if (!imeiInput || !imeiHint) return;
       const dict = getDict();
-      const v = inputEl.value.trim();
-      inputEl.classList.remove("valid", "invalid");
-      hintEl.textContent = "";
-      hintEl.className = "imei-hint";
+      const v = imeiInput.value.trim();
+      imeiInput.classList.remove("valid", "invalid");
+      imeiHint.textContent = "";
+      imeiHint.className = "imei-hint";
       if (!v) return;
 
       if (/^\d{15}$/.test(v)) {
         if (luhnValid(v)) {
-          inputEl.classList.add("valid");
-          hintEl.textContent = dict.hintValid;
-          hintEl.classList.add("ok");
+          imeiInput.classList.add("valid");
+          imeiHint.textContent = dict.hintValid;
+          imeiHint.classList.add("ok");
         } else {
-          inputEl.classList.add("invalid");
-          hintEl.textContent = dict.hintInvalidLuhn;
-          hintEl.classList.add("err");
+          imeiInput.classList.add("invalid");
+          imeiHint.textContent = dict.hintInvalidLuhn;
+          imeiHint.classList.add("err");
         }
       } else if (/^\d{8}$/.test(v)) {
-        hintEl.textContent = dict.hintTac;
-        hintEl.classList.add("ok");
+        imeiHint.textContent = dict.hintTac;
+        imeiHint.classList.add("ok");
       } else if (/^[Aa]\d{3,4}$/.test(v)) {
-        hintEl.textContent = dict.hintModel;
-        hintEl.classList.add("ok");
+        imeiHint.textContent = dict.hintModel;
+        imeiHint.classList.add("ok");
       } else {
-        inputEl.classList.add("invalid");
-        hintEl.textContent = dict.hintFormat;
-        hintEl.classList.add("err");
+        imeiInput.classList.add("invalid");
+        imeiHint.textContent = dict.hintFormat;
+        imeiHint.classList.add("err");
       }
     }
 
@@ -2192,32 +2150,17 @@
     };
 
     function hideLoader() {
-      const loader = $("#pageLoader");
-      if (loader) loader.classList.add("hidden");
-    }
-
-    function cleanupDomAndText() {
-      $$(".order-section, #quickOrderSection, #quickOrderForm").forEach((el) => el.remove());
-      const w = document.createTreeWalker(document.body, 4);
-      let n;
-      while ((n = w.nextNode())) {
-        if (typeof n.nodeValue === "string") {
-          n.nodeValue = n.nodeValue.replace(/800\s*[-–]\s*1500/g, "1500");
-        }
-      }
+      $("#pageLoader")?.classList.add("hidden");
     }
 
     applyBrandLogos();
     if (document.readyState === "complete") {
-      applyBrandLogos();
-      cleanupDomAndText();
       hideLoader();
     } else {
       window.addEventListener("load", () => {
         applyBrandLogos();
-        cleanupDomAndText();
         hideLoader();
-      });
+      }, { once: true });
     }
     setTimeout(hideLoader, 2000);
 
@@ -2754,8 +2697,8 @@
       e.currentTarget.setAttribute("aria-expanded", visible ? "true" : "false");
     });
 
-    function openTelegramBotWithImei(e) {
-      if (e) e.preventDefault();
+    $("#checkViaBotBtn")?.addEventListener("click", (e) => {
+      e.preventDefault();
       const dict = getDict();
       const v = imeiInput?.value.trim();
       let url;
@@ -2769,9 +2712,7 @@
         window.toast(dict.botToastEmpty, "warn", 2400);
       }
       window.open(url, "_blank", "noopener,noreferrer");
-    }
-
-    $("#checkViaBotBtn")?.addEventListener("click", openTelegramBotWithImei);
+    });
 
     $("#menuAlertsHistory")?.addEventListener("click", () => {
       const dict = getDict();
