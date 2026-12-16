@@ -1,114 +1,66 @@
-<form id="gsmOrderForm" action="/submit-order.php" method="POST" dir="rtl">
-  <div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلب خدمة — GSM Yasser Server</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#0a1a3a;color:#fff;font:16px sans-serif}
+main{max-width:480px;margin:auto;padding:20px;background:#0f2450;border-radius:14px}
+h1{margin:0 0 8px;font-size:22px;text-align:center}
+a{color:#7fd6ff}
+label{display:block;margin-top:12px}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:12px;font:inherit;border:1px solid #2a5a9a;border-radius:8px;background:#fff;color:#111}
+button{width:100%;margin-top:16px;padding:14px;font-size:18px;font-weight:bold;border:0;border-radius:8px;background:#1fb6ff;color:#04122b}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">🏠 الرئيسية</a>
+  <h1>طلب خدمة</h1>
+  <form id="gsmOrderForm">
     <label for="service_type">نوع الخدمة</label>
-    <select id="service_type" name="service_type" required>
-      <option value="GSX Check">GSX Check</option>
-      <option value="Sold By Info">Sold By Info</option>
-      <option value="Warranty Status">Warranty Status</option>
-      <option value="Software / Flashing">Software / Flashing</option>
+    <select id="service_type">
+      <option>GSX Check</option>
+      <option>Sold By Info</option>
+      <option>Warranty Status</option>
+      <option>Software / Flashing</option>
     </select>
-  </div>
 
-  <div>
     <label for="target_identifier">المعرّف (IMEI أو Serial)</label>
-    <input
-      type="text"
-      id="target_identifier"
-      name="target_identifier"
-      placeholder="351234567890123"
-      required
-    />
-  </div>
+    <input type="text" id="target_identifier" dir="ltr" placeholder="351234567890123" required>
 
-  <div>
     <label for="price_amount">السعر (DZD)</label>
-    <input
-      type="number"
-      id="price_amount"
-      name="price_amount"
-      min="0"
-      step="any"
-      value="500"
-      required
-    />
-  </div>
+    <input type="number" id="price_amount" value="500" readonly>
 
-  <div>
     <label for="customer_name">اسم العميل</label>
-    <input
-      type="text"
-      id="customer_name"
-      name="customer_name"
-      placeholder="الاسم الكامل"
-    />
-  </div>
+    <input type="text" id="customer_name" placeholder="الاسم الكامل">
 
-  <div>
-    <label for="customer_contact">وسيلة التواصل (WhatsApp أو Telegram أو هاتف)</label>
-    <input
-      type="text"
-      id="customer_contact"
-      name="customer_contact"
-      placeholder="@username أو رقم الهاتف"
-    />
-  </div>
+    <label for="customer_contact">وسيلة التواصل</label>
+    <input type="text" id="customer_contact" placeholder="@username أو رقم الهاتف">
 
-  <div>
     <label for="notes">ملاحظات إضافية</label>
-    <textarea
-      id="notes"
-      name="notes"
-      rows="3"
-      placeholder="أي تفاصيل إضافية للطلب"
-    ></textarea>
-  </div>
+    <textarea id="notes" rows="3"></textarea>
 
-  <button type="submit" id="submitOrderBtn">إرسال الطلب</button>
-  <p id="orderFormStatus" role="status"></p>
-</form>
-
+    <button type="submit">إرسال الطلب عبر واتساب</button>
+  </form>
+</main>
 <script>
-document.getElementById("gsmOrderForm").addEventListener("submit", async function (e) {
+document.getElementById("gsmOrderForm").addEventListener("submit", function (e) {
   e.preventDefault();
-  const form = e.target;
-  const statusEl = document.getElementById("orderFormStatus");
-  const btn = document.getElementById("submitOrderBtn");
-
-  btn.disabled = true;
-  statusEl.style.color = "#334155";
-  statusEl.textContent = "جاري إرسال الطلب...";
-
-  const payload = {
-    service_type: form.service_type.value.trim(),
-    target_identifier: form.target_identifier.value.trim(),
-    price_amount: Number(form.price_amount.value || 0),
-    currency: "DZD",
-    customer_name: form.customer_name.value.trim(),
-    customer_contact: form.customer_contact.value.trim(),
-    notes: form.notes.value.trim()
-  };
-
-  try {
-    const res = await fetch(form.action, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || "تعذر إرسال الطلب");
-    }
-
-    statusEl.style.color = "#15803d";
-    statusEl.textContent = `تم تسجيل طلبك بنجاح — رمز الطلب: ${data.order_code} (الحالة: ${data.status})`;
-    form.reset();
-    form.price_amount.value = "500";
-  } catch (err) {
-    statusEl.style.color = "#dc2626";
-    statusEl.textContent = "خطأ أثناء الإرسال: " + err.message;
-  } finally {
-    btn.disabled = false;
-  }
+  function v(id) { return document.getElementById(id).value.trim(); }
+  var text = [
+    "طلب خدمة جديد",
+    "الخدمة: " + v("service_type"),
+    "IMEI/Serial: " + v("target_identifier"),
+    "السعر: " + v("price_amount") + " DZD",
+    "الاسم: " + (v("customer_name") || "-"),
+    "التواصل: " + (v("customer_contact") || "-"),
+    "ملاحظات: " + (v("notes") || "-")
+  ].join("\n");
+  location.href = "https://wa.me/213657241710?text=" + encodeURIComponent(text);
 });
 </script>
+</body>
+</html>
