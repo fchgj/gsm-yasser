@@ -48,6 +48,12 @@
       overflow-x: hidden;
     }
 
+    /* حجم الشعار المدمج */
+    img[src^="data:image/svg"] {
+      width: 46px !important;
+      height: 46px !important;
+    }
+
     .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
     .order-section,
@@ -103,8 +109,8 @@
       min-width: 0;
     }
     .ys-header img {
-      height: 38px !important;
-      width: auto;
+      width: 46px;
+      height: 46px;
       display: block;
       object-fit: contain;
       border-radius: 7px;
@@ -453,7 +459,6 @@
       background: radial-gradient(circle at center top, rgba(15, 36, 76, 0.9) 0%, #050d1d 100%);
     }
 
-    /* بانر 1 بالفرنسية متناسق مع الإطار العلوي */
     .ys-slide-fr-top {
       background: linear-gradient(180deg, #0b2452 0%, #06142e 100%);
     }
@@ -819,7 +824,7 @@
     .imei-hint.ok { color: var(--ok); }
     .imei-hint.err { color: var(--err); }
 
-    .captcha-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; width: 100%; max-width: 100%; min-width: 0; }
+    .captcha-row { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; width: 100%; max-width: 100%; min-width: 0; }
     .captcha-frame-box {
       width: 100%;
       max-width: 340px;
@@ -1136,7 +1141,6 @@
     @media (max-width: 767px) {
       .wrap { padding: 8px 10px 104px; }
       .ys-header { padding: 5px 10px; }
-      .ys-header img { height: 32px !important; }
       .ys-brand-title { font-size: 0.88rem; }
       #ysMenuBtn { font-size: 18px; padding: 4px 8px; }
       .ys-header nav { width: min(236px, calc(100vw - 20px)); padding: 5px; }
@@ -2091,6 +2095,21 @@
       fr: { html: "fr", dir: "ltr" }
     };
 
+    const BRAND_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 10 210 280">'
+      + '<g fill="none" stroke="#ffc21a" stroke-width="14" stroke-linecap="round">'
+      + '<rect x="30" y="30" width="140" height="240" rx="24"/><path d="M78 58h44M84 244h32"/></g>'
+      + '<path transform="rotate(-45 105 148)" fill="#ffc21a" fill-rule="evenodd" d="M122 148a38 38 0 1 0 76 0a38 38 0 1 0-76 0M160 148a12 12 0 1 0 24 0a12 12 0 1 0-24 0M30 137H126V159H100V182H82V159H68V174H50V159H30Z"/>'
+      + '</svg>';
+
+    function applyBrandLogos() {
+      const svgSrc = "data:image/svg+xml," + encodeURIComponent(BRAND_SVG);
+      $$('img[src*="logo"]').forEach((img) => {
+        img.removeAttribute("srcset");
+        img.src = svgSrc;
+        img.style.objectFit = "contain";
+      });
+    }
+
     let currentLang = localStorage.getItem(CONFIG.langKey) || "ar";
     if (!langConfig[currentLang]) currentLang = "ar";
     let turnstileToken = "";
@@ -2176,8 +2195,30 @@
       const loader = $("#pageLoader");
       if (loader) loader.classList.add("hidden");
     }
-    if (document.readyState === "complete") hideLoader();
-    else window.addEventListener("load", hideLoader);
+
+    function cleanupDomAndText() {
+      $$(".order-section, #quickOrderSection, #quickOrderForm").forEach((el) => el.remove());
+      const w = document.createTreeWalker(document.body, 4);
+      let n;
+      while ((n = w.nextNode())) {
+        if (typeof n.nodeValue === "string") {
+          n.nodeValue = n.nodeValue.replace(/800\s*[-–]\s*1500/g, "1500");
+        }
+      }
+    }
+
+    applyBrandLogos();
+    if (document.readyState === "complete") {
+      applyBrandLogos();
+      cleanupDomAndText();
+      hideLoader();
+    } else {
+      window.addEventListener("load", () => {
+        applyBrandLogos();
+        cleanupDomAndText();
+        hideLoader();
+      });
+    }
     setTimeout(hideLoader, 2000);
 
     $(".ys-header img")?.addEventListener("error", (e) => {
@@ -2426,13 +2467,6 @@
     });
 
     setTimeout(renderTurnstileWidget, 400);
-    setTimeout(() => {
-      const box = $("#gsmTurnstileContainer");
-      const hasWidget = box && (box.children.length > 0 || box.querySelector("iframe"));
-      if (!hasWidget && !turnstileToken) {
-        $("#captchaFallbackNote")?.classList.add("visible");
-      }
-    }, 8000);
 
     const drawerBtn = $("#ysMenuBtn");
     const ysMenu = $("#ysMenu");
@@ -2856,39 +2890,7 @@
         }
       });
     })();
-
-    window.addEventListener("load", function () {
-      document.querySelectorAll(".order-section, #quickOrderSection, #quickOrderForm").forEach(function (el) {
-        el.remove();
-      });
-
-      var w = document.createTreeWalker(document.body, 4);
-      var n;
-      while ((n = w.nextNode())) {
-        if (typeof n.nodeValue === "string") {
-          n.nodeValue = n.nodeValue.replace(/800\s*[-–]\s*1500/g, "1500");
-        }
-      }
-    });
   })();
-  </script>
-
-  <!-- إخفاء الكابتشا مؤقتاً: احذف هذا الجزء لإرجاعها -->
-  <script>
-  addEventListener('load', function(){
-    [].forEach.call(document.querySelectorAll('p,div,small,span'), function(el){
-      if (el.children.length === 0 && el.textContent.indexOf('تحميل الكابتشا') > -1) {
-        var box = el.previousElementSibling;
-        if (box && !box.querySelector('input,button') && !box.matches('input,button'))
-          box.style.display = 'none';
-        el.style.display = 'none';
-      }
-    });
-    var turnstileGroup = document.getElementById('turnstileFormGroup');
-    var fallbackNote = document.getElementById('captchaFallbackNote');
-    if (turnstileGroup) turnstileGroup.style.display = 'none';
-    if (fallbackNote) fallbackNote.style.display = 'none';
-  });
   </script>
 </body>
   </html>
