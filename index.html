@@ -1541,6 +1541,14 @@
     const statusMsg = $("#statusMsg");
     const resultPanel = $("#resultPanel");
 
+    function applyPromoNowCtaOffset() {
+      const target = $$("a, button").find((el) => el.textContent && el.textContent.indexOf("المجاني الآن") > -1);
+      if (target) {
+        target.style.position = "relative";
+        target.style.top = "-18px";
+      }
+    }
+
     function syncSidePhonesVisibility() {
       const hidePhones = window.innerWidth <= CONFIG.compactPhonesMaxWidth;
       $$(".iphone-hello, .iphone-passcode").forEach((el) => {
@@ -2127,18 +2135,18 @@
       $("#pageLoader")?.classList.add("hidden");
     }
 
-    applyBrandLogos();
-    syncSidePhonesVisibility();
+    function onInitialLayoutReady() {
+      applyBrandLogos();
+      syncSidePhonesVisibility();
+      applyPromoNowCtaOffset();
+      hideLoader();
+    }
+
     window.addEventListener("resize", syncSidePhonesVisibility);
     if (document.readyState === "complete") {
-      syncSidePhonesVisibility();
-      hideLoader();
+      onInitialLayoutReady();
     } else {
-      window.addEventListener("load", () => {
-        applyBrandLogos();
-        syncSidePhonesVisibility();
-        hideLoader();
-      }, { once: true });
+      window.addEventListener("load", onInitialLayoutReady, { once: true });
     }
     setTimeout(hideLoader, 2000);
 
@@ -2310,6 +2318,7 @@
 
       localStorage.setItem(CONFIG.langKey, code);
       updateHint();
+      applyPromoNowCtaOffset();
     }
 
     applyTheme(localStorage.getItem(CONFIG.themeKey) || "dark");
