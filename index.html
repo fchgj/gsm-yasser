@@ -730,9 +730,10 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
+      overflow: hidden;
     }
     #imeiCheckSection { border-color: rgba(56, 189, 248, 0.52); }
-    #paidServicesSection { justify-content: space-between; }
+    #paidServicesSection { justify-content: space-between; gap: 8px; min-height: 0; }
     .card-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
     .card-title { font-size: 1.16rem; font-weight: 900; display: inline-flex; align-items: center; gap: 8px; margin: 0; }
     .card-title svg { width: 22px; height: 22px; }
@@ -772,6 +773,7 @@
     .tips-popover ul { margin: 0; padding-inline-start: 18px; }
     .tips-popover li { margin-bottom: 3px; unicode-bidi: isolate; }
     .card-sub { color: var(--muted); font-size: 0.93rem; line-height: 1.5; margin: 0 0 10px; unicode-bidi: isolate; }
+    #paidServicesSection .card-sub { margin-bottom: 4px; font-size: 0.88rem; }
 
     #imeiForm { display: flex; flex-direction: column; width: 100%; min-width: 0; }
     .field {
@@ -917,87 +919,77 @@
       gap: 5px;
     }
 
-    .services-grid { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; margin-top: 6px; }
+    .services-grid { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; margin-top: 2px; flex: 1 1 auto; justify-content: center; }
     .product-row {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 9px 11px;
       text-decoration: none;
       color: var(--text);
       transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       min-width: 0;
     }
-    .product-row:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 20px rgba(0, 184, 255, 0.16); }
+    .product-row:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 6px 16px rgba(0, 184, 255, 0.14); }
     .product-thumb {
-      width: 78px;
-      height: 78px;
+      width: 60px;
+      height: 60px;
       flex-shrink: 0;
-      border-radius: 14px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       position: relative;
       color: #fff;
-      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.12);
     }
-    .product-thumb svg { width: 42px; height: 42px; display: block; }
+    .product-thumb svg { width: 32px; height: 32px; display: block; }
     .product-thumb.t-verdict { background: linear-gradient(135deg, #16a34a, #065f46); }
-    .product-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-    .product-name { font-size: 1.02rem; font-weight: 900; color: var(--text); line-height: 1.35; overflow-wrap: anywhere; }
-    .product-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .chip-price { background: rgba(148, 163, 184, 0.18); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 3px 10px; font-size: 0.9rem; font-weight: 900; direction: ltr; unicode-bidi: isolate; font-family: var(--mono); }
-    .chip-chip { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 8px; padding: 3px 10px; font-size: 0.82rem; font-weight: 900; letter-spacing: 0.03em; }
+    .product-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .product-name { font-size: 0.98rem; font-weight: 900; color: var(--text); line-height: 1.3; overflow-wrap: anywhere; }
+    .product-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .chip-price { background: rgba(148, 163, 184, 0.18); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 2px 9px; font-size: 0.85rem; font-weight: 900; direction: ltr; unicode-bidi: isolate; font-family: var(--mono); }
+    .chip-chip { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 8px; padding: 2px 9px; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.03em; }
     [data-theme="light"] .chip-chip { color: #0369a1; }
 
     .product-row.featured-product {
-      background: linear-gradient(135deg, rgba(22, 163, 74, 0.14) 0%, var(--surface-2) 55%, rgba(250, 204, 21, 0.08) 100%);
-      border: 1.5px solid rgba(22, 163, 74, 0.55);
-      padding: 16px 14px;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.12) 0%, var(--surface-2) 65%);
+      border: 1px solid rgba(22, 163, 74, 0.48);
+      padding: 10px 12px;
       position: relative;
       overflow: hidden;
     }
-    .product-row.featured-product::before {
-      content: "";
-      position: absolute;
-      top: -40%;
-      right: -20%;
-      width: 180px;
-      height: 180px;
-      background: radial-gradient(circle, rgba(22, 163, 74, 0.35), transparent 70%);
-      pointer-events: none;
-    }
-    .product-row.featured-product:hover { border-color: #22c55e; box-shadow: 0 10px 26px rgba(22, 163, 74, 0.25); }
-    .product-row.featured-product .product-thumb { width: 90px; height: 90px; border: 2px solid rgba(255, 255, 255, 0.15); box-shadow: 0 0 24px rgba(22, 163, 74, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.15); }
-    .product-row.featured-product .product-thumb svg { width: 48px; height: 48px; }
-    .product-badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
-    .badge-new { background: linear-gradient(135deg, #facc15, #f59e0b); color: #1e293b; font-size: 0.72rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; box-shadow: 0 2px 8px rgba(250, 204, 21, 0.4); }
-    .badge-verdict { background: rgba(22, 163, 74, 0.22); color: #86efac; border: 1px solid rgba(22, 163, 74, 0.55); font-size: 0.72rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
+    .product-row.featured-product:hover { border-color: #22c55e; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.18); }
+    .product-row.featured-product .product-thumb { width: 64px; height: 64px; border: 1.5px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3); }
+    .product-row.featured-product .product-thumb svg { width: 34px; height: 34px; }
+    .product-badges-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 1px; }
+    .badge-new { background: linear-gradient(135deg, #facc15, #f59e0b); color: #1e293b; font-size: 0.7rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.03em; }
+    .badge-verdict { background: rgba(22, 163, 74, 0.22); color: #86efac; border: 1px solid rgba(22, 163, 74, 0.55); font-size: 0.7rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
     [data-theme="light"] .badge-verdict { color: #15803d; }
-    .product-row.featured-product .product-name { font-size: 1.12rem; }
-    .product-desc { font-size: 0.88rem; line-height: 1.55; color: var(--muted); margin: 0; }
-    .product-row.featured-product .chip-price { background: rgba(22, 163, 74, 0.22); color: #86efac; border-color: rgba(22, 163, 74, 0.55); font-size: 0.88rem; }
+    .product-row.featured-product .product-name { font-size: 1rem; }
+    .product-desc { font-size: 0.84rem; line-height: 1.45; color: var(--muted); margin: 0; }
+    .product-row.featured-product .chip-price { background: rgba(22, 163, 74, 0.22); color: #86efac; border-color: rgba(22, 163, 74, 0.55); font-size: 0.84rem; }
     [data-theme="light"] .product-row.featured-product .chip-price { color: #15803d; }
     .chip-fast { background: rgba(250, 204, 21, 0.2); color: #fde047; border-color: rgba(250, 204, 21, 0.5); }
     [data-theme="light"] .chip-fast { color: #92400e; }
 
     .product-cta {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
       border-radius: 50%;
       background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.45);
+      box-shadow: 0 3px 10px rgba(37, 211, 102, 0.35);
       transition: transform 0.2s ease;
     }
-    .product-row.featured-product:hover .product-cta { transform: scale(1.1); }
+    .product-row.featured-product:hover .product-cta { transform: scale(1.06); }
     .wa-btn {
       width: 100%;
       min-height: 40px;
@@ -1191,10 +1183,10 @@
       .ai-fab { width: 48px; height: 48px; font-size: 20px; bottom: 16px; inset-inline-start: 14px; }
       .ai-panel { bottom: 74px; inset-inline-start: 14px; height: 440px; }
       .toast-container { bottom: 84px; }
-      .product-row.featured-product { flex-wrap: wrap; padding: 14px 12px; }
-      .product-cta { width: 38px; height: 38px; }
-      .product-row.featured-product .product-thumb { width: 74px; height: 74px; }
-      .product-row.featured-product .product-thumb svg { width: 40px; height: 40px; }
+      .product-row.featured-product { padding: 9px 10px; gap: 9px; }
+      .product-cta { width: 34px; height: 34px; }
+      .product-row.featured-product .product-thumb { width: 54px; height: 54px; }
+      .product-row.featured-product .product-thumb svg { width: 28px; height: 28px; }
       .mini-srv-thumb { width: 64px; height: 64px; }
       .mini-srv-thumb svg { width: 34px; height: 34px; }
     }
@@ -1524,7 +1516,7 @@
               </div>
             </div>
             <div class="product-cta" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
             </div>
           </a>
         </div>
@@ -1836,7 +1828,7 @@
         aiOpenLabel: "Open AI Assistant",
         aiCloseLabel: "Close AI Assistant",
         botToastReady: "Opening bot with IMEI: ",
-        botToastEmpty: "Opening bot — send your IMEI number",
+        botToastEmpty: "Opening bot — send your IMEI",
         bannerAria: "Banner",
         specLabels: {
           brand: "Brand",
