@@ -193,11 +193,6 @@
       position: relative;
       z-index: 50;
     }
-    .ys-header nav .ys-nav-bar {
-      margin-top: 4px;
-      padding: 6px 8px;
-      gap: 6px;
-    }
     .lang-pill-box { display: inline-flex; gap: 4px; }
     .lang-pill-btn {
       background: var(--surface-2);
@@ -244,7 +239,7 @@
     }
     [data-theme="dark"] .theme-switch-thumb { transform: translateX(15px); }
 
-    /* البانر الرئيسي (يظهر في جميع اللغات: العربية، الإنجليزية، الفرنسية) */
+    /* البانر الرئيسي (يظهر في جميع اللغات) + هاتفا آيفون في الواجهة العربية */
     .hero-showcase {
       display: flex;
       flex-direction: column;
@@ -266,14 +261,18 @@
       width: 100%;
       max-width: 100%;
     }
-    .ar-side-phones-row {
-      display: none;
-      width: 100%;
+    .banner-phones-row {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
     }
-    html[lang="ar"][dir="rtl"] .ar-side-phones-row {
+    .ar-only-phone {
+      display: none;
+    }
+    html[lang="ar"][dir="rtl"] .ar-only-phone {
       display: flex;
     }
 
@@ -288,7 +287,6 @@
       border: 1.5px solid rgba(148, 163, 184, 0.45);
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
       position: relative;
-      display: flex;
       flex-direction: column;
     }
     .iphone-screen {
@@ -413,9 +411,11 @@
       margin-top: 1px;
     }
 
-    /* السلايدر الرئيسي */
-    .ys-slider {
-      display: block;
+    /* السلايدر الرئيسي (ظاهر دائماً في AR و EN و FR) */
+    #ysBannerSlider.ys-slider {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
       position: relative;
       overflow: hidden;
       border-radius: 16px;
@@ -425,9 +425,10 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
+      direction: ltr;
     }
-    html[lang="ar"][dir="rtl"] .ys-slider {
-      flex: 1;
+    html[lang="ar"][dir="rtl"] #ysBannerSlider.ys-slider {
+      flex: 1 1 auto;
     }
     .ys-track {
       display: flex;
@@ -440,6 +441,7 @@
       flex: 0 0 100%;
       width: 100%;
       min-width: 100%;
+      min-height: 245px;
       height: 310px;
       display: flex;
       align-items: center;
@@ -1120,10 +1122,6 @@
       .ys-header nav a, .ys-header nav .ys-nav-action { padding: 6px 9px; font-size: 0.82rem; }
       .ys-nav-bar, .ys-extracted-bar { padding: 7px 10px; }
 
-      html[lang="ar"][dir="rtl"] .ar-side-phones-row {
-        flex-wrap: wrap;
-        justify-content: center;
-      }
       .iphone-mockup {
         width: 118px;
         height: 238px;
@@ -1139,7 +1137,7 @@
       .keypad-key { height: 23px; }
       .keypad-num { font-size: 0.68rem; }
 
-      .ys-slide { height: 245px; }
+      .ys-slide { min-height: 220px; height: 245px; }
       .ys-promo-banner { padding: 14px 14px; gap: 6px; }
       .ys-promo-banner::after { inset: 7px; border-radius: 10px; }
       .ys-promo-title { font-size: 1.08rem; }
@@ -1171,10 +1169,8 @@
     }
 
     @media (min-width: 768px) {
-      html[lang="ar"][dir="rtl"] .ar-side-phones-row {
-        flex-wrap: nowrap;
-      }
-      .ys-slide { height: 300px; }
+      .banner-phones-row { flex-wrap: nowrap; }
+      .ys-slide { min-height: 280px; height: 300px; }
       .main-layout { grid-template-columns: minmax(370px, 440px) minmax(0, 1fr); gap: 14px; align-items: stretch; }
       .left-column, .main-layout > .card { height: 100%; }
       .card { padding: 13px 15px; }
@@ -1184,7 +1180,7 @@
 
     @media (min-width: 1440px) {
       .wrap { max-width: 1360px; padding: 12px 24px 110px; }
-      .ys-slide { height: 320px; }
+      .ys-slide { min-height: 300px; height: 320px; }
       .main-layout { grid-template-columns: minmax(390px, 470px) minmax(0, 1fr); gap: 16px; }
       .card { padding: 14px 16px; }
       .footer-box { padding: 18px 24px 14px; }
@@ -1243,8 +1239,8 @@
     <section class="hero-showcase" id="top" aria-label="مقدمة المنصة">
       <div class="hero-phones-art">
         <div class="banner-stage">
-          <div class="ar-side-phones-row" aria-label="معاينة هواتف آيفون">
-            <div class="iphone-mockup iphone-hello" aria-hidden="true">
+          <div class="banner-phones-row" aria-label="معاينة البانر وهاتفي آيفون">
+            <div class="iphone-mockup iphone-hello ar-only-phone" aria-hidden="true">
               <div class="iphone-screen">
                 <div class="iphone-island"></div>
                 <div class="hello-center">
@@ -1278,7 +1274,7 @@
               <div class="ys-dots" role="tablist" aria-label="اختيار البانر"></div>
             </div>
 
-            <div class="iphone-mockup iphone-passcode" aria-hidden="true">
+            <div class="iphone-mockup iphone-passcode ar-only-phone" aria-hidden="true">
               <div class="iphone-screen">
                 <div class="iphone-island"></div>
                 <div class="lock-top">
