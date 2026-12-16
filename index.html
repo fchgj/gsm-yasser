@@ -91,6 +91,7 @@
       border-radius: 12px;
       box-shadow: var(--shadow);
       z-index: 100;
+      width: 100%;
     }
     .ys-brand-link {
       display: inline-flex;
@@ -178,6 +179,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
+      width: 100%;
     }
     .ys-header nav .ys-nav-bar {
       margin-top: 4px;
@@ -230,8 +232,188 @@
     }
     [data-theme="dark"] .theme-switch-thumb { transform: translateX(15px); }
 
-    .hero-showcase { display: grid; gap: 14px; margin: 12px 0 14px; }
-    .hero-phones-art { width: 100%; min-width: 0; }
+    /* قسم البانر المتناسق مع العرض العلوي + هواتف آيفون للواجهة العربية فقط */
+    .hero-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: 12px 0 14px;
+      width: 100%;
+    }
+    .hero-phones-art {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .ar-banner-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+    .ar-side-phones-row {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    html[lang="ar"][dir="rtl"] .ar-side-phones-row {
+      display: flex;
+    }
+
+    /* مجسم هاتف آيفون */
+    .iphone-mockup {
+      width: 136px;
+      height: 274px;
+      flex-shrink: 0;
+      border-radius: 26px;
+      padding: 6px;
+      background: linear-gradient(145deg, #334155 0%, #0f172a 55%, #1e293b 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .iphone-screen {
+      flex: 1;
+      border-radius: 21px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px 10px;
+      color: #ffffff;
+    }
+    .iphone-island {
+      width: 44px;
+      height: 11px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    /* هاتف اليمين: وضع Hello */
+    .iphone-hello .iphone-screen {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(251, 113, 133, 0.55), transparent 55%),
+        radial-gradient(circle at 85% 35%, rgba(56, 189, 248, 0.55), transparent 55%),
+        radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.5), transparent 60%),
+        linear-gradient(160deg, #0b1736 0%, #172554 100%);
+    }
+    .hello-center {
+      text-align: center;
+      my-auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .hello-word {
+      font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive, sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      direction: ltr;
+    }
+    .hello-sub {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: rgba(248, 250, 252, 0.88);
+      letter-spacing: 0.02em;
+    }
+    .iphone-home-bar {
+      width: 42px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    /* هاتف اليسار: وضع Passcode */
+    .iphone-passcode .iphone-screen {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(14, 165, 233, 0.25), transparent 60%),
+        linear-gradient(175deg, #091326 0%, #050b18 100%);
+      padding: 9px 7px 9px;
+      gap: 5px;
+    }
+    .lock-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-top: 2px;
+    }
+    .lock-icon {
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+    .passcode-label {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: 0.03em;
+      direction: ltr;
+    }
+    .passcode-dots {
+      display: flex;
+      gap: 6px;
+      margin: 2px 0;
+      direction: ltr;
+    }
+    .passcode-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .passcode-dots span.filled {
+      background: #38bdf8;
+      border-color: #38bdf8;
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 112px;
+      direction: ltr;
+    }
+    .keypad-key {
+      height: 27px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      color: #fff;
+    }
+    .keypad-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .keypad-sub {
+      font-size: 0.42rem;
+      letter-spacing: 0.06em;
+      color: rgba(226, 232, 240, 0.75);
+      margin-top: 1px;
+    }
+
+    /* السلايدر الرئيسي متناسق مع العرض العلوي */
     .ys-slider {
       position: relative;
       overflow: hidden;
@@ -239,6 +421,12 @@
       border: 1px solid rgba(56, 189, 248, 0.38);
       background: linear-gradient(180deg, #071632 0%, #050d1d 100%);
       box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 100%;
+    }
+    html[lang="ar"][dir="rtl"] .ys-slider {
+      flex: 1;
+      min-width: 0;
     }
     .ys-track {
       display: flex;
@@ -268,11 +456,10 @@
       padding: 6px;
     }
 
-    /* بانر 2 العربي المحسّن */
     .ys-promo-banner {
       width: 100%;
       height: 100%;
-      padding: 20px 28px;
+      padding: 20px 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -312,7 +499,7 @@
     .ys-promo-title {
       position: relative;
       z-index: 1;
-      font-size: 1.44rem;
+      font-size: 1.4rem;
       font-weight: 900;
       line-height: 1.32;
       max-width: 780px;
@@ -323,7 +510,7 @@
     .ys-promo-sub {
       position: relative;
       z-index: 1;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       color: #cbd5e1;
       max-width: 740px;
       line-height: 1.5;
@@ -391,7 +578,7 @@
       transform: scale(1.25);
     }
 
-    .hero-content { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; color: var(--text); grid-column: 1 / -1; }
+    .hero-content { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; color: var(--text); width: 100%; }
     .hero-kicker { font-size: 1rem; font-weight: 800; color: var(--muted); margin-bottom: 2px; }
     .hero-content h1 { font-size: 1.95rem; font-weight: 900; line-height: 1.22; margin: 0 0 8px; color: var(--text); direction: ltr; unicode-bidi: isolate; }
     .hero-content h1 span { color: #38bdf8; }
@@ -929,6 +1116,26 @@
       .ys-header nav { width: min(232px, calc(100vw - 20px)); padding: 5px; }
       .ys-header nav a, .ys-header nav .ys-nav-action { padding: 6px 9px; font-size: 0.82rem; }
       .ys-nav-bar, .ys-extracted-bar { padding: 7px 10px; }
+
+      html[lang="ar"][dir="rtl"] .ar-side-phones-row {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .iphone-mockup {
+        width: 118px;
+        height: 238px;
+        border-radius: 22px;
+        padding: 5px;
+      }
+      .iphone-screen {
+        border-radius: 18px;
+        padding: 8px 6px;
+      }
+      .hello-word { font-size: 1.38rem; }
+      .keypad-grid { max-width: 98px; gap: 3px; }
+      .keypad-key { height: 23px; }
+      .keypad-num { font-size: 0.68rem; }
+
       .ys-slide { height: 245px; }
       .ys-promo-banner { padding: 14px 14px; gap: 6px; }
       .ys-promo-banner::after { inset: 7px; border-radius: 10px; }
@@ -961,7 +1168,10 @@
     }
 
     @media (min-width: 768px) {
-      .ys-slide { height: 330px; }
+      html[lang="ar"][dir="rtl"] .ar-side-phones-row {
+        flex-wrap: nowrap;
+      }
+      .ys-slide { height: 300px; }
       .main-layout { grid-template-columns: minmax(370px, 440px) minmax(0, 1fr); gap: 14px; align-items: stretch; }
       .left-column, .main-layout > .card { height: 100%; }
       .card { padding: 13px 15px; }
@@ -971,7 +1181,7 @@
 
     @media (min-width: 1440px) {
       .wrap { max-width: 1360px; padding: 12px 24px 110px; }
-      .ys-slide { height: 360px; }
+      .ys-slide { height: 320px; }
       .main-layout { grid-template-columns: minmax(390px, 470px) minmax(0, 1fr); gap: 16px; }
       .card { padding: 14px 16px; }
       .footer-box { padding: 18px 24px 14px; }
@@ -1028,27 +1238,77 @@
 
     <section class="hero-showcase" id="top" aria-label="مقدمة المنصة">
       <div class="hero-phones-art">
-        <div class="ys-slider" id="ysBannerSlider" dir="ltr" aria-roledescription="carousel" aria-label="عروض وتقارير GSM Yasser Server">
-          <div class="ys-track">
-            <a href="#paidServicesSection" class="ys-slide">
-              <img src="./IMG-20261215-WA0001.jpg" alt="GSM Yasser Server — Vérification IMEI & Rapports GSX" loading="eager" decoding="async" />
-            </a>
-            <a href="#imeiCheckSection" class="ys-slide ys-slide-card">
-              <div class="ys-promo-banner">
-                <span class="ys-promo-badge" data-i18n="promoBadge">GSX · SOLD BY · REPAIRS · PDF</span>
-                <strong class="ys-promo-title" data-i18n="promoTitle">تقرير آيفون الشامل قبل الشراء — تسليم سريع</strong>
-                <span class="ys-promo-sub" data-i18n="promoSub">تحقق موثوق من حالة الجهاز وسجل الصيانة عبر واتساب وبوت تلغرام</span>
-                <div class="ys-promo-tags" aria-hidden="true">
-                  <span class="ys-promo-tag">iCloud / FMI</span>
-                  <span class="ys-promo-tag">Blacklist</span>
-                  <span class="ys-promo-tag">SIMLock</span>
-                  <span class="ys-promo-tag">GSX PDF</span>
+        <div class="ar-banner-stage">
+          <div class="ar-side-phones-row" aria-label="معاينة هواتف آيفون">
+            <!-- هاتف آيفون في الجهة اليمنى بوضع Hello -->
+            <div class="iphone-mockup iphone-hello" aria-hidden="true">
+              <div class="iphone-screen">
+                <div class="iphone-island"></div>
+                <div class="hello-center">
+                  <div class="hello-word">Hello</div>
+                  <div class="hello-sub">مرحباً · iPhone</div>
                 </div>
-                <span class="ys-promo-cta" data-i18n="promoCta">🔍 ابدأ الفحص المجاني الآن</span>
+                <div class="iphone-home-bar"></div>
               </div>
-            </a>
+            </div>
+
+            <!-- البانر الرئيسي المتناسق مع العرض العلوي -->
+            <div class="ys-slider" id="ysBannerSlider" dir="ltr" aria-roledescription="carousel" aria-label="عروض وتقارير GSM Yasser Server">
+              <div class="ys-track">
+                <a href="#paidServicesSection" class="ys-slide">
+                  <img src="./IMG-20261215-WA0001.jpg" alt="GSM Yasser Server — Vérification IMEI & Rapports GSX" loading="eager" decoding="async" />
+                </a>
+                <a href="#imeiCheckSection" class="ys-slide ys-slide-card">
+                  <div class="ys-promo-banner">
+                    <span class="ys-promo-badge" data-i18n="promoBadge">GSX · SOLD BY · REPAIRS · PDF</span>
+                    <strong class="ys-promo-title" data-i18n="promoTitle">تقرير آيفون الشامل قبل الشراء — تسليم سريع</strong>
+                    <span class="ys-promo-sub" data-i18n="promoSub">تحقق موثوق من حالة الجهاز وسجل الصيانة عبر واتساب وبوت تلغرام</span>
+                    <div class="ys-promo-tags" aria-hidden="true">
+                      <span class="ys-promo-tag">iCloud / FMI</span>
+                      <span class="ys-promo-tag">Blacklist</span>
+                      <span class="ys-promo-tag">SIMLock</span>
+                      <span class="ys-promo-tag">GSX PDF</span>
+                    </div>
+                    <span class="ys-promo-cta" data-i18n="promoCta">🔍 ابدأ الفحص المجاني الآن</span>
+                  </div>
+                </a>
+              </div>
+              <div class="ys-dots" role="tablist" aria-label="اختيار البانر"></div>
+            </div>
+
+            <!-- هاتف آيفون في الجهة اليسرى بوضع Passcode -->
+            <div class="iphone-mockup iphone-passcode" aria-hidden="true">
+              <div class="iphone-screen">
+                <div class="iphone-island"></div>
+                <div class="lock-top">
+                  <span class="lock-icon">🔒</span>
+                  <span class="passcode-label">Passcode</span>
+                </div>
+                <div class="passcode-dots">
+                  <span class="filled"></span>
+                  <span class="filled"></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="keypad-grid">
+                  <div class="keypad-key"><span class="keypad-num">1</span></div>
+                  <div class="keypad-key"><span class="keypad-num">2</span><span class="keypad-sub">ABC</span></div>
+                  <div class="keypad-key"><span class="keypad-num">3</span><span class="keypad-sub">DEF</span></div>
+                  <div class="keypad-key"><span class="keypad-num">4</span><span class="keypad-sub">GHI</span></div>
+                  <div class="keypad-key"><span class="keypad-num">5</span><span class="keypad-sub">JKL</span></div>
+                  <div class="keypad-key"><span class="keypad-num">6</span><span class="keypad-sub">MNO</span></div>
+                  <div class="keypad-key"><span class="keypad-num">7</span><span class="keypad-sub">PQRS</span></div>
+                  <div class="keypad-key"><span class="keypad-num">8</span><span class="keypad-sub">TUV</span></div>
+                  <div class="keypad-key"><span class="keypad-num">9</span><span class="keypad-sub">WXYZ</span></div>
+                  <div></div>
+                  <div class="keypad-key"><span class="keypad-num">0</span></div>
+                  <div></div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="ys-dots" role="tablist" aria-label="اختيار البانر"></div>
         </div>
       </div>
 
