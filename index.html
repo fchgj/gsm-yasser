@@ -1549,13 +1549,21 @@
       waPhone: "+213657241710",
       waDigits: "213657241710",
       maxHistory: 30,
-      sliderIntervalMs: 4000
+      sliderIntervalMs: 4000,
+      compactPhonesMaxWidth: 700
     };
 
     const imeiInput = $("#imeiInput");
     const imeiHint = $("#imeiHint");
     const statusMsg = $("#statusMsg");
     const resultPanel = $("#resultPanel");
+
+    function syncSidePhonesVisibility() {
+      const hidePhones = window.innerWidth <= CONFIG.compactPhonesMaxWidth;
+      $$(".iphone-hello, .iphone-passcode").forEach((el) => {
+        el.style.display = hidePhones ? "none" : "";
+      });
+    }
 
     const I18N = {
       ar: {
@@ -2137,11 +2145,15 @@
     }
 
     applyBrandLogos();
+    syncSidePhonesVisibility();
+    window.addEventListener("resize", syncSidePhonesVisibility);
     if (document.readyState === "complete") {
+      syncSidePhonesVisibility();
       hideLoader();
     } else {
       window.addEventListener("load", () => {
         applyBrandLogos();
+        syncSidePhonesVisibility();
         hideLoader();
       }, { once: true });
     }
