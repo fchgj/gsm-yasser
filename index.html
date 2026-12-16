@@ -67,7 +67,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .drawer-item-channel:hover{border-color:#8774e1;background:rgba(135,116,225,.25)}
 
 /* Hero & Banner Slider */
-.hero-showcase{order:1;position:relative;background:radial-gradient(circle at 16% 50%,rgba(250,204,21,.14),transparent 36%),radial-gradient(circle at 80% 25%,rgba(37,99,235,.24),transparent 45%),linear-gradient(135deg,#040d1e 0%,#091d42 52%,#051126 100%);border:1px solid rgba(56,189,248,.45);border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;overflow:hidden;color:#fff}
+.hero-showcase{order:1;position:relative;background:transparent;border:none;border-radius:0;padding:12px 0;margin-bottom:14px;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;overflow:visible;color:var(--text)}
 .hero-phones-art{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;grid-column:1/-1}
 
 .ys-slider{position:relative;width:100%;max-width:960px;margin:0 auto;overflow:hidden;border-radius:16px;border:2px solid rgba(56,189,248,.52);background:#040b18;box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 28px rgba(0,184,255,.18)}
@@ -82,21 +82,22 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .ys-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#64748b;cursor:pointer;transition:transform .2s ease,background .2s ease}
 .ys-dots button.on{background:#1fb6ff;transform:scale(1.25)}
 
-.hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:#fff;grid-column:1/-1}
-.hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
-.hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;color:#fff;direction:ltr;unicode-bidi:isolate}
+.hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:var(--text);grid-column:1/-1}
+.hero-kicker{font-size:1rem;font-weight:800;color:var(--muted);margin-bottom:2px}
+.hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;color:var(--text);direction:ltr;unicode-bidi:isolate}
 .hero-content h1 span{color:#38bdf8}
-.hero-content p{color:#f1f5f9;font-size:1.02rem;margin-bottom:12px;max-width:740px;unicode-bidi:isolate}
+[data-theme="light"] .hero-content h1 span{color:var(--accent)}
+.hero-content p{color:var(--muted);font-size:1.02rem;margin-bottom:12px;max-width:740px;unicode-bidi:isolate}
 .hero-cta-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
 .hero-jump-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;text-decoration:none;border:none;border-radius:11px;min-height:42px;padding:0 18px;font-size:.98rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:0 6px 18px rgba(0,196,255,.32);transition:transform .12s ease,filter .15s ease}
 .hero-jump-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.hero-secondary-btn{background:rgba(15,23,42,.78);color:#fff;text-decoration:none;border:1px solid rgba(186,230,253,.5);border-radius:11px;min-height:42px;padding:0 16px;font-size:.96rem;font-weight:800;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .12s ease}
-.hero-secondary-btn:hover{border-color:#38bdf8;background:rgba(2,132,199,.26);transform:translateY(-1px)}
-.hero-tg-bot-btn{border-color:rgba(56,189,248,.7);background:rgba(0,136,204,.24)}
-.hero-tg-bot-btn:hover{background:#0088cc;border-color:#7dd3fc}
-.hero-perks-row{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;font-size:.94rem;font-weight:800;color:#f8fafc}
-.hero-perk{display:inline-flex;align-items:center;gap:6px}
-.hero-perk-dot{width:18px;height:18px;border-radius:50%;background:#38bdf8;color:#041024;font-size:.78rem;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+
+/* إزالة العناصر المحذوفة تلقائياً من الواجهة */
+#heroTgBotBtn,
+.hero-perks-row,
+.below-slider-frame,
+.below-slider-perks,
+.hero-cta-row a[href="#paidServicesSection"]{display:none!important}
 
 .featured-strip{order:2;margin-bottom:14px}
 .featured-strip-head{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}
@@ -295,7 +296,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .brand-mini-title{font-size:.98rem}
 .header-dropdown-menu{width:min(280px,calc(100vw - 20px));padding:8px;gap:6px}
 .drawer-item{min-height:36px;padding:7px 10px;font-size:.88rem}
-.hero-showcase{padding:12px}
+.hero-showcase{padding:10px 0}
 .ys-slide{min-height:125px}
 .ys-slide img,.ys-promo-banner{aspect-ratio:16/6}
 .ys-promo-title{font-size:1.02rem}
@@ -421,18 +422,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
           <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn">
             <span aria-hidden="true">🔍</span><span data-i18n="heroJump">ابدأ الفحص المجاني</span>
           </a>
-          <a href="#paidServicesSection" class="hero-secondary-btn">
-            <span aria-hidden="true">📱</span><span data-i18n="heroServices">التقارير المدفوعة</span>
-          </a>
-          <a href="https://t.me/YASSERGSMBOT?start=web_check" target="_blank" rel="noopener noreferrer" class="hero-secondary-btn hero-tg-bot-btn" id="heroTgBotBtn">
-            <span aria-hidden="true">🤖</span><span data-i18n="heroBot">افتح بوت تلغرام</span>
-          </a>
-        </div>
-
-        <div class="hero-perks-row" id="heroPerksRow">
-          <span class="hero-perk"><span class="hero-perk-dot">✓</span><span data-i18n="perk1">فحص سريع وآمن</span></span>
-          <span class="hero-perk"><span class="hero-perk-dot">✓</span><span data-i18n="perk2">نتائج دقيقة وموثوقة</span></span>
-          <span class="hero-perk"><span class="hero-perk-dot">✓</span><span data-i18n="perk3">دعم متعدد اللغات</span></span>
         </div>
       </div>
     </section>
@@ -733,11 +722,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         heroKicker: "مرحباً بكم في",
         heroSub: "منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وتقارير PDF، عبر واتساب وبوت تلغرام.",
         heroJump: "ابدأ الفحص المجاني",
-        heroServices: "التقارير المدفوعة",
-        heroBot: "افتح بوت تلغرام",
-        perk1: "فحص سريع وآمن",
-        perk2: "نتائج دقيقة وموثوقة",
-        perk3: "دعم متعدد اللغات",
         featuredTitle: "تقارير الاستعلام المميزة",
         feat1Sub: "هل الجهاز مُدرج في القائمة السوداء (مسروق/مفقود)؟",
         feat2Sub: "تقرير Apple الكامل: بلد البيع + سجل الإصلاحات + الضمان",
@@ -842,11 +826,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         heroKicker: "Welcome to",
         heroSub: "An independent platform for iPhone info lookup via IMEI and PDF reports through WhatsApp and Telegram bot.",
         heroJump: "Start Free Check",
-        heroServices: "Paid Reports",
-        heroBot: "Open Telegram Bot",
-        perk1: "Fast & Secure Check",
-        perk2: "Accurate Results",
-        perk3: "Multi-language Support",
         featuredTitle: "Featured Lookup Reports",
         feat1Sub: "Is the device blacklisted (stolen/lost)?",
         feat2Sub: "Full Apple report: country + repair history + warranty",
@@ -951,11 +930,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         heroKicker: "Bienvenue sur",
         heroSub: "Plateforme indépendante pour la consultation des infos iPhone via IMEI et rapports PDF via WhatsApp et bot Telegram.",
         heroJump: "Vérification gratuite",
-        heroServices: "Rapports payants",
-        heroBot: "Ouvrir le bot Telegram",
-        perk1: "Vérification rapide et sûre",
-        perk2: "Résultats précis",
-        perk3: "Support multilingue",
         featuredTitle: "Rapports en vedette",
         feat1Sub: "L'appareil est-il blacklisté (volé/perdu) ?",
         feat2Sub: "Rapport Apple complet : pays + historique + garantie",
@@ -1797,7 +1771,6 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     }
 
     $("#checkViaBotBtn")?.addEventListener("click", openTelegramBotWithImei);
-    $("#heroTgBotBtn")?.addEventListener("click", openTelegramBotWithImei);
 
     $("#menuAlertsHistory")?.addEventListener("click", () => {
       const dict = getDict();
@@ -1928,4 +1901,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   })();
   </script>
 </body>
-    </html>
+  </html>
