@@ -66,14 +66,18 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .drawer-item-channel{border-color:rgba(135,116,225,.65);background:rgba(135,116,225,.12)}
 .drawer-item-channel:hover{border-color:#8774e1;background:rgba(135,116,225,.25)}
 
+/* Hero & Banner Slider */
 .hero-showcase{order:1;position:relative;background:radial-gradient(circle at 16% 50%,rgba(250,204,21,.14),transparent 36%),radial-gradient(circle at 80% 25%,rgba(37,99,235,.24),transparent 45%),linear-gradient(135deg,#040d1e 0%,#091d42 52%,#051126 100%);border:1px solid rgba(56,189,248,.45);border-radius:18px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;overflow:hidden;color:#fff}
 .hero-phones-art{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;grid-column:1/-1}
-.hero-logo-frame{width:100%;max-width:1200px;aspect-ratio:1980/675;border-radius:20px;overflow:hidden;border:2px solid rgba(56,189,248,.55);box-shadow:0 14px 36px rgba(0,0,0,.6),0 0 0 4px rgba(0,184,255,.12),0 0 34px rgba(0,184,255,.22);background:#040b18;display:flex;align-items:center;justify-content:center;position:relative}
-.hero-logo-frame::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,184,255,.08) 0%,transparent 45%,rgba(135,116,225,.08) 100%);pointer-events:none;z-index:2}
-.hero-logo-frame a{display:block;width:100%;height:100%}
-.hero-logo-frame img{display:block;width:100%;height:100%;object-fit:cover;border-radius:18px}
-.hero-banner-fallback{display:none;width:100%;height:100%;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:900;color:#e0f2fe;background:linear-gradient(135deg,#071b3b 0%,#0e2d61 100%)}
-.hero-logo-frame.img-failed .hero-banner-fallback{display:flex}
+
+.ys-slider{position:relative;width:100%;max-width:960px;margin:0 auto;overflow:hidden;border-radius:16px;border:2px solid rgba(56,189,248,.52);background:#040b18;box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 28px rgba(0,184,255,.18)}
+.ys-track{display:flex;width:100%;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.ys-track a{flex:0 0 100%;width:100%;display:block;text-decoration:none}
+.ys-track img{display:block;width:100%;aspect-ratio:3/1;height:auto;object-fit:cover}
+.ys-dots{display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 10px;background:rgba(4,11,24,.72)}
+.ys-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#64748b;cursor:pointer;transition:transform .2s ease,background .2s ease}
+.ys-dots button.on{background:#1fb6ff;transform:scale(1.2)}
+
 .hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:#fff;grid-column:1/-1}
 .hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
 .hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin-bottom:8px;color:#fff;direction:ltr;unicode-bidi:isolate}
@@ -288,8 +292,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .header-dropdown-menu{width:min(280px,calc(100vw - 20px));padding:8px;gap:6px}
 .drawer-item{min-height:36px;padding:7px 10px;font-size:.88rem}
 .hero-showcase{padding:12px}
-.hero-logo-frame{aspect-ratio:16/6}
-.hero-logo-frame img{object-fit:contain;background:#040b18}
+.ys-track img{aspect-ratio:16/6;object-fit:contain;background:#040b18}
 .hero-content h1{font-size:1.58rem}
 .card-title{font-size:1.08rem}
 .main-layout{gap:11px}
@@ -385,20 +388,12 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 
     <section class="hero-showcase" id="top" aria-label="مقدمة المنصة">
       <div class="hero-phones-art">
-        <div class="hero-logo-frame" id="heroBannerBox">
-          <a href="#imeiCheckSection" aria-label="GSM Yasser Server — IMEI Check &amp; Reports">
-            <img
-              id="heroBannerImg"
-              src="./IMG-20261215-WA0001.jpg"
-              width="1980"
-              height="675"
-              alt="GSM Yasser Server — Vérification IMEI et rapports GSX"
-              loading="eager"
-              decoding="async"
-              onerror="this.style.display='none'; this.closest('#heroBannerBox')?.classList.add('img-failed');"
-            />
-          </a>
-          <div class="hero-banner-fallback">GSM Yasser Server — فحص IMEI وتقارير GSX &amp; PDF</div>
+        <div class="ys-slider" id="ysBannerSlider" dir="ltr" aria-roledescription="carousel" aria-label="عروض وتقارير GSM Yasser Server">
+          <div class="ys-track">
+            <a href="order-form.html"><img src="./banner1.jpg" alt="اطلب تقرير GSX مفصل وموثق" loading="eager" decoding="async" /></a>
+            <a href="order.html"><img src="./banner2.jpg" alt="خدمات فحص IMEI وتقارير PDF فورية" loading="lazy" decoding="async" /></a>
+          </div>
+          <div class="ys-dots" role="tablist" aria-label="اختيار البانر"></div>
         </div>
       </div>
 
@@ -696,7 +691,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       botUser: "YASSERGSMBOT",
       waPhone: "+213657241710",
       waDigits: "213657241710",
-      maxHistory: 30
+      maxHistory: 30,
+      sliderIntervalMs: 4000
     };
 
     const imeiInput = $("#imeiInput");
@@ -800,6 +796,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         aiCloseLabel: "إغلاق المساعد الذكي",
         botToastReady: "سيُفتح البوت مع فحص رقم IMEI: ",
         botToastEmpty: "سيُفتح البوت — أرسل رقم IMEI بعدها",
+        bannerAria: "بانر",
         specLabels: {
           brand: "العلامة",
           model: "الطراز",
@@ -908,6 +905,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         aiCloseLabel: "Close AI Assistant",
         botToastReady: "Opening bot with IMEI: ",
         botToastEmpty: "Opening bot — send your IMEI number",
+        bannerAria: "Banner",
         specLabels: {
           brand: "Brand",
           model: "Model",
@@ -1016,6 +1014,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         aiCloseLabel: "Fermer l'assistant IA",
         botToastReady: "Ouverture du bot avec IMEI : ",
         botToastEmpty: "Ouverture du bot — envoyez votre IMEI",
+        bannerAria: "Bannière",
         specLabels: {
           brand: "Marque",
           model: "Modèle",
@@ -1174,6 +1173,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     let turnstileToken = "";
     let lastCheckedQuery = "";
     let activeModalKey = "";
+    let refreshSliderLabels = null;
 
     function getDict() {
       return I18N[currentLang] || I18N.ar;
@@ -1257,6 +1257,87 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     if (document.readyState === "complete") hideLoader();
     else window.addEventListener("load", hideLoader);
     setTimeout(hideLoader, 2000);
+
+    /* Banner Slider Initialization */
+    (function initBannerSlider() {
+      const box = $("#ysBannerSlider");
+      if (!box) return;
+      const track = $(".ys-track", box);
+      const dots = $(".ys-dots", box);
+      if (!track || !dots) return;
+
+      const slides = Array.from(track.children);
+      const total = slides.length;
+      if (!total) return;
+
+      slides.forEach((link) => {
+        const img = $("img", link);
+        if (!img) return;
+        img.addEventListener("error", () => {
+          link.style.display = "none";
+        }, { once: true });
+      });
+
+      let currentIndex = 0;
+      let timer = null;
+
+      function updateDotLabels() {
+        const prefix = getDict().bannerAria || "Banner";
+        Array.from(dots.children).forEach((btn, idx) => {
+          btn.setAttribute("aria-label", `${prefix} ${idx + 1}`);
+        });
+      }
+
+      function go(idx) {
+        currentIndex = ((idx % total) + total) % total;
+        track.style.transform = `translateX(${-100 * currentIndex}%)`;
+        Array.from(dots.children).forEach((dot, j) => {
+          const active = j === currentIndex;
+          dot.classList.toggle("on", active);
+          dot.setAttribute("aria-selected", active ? "true" : "false");
+        });
+      }
+
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function play() {
+        stop();
+        if (total > 1) {
+          timer = setInterval(() => go(currentIndex + 1), CONFIG.sliderIntervalMs);
+        }
+      }
+
+      dots.innerHTML = "";
+      for (let j = 0; j < total; j++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.addEventListener("click", () => {
+          go(j);
+          play();
+        });
+        dots.appendChild(btn);
+      }
+
+      box.addEventListener("mouseenter", stop);
+      box.addEventListener("mouseleave", play);
+      box.addEventListener("focusin", stop);
+      box.addEventListener("focusout", play);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stop();
+        else play();
+      });
+
+      refreshSliderLabels = updateDotLabels;
+      updateDotLabels();
+      go(0);
+      play();
+    })();
 
     function renderTurnstileWidget() {
       const container = document.getElementById("gsmTurnstileContainer");
@@ -1359,6 +1440,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       if (aiSend) aiSend.textContent = dict.aiSend;
       if (aiToggle) aiToggle.setAttribute("aria-label", dict.aiOpenLabel);
       if (aiClose) aiClose.setAttribute("aria-label", dict.aiCloseLabel);
+
+      if (typeof refreshSliderLabels === "function") refreshSliderLabels();
 
       if (activeModalKey && $("#infoModalBackdrop")?.classList.contains("open")) {
         const pack = MODAL_CONTENT[code] || MODAL_CONTENT.ar;
@@ -1816,4 +1899,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   })();
   </script>
 </body>
-          </html>
+  </html>
