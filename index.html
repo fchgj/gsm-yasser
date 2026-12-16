@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23040b18'/%3E%3Crect x='9' y='4' width='14' height='24' rx='3' stroke='%23facc15' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='12' r='2.5' stroke='%2338bdf8' stroke-width='1.6' fill='none'/%3E%3C/svg%3E" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="canonical" href="https://fchgj.github.io/gsm-yasser/" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://gsm-yasser-bot.yasserkhelifi125.workers.dev https://*.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https:; media-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://gsm-yasser-bot.yasserkhelifi125.workers.dev https://*.workers.dev https://challenges.cloudflare.com https://cdn.jsdelivr.net https://wa.me https://t.me https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://gsm-yasser-bot.yasserkhelifi125.workers.dev https://*.workers.dev; manifest-src 'self'; script-src 'self' 'unsafe-inline' https://fchgj.github.io https://challenges.cloudflare.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https:; media-src 'self' data: blob: https:; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://fchgj.github.io https://gsm-yasser-api.yasserkhelifi125.workers.dev https://gsm-yasser-ai.yasserkhelifi125.workers.dev https://gsm-yasser-bot.yasserkhelifi125.workers.dev https://*.workers.dev https://challenges.cloudflare.com https://cdn.jsdelivr.net https://wa.me https://t.me https:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://t.me;" />
 <title>GSM Yasser Server — فحص IMEI وتقارير آيفون | منصة استعلام مستقلة</title>
 <meta name="description" content="منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وطلب تقارير PDF عبر واتساب وبوت تلغرام." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -34,15 +34,19 @@ a[href^="tel:"],a[href*="wa.me"],.phone,.imei,.imei-value,.ltr-num{display:inlin
 .mixed-line{unicode-bidi:isolate}
 .btn,button,a.button{unicode-bidi:plaintext;display:inline-flex;align-items:center;gap:8px}
 input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:not([inputmode="numeric"]){text-align:start;unicode-bidi:plaintext}
-.wrap{width:100%;max-width:1320px;margin:0 auto;padding:10px 16px 110px;display:flex;flex-direction:column;min-width:0}
-.topbar{order:0;background:linear-gradient(90deg,#030a17 0%,#071b3b 50%,#030a17 100%);border:1px solid var(--border);border-radius:14px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;box-shadow:var(--shadow);max-width:100%;min-width:0;position:relative;z-index:40}
-[data-theme="light"] .topbar{background:var(--surface)}
-.brand-mini{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);min-width:0}
-.brand-mini-icon{width:34px;height:34px;border-radius:9px;background:rgba(0,184,255,.16);border:1px solid rgba(56,189,248,.5);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.brand-mini-title{font-weight:900;font-size:1.06rem;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
-.brand-mini-title span{color:#38bdf8}
-[data-theme="light"] .brand-mini-title span{color:var(--accent)}
-.topbar-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Unified Header & Dropdown Menu */
+.ys-header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#140f05;border:1px solid var(--border);border-radius:14px;margin-bottom:14px;box-shadow:var(--shadow);z-index:100}
+.ys-header>a{display:inline-flex;align-items:center;text-decoration:none;color:#fff;font-weight:900;font-size:1.05rem;min-width:0}
+.ys-header img{display:block;height:70px;width:auto;max-width:100%;object-fit:contain}
+.ys-header>button{background:none;border:0;color:#fff;font-size:36px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;border-radius:10px;transition:background .15s ease,transform .1s ease}
+.ys-header>button:hover{background:rgba(255,255,255,.1)}
+.ys-header>button:active{transform:scale(.96)}
+.ys-header nav{display:none;position:absolute;top:100%;left:0;right:0;background:#140f05;border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;box-shadow:0 18px 42px rgba(0,0,0,.62);z-index:100;overflow:hidden}
+.ys-header nav.open{display:block;animation:fadeIn .18s ease}
+.ys-header nav a,.ys-header nav .ys-nav-action{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 20px;color:#fff;background:none;border:0;border-top:1px solid #3a2f12;text-decoration:none;font-size:.98rem;font-weight:800;text-align:start;cursor:pointer;transition:background .15s ease,color .15s ease}
+.ys-header nav a:hover,.ys-header nav .ys-nav-action:hover{background:rgba(255,255,255,.08);color:#38bdf8}
+.ys-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 20px;border-top:1px solid #3a2f12;background:rgba(255,255,255,.03)}
 .lang-pill-box{display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:2px 5px}
 .lang-pill-btn{background:transparent;color:var(--muted);border:none;border-radius:999px;padding:4px 9px;font-size:.86rem;font-weight:800;cursor:pointer}
 .lang-pill-btn.active{background:#0284c7;color:#fff}
@@ -51,20 +55,12 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .theme-switch-thumb{width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s ease}
 [data-theme="light"] .theme-switch-thumb{transform:translateX(-15px)}
 [dir="ltr"][data-theme="light"] .theme-switch-thumb{transform:translateX(15px)}
-.nav-dropdown-wrap{position:relative;flex-shrink:0}
+
+.wrap{width:100%;max-width:1320px;margin:0 auto;padding:10px 16px 110px;display:flex;flex-direction:column;min-width:0}
 .chip-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;min-height:36px;padding:5px 12px;font-size:.94rem;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:border-color .2s ease,background .2s ease,transform .08s ease}
 .chip-btn:hover{border-color:var(--accent)}
 .chip-btn:active{transform:scale(.98)}
 .chip-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.header-dropdown-menu{display:none;position:absolute;top:calc(100% + 8px);width:min(320px,calc(100vw - 24px));max-height:76vh;overflow-y:auto;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:10px;box-shadow:0 18px 42px rgba(0,0,0,.58);z-index:960;flex-direction:column;gap:7px}
-[dir="rtl"] .header-dropdown-menu{left:0;right:auto}
-[dir="ltr"] .header-dropdown-menu{right:0;left:auto}
-.header-dropdown-menu.open{display:flex}
-.drawer-item{width:100%;text-align:start;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:11px;min-height:40px;padding:8px 12px;font-size:.94rem;font-weight:800;text-decoration:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:border-color .2s ease,background .2s ease}
-.drawer-item>span:first-child{min-width:0;overflow-wrap:anywhere}
-.drawer-item:hover{border-color:var(--accent);background:var(--accent-soft)}
-.drawer-item-channel{border-color:rgba(135,116,225,.65);background:rgba(135,116,225,.12)}
-.drawer-item-channel:hover{border-color:#8774e1;background:rgba(135,116,225,.25)}
 
 /* Hero & Banner Slider */
 .hero-showcase{order:1;position:relative;background:transparent;border:none;border-radius:0;padding:12px 0;margin-bottom:14px;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;overflow:visible;color:var(--text)}
@@ -291,11 +287,11 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:767px){
 .wrap{padding:8px 10px 104px}
-.topbar{padding:7px 10px;gap:7px}
-.topbar-controls{gap:5px}
-.brand-mini-title{font-size:.98rem}
-.header-dropdown-menu{width:min(280px,calc(100vw - 20px));padding:8px;gap:6px}
-.drawer-item{min-height:36px;padding:7px 10px;font-size:.88rem}
+.ys-header{padding:6px 12px}
+.ys-header img{height:56px}
+.ys-header>button{font-size:30px}
+.ys-header nav a,.ys-header nav .ys-nav-action{padding:12px 16px;font-size:.92rem}
+.ys-nav-bar{padding:8px 14px}
 .hero-showcase{padding:10px 0}
 .ys-slide{min-height:125px}
 .ys-slide img,.ys-promo-banner{aspect-ratio:16/6}
@@ -349,49 +345,33 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   </div>
 
   <div class="wrap">
-    <header class="topbar">
-      <a href="#top" class="brand-mini" aria-label="GSM Yasser Server">
-        <span class="brand-mini-icon" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="2.5" width="16" height="23" rx="4" stroke="#facc15" stroke-width="2"/>
-            <circle cx="14" cy="11.5" r="3" stroke="#38bdf8" stroke-width="1.8"/>
-            <path d="M14 14.5V20.5M14 17.5H16.5M14 20H16.5" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span class="brand-mini-title">GSM <span>Yasser</span> Server</span>
-      </a>
-
-      <div class="topbar-controls">
-        <div class="lang-pill-box" role="group" aria-label="اللغة">
-          <button type="button" class="lang-pill-btn" data-lang="en" aria-label="English">EN</button>
-          <button type="button" class="lang-pill-btn" data-lang="fr" aria-label="Français">FR</button>
-          <button type="button" class="lang-pill-btn active" data-lang="ar" aria-label="العربية">🌐 العربية</button>
-        </div>
-
-        <button type="button" class="theme-switch-pill" id="themeToggle" aria-label="تبديل السمة">
-          <span id="themeIcon">☀️</span>
-          <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-          <span>🌙</span>
-          <span id="themeText" data-i18n="themeDark">داكن</span>
-        </button>
-
-        <div class="nav-dropdown-wrap">
-          <button type="button" class="chip-btn" id="drawerOpenBtn" aria-label="القائمة" aria-expanded="false" aria-controls="headerDropdownMenu">
-            ☰ <span id="drawerOpenLabel" data-i18n="menu">القائمة</span>
+    <header class="ys-header" dir="ltr">
+      <a href="index.html"><img src="logo.png" alt="GSM Yasser Server" /></a>
+      <button type="button" id="ysMenuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="ysMenu">☰</button>
+      <nav id="ysMenu" dir="rtl" aria-label="القائمة الرئيسية">
+        <a href="index.html" data-i18n="navHome">الرئيسية</a>
+        <a href="order-form.html" data-i18n="navOrder">طلب خدمة</a>
+        <a href="steps.html" data-i18n="navSteps">خطوات الطلب</a>
+        <a href="news.html" data-i18n="navNews">الأخبار</a>
+        <a href="report.html" data-i18n="navReport">التقارير</a>
+        <button type="button" class="ys-nav-action" data-modal="about"><span data-i18n="menuAbout">ℹ️ من نحن</span><span>→</span></button>
+        <button type="button" class="ys-nav-action" data-modal="refund"><span data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span>→</span></button>
+        <button type="button" class="ys-nav-action" id="menuAlertsHistory"><span data-i18n="menuAlertsHistory">🔔 سجل الفحوصات</span><span class="ltr-num" id="menuHistoryCount">0</span></button>
+        <button type="button" class="ys-nav-action" id="menuClearHistory"><span data-i18n="menuClearHistory">🗑️ مسح سجل الفحوصات</span><span>×</span></button>
+        <div class="ys-nav-bar">
+          <div class="lang-pill-box" role="group" aria-label="اللغة">
+            <button type="button" class="lang-pill-btn" data-lang="en" aria-label="English">EN</button>
+            <button type="button" class="lang-pill-btn" data-lang="fr" aria-label="Français">FR</button>
+            <button type="button" class="lang-pill-btn active" data-lang="ar" aria-label="العربية">🌐 العربية</button>
+          </div>
+          <button type="button" class="theme-switch-pill" id="themeToggle" aria-label="تبديل السمة">
+            <span id="themeIcon">☀️</span>
+            <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+            <span>🌙</span>
+            <span id="themeText" data-i18n="themeDark">داكن</span>
           </button>
-
-          <nav class="header-dropdown-menu" id="headerDropdownMenu" aria-label="القائمة المنسدلة">
-            <a href="#imeiCheckSection" class="drawer-item"><span data-i18n="menuCheck">🔍 فحص واستعلام رقم IMEI</span><span>→</span></a>
-            <a href="#paidServicesSection" class="drawer-item"><span data-i18n="menuServices">📱 خدمات التقارير المدفوعة</span><span>→</span></a>
-            <button type="button" class="drawer-item" data-modal="about"><span data-i18n="menuAbout">ℹ️ من نحن</span><span>→</span></button>
-            <button type="button" class="drawer-item" data-modal="refund"><span data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span>→</span></button>
-            <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" class="drawer-item drawer-item-channel"><span data-i18n="menuChannel">📢 تلغرام (@gsm_dz_services)</span><span>↗</span></a>
-            <a href="https://t.me/YASSERGSMBOT?start=web" target="_blank" rel="noopener noreferrer" class="drawer-item"><span data-i18n="menuTelegramBot">🤖 بوت تلغرام (@YASSERGSMBOT)</span><span>↗</span></a>
-            <button type="button" class="drawer-item" id="menuAlertsHistory"><span data-i18n="menuAlertsHistory">🔔 سجل الفحوصات</span><span class="ltr-num" id="menuHistoryCount">0</span></button>
-            <button type="button" class="drawer-item" id="menuClearHistory"><span data-i18n="menuClearHistory">🗑️ مسح سجل الفحوصات</span><span>×</span></button>
-          </nav>
         </div>
-      </div>
+      </nav>
     </header>
 
     <section class="hero-showcase" id="top" aria-label="مقدمة المنصة">
@@ -709,13 +689,13 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         loaderText: "جاري تجهيز المنصة...",
         themeDark: "داكن",
         themeLight: "فاتح",
-        menu: "القائمة",
-        menuCheck: "🔍 فحص واستعلام رقم IMEI",
-        menuServices: "📱 خدمات التقارير المدفوعة",
+        navHome: "الرئيسية",
+        navOrder: "طلب خدمة",
+        navSteps: "خطوات الطلب",
+        navNews: "الأخبار",
+        navReport: "التقارير",
         menuAbout: "ℹ️ من نحن",
         menuRefund: "📜 سياسة الاسترجاع",
-        menuChannel: "📢 تلغرام (@gsm_dz_services)",
-        menuTelegramBot: "🤖 بوت تلغرام (@YASSERGSMBOT)",
         menuAlertsHistory: "🔔 سجل الفحوصات",
         menuClearHistory: "🗑️ مسح سجل الفحوصات",
         historyClearedToast: "تم مسح سجل الفحوصات.",
@@ -813,13 +793,13 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         loaderText: "Preparing platform...",
         themeDark: "Dark",
         themeLight: "Light",
-        menu: "Menu",
-        menuCheck: "🔍 Check IMEI Number",
-        menuServices: "📱 Paid Check Reports",
+        navHome: "Home",
+        navOrder: "Order Service",
+        navSteps: "Order Steps",
+        navNews: "News",
+        navReport: "Reports",
         menuAbout: "ℹ️ About Us",
         menuRefund: "📜 Refund Policy",
-        menuChannel: "📢 Telegram (@gsm_dz_services)",
-        menuTelegramBot: "🤖 Telegram Bot (@YASSERGSMBOT)",
         menuAlertsHistory: "🔔 Check History",
         menuClearHistory: "🗑️ Clear Check History",
         historyClearedToast: "Check history cleared.",
@@ -917,13 +897,13 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         loaderText: "Chargement de la plateforme...",
         themeDark: "Sombre",
         themeLight: "Clair",
-        menu: "Menu",
-        menuCheck: "🔍 Vérifier un IMEI",
-        menuServices: "📱 Rapports payants",
+        navHome: "Accueil",
+        navOrder: "Commander",
+        navSteps: "Étapes",
+        navNews: "Actualités",
+        navReport: "Rapports",
         menuAbout: "ℹ️ À propos",
         menuRefund: "📜 Politique de remboursement",
-        menuChannel: "📢 Telegram (@gsm_dz_services)",
-        menuTelegramBot: "🤖 Bot Telegram (@YASSERGSMBOT)",
         menuAlertsHistory: "🔔 Historique",
         menuClearHistory: "🗑️ Effacer l'historique",
         historyClearedToast: "Historique effacé.",
@@ -1247,6 +1227,17 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
     else window.addEventListener("load", hideLoader);
     setTimeout(hideLoader, 2000);
 
+    /* Logo Fallback */
+    (function initHeaderLogo() {
+      const logoImg = $(".ys-header img");
+      if (!logoImg) return;
+      logoImg.addEventListener("error", () => {
+        const fallback = document.createElement("span");
+        fallback.textContent = logoImg.getAttribute("alt") || "GSM Yasser Server";
+        logoImg.replaceWith(fallback);
+      }, { once: true });
+    })();
+
     /* Banner Slider Initialization */
     (function initBannerSlider() {
       const box = $("#ysBannerSlider");
@@ -1491,23 +1482,26 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       }
     }, 8000);
 
-    const drawerBtn = $("#drawerOpenBtn");
-    const dropdown = $("#headerDropdownMenu");
+    const drawerBtn = $("#ysMenuBtn");
+    const ysMenu = $("#ysMenu");
+    function setYsMenuOpen(open) {
+      if (!ysMenu || !drawerBtn) return;
+      ysMenu.classList.toggle("open", open);
+      drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
     function closeDropdown() {
-      dropdown?.classList.remove("open");
-      drawerBtn?.setAttribute("aria-expanded", "false");
+      setYsMenuOpen(false);
     }
     drawerBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
-      const open = dropdown?.classList.toggle("open");
-      drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      setYsMenuOpen(!ysMenu?.classList.contains("open"));
     });
     document.addEventListener("click", (e) => {
-      if (dropdown?.classList.contains("open") && !dropdown.contains(e.target) && !drawerBtn?.contains(e.target)) {
+      if (ysMenu?.classList.contains("open") && !ysMenu.contains(e.target) && !drawerBtn?.contains(e.target)) {
         closeDropdown();
       }
     });
-    $$("#headerDropdownMenu a.drawer-item").forEach((item) => item.addEventListener("click", closeDropdown));
+    $$("#ysMenu a").forEach((item) => item.addEventListener("click", closeDropdown));
 
     const modalBackdrop = $("#infoModalBackdrop");
     const modalTitle = $("#infoModalTitle");
@@ -1828,6 +1822,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         if (e.key === "Escape") {
           if (modalBackdrop?.classList.contains("open")) closeInfoModal();
           else if (panel.classList.contains("open")) setPanelState(false);
+          else if (ysMenu?.classList.contains("open")) closeDropdown();
         }
       });
 
@@ -1901,4 +1896,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   })();
   </script>
 </body>
-  </html>
+        </html>
