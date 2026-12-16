@@ -72,11 +72,15 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 
 .ys-slider{position:relative;width:100%;max-width:960px;margin:0 auto;overflow:hidden;border-radius:16px;border:2px solid rgba(56,189,248,.52);background:#040b18;box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 28px rgba(0,184,255,.18)}
 .ys-track{display:flex;width:100%;transition:transform .55s cubic-bezier(.22,1,.36,1)}
-.ys-track a{flex:0 0 100%;width:100%;display:block;text-decoration:none}
-.ys-track img{display:block;width:100%;aspect-ratio:3/1;height:auto;object-fit:cover}
-.ys-dots{display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 10px;background:rgba(4,11,24,.72)}
+.ys-slide{flex:0 0 100%;width:100%;min-height:145px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(135deg,#071b3b 0%,#0e2d61 100%);overflow:hidden}
+.ys-slide img{display:block;width:100%;height:100%;aspect-ratio:1980/675;object-fit:cover}
+.ys-promo-banner{width:100%;height:100%;aspect-ratio:1980/675;padding:16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:radial-gradient(circle at 20% 20%,rgba(0,184,255,.28),transparent 45%),radial-gradient(circle at 80% 80%,rgba(250,204,21,.22),transparent 45%),linear-gradient(135deg,#040d1e 0%,#0c2756 100%);color:#fff;direction:rtl}
+.ys-promo-badge{background:rgba(250,204,21,.2);color:#fde047;border:1px solid rgba(250,204,21,.55);border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:900;direction:ltr}
+.ys-promo-title{font-size:1.35rem;font-weight:900;color:#fff;line-height:1.3}
+.ys-promo-sub{font-size:.92rem;color:#e0f2fe;font-weight:700}
+.ys-dots{display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 10px;background:rgba(4,11,24,.85);border-top:1px solid rgba(56,189,248,.25)}
 .ys-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#64748b;cursor:pointer;transition:transform .2s ease,background .2s ease}
-.ys-dots button.on{background:#1fb6ff;transform:scale(1.2)}
+.ys-dots button.on{background:#1fb6ff;transform:scale(1.25)}
 
 .hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:#fff;grid-column:1/-1}
 .hero-kicker{font-size:1rem;font-weight:800;color:#e0f2fe;margin-bottom:2px}
@@ -292,7 +296,10 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .header-dropdown-menu{width:min(280px,calc(100vw - 20px));padding:8px;gap:6px}
 .drawer-item{min-height:36px;padding:7px 10px;font-size:.88rem}
 .hero-showcase{padding:12px}
-.ys-track img{aspect-ratio:16/6;object-fit:contain;background:#040b18}
+.ys-slide{min-height:125px}
+.ys-slide img,.ys-promo-banner{aspect-ratio:16/6}
+.ys-promo-title{font-size:1.02rem}
+.ys-promo-sub{font-size:.8rem}
 .hero-content h1{font-size:1.58rem}
 .card-title{font-size:1.08rem}
 .main-layout{gap:11px}
@@ -390,8 +397,16 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       <div class="hero-phones-art">
         <div class="ys-slider" id="ysBannerSlider" dir="ltr" aria-roledescription="carousel" aria-label="عروض وتقارير GSM Yasser Server">
           <div class="ys-track">
-            <a href="order-form.html"><img src="./banner1.jpg" alt="اطلب تقرير GSX مفصل وموثق" loading="eager" decoding="async" /></a>
-            <a href="order.html"><img src="./banner2.jpg" alt="خدمات فحص IMEI وتقارير PDF فورية" loading="lazy" decoding="async" /></a>
+            <a href="#paidServicesSection" class="ys-slide">
+              <img src="./IMG-20261215-WA0001.jpg" alt="GSM Yasser Server — فحص IMEI وتقارير GSX" loading="eager" decoding="async" />
+            </a>
+            <a href="#imeiCheckSection" class="ys-slide ys-slide-card">
+              <div class="ys-promo-banner">
+                <span class="ys-promo-badge">GSX · SOLD BY · REPAIRS · PDF</span>
+                <strong class="ys-promo-title">تقرير آيفون الشامل قبل الشراء — تسليم فوري</strong>
+                <span class="ys-promo-sub">فحص iCloud · Blacklist · SIMLock · سجل الصيانة عبر واتساب وبوت تلغرام</span>
+              </div>
+            </a>
           </div>
           <div class="ys-dots" role="tablist" aria-label="اختيار البانر"></div>
         </div>
@@ -1274,7 +1289,21 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         const img = $("img", link);
         if (!img) return;
         img.addEventListener("error", () => {
-          link.style.display = "none";
+          const altText = img.getAttribute("alt") || "GSM Yasser Server — IMEI & GSX Reports";
+          const fallbackDiv = document.createElement("div");
+          fallbackDiv.className = "ys-promo-banner";
+
+          const badge = document.createElement("span");
+          badge.className = "ys-promo-badge";
+          badge.textContent = "GSM YASSER SERVER";
+
+          const title = document.createElement("strong");
+          title.className = "ys-promo-title";
+          title.textContent = altText;
+
+          fallbackDiv.appendChild(badge);
+          fallbackDiv.appendChild(title);
+          link.replaceChildren(fallbackDiv);
         }, { once: true });
       });
 
@@ -1326,8 +1355,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 
       box.addEventListener("mouseenter", stop);
       box.addEventListener("mouseleave", play);
-      box.addEventListener("focusin", stop);
-      box.addEventListener("focusout", play);
+      box.addEventListener("touchstart", stop, { passive: true });
+      box.addEventListener("touchend", play, { passive: true });
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) stop();
         else play();
@@ -1899,4 +1928,4 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
   })();
   </script>
 </body>
-  </html>
+    </html>
