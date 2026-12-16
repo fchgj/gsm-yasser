@@ -26,13 +26,14 @@ button{width:100%;margin-top:16px;padding:14px;font-size:18px;font-weight:bold;b
       <option>Sold By Info</option>
       <option>Warranty Status</option>
       <option>Software / Flashing</option>
+      <option>تقرير الحكم النهائي</option>
     </select>
 
     <label for="target_identifier">المعرّف (IMEI أو Serial)</label>
     <input type="text" id="target_identifier" dir="ltr" placeholder="351234567890123" required>
 
-    <label for="price_amount">السعر (DZD)</label>
-    <input type="number" id="price_amount" value="500" readonly>
+    <label for="price_amount">السعر</label>
+    <input type="text" id="price_amount" readonly>
 
     <label for="customer_name">اسم العميل</label>
     <input type="text" id="customer_name" placeholder="الاسم الكامل">
@@ -47,6 +48,15 @@ button{width:100%;margin-top:16px;padding:14px;font-size:18px;font-weight:bold;b
   </form>
 </main>
 <script>
+var service = document.getElementById("service_type"),
+    price = document.getElementById("price_amount");
+
+function setPrice() {
+  price.value = service.value === "تقرير الحكم النهائي" ? "1500 دج" : "حسب الاتفاق";
+}
+service.onchange = setPrice;
+setPrice();
+
 document.getElementById("gsmOrderForm").addEventListener("submit", function (e) {
   e.preventDefault();
   function v(id) { return document.getElementById(id).value.trim(); }
@@ -54,7 +64,7 @@ document.getElementById("gsmOrderForm").addEventListener("submit", function (e) 
     "طلب خدمة جديد",
     "الخدمة: " + v("service_type"),
     "IMEI/Serial: " + v("target_identifier"),
-    "السعر: " + v("price_amount") + " DZD",
+    "السعر: " + v("price_amount"),
     "الاسم: " + (v("customer_name") || "-"),
     "التواصل: " + (v("customer_contact") || "-"),
     "ملاحظات: " + (v("notes") || "-")
