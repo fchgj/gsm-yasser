@@ -178,7 +178,6 @@
     .ys-header nav a:hover,
     .ys-header nav .ys-nav-action:hover { background: var(--surface-2); }
 
-    .ys-nav-bar,
     .ys-extracted-bar {
       display: flex;
       flex-wrap: wrap;
@@ -414,7 +413,8 @@
 
     /* السلايدر الرئيسي (ظاهر في جميع اللغات الثلاث) */
     #ysBannerSlider.ys-slider {
-      display: block !important;
+      display: flex !important;
+      flex-direction: column;
       visibility: visible !important;
       opacity: 1 !important;
       flex: 1 1 auto;
@@ -431,6 +431,7 @@
     }
     .ys-track {
       display: flex;
+      flex: 1 1 auto;
       align-items: stretch;
       transition: transform 0.45s ease;
       will-change: transform;
@@ -440,8 +441,8 @@
       flex: 0 0 100%;
       width: 100%;
       min-width: 100%;
-      min-height: 250px;
-      height: 292px;
+      min-height: 215px;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -596,6 +597,7 @@
       padding: 9px 12px;
       background: rgba(4, 11, 24, 0.92);
       border-top: 1px solid rgba(56, 189, 248, 0.22);
+      flex-shrink: 0;
     }
     .ys-dots button {
       width: 10px;
@@ -638,7 +640,7 @@
     }
     .hero-jump-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
-    .featured-strip { order: 2; margin-bottom: 14px; }
+    .featured-strip { margin-bottom: 14px; }
     .featured-strip-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px; }
     .featured-strip-line { flex: 1; max-width: 240px; height: 1px; background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.65), transparent); }
     .featured-strip-title { font-size: 1.16rem; font-weight: 900; color: var(--text); white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; margin: 0; }
@@ -687,7 +689,6 @@
     }
 
     .trust-bar {
-      order: 3;
       background: linear-gradient(90deg, #06142e 0%, #0c2654 50%, #06142e 100%);
       border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 14px;
@@ -716,8 +717,8 @@
       gap: 6px;
     }
 
-    .main-layout { order: 4; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; width: 100%; max-width: 100%; min-width: 0; }
-    .left-column { order: 1; display: flex; flex-direction: column; width: 100%; min-width: 0; }
+    .main-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; width: 100%; max-width: 100%; min-width: 0; }
+    .left-column { display: flex; flex-direction: column; width: 100%; min-width: 0; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -731,7 +732,7 @@
       min-width: 0;
     }
     #imeiCheckSection { border-color: rgba(56, 189, 248, 0.52); }
-    #paidServicesSection { order: 2; justify-content: space-between; }
+    #paidServicesSection { justify-content: space-between; }
     .card-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
     .card-title { font-size: 1.16rem; font-weight: 900; display: inline-flex; align-items: center; gap: 8px; margin: 0; }
     .card-title svg { width: 22px; height: 22px; }
@@ -1018,7 +1019,6 @@
     .wa-btn:hover { border-color: #25d366; background: rgba(37, 211, 102, 0.18); }
 
     .footer-box {
-      order: 5;
       text-align: center;
       margin-top: 14px;
       padding: 14px 18px 12px;
@@ -1149,7 +1149,7 @@
       #ysMenuBtn { font-size: 18px; padding: 4px 8px; }
       .ys-header nav { width: min(236px, calc(100vw - 20px)); padding: 5px; }
       .ys-header nav a, .ys-header nav .ys-nav-action { padding: 6px 9px; font-size: 0.82rem; }
-      .ys-nav-bar, .ys-extracted-bar { padding: 7px 10px; }
+      .ys-extracted-bar { padding: 7px 10px; }
 
       .banner-stage { padding: 10px; border-radius: 15px; }
       .side-phones-banner-row { gap: 8px; }
@@ -1168,7 +1168,7 @@
       .keypad-key { height: 22px; }
       .keypad-num { font-size: 0.64rem; }
 
-      .ys-slide { min-height: 215px; height: 235px; }
+      .ys-slide { min-height: 205px; }
       .ys-promo-banner { padding: 14px 14px; gap: 6px; }
       .ys-promo-banner::after { inset: 7px; border-radius: 10px; }
       .ys-promo-title { font-size: 1.06rem; }
@@ -1202,7 +1202,7 @@
     @media (min-width: 768px) {
       .side-phones-banner-row { flex-wrap: nowrap; align-items: stretch; }
       .iphone-mockup { height: 288px; }
-      .ys-slide { min-height: 245px; height: 250px; }
+      .ys-slide { min-height: 245px; }
       .main-layout { grid-template-columns: minmax(370px, 440px) minmax(0, 1fr); gap: 14px; align-items: stretch; }
       .left-column, .main-layout > .card { height: 100%; }
       .card { padding: 13px 15px; }
@@ -1213,7 +1213,7 @@
     @media (min-width: 1440px) {
       .wrap { max-width: 1360px; padding: 12px 24px 110px; }
       .iphone-mockup { height: 308px; width: 142px; }
-      .ys-slide { min-height: 265px; height: 270px; }
+      .ys-slide { min-height: 265px; }
       .main-layout { grid-template-columns: minmax(390px, 470px) minmax(0, 1fr); gap: 16px; }
       .card { padding: 14px 16px; }
       .footer-box { padding: 18px 24px 14px; }
@@ -1346,7 +1346,7 @@
       <div class="hero-content">
         <div class="hero-kicker" id="heroKicker" data-i18n="heroKicker">مرحباً بكم في</div>
         <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
-        <p id="mainSub" class="mixed-line" data-i18n="heroSub">منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وتقارير PDF، عبر واتساب وبوت تلغرام.</p>
+        <p id="mainSub" data-i18n="heroSub">منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وتقارير PDF، عبر واتساب وبوت تلغرام.</p>
 
         <div class="hero-cta-row">
           <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn">
@@ -2188,13 +2188,9 @@
     else window.addEventListener("load", hideLoader);
     setTimeout(hideLoader, 2000);
 
-    (function initHeaderLogo() {
-      const logoImg = $(".ys-header img");
-      if (!logoImg) return;
-      logoImg.addEventListener("error", () => {
-        logoImg.style.display = "none";
-      }, { once: true });
-    })();
+    $(".ys-header img")?.addEventListener("error", (e) => {
+      e.currentTarget.style.display = "none";
+    }, { once: true });
 
     (function initBannerSlider() {
       const box = $("#ysBannerSlider");
@@ -2446,7 +2442,6 @@
       }
     }, 8000);
 
-    /* إدارة القائمة أسفل زر القائمة مباشرة */
     const drawerBtn = $("#ysMenuBtn");
     const ysMenu = $("#ysMenu");
 
@@ -2884,6 +2879,24 @@
       }
     });
   })();
+  </script>
+
+  <!-- إخفاء الكابتشا مؤقتاً: احذف هذا الجزء لإرجاعها -->
+  <script>
+  addEventListener('load', function(){
+    [].forEach.call(document.querySelectorAll('p,div,small,span'), function(el){
+      if (el.children.length === 0 && el.textContent.indexOf('تحميل الكابتشا') > -1) {
+        var box = el.previousElementSibling;
+        if (box && !box.querySelector('input,button') && !box.matches('input,button'))
+          box.style.display = 'none';
+        el.style.display = 'none';
+      }
+    });
+    var turnstileGroup = document.getElementById('turnstileFormGroup');
+    var fallbackNote = document.getElementById('captchaFallbackNote');
+    if (turnstileGroup) turnstileGroup.style.display = 'none';
+    if (fallbackNote) fallbackNote.style.display = 'none';
+  });
   </script>
 </body>
   </html>
