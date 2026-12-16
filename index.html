@@ -792,9 +792,9 @@
       letter-spacing: 0.08em;
       font-size: 1.05rem;
       font-weight: 800;
-      direction: ltr;
-      unicode-bidi: isolate;
-      text-align: left;
+      direction: ltr !important;
+      unicode-bidi: isolate !important;
+      text-align: left !important;
     }
     #imeiInput.imei-field::placeholder {
       font-family: var(--mono);
@@ -884,7 +884,7 @@
     .result-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .result-actions > * { flex: 1; min-width: 100px; min-height: 36px; justify-content: center; }
 
-    .chip-btn, .copy-btn {
+    .chip-btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -899,6 +899,19 @@
       gap: 5px;
     }
     .chip-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
 
     .services-grid { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; margin-top: 2px; flex: 1 1 auto; justify-content: center; }
     .product-row {
@@ -1124,7 +1137,7 @@
       .card-title { font-size: 1.08rem; }
       .main-layout { gap: 11px; }
       .card { padding: 11px 12px; border-radius: 13px; }
-      .chip-btn, .copy-btn { min-height: 34px; padding: 4px 9px; font-size: 0.86rem; }
+      .chip-btn { min-height: 34px; padding: 4px 9px; font-size: 0.86rem; }
       .lang-pill-btn { padding: 3px 6px; font-size: 0.78rem; }
       .theme-switch-pill { padding: 2px 7px; min-height: 32px; font-size: 0.8rem; gap: 4px; }
       .theme-switch-track { width: 28px; height: 15px; }
@@ -1233,7 +1246,7 @@
               <div class="ys-track">
                 <a href="#paidServicesSection" class="ys-slide ys-slide-fr-top" lang="fr" dir="ltr">
                   <span class="ys-fr-top-tag">FR · GSX &amp; IMEI</span>
-                  <img src="./IMG-20261215-WA0001.jpg" alt="GSM Yasser Server — Vérification IMEI &amp; Rapports GSX" loading="eager" decoding="async" />
+                  <img src="./IMG-20261215-WA0001.jpg" alt="GSM Yasser Server — Vérification IMEI & Rapports GSX" loading="eager" decoding="async" />
                 </a>
                 <a href="#imeiCheckSection" class="ys-slide ys-slide-card">
                   <div class="ys-promo-banner">
@@ -1428,7 +1441,7 @@
             <div class="result-actions">
               <button type="button" class="copy-btn" id="copyImeiBtn"><span data-i18n="copyImei">📋 نسخ رقم IMEI</span></button>
               <button type="button" class="chip-btn active" id="viewReportBtn" aria-expanded="false" aria-controls="reportBox" data-i18n="viewReport">عرض التقرير</button>
-              <a href="https://t.me/gsmyasseralerts_bot?start=web_check" target="_blank" rel="noopener noreferrer" class="chip-btn" id="checkViaBotBtn">🤖 <span data-i18n="checkViaBot">فحص عبر بوت تلغرام</span></a>
+              <a href="https://t.me/YASSERGSMBOT?start=web_check" target="_blank" rel="noopener noreferrer" class="chip-btn" id="checkViaBotBtn">🤖 <span data-i18n="checkViaBot">فحص عبر بوت تلغرام</span></a>
             </div>
             <div id="reportBox" class="report-box" aria-live="polite"></div>
           </div>
@@ -1488,11 +1501,11 @@
           <a href="https://www.tiktok.com/@yasser.gsm" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" class="sc-icon sc-tt">
             <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
           </a>
-          <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" aria-label="تلغرام" class="sc-icon sc-channel">
+          <a href="https://t.me/+DuzJnUWkudIwZmJk" target="_blank" rel="noopener noreferrer" aria-label="تلغرام" class="sc-icon sc-channel">
             <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             <span class="sc-channel-tag">TG</span>
           </a>
-          <a href="https://t.me/gsmyasseralerts_bot?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot">
+          <a href="https://t.me/YASSERGSMBOT?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot">
             <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             <span class="sc-bot-tag">BOT</span>
           </a>
@@ -1505,7 +1518,7 @@
           <a href="#imeiCheckSection" class="footer-pill"><span>🔍</span><span data-i18n="pillImei">فحص IMEI</span></a>
           <a href="#paidServicesSection" class="footer-pill"><span>📱</span><span data-i18n="pillServices">التقارير</span></a>
           <button type="button" class="footer-pill" data-modal="about"><span>ℹ️</span><span data-i18n="pillAbout">من نحن</span></button>
-          <a href="https://t.me/gsm_dz_services" target="_blank" rel="noopener noreferrer" class="footer-pill"><span>📢</span><span data-i18n="pillChannel">تلغرام</span></a>
+          <a href="https://t.me/+DuzJnUWkudIwZmJk" target="_blank" rel="noopener noreferrer" class="footer-pill" id="footerChannelPill"><span>📢</span><span data-i18n="pillChannel">تلغرام</span></a>
         </div>
       </div>
 
@@ -1567,7 +1580,8 @@
       apiBase: "https://gsm-yasser-api.yasserkhelifi125.workers.dev",
       workerUrl: "https://gsm-yasser-ai.yasserkhelifi125.workers.dev",
       turnstileSiteKey: "0x4AAAAAAGhl1EccXo0geuOR",
-      botUser: "gsmyasseralerts_bot",
+      tgChannel: "https://t.me/+DuzJnUWkudIwZmJk",
+      botUser: "YASSERGSMBOT",
       waPhone: "+213657241710",
       waDigits: "213657241710",
       maxHistory: 30,
@@ -1906,137 +1920,142 @@
       }
     };
 
-    const MODAL_CONTENT = {
-      ar: {
-        about: {
-          title: "ℹ️ من نحن — GSM Yasser Server",
-          html: "<p><strong>GSM Yasser Server</strong> هي منصة استعلام تقنية مستقلة متخصصة في فحص بيانات أجهزة آيفون وهواتف الذكية عبر الرقم التسلسلي (IMEI / Serial) وتقديم تقارير تشخيصية مفصلة بصيغة PDF.</p>" +
-                "<h4>ماذا نقدم؟</h4>" +
-                "<ul>" +
-                "<li><strong>فحص مجاني فوري:</strong> التعرف على الطراز الأساسي والمواصفات الأولية عبر IMEI أو TAC.</li>" +
-                "<li><strong>تقارير احترافية مدفوعة:</strong> تقارير Apple GSX، بلد البيع (Sold By)، سجل الصيانة (Repairs)، حالة iCloud / FMI، القفل الشبكي (SIMLock)، والقائمة السوداء (Blacklist).</li>" +
-                "<li><strong>تقييم الشراء:</strong> تقرير معلوماتي واضح لمساعدتك قبل شراء أي جهاز مستعمل.</li>" +
-                "</ul>" +
-                "<h4>إخلاء مسؤولية</h4>" +
-                "<p>منصة مستقلة تقدم خدمات استعلام ومعلومات تقنية فقط، ولا تتبع لشركة Apple Inc.</p>" +
-                "<p><strong>للتواصل المباشر:</strong> واتساب <span class='ltr-num'>+213657241710</span> أو تلغرام <a href='https://t.me/gsm_dz_services' target='_blank' rel='noopener noreferrer' class='ltr-num'>@gsm_dz_services</a>.</p>"
+    function buildModalContent() {
+      const ch = CONFIG.tgChannel;
+      return {
+        ar: {
+          about: {
+            title: "ℹ️ من نحن — GSM Yasser Server",
+            html: "<p><strong>GSM Yasser Server</strong> هي منصة استعلام تقنية مستقلة متخصصة في فحص بيانات أجهزة آيفون وهواتف الذكية عبر الرقم التسلسلي (IMEI / Serial) وتقديم تقارير تشخيصية مفصلة بصيغة PDF.</p>" +
+                  "<h4>ماذا نقدم؟</h4>" +
+                  "<ul>" +
+                  "<li><strong>فحص مجاني فوري:</strong> التعرف على الطراز الأساسي والمواصفات الأولية عبر IMEI أو TAC.</li>" +
+                  "<li><strong>تقارير احترافية مدفوعة:</strong> تقارير Apple GSX، بلد البيع (Sold By)، سجل الصيانة (Repairs)، حالة iCloud / FMI، القفل الشبكي (SIMLock)، والقائمة السوداء (Blacklist).</li>" +
+                  "<li><strong>تقييم الشراء:</strong> تقرير معلوماتي واضح لمساعدتك قبل شراء أي جهاز مستعمل.</li>" +
+                  "</ul>" +
+                  "<h4>إخلاء مسؤولية</h4>" +
+                  "<p>منصة مستقلة تقدم خدمات استعلام ومعلومات تقنية فقط، ولا تتبع لشركة Apple Inc.</p>" +
+                  `<p><strong>للتواصل المباشر:</strong> واتساب <span class='ltr-num'>${CONFIG.waPhone}</span> أو قناة تلغرام <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a>.</p>`
+          },
+          refund: {
+            title: "📜 سياسة الاسترجاع وضمان الخدمة",
+            html: "<p>نحرص في <strong>GSM Yasser Server</strong> على الشفافية التامة وضمان حق العميل في كل طلب:</p>" +
+                  "<ul>" +
+                  "<li><strong>تعذّر استخراج التقرير:</strong> في حال فشل الخادم أو تعذّر استخراج التقرير المطلوب لأي سبب تقني، يُسترجع المبلغ المدفوع بالكامل بنسبة 100% دون أي اقتطاع.</li>" +
+                  "<li><strong>عدم مطابقة النتيجة:</strong> إذا تبيّن وجود خطأ تقني في البيانات المستخرجة من المصدر الرسمي، يُعاد الفحص مجاناً أو يُسترد المبلغ.</li>" +
+                  "<li><strong>حالات عدم الاسترجاع:</strong> نظراً لأن تقارير الاستعلام هي خدمات رقمية فورية تُستخرج من قواعد البيانات فور الطلب، لا يمكن إلغاء الطلب أو استرجاع قيمته بعد تسليم التقرير الصحيح، أو في حال إرسال العميل لرقم IMEI خاطئ.</li>" +
+                  "</ul>" +
+                  `<p>لأي استفسار بخصوص طلبك، تواصل معنا مباشرة عبر واتساب: <span class='ltr-num'>${CONFIG.waPhone}</span>.</p>`
+          },
+          privacy: {
+            title: "🛡️ سياسة الخصوصية وحماية البيانات",
+            html: "<p>نحترم خصوصيتك ونلتزم بحماية بياناتك أثناء استخدام المنصة:</p>" +
+                  "<ul>" +
+                  "<li><strong>البيانات التي نجمعها:</strong> نستخدم رقم IMEI أو الطراز الذي تُدخله لغرض إجراء الاستعلام التقني وإظهار النتيجة فقط.</li>" +
+                  "<li><strong>التخزين المحلي:</strong> يُحفظ سجل الفحوصات الأخيرة وإعدادات اللغة والسمة محلياً داخل متصفحك فقط (LocalStorage) ويمكنك مسحه في أي وقت.</li>" +
+                  "<li><strong>عدم مشاركة البيانات:</strong> لا نقوم ببيع أو مشاركة أرقام IMEI أو بيانات التواصل الخاصة بك مع أي أطراف تسويقية خارجية.</li>" +
+                  "</ul>"
+          },
+          imeiHelp: {
+            title: "🔍 أين أجد رقم IMEI الخاص بهاتفي؟",
+            html: "<p>يمكنك الحصول على رقم IMEI المكون من 15 رقماً بسهولة عبر إحدى الطرق التالية:</p>" +
+                  "<ul>" +
+                  "<li><strong>الطريقة الأسرع:</strong> افتح تطبيق الهاتف (لوحة الاتصال) واطلب الرمز <code class='ltr-num'>*#06#</code> ليظهر الرقم فوراً على الشاشة.</li>" +
+                  "<li><strong>من الإعدادات (iPhone):</strong> انتقل إلى <strong>الإعدادات (Settings) &rarr; عام (General) &rarr; حول (About)</strong> ثم مرّر للأسفل لإيجاد IMEI.</li>" +
+                  "<li><strong>على علبة الجهاز أو درج الشريحة:</strong> تجده مطبوعاً على الملصق الخلفي للعلبة الأصلية أو محفوراً بدقة على حامل شريحة SIM.</li>" +
+                  "</ul>"
+          }
         },
-        refund: {
-          title: "📜 سياسة الاسترجاع وضمان الخدمة",
-          html: "<p>نحرص في <strong>GSM Yasser Server</strong> على الشفافية التامة وضمان حق العميل في كل طلب:</p>" +
-                "<ul>" +
-                "<li><strong>تعذّر استخراج التقرير:</strong> في حال فشل الخادم أو تعذّر استخراج التقرير المطلوب لأي سبب تقني، يُسترجع المبلغ المدفوع بالكامل بنسبة 100% دون أي اقتطاع.</li>" +
-                "<li><strong>عدم مطابقة النتيجة:</strong> إذا تبيّن وجود خطأ تقني في البيانات المستخرجة من المصدر الرسمي، يُعاد الفحص مجاناً أو يُسترد المبلغ.</li>" +
-                "<li><strong>حالات عدم الاسترجاع:</strong> نظراً لأن تقارير الاستعلام هي خدمات رقمية فورية تُستخرج من قواعد البيانات فور الطلب، لا يمكن إلغاء الطلب أو استرجاع قيمته بعد تسليم التقرير الصحيح، أو في حال إرسال العميل لرقم IMEI خاطئ.</li>" +
-                "</ul>" +
-                "<p>لأي استفسار بخصوص طلبك، تواصل معنا مباشرة عبر واتساب: <span class='ltr-num'>+213657241710</span>.</p>"
+        en: {
+          about: {
+            title: "ℹ️ About Us — GSM Yasser Server",
+            html: "<p><strong>GSM Yasser Server</strong> is an independent technical lookup platform specializing in iPhone and smartphone checks via IMEI / Serial numbers, delivering detailed diagnostic PDF reports.</p>" +
+                  "<h4>What We Offer</h4>" +
+                  "<ul>" +
+                  "<li><strong>Instant Free Check:</strong> Basic model identification and initial specs via IMEI or TAC.</li>" +
+                  "<li><strong>Professional Paid Reports:</strong> Apple GSX reports, Sold By country, Repair history, iCloud / FMI status, SIMLock carrier check, and GSMA Blacklist verification.</li>" +
+                  "<li><strong>Purchase Assessment:</strong> Clear informational report to help before buying a used device.</li>" +
+                  "</ul>" +
+                  "<h4>Disclaimer</h4>" +
+                  "<p>We are an independent informational query service not affiliated with Apple Inc.</p>" +
+                  `<p><strong>Direct Contact:</strong> WhatsApp <span class='ltr-num'>${CONFIG.waPhone}</span> or Telegram channel <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a>.</p>`
+          },
+          refund: {
+            title: "📜 Refund Policy & Service Guarantee",
+            html: "<p>At <strong>GSM Yasser Server</strong>, we ensure full transparency and customer protection on every order:</p>" +
+                  "<ul>" +
+                  "<li><strong>Report Unavailable:</strong> If the server fails to retrieve the requested report for any technical reason, you receive a 100% full refund.</li>" +
+                  "<li><strong>Inaccurate Data:</strong> If a technical discrepancy is verified in the official source output, we re-run the check for free or refund the payment.</li>" +
+                  "<li><strong>Non-Refundable Cases:</strong> Because lookup reports are instant digital services queried immediately upon request, orders cannot be refunded once an accurate report has been delivered or if an incorrect IMEI was submitted by the user.</li>" +
+                  "</ul>" +
+                  `<p>For support regarding any order, contact us on WhatsApp: <span class='ltr-num'>${CONFIG.waPhone}</span>.</p>`
+          },
+          privacy: {
+            title: "🛡️ Privacy Policy",
+            html: "<p>We respect your privacy and protect your data when using our platform:</p>" +
+                  "<ul>" +
+                  "<li><strong>Data Usage:</strong> The IMEI or model number you enter is used solely to perform the requested technical lookup.</li>" +
+                  "<li><strong>Local Storage:</strong> Recent check history, theme, and language preferences are stored locally in your browser only.</li>" +
+                  "<li><strong>No Third-Party Sharing:</strong> We never sell or share your IMEI numbers or contact details with external marketing parties.</li>" +
+                  "</ul>"
+          },
+          imeiHelp: {
+            title: "🔍 Where to Find Your IMEI Number?",
+            html: "<p>You can locate your 15-digit IMEI number using any of these methods:</p>" +
+                  "<ul>" +
+                  "<li><strong>Fastest Method:</strong> Open your Phone dialer and dial <code class='ltr-num'>*#06#</code> to display the IMEI immediately.</li>" +
+                  "<li><strong>In Settings (iPhone):</strong> Go to <strong>Settings &rarr; General &rarr; About</strong> and scroll down to IMEI.</li>" +
+                  "<li><strong>On the Box or SIM Tray:</strong> Printed on the original box label or engraved on the SIM card tray.</li>" +
+                  "</ul>"
+          }
         },
-        privacy: {
-          title: "🛡️ سياسة الخصوصية وحماية البيانات",
-          html: "<p>نحترم خصوصيتك ونلتزم بحماية بياناتك أثناء استخدام المنصة:</p>" +
-                "<ul>" +
-                "<li><strong>البيانات التي نجمعها:</strong> نستخدم رقم IMEI أو الطراز الذي تُدخله لغرض إجراء الاستعلام التقني وإظهار النتيجة فقط.</li>" +
-                "<li><strong>التخزين المحلي:</strong> يُحفظ سجل الفحوصات الأخيرة وإعدادات اللغة والسمة محلياً داخل متصفحك فقط (LocalStorage) ويمكنك مسحه في أي وقت.</li>" +
-                "<li><strong>عدم مشاركة البيانات:</strong> لا نقوم ببيع أو مشاركة أرقام IMEI أو بيانات التواصل الخاصة بك مع أي أطراف تسويقية خارجية.</li>" +
-                "</ul>"
-        },
-        imeiHelp: {
-          title: "🔍 أين أجد رقم IMEI الخاص بهاتفي؟",
-          html: "<p>يمكنك الحصول على رقم IMEI المكون من 15 رقماً بسهولة عبر إحدى الطرق التالية:</p>" +
-                "<ul>" +
-                "<li><strong>الطريقة الأسرع:</strong> افتح تطبيق الهاتف (لوحة الاتصال) واطلب الرمز <code class='ltr-num'>*#06#</code> ليظهر الرقم فوراً على الشاشة.</li>" +
-                "<li><strong>من الإعدادات (iPhone):</strong> انتقل إلى <strong>الإعدادات (Settings) &rarr; عام (General) &rarr; حول (About)</strong> ثم مرّر للأسفل لإيجاد IMEI.</li>" +
-                "<li><strong>على علبة الجهاز أو درج الشريحة:</strong> تجده مطبوعاً على الملصق الخلفي للعلبة الأصلية أو محفوراً بدقة على حامل شريحة SIM.</li>" +
-                "</ul>"
+        fr: {
+          about: {
+            title: "ℹ️ À propos — GSM Yasser Server",
+            html: "<p><strong>GSM Yasser Server</strong> est une plateforme technique indépendante spécialisée dans la vérification des informations iPhone et smartphones via IMEI, avec génération de rapports PDF détaillés.</p>" +
+                  "<h4>Nos Rapports</h4>" +
+                  "<ul>" +
+                  "<li><strong>Vérification gratuite instantanée :</strong> Identification du modèle et caractéristiques de base via IMEI ou TAC.</li>" +
+                  "<li><strong>Rapports professionnels :</strong> Rapports Apple GSX, pays d'origine (Sold By), historique des réparations, statut iCloud / FMI, SIMLock et Blacklist GSMA.</li>" +
+                  "<li><strong>Évaluation d'achat :</strong> Rapport informatif clair avant l'achat d'un appareil d'occasion.</li>" +
+                  "</ul>" +
+                  "<h4>Avis de non-responsabilité</h4>" +
+                  "<p>Service indépendant d'information non affilié à Apple Inc.</p>" +
+                  `<p><strong>Contact direct :</strong> WhatsApp <span class='ltr-num'>${CONFIG.waPhone}</span> ou canal Telegram <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a>.</p>`
+          },
+          refund: {
+            title: "📜 Politique de remboursement",
+            html: "<p>Chez <strong>GSM Yasser Server</strong>, nous garantissons la transparence sur chaque commande :</p>" +
+                  "<ul>" +
+                  "<li><strong>Rapport indisponible :</strong> Si le serveur ne parvient pas à extraire le rapport demandé, vous êtes remboursé à 100%.</li>" +
+                  "<li><strong>Erreur technique :</strong> En cas d'erreur avérée dans les données extraites, une nouvelle vérification gratuite ou un remboursement est effectué.</li>" +
+                  "<li><strong>Cas non remboursables :</strong> Les rapports étant des services numériques instantanés, aucun remboursement n'est possible après la livraison d'un rapport valide ou en cas d'IMEI erroné fourni par le client.</li>" +
+                  "</ul>" +
+                  `<p>Assistance via WhatsApp : <span class='ltr-num'>${CONFIG.waPhone}</span>.</p>`
+          },
+          privacy: {
+            title: "🛡️ Politique de confidentialité",
+            html: "<p>Nous protégeons vos données lors de l'utilisation de la plateforme :</p>" +
+                  "<ul>" +
+                  "<li><strong>Utilisation des données :</strong> Le numéro IMEI saisi sert uniquement à exécuter la requête technique demandée.</li>" +
+                  "<li><strong>Stockage local :</strong> L'historique récent et vos préférences (langue, thème) sont enregistrés uniquement dans votre navigateur.</li>" +
+                  "<li><strong>Confidentialité stricte :</strong> Nous ne vendons ni ne partageons vos numéros IMEI ou coordonnées avec des tiers.</li>" +
+                  "</ul>"
+          },
+          imeiHelp: {
+            title: "🔍 Où trouver votre numéro IMEI ?",
+            html: "<p>Trouvez votre numéro IMEI à 15 chiffres via l'une de ces méthodes :</p>" +
+                  "<ul>" +
+                  "<li><strong>Méthode rapide :</strong> Composez <code class='ltr-num'>*#06#</code> sur le clavier d'appel de votre téléphone.</li>" +
+                  "<li><strong>Dans les Réglages (iPhone) :</strong> Allez dans <strong>Réglages &rarr; Général &rarr; Informations</strong> et faites défiler jusqu'à IMEI.</li>" +
+                  "<li><strong>Sur la boîte ou le tiroir SIM :</strong> Imprimé sur l'étiquette de la boîte d'origine ou gravé sur le tiroir SIM.</li>" +
+                  "</ul>"
+          }
         }
-      },
-      en: {
-        about: {
-          title: "ℹ️ About Us — GSM Yasser Server",
-          html: "<p><strong>GSM Yasser Server</strong> is an independent technical lookup platform specializing in iPhone and smartphone checks via IMEI / Serial numbers, delivering detailed diagnostic PDF reports.</p>" +
-                "<h4>What We Offer</h4>" +
-                "<ul>" +
-                "<li><strong>Instant Free Check:</strong> Basic model identification and initial specs via IMEI or TAC.</li>" +
-                "<li><strong>Professional Paid Reports:</strong> Apple GSX reports, Sold By country, Repair history, iCloud / FMI status, SIMLock carrier check, and GSMA Blacklist verification.</li>" +
-                "<li><strong>Purchase Assessment:</strong> Clear informational report to help before buying a used device.</li>" +
-                "</ul>" +
-                "<h4>Disclaimer</h4>" +
-                "<p>We are an independent informational query service not affiliated with Apple Inc.</p>" +
-                "<p><strong>Direct Contact:</strong> WhatsApp <span class='ltr-num'>+213657241710</span> or Telegram <a href='https://t.me/gsm_dz_services' target='_blank' rel='noopener noreferrer' class='ltr-num'>@gsm_dz_services</a>.</p>"
-        },
-        refund: {
-          title: "📜 Refund Policy & Service Guarantee",
-          html: "<p>At <strong>GSM Yasser Server</strong>, we ensure full transparency and customer protection on every order:</p>" +
-                "<ul>" +
-                "<li><strong>Report Unavailable:</strong> If the server fails to retrieve the requested report for any technical reason, you receive a 100% full refund.</li>" +
-                "<li><strong>Inaccurate Data:</strong> If a technical discrepancy is verified in the official source output, we re-run the check for free or refund the payment.</li>" +
-                "<li><strong>Non-Refundable Cases:</strong> Because lookup reports are instant digital services queried immediately upon request, orders cannot be refunded once an accurate report has been delivered or if an incorrect IMEI was submitted by the user.</li>" +
-                "</ul>" +
-                "<p>For support regarding any order, contact us on WhatsApp: <span class='ltr-num'>+213657241710</span>.</p>"
-        },
-        privacy: {
-          title: "🛡️ Privacy Policy",
-          html: "<p>We respect your privacy and protect your data when using our platform:</p>" +
-                "<ul>" +
-                "<li><strong>Data Usage:</strong> The IMEI or model number you enter is used solely to perform the requested technical lookup.</li>" +
-                "<li><strong>Local Storage:</strong> Recent check history, theme, and language preferences are stored locally in your browser only.</li>" +
-                "<li><strong>No Third-Party Sharing:</strong> We never sell or share your IMEI numbers or contact details with external marketing parties.</li>" +
-                "</ul>"
-        },
-        imeiHelp: {
-          title: "🔍 Where to Find Your IMEI Number?",
-          html: "<p>You can locate your 15-digit IMEI number using any of these methods:</p>" +
-                "<ul>" +
-                "<li><strong>Fastest Method:</strong> Open your Phone dialer and dial <code class='ltr-num'>*#06#</code> to display the IMEI immediately.</li>" +
-                "<li><strong>In Settings (iPhone):</strong> Go to <strong>Settings &rarr; General &rarr; About</strong> and scroll down to IMEI.</li>" +
-                "<li><strong>On the Box or SIM Tray:</strong> Printed on the original box label or engraved on the SIM card tray.</li>" +
-                "</ul>"
-        }
-      },
-      fr: {
-        about: {
-          title: "ℹ️ À propos — GSM Yasser Server",
-          html: "<p><strong>GSM Yasser Server</strong> est une plateforme technique indépendante spécialisée dans la vérification des informations iPhone et smartphones via IMEI, avec génération de rapports PDF détaillés.</p>" +
-                "<h4>Nos Rapports</h4>" +
-                "<ul>" +
-                "<li><strong>Vérification gratuite instantanée :</strong> Identification du modèle et caractéristiques de base via IMEI ou TAC.</li>" +
-                "<li><strong>Rapports professionnels :</strong> Rapports Apple GSX, pays d'origine (Sold By), historique des réparations, statut iCloud / FMI, SIMLock et Blacklist GSMA.</li>" +
-                "<li><strong>Évaluation d'achat :</strong> Rapport informatif clair avant l'achat d'un appareil d'occasion.</li>" +
-                "</ul>" +
-                "<h4>Avis de non-responsabilité</h4>" +
-                "<p>Service indépendant d'information non affilié à Apple Inc.</p>" +
-                "<p><strong>Contact direct :</strong> WhatsApp <span class='ltr-num'>+213657241710</span> ou Telegram <a href='https://t.me/gsm_dz_services' target='_blank' rel='noopener noreferrer' class='ltr-num'>@gsm_dz_services</a>.</p>"
-        },
-        refund: {
-          title: "📜 Politique de remboursement",
-          html: "<p>Chez <strong>GSM Yasser Server</strong>, nous garantissons la transparence sur chaque commande :</p>" +
-                "<ul>" +
-                "<li><strong>Rapport indisponible :</strong> Si le serveur ne parvient pas à extraire le rapport demandé, vous êtes remboursé à 100%.</li>" +
-                "<li><strong>Erreur technique :</strong> En cas d'erreur avérée dans les données extraites, une nouvelle vérification gratuite ou un remboursement est effectué.</li>" +
-                "<li><strong>Cas non remboursables :</strong> Les rapports étant des services numériques instantanés, aucun remboursement n'est possible après la livraison d'un rapport valide ou en cas d'IMEI erroné fourni par le client.</li>" +
-                "</ul>" +
-                "<p>Assistance via WhatsApp : <span class='ltr-num'>+213657241710</span>.</p>"
-        },
-        privacy: {
-          title: "🛡️ Politique de confidentialité",
-          html: "<p>Nous protégeons vos données lors de l'utilisation de la plateforme :</p>" +
-                "<ul>" +
-                "<li><strong>Utilisation des données :</strong> Le numéro IMEI saisi sert uniquement à exécuter la requête technique demandée.</li>" +
-                "<li><strong>Stockage local :</strong> L'historique récent et vos préférences (langue, thème) sont enregistrés uniquement dans votre navigateur.</li>" +
-                "<li><strong>Confidentialité stricte :</strong> Nous ne vendons ni ne partageons vos numéros IMEI ou coordonnées avec des tiers.</li>" +
-                "</ul>"
-        },
-        imeiHelp: {
-          title: "🔍 Où trouver votre numéro IMEI ?",
-          html: "<p>Trouvez votre numéro IMEI à 15 chiffres via l'une de ces méthodes :</p>" +
-                "<ul>" +
-                "<li><strong>Méthode rapide :</strong> Composez <code class='ltr-num'>*#06#</code> sur le clavier d'appel de votre téléphone.</li>" +
-                "<li><strong>Dans les Réglages (iPhone) :</strong> Allez dans <strong>Réglages &rarr; Général &rarr; Informations</strong> et faites défiler jusqu'à IMEI.</li>" +
-                "<li><strong>Sur la boîte ou le tiroir SIM :</strong> Imprimé sur l'étiquette de la boîte d'origine ou gravé sur le tiroir SIM.</li>" +
-                "</ul>"
-        }
-      }
-    };
+      };
+    }
+
+    const MODAL_CONTENT = buildModalContent();
 
     const langConfig = {
       ar: { html: "ar", dir: "rtl" },
@@ -2120,6 +2139,9 @@
         const baseService = el.getAttribute("data-service-query") || "Report Request";
         const fullText = currentVal ? `${baseService} - IMEI: ${currentVal}` : baseService;
         el.setAttribute("href", `https://wa.me/${CONFIG.waDigits}?text=${encodeURIComponent(fullText)}`);
+      });
+      $$(".sc-channel, #footerChannelPill").forEach((el) => {
+        el.setAttribute("href", CONFIG.tgChannel);
       });
     }
 
