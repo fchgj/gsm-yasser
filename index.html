@@ -1441,7 +1441,7 @@
             <div class="result-actions">
               <button type="button" class="copy-btn" id="copyImeiBtn"><span data-i18n="copyImei">📋 نسخ رقم IMEI</span></button>
               <button type="button" class="chip-btn active" id="viewReportBtn" aria-expanded="false" aria-controls="reportBox" data-i18n="viewReport">عرض التقرير</button>
-              <a href="https://t.me/YASSERGSMBOT?start=web_check" target="_blank" rel="noopener noreferrer" class="chip-btn" id="checkViaBotBtn">🤖 <span data-i18n="checkViaBot">فحص عبر بوت تلغرام</span></a>
+              <a href="https://t.me/gsmyasseralerts_bot?start=web_check" target="_blank" rel="noopener noreferrer" class="chip-btn" id="checkViaBotBtn">🤖 <span data-i18n="checkViaBot">فحص عبر بوت تلغرام</span></a>
             </div>
             <div id="reportBox" class="report-box" aria-live="polite"></div>
           </div>
@@ -1505,7 +1505,7 @@
             <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             <span class="sc-channel-tag">TG</span>
           </a>
-          <a href="https://t.me/YASSERGSMBOT?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot">
+          <a href="https://t.me/gsmyasseralerts_bot?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot" id="footerBotLink">
             <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             <span class="sc-bot-tag">BOT</span>
           </a>
@@ -1581,7 +1581,8 @@
       workerUrl: "https://gsm-yasser-ai.yasserkhelifi125.workers.dev",
       turnstileSiteKey: "0x4AAAAAAGhl1EccXo0geuOR",
       tgChannel: "https://t.me/+DuzJnUWkudIwZmJk",
-      botUser: "YASSERGSMBOT",
+      tgBot: "https://t.me/gsmyasseralerts_bot",
+      botUser: "gsmyasseralerts_bot",
       waPhone: "+213657241710",
       waDigits: "213657241710",
       maxHistory: 30,
@@ -1922,6 +1923,7 @@
 
     function buildModalContent() {
       const ch = CONFIG.tgChannel;
+      const bot = CONFIG.tgBot;
       return {
         ar: {
           about: {
@@ -1935,7 +1937,7 @@
                   "</ul>" +
                   "<h4>إخلاء مسؤولية</h4>" +
                   "<p>منصة مستقلة تقدم خدمات استعلام ومعلومات تقنية فقط، ولا تتبع لشركة Apple Inc.</p>" +
-                  `<p><strong>للتواصل المباشر:</strong> واتساب <span class='ltr-num'>${CONFIG.waPhone}</span> أو قناة تلغرام <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a>.</p>`
+                  `<p><strong>للتواصل المباشر:</strong> واتساب <span class='ltr-num'>${CONFIG.waPhone}</span> أو قناة تلغرام <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a> أو بوت تلغرام <a href='${bot}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${bot}</a>.</p>`
           },
           refund: {
             title: "📜 سياسة الاسترجاع وضمان الخدمة",
@@ -1978,7 +1980,7 @@
                   "</ul>" +
                   "<h4>Disclaimer</h4>" +
                   "<p>We are an independent informational query service not affiliated with Apple Inc.</p>" +
-                  `<p><strong>Direct Contact:</strong> WhatsApp <span class='ltr-num'>${CONFIG.waPhone}</span> or Telegram channel <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a>.</p>`
+                  `<p><strong>Direct Contact:</strong> WhatsApp <span class='ltr-num'>${CONFIG.waPhone}</span>, Telegram channel <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a>, or Telegram bot <a href='${bot}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${bot}</a>.</p>`
           },
           refund: {
             title: "📜 Refund Policy & Service Guarantee",
@@ -2021,7 +2023,7 @@
                   "</ul>" +
                   "<h4>Avis de non-responsabilité</h4>" +
                   "<p>Service indépendant d'information non affilié à Apple Inc.</p>" +
-                  `<p><strong>Contact direct :</strong> WhatsApp <span class='ltr-num'>${CONFIG.waPhone}</span> ou canal Telegram <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a>.</p>`
+                  `<p><strong>Contact direct :</strong> WhatsApp <span class='ltr-num'>${CONFIG.waPhone}</span>, canal Telegram <a href='${ch}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${ch}</a> ou bot Telegram <a href='${bot}' target='_blank' rel='noopener noreferrer' class='ltr-num'>${bot}</a>.</p>`
           },
           refund: {
             title: "📜 Politique de remboursement",
@@ -2133,6 +2135,11 @@
       }
     }
 
+    function buildBotUrl(startParam) {
+      const base = (CONFIG.tgBot || `https://t.me/${CONFIG.botUser}`).replace(/\/+$/, "");
+      return startParam ? `${base}?start=${encodeURIComponent(startParam)}` : base;
+    }
+
     function syncServiceLinks() {
       const currentVal = (imeiInput?.value || "").trim();
       $$("[data-service-query]").forEach((el) => {
@@ -2143,6 +2150,17 @@
       $$(".sc-channel, #footerChannelPill").forEach((el) => {
         el.setAttribute("href", CONFIG.tgChannel);
       });
+      const checkBtn = $("#checkViaBotBtn");
+      if (checkBtn) {
+        const param = (currentVal && /^\d{15}$/.test(currentVal) && luhnValid(currentVal))
+          ? "check_" + currentVal
+          : "web_check";
+        checkBtn.setAttribute("href", buildBotUrl(param));
+      }
+      const footerBot = $("#footerBotLink");
+      if (footerBot) {
+        footerBot.setAttribute("href", buildBotUrl("web_footer"));
+      }
     }
 
     window.toast = function toast(msg, type = "ok", ms = 3200) {
@@ -2713,11 +2731,10 @@
       let url;
       if (v && /^\d{15}$/.test(v) && luhnValid(v)) {
         navigator.clipboard?.writeText(v).catch(() => {});
-        const payload = encodeURIComponent("check_" + v);
-        url = `https://t.me/${CONFIG.botUser}?start=${payload}`;
+        url = buildBotUrl("check_" + v);
         window.toast(dict.botToastReady + v, "ok", 2400);
       } else {
-        url = `https://t.me/${CONFIG.botUser}?start=web_check`;
+        url = buildBotUrl("web_check");
         window.toast(dict.botToastEmpty, "warn", 2400);
       }
       window.open(url, "_blank", "noopener,noreferrer");
