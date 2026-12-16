@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="theme-color" content="#040b18" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23040b18'/%3E%3Crect x='9' y='4' width='14' height='24' rx='3' stroke='%23facc15' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='12' r='2.5' stroke='%2338bdf8' stroke-width='1.6' fill='none'/%3E%3C/svg%3E" />
@@ -19,7 +19,7 @@
 [data-theme="light"]{--bg:#eef4fb;--surface:#ffffff;--surface-2:#f4f8fd;--surface-3:#e2ecf8;--text:#091120;--muted:#1e293b;--accent:#0284c7;--accent-hover:#0369a1;--accent-soft:rgba(2,132,199,.15);--gold:#92400e;--gold-soft:#fef3c7;--border:#64748b;--badge-bg:#fef3c7;--badge-text:#78350f;--ok:#15803d;--err:#b91c1c;--warn:#92400e;--shadow:0 8px 22px rgba(15,23,42,.12)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body,button,input,select,textarea,a{font-family:var(--font-ar)}
-[dir="ltr"] body,[dir="ltr"] button,[dir="ltr"] input,[dir="ltr"] a{font-family:var(--font-lat)}
+[dir="ltr"] body,[dir="ltr"] button,[dir="ltr"] input,[dir="ltr"] select,[dir="ltr"] textarea,[dir="ltr"] a{font-family:var(--font-lat)}
 html{scroll-behavior:smooth;font-size:16.5px;overflow-x:hidden;max-width:100%}
 body{background:radial-gradient(circle at 18% 22%,rgba(0,184,255,.15),transparent 36%),radial-gradient(circle at 82% 16%,rgba(37,99,235,.2),transparent 42%),var(--bg);color:var(--text);line-height:1.65;min-height:100vh;overflow-x:hidden;max-width:100%;transition:background .2s ease,color .2s ease}
 #pageLoader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2000;transition:opacity .25s ease,visibility .25s ease}
@@ -47,6 +47,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .ys-header nav a,.ys-header nav .ys-nav-action{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 20px;color:#fff;background:none;border:0;border-top:1px solid #3a2f12;text-decoration:none;font-size:.98rem;font-weight:800;text-align:start;cursor:pointer;transition:background .15s ease,color .15s ease}
 .ys-header nav a:hover,.ys-header nav .ys-nav-action:hover{background:rgba(255,255,255,.08);color:#38bdf8}
 .ys-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 20px;border-top:1px solid #3a2f12;background:rgba(255,255,255,.03)}
+.ys-extracted-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;margin:8px 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
 .lang-pill-box{display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:2px 5px}
 .lang-pill-btn{background:transparent;color:var(--muted);border:none;border-radius:999px;padding:4px 9px;font-size:.86rem;font-weight:800;cursor:pointer}
 .lang-pill-btn.active{background:#0284c7;color:#fff}
@@ -223,6 +224,18 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .wa-btn{width:100%;min-height:40px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:.95rem;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:border-color .2s ease,background .2s ease,color .2s ease}
 .wa-btn:hover{border-color:#25d366;background:rgba(37,211,102,.18)}
 
+/* Quick Order Form Section */
+.order-section{order:5;margin-top:14px}
+.order-section form{display:flex;flex-direction:column;gap:10px;max-width:480px;width:100%;margin:auto;padding:20px;background:#0f2450;border:1px solid var(--border);border-radius:14px;color:#fff;box-shadow:var(--shadow)}
+[data-theme="light"] .order-section form{background:var(--surface);color:var(--text)}
+.order-section form h2{font-size:1.14rem;font-weight:900;text-align:center;margin-bottom:2px}
+.order-section form input,.order-section form select,.order-section form textarea{display:block;width:100%;padding:12px;font-size:16px;border:1px solid #2a5a9a;border-radius:8px;background:#fff;color:#111;outline:none}
+.order-section form input:focus,.order-section form select:focus,.order-section form textarea:focus{border-color:#1fb6ff;box-shadow:0 0 0 3px rgba(31,182,255,.22)}
+.order-section form textarea{min-height:90px;resize:vertical}
+.order-section form button{padding:14px;font-size:18px;font-weight:bold;border:0;border-radius:8px;background:#1fb6ff;color:#04122b;cursor:pointer;justify-content:center;transition:filter .15s ease,transform .08s ease}
+.order-section form button:hover{filter:brightness(1.06)}
+.order-section form button:active{transform:scale(.99)}
+
 .footer-box{order:6;text-align:center;margin-top:14px;padding:14px 18px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;font-size:.94rem;color:var(--muted);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;min-width:0}
 .footer-top-row{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
 .social-icons-only{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
@@ -291,7 +304,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .ys-header img{height:56px}
 .ys-header>button{font-size:30px}
 .ys-header nav a,.ys-header nav .ys-nav-action{padding:12px 16px;font-size:.92rem}
-.ys-nav-bar{padding:8px 14px}
+.ys-nav-bar,.ys-extracted-bar{padding:8px 12px}
 .hero-showcase{padding:10px 0}
 .ys-slide{min-height:125px}
 .ys-slide img,.ys-promo-banner{aspect-ratio:16/6}
@@ -306,6 +319,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
 .theme-switch-pill{padding:2px 7px;min-height:32px;font-size:.8rem;gap:4px}
 .theme-switch-track{width:28px;height:15px}
 .theme-switch-thumb{width:11px;height:11px}
+.order-section form{padding:16px}
 .footer-box{padding:14px 12px 12px;gap:10px}
 .sc-icon{width:42px;height:42px;border-radius:13px}
 .sc-icon svg{width:22px;height:22px}
@@ -358,7 +372,7 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         <button type="button" class="ys-nav-action" data-modal="refund"><span data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span>→</span></button>
         <button type="button" class="ys-nav-action" id="menuAlertsHistory"><span data-i18n="menuAlertsHistory">🔔 سجل الفحوصات</span><span class="ltr-num" id="menuHistoryCount">0</span></button>
         <button type="button" class="ys-nav-action" id="menuClearHistory"><span data-i18n="menuClearHistory">🗑️ مسح سجل الفحوصات</span><span>×</span></button>
-        <div class="ys-nav-bar">
+        <div class="ys-nav-bar" id="ysControlsBar">
           <div class="lang-pill-box" role="group" aria-label="اللغة">
             <button type="button" class="lang-pill-btn" data-lang="en" aria-label="English">EN</button>
             <button type="button" class="lang-pill-btn" data-lang="fr" aria-label="Français">FR</button>
@@ -581,6 +595,25 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       </section>
     </div>
 
+    <section class="order-section" id="quickOrderSection" aria-label="نموذج طلب تقرير سريع">
+      <form id="quickOrderForm" action="https://wa.me/213657241710" method="get" target="_blank" rel="noopener noreferrer">
+        <h2 data-i18n="quickOrderTitle">طلب تقرير عبر واتساب</h2>
+        <label for="orderServiceSelect" class="sr-only">نوع التقرير</label>
+        <select id="orderServiceSelect" name="service" aria-label="نوع التقرير">
+          <option value="iPhone Verdict Report">تقرير الحكم النهائي (Verdict)</option>
+          <option value="GSX Sold By Repairs Report">تقرير GSX · Sold By · Repairs</option>
+          <option value="Blacklist & GSMA Check">فحص Blacklist &amp; GSMA</option>
+          <option value="Carrier & SIMLock Check">فحص Carrier &amp; SIMLock</option>
+          <option value="iCloud & FMI Status Check">فحص iCloud &amp; FMI</option>
+        </select>
+        <label for="orderImeiInput" class="sr-only">رقم IMEI</label>
+        <input type="text" id="orderImeiInput" name="imei" inputmode="numeric" maxlength="15" placeholder="رقم IMEI (15 رقماً)" required />
+        <label for="orderNotesInput" class="sr-only">ملاحظات إضافية</label>
+        <textarea id="orderNotesInput" name="notes" placeholder="ملاحظات إضافية (اختياري)..."></textarea>
+        <button type="submit" id="quickOrderSubmit" data-i18n="quickOrderSubmit">إرسال الطلب عبر واتساب</button>
+      </form>
+    </section>
+
     <footer class="footer-box">
       <div class="footer-top-row">
         <div class="social-icons-only">
@@ -740,6 +773,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         chipInstant: "⚡ فوري",
         verdictTitle: "تقرير الحكم النهائي — يستحق الشراء / لا تشترِ",
         verdictDesc: "تقرير استعلام شامل لجهاز آيفون مع تقييم نهائي واضح لمساعدتك قبل الشراء، مبني على حالة iCloud + Blacklist + SIMLock + سجل الإصلاحات.",
+        quickOrderTitle: "طلب تقرير عبر واتساب",
+        quickOrderSubmit: "إرسال الطلب عبر واتساب",
         pillImei: "فحص IMEI",
         pillServices: "التقارير",
         pillAbout: "من نحن",
@@ -844,6 +879,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         chipInstant: "⚡ Instant",
         verdictTitle: "Final Verdict Report — Worth Buying / Do Not Buy",
         verdictDesc: "Comprehensive iPhone lookup report with a clear purchase assessment based on iCloud + Blacklist + SIMLock + repair history.",
+        quickOrderTitle: "Order Report via WhatsApp",
+        quickOrderSubmit: "Send Request via WhatsApp",
         pillImei: "IMEI Check",
         pillServices: "Reports",
         pillAbout: "About",
@@ -948,6 +985,8 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         chipInstant: "⚡ Instantané",
         verdictTitle: "Rapport Verdict Final — À acheter / Ne pas acheter",
         verdictDesc: "Rapport complet iPhone avec une évaluation claire avant achat, basée sur iCloud + Blacklist + SIMLock + historique.",
+        quickOrderTitle: "Commander un rapport via WhatsApp",
+        quickOrderSubmit: "Envoyer via WhatsApp",
         pillImei: "Vérification IMEI",
         pillServices: "Rapports",
         pillAbout: "À propos",
@@ -1728,6 +1767,22 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
       runCheck(v);
     });
 
+    $("#quickOrderForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dict = getDict();
+      const service = ($("#orderServiceSelect")?.value || "Report Request").trim();
+      const imei = ($("#orderImeiInput")?.value || "").replace(/\D/g, "").slice(0, 15);
+      const notes = ($("#orderNotesInput")?.value || "").trim();
+      if (!imei) {
+        window.toast(dict.enterQueryWarn, "warn");
+        return;
+      }
+      const lines = [`${service}`, `IMEI: ${imei}`];
+      if (notes) lines.push(`Notes: ${notes}`);
+      const waUrl = `https://wa.me/${CONFIG.waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    });
+
     $("#copyImeiBtn")?.addEventListener("click", async () => {
       const dict = getDict();
       const v = imeiInput?.value.trim();
@@ -1893,7 +1948,18 @@ input[type="text"]:not([inputmode="numeric"]):not(#imeiInput),input[type="tel"]:
         }
       });
     })();
+
+    /* Relocate last non-anchor child of #ysMenu right after .ys-header */
+    window.addEventListener("load", function () {
+      var menu = document.getElementById("ysMenu");
+      var header = document.querySelector(".ys-header");
+      var row = menu && menu.lastElementChild;
+      if (!row || !header || row.tagName === "A") return;
+      row.classList.add("ys-extracted-bar");
+      row.style.margin = "8px 0";
+      header.insertAdjacentElement("afterend", row);
+    });
   })();
   </script>
 </body>
-        </html>
+  </html>
