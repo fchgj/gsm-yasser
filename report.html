@@ -1139,6 +1139,10 @@
           checkSummary,
           (entry && entry.sim ? entry.sim : "Physical SIM / eSIM") + " · " + luhnStatusText
         ];
+        var paid = {ar:"متوفر في التقرير المدفوع",fr:"Disponible dans le rapport payant",en:"Available in the paid report"}[lang];
+        values = values.map(function (v) { return v === checkSummary ? paid : v; });
+        if (!entry) { values[9] = paid; values[11] = paid; }
+        if (!raw) { values = values.map(function () { return "—"; }); }
 
         grid.replaceChildren();
         labels.forEach(function (label, idx) {
