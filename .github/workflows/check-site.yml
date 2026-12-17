@@ -1,0 +1,20 @@
+name: Check Site
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check pages
+        run: |
+          base="https://fchgj.github.io/gsm-yasser"
+          for page in index.html news.html order-form.html report.html; do
+            curl -fsS --retry 3 -o /dev/null "$base/$page" || { echo "FAILED: $page"; exit 1; }
+          done
+
+      - name: Check news file
+        run: curl -fsS "https://fchgj.github.io/gsm-yasser/qa_100.json" | python3 -m json.tool > /dev/null
