@@ -18,7 +18,7 @@
       --info: #0284c7;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -168,7 +168,14 @@
 
   <script>
     (() => {
-      const API_BASE_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev/";
+      const API_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev/";
+
+      const MESSAGES = {
+        invalid_imei_format: "أدخل رقم IMEI مكوّناً من 15 رقماً فقط.",
+        invalid_luhn: "رقم IMEI غير صحيح حسابياً (فشل فحص Luhn).",
+        rate_limit_exceeded: "تجاوزت الحد المسموح من الطلبات في الدقيقة. انتظر قليلاً ثم أعد المحاولة.",
+        missing_d1_binding_DB: "تعذر الوصول إلى قاعدة البيانات مؤقتاً. حاول لاحقاً."
+      };
 
       const form = document.getElementById("imei-form");
       const input = document.getElementById("imei-input");
@@ -176,17 +183,15 @@
       const statusEl = document.getElementById("imei-status");
       const resultEl = document.getElementById("imei-result");
 
-      const ERROR_MESSAGES = {
-        invalid_imei_format: "صيغة رقم IMEI غير صحيحة. يجب إدخال 15 رقماً بالضبط.",
-        invalid_luhn: "رقم IMEI غير صالح (فشل التحقق الحسابي Luhn). راجع الأرقام المدخلة.",
-        rate_limit_exceeded: "تم تجاوز الحد المسموح من الطلبات في الدقيقة. انتظر قليلاً ثم أعد المحاولة.",
-        missing_d1_binding_DB: "تعذر الوصول إلى قاعدة البيانات مؤقتاً. حاول لاحقاً."
-      };
-
       function setStatus(message, type = "info") {
         statusEl.textContent = message;
         statusEl.dataset.type = type;
         statusEl.dataset.visible = message ? "true" : "false";
+      }
+
+      function clearResult() {
+        resultEl.hidden = true;
+        resultEl.innerHTML = "";
       }
 
       function escapeHtml(value) {
@@ -217,46 +222,52 @@
         resultEl.hidden = false;
       }
 
+      async function lookupImei(rawImei) {
+        const imei = String(rawImei || "").replace(/\s+/g, "").trim();
+
+        if (!/^\d{15}$/.test(imei)) {
+          return { ok: false, message: MESSAGES.invalid_imei_format };
+        }
+
+        const res = await fetch(`${API_URL}?imei=${encodeURIComponent(imei)}`, {
+          method: "GET",
+          headers: { Accept: "application/json" }
+        });
+
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (_) {
+          throw new Error("invalid_json");
+        }
+
+        if (!res.ok || !data || data.ok === false) {
+          const errCode = data && data.error ? data.error : "";
+          return {
+            ok: false,
+            message: MESSAGES[errCode] || "تعذر إتمام الفحص حالياً."
+          };
+        }
+
+        return { ok: true, data };
+      }
+
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-
-        const cleanedImei = input.value.replace(/\s+/g, "").trim();
-        resultEl.hidden = true;
-        resultEl.innerHTML = "";
-
-        if (!/^\d{15}$/.test(cleanedImei)) {
-          setStatus(ERROR_MESSAGES.invalid_imei_format, "error");
-          return;
-        }
+        clearResult();
 
         submitBtn.disabled = true;
         setStatus("جاري فحص الرقم...", "info");
 
         try {
-          const url = `${API_BASE_URL}?imei=${encodeURIComponent(cleanedImei)}`;
-          const response = await fetch(url, {
-            method: "GET",
-            headers: { "Accept": "application/json" }
-          });
-
-          let data = null;
-          try {
-            data = await response.json();
-          } catch (_) {
-            throw new Error("invalid_json");
-          }
-
-          if (!response.ok || !data || data.ok === false) {
-            const errCode = data && data.error ? data.error : "";
-            const msg =
-              ERROR_MESSAGES[errCode] ||
-              "تعذر إتمام عملية الفحص حالياً. يرجى المحاولة مرة أخرى.";
-            setStatus(msg, "error");
+          const outcome = await lookupImei(input.value);
+          if (!outcome.ok) {
+            setStatus(outcome.message, "error");
             return;
           }
 
           setStatus("تم جلب بيانات الجهاز بنجاح.", "success");
-          renderResult(data);
+          renderResult(outcome.data);
         } catch (_) {
           setStatus("تعذر الاتصال بالخادم. تحقق من الشبكة أو إعدادات CORS وحاول مجدداً.", "error");
         } finally {
