@@ -1,0 +1,43 @@
+name: Fix Report
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Patch report.html
+        run: |
+          python3 - <<'EOF'
+          import re, pathlib
+          p = pathlib.Path("report.html")
+          s = p.read_text(encoding="utf-8")
+          if "var paid = {ar:" in s:
+              raise SystemExit(0)
+          patch = r'''
+                  var paid = {ar:"متوفر في التقرير المدفوع",fr:"Disponible dans le rapport payant",en:"Available in the paid report"}[lang];
+                  values = values.map(function (v) { return v === checkSummary ? paid : v; });
+                  if (!entry) { values[9] = paid; values[11] = paid; }
+                  if (!raw) { values = values.map(function () { return "—"; }); }'''
+          s, n = re.subn(r'\+ " · " \+ luhnStatusText\s*\];', lambda m: m.group(0) + patch, s)
+          if n != 1:
+              raise SystemExit("Line not found")
+          p.write_text(s, encoding="utf-8")
+          EOF
+
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet && exit 0
+          git commit -am "Fix report values" && git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
