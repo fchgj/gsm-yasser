@@ -1,0 +1,56 @@
+name: Fix Assistant
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Patch assistant.js
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          p = pathlib.Path("assistant.js")
+          s = p.read_text(encoding="utf-8")
+          a = s.find("if (/(a2848|")
+          if a == -1:
+              raise SystemExit(0)
+          b = s.find("if (/(دعم|", a)
+          if b == -1:
+              raise SystemExit("Block not found")
+          patch = r'''if (/a2848/.test(s)) {
+                return t(
+                  "A2848 = iPhone 15 Pro. أرسل IMEI لتحديد التقرير المناسب.",
+                  "A2848 = iPhone 15 Pro. Envoyez l'IMEI pour choisir le rapport adapté.",
+                  "A2848 = iPhone 15 Pro. Send the IMEI to pick the right report."
+                );
+              }
+
+              if (/(iphone\s*1[1-6]|mod[eè]le|طراز)/.test(s)) {
+                return t(
+                  "أرسل رقم IMEI أو رقم الطراز (يبدأ بحرف A) لنحدد التقرير المناسب.",
+                  "Envoyez l'IMEI ou le numéro de modèle (commençant par A).",
+                  "Send the IMEI or the model number (starting with A)."
+                );
+              }
+
+              '''
+          p.write_text(s[:a] + patch + s[b:], encoding="utf-8")
+          EOF
+
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet && exit 0
+          git commit -am "Fix assistant model reply" && git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
