@@ -292,296 +292,357 @@
   </div>
 
   <script>
-    const CONFIG = {
-      workerEndpoint: '/api/check', // عدّل الرابط حسب مسار الـ Worker الخاص بك
-      reportBaseUrl: '/report',
-      botBaseUrl: 'https://t.me/YOUR_BOT_USERNAME'
-    };
+    (() => {
+      const CONFIG = {
+        workerUrl: '/api/check', // استبدله برابط Cloudflare Worker الخاص بك
+        reportBaseUrl: '/report',
+        botBaseUrl: 'https://t.me/YOUR_BOT_USERNAME'
+      };
 
-    const I18N = {
-      ar: {
-        dir: 'rtl',
-        title: 'فحص IMEI',
-        placeholder: 'أدخل رقم IMEI (15 رقماً)',
-        check: 'فحص',
-        checking: 'جاري الفحص...',
-        resultTitle: 'نتيجة الفحص',
-        cached: 'من الكاش',
-        fresh: 'فحص جديد',
-        noData: 'لم يتم العثور على بيانات لهذا الرقم.',
-        invalidImei: 'يرجى إدخال رقم IMEI صحيح (14 إلى 16 رقماً).',
-        networkError: 'تعذر الاتصال بالخادم حالياً.',
-        brand: 'العلامة التجارية',
-        model: 'اسم الطراز',
-        tac: 'بادئة TAC',
-        imei: 'رقم IMEI',
-        copy: 'نسخ النتيجة',
-        copied: 'تم النسخ',
-        copyFailed: 'تعذر النسخ',
-        requestReport: 'طلب التقرير',
-        checkViaBot: 'الفحص عبر البوت',
-        statusLabel: 'الحالة'
-      },
-      fr: {
-        dir: 'ltr',
-        title: 'Vérification IMEI',
-        placeholder: 'Entrez le numéro IMEI (15 chiffres)',
-        check: 'Vérifier',
-        checking: 'Vérification...',
-        resultTitle: 'Résultat',
-        cached: 'Depuis le cache',
-        fresh: 'Nouvelle vérification',
-        noData: 'Aucune donnée trouvée pour ce numéro.',
-        invalidImei: 'Veuillez saisir un IMEI valide (14 à 16 chiffres).',
-        networkError: 'Impossible de contacter le serveur.',
-        brand: 'Marque',
-        model: 'Modèle',
-        tac: 'Préfixe TAC',
-        imei: 'Numéro IMEI',
-        copy: 'Copier',
-        copied: 'Copié',
-        copyFailed: 'Échec copie',
-        requestReport: 'Demander rapport',
-        checkViaBot: 'Vérifier via Bot',
-        statusLabel: 'Statut'
-      },
-      en: {
-        dir: 'ltr',
-        title: 'IMEI Checker',
-        placeholder: 'Enter IMEI number (15 digits)',
-        check: 'Check',
-        checking: 'Checking...',
-        resultTitle: 'Check Result',
-        cached: 'From Cache',
-        fresh: 'Fresh Check',
-        noData: 'No data found for this number.',
-        invalidImei: 'Please enter a valid IMEI (14 to 16 digits).',
-        networkError: 'Unable to reach the server.',
-        brand: 'Brand',
-        model: 'Model Name',
-        tac: 'TAC Prefix',
-        imei: 'IMEI Number',
-        copy: 'Copy Result',
-        copied: 'Copied',
-        copyFailed: 'Copy Failed',
-        requestReport: 'Request Report',
-        checkViaBot: 'Check via Bot',
-        statusLabel: 'Status'
-      }
-    };
+      const I18N = {
+        ar: {
+          dir: 'rtl',
+          title: 'فحص IMEI',
+          placeholder: 'أدخل رقم IMEI (15 رقماً)',
+          check: 'فحص',
+          checking: 'جاري الفحص...',
+          resultTitle: 'نتيجة الفحص',
+          cached: 'من الكاش',
+          fresh: 'فحص جديد',
+          invalidFormat: 'صيغة رقم IMEI غير صحيحة؛ يرجى إدخال رقم صحيح مكوّن من 15 رقماً.',
+          noData: 'لم يتم العثور على بيانات لهذا الرقم.',
+          networkError: 'تعذر الاتصال بالخادم حالياً.',
+          brand: 'العلامة التجارية',
+          model: 'اسم الطراز',
+          tac: 'بادئة TAC',
+          imei: 'رقم IMEI',
+          copy: 'نسخ النتيجة',
+          copied: 'تم النسخ',
+          copyFailed: 'تعذر النسخ',
+          report: 'طلب التقرير',
+          bot: 'الفحص عبر البوت',
+          status: 'الحالة'
+        },
+        fr: {
+          dir: 'ltr',
+          title: 'Vérification IMEI',
+          placeholder: 'Entrez le numéro IMEI (15 chiffres)',
+          check: 'Vérifier',
+          checking: 'Vérification...',
+          resultTitle: 'Résultat',
+          cached: 'Depuis le cache',
+          fresh: 'Nouvelle vérification',
+          invalidFormat: 'Format IMEI invalide ; saisissez un IMEI valide à 15 chiffres.',
+          noData: 'Aucune donnée trouvée pour ce numéro.',
+          networkError: 'Impossible de contacter le serveur.',
+          brand: 'Marque',
+          model: 'Modèle',
+          tac: 'Préfixe TAC',
+          imei: 'Numéro IMEI',
+          copy: 'Copier',
+          copied: 'Copié',
+          copyFailed: 'Échec copie',
+          report: 'Demander rapport',
+          bot: 'Vérifier via Bot',
+          status: 'Statut'
+        },
+        en: {
+          dir: 'ltr',
+          title: 'IMEI Checker',
+          placeholder: 'Enter IMEI number (15 digits)',
+          check: 'Check',
+          checking: 'Checking...',
+          resultTitle: 'Check Result',
+          cached: 'From Cache',
+          fresh: 'Fresh Check',
+          invalidFormat: 'Invalid IMEI format; please enter a valid 15-digit IMEI.',
+          noData: 'No data found for this number.',
+          networkError: 'Unable to reach the server.',
+          brand: 'Brand',
+          model: 'Model Name',
+          tac: 'TAC Prefix',
+          imei: 'IMEI Number',
+          copy: 'Copy Result',
+          copied: 'Copied',
+          copyFailed: 'Copy Failed',
+          report: 'Request Report',
+          bot: 'Check via Bot',
+          status: 'Status'
+        }
+      };
 
-    let currentLang = 'ar';
-    let lastRenderedState = null;
-    let activeController = null;
+      let currentLang = 'ar';
+      let activeController = null;
+      let lastPayload = null;
 
-    function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
-    }
-
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function cleanValue(val) {
-      if (val === null || val === undefined) return '';
-      const str = String(val).trim();
-      const lower = str.toLowerCase();
-      if (!str || lower === 'unknown' || lower === 'null' || lower === 'undefined' || str === '-') {
-        return '';
-      }
-      return str;
-    }
-
-    function normalizeImei(raw) {
-      return String(raw || '').replace(/\D+/g, '').trim();
-    }
-
-    /**
-     * دالة عرض موحدة تنظف الحاوية في كل مرة لمنع التكرار
-     */
-    function renderImeiResult(data, options = {}) {
-      const container = document.getElementById('result-container');
-      if (!container) return;
-
-      lastRenderedState = { data, options };
-
-      const imei = cleanValue(data?.imei) || normalizeImei(options.inputImei);
-      const brand = cleanValue(data?.brand);
-      const modelName = cleanValue(data?.model_name ?? data?.model);
-      const tac = cleanValue(data?.tac) || (imei.length >= 8 ? imei.slice(0, 8) : '');
-
-      // لا تُعرض بيانات الجهاز إلا إذا كانت الاستجابة ناجحة وتحمل أحد الحقول الأساسية
-      const hasDeviceData = Boolean(data && data.ok === true && (modelName || brand || tac));
-
-      const isCached = Boolean(data && data.cached === true);
-      const cacheBadgeText = isCached ? t('cached') : t('fresh');
-      const cacheBadgeClass = isCached ? 'is-cached' : 'is-fresh';
-
-      const fields = [
-        { label: t('brand'), value: brand },
-        { label: t('model'), value: modelName },
-        { label: t('tac'), value: tac },
-        { label: t('imei'), value: imei }
-      ].filter((item) => item.value);
-
-      const gridHtml = hasDeviceData && fields.length
-        ? `
-          <div class="device-grid">
-            ${fields.map((item) => `
-              <div class="device-item">
-                <span class="device-label">${escapeHtml(item.label)}</span>
-                <span class="device-value" dir="ltr">${escapeHtml(item.value)}</span>
-              </div>
-            `).join('')}
-          </div>
-        `
-        : '';
-
-      // رسالة عدم العثور على بيانات: سطر واحد داخل حاوية واحدة، وتُخفى تماماً عند وجود بيانات ناجحة
-      const noticeText = cleanValue(options.customNotice) || t('noData');
-      const emptyNoticeHtml = !hasDeviceData
-        ? `<p class="empty-notice" role="status">${escapeHtml(noticeText)}</p>`
-        : '';
-
-      const queryParam = imei ? `?imei=${encodeURIComponent(imei)}` : '';
-      const startParam = imei ? `?start=${encodeURIComponent(imei)}` : '';
-      const reportUrl = options.reportUrl || `${CONFIG.reportBaseUrl}${queryParam}`;
-      const botUrl = options.botUrl || `${CONFIG.botBaseUrl}${startParam}`;
-
-      const copyLines = [
-        brand ? `${t('brand')}: ${brand}` : '',
-        modelName ? `${t('model')}: ${modelName}` : '',
-        tac ? `${t('tac')}: ${tac}` : '',
-        imei ? `${t('imei')}: ${imei}` : '',
-        `${t('statusLabel')}: ${cacheBadgeText}`
-      ].filter(Boolean);
-
-      if (!hasDeviceData) {
-        copyLines.splice(copyLines.length - 1, 0, noticeText);
+      function tr(key) {
+        return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
       }
 
-      const copySummary = copyLines.join('\n');
+      function escapeHtml(val) {
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-      // إعادة بناء محتوى الحاوية بالكامل في كل استدعاء تمنع أي تكرار
-      container.innerHTML = `
-        <div class="result-header">
-          <strong>${escapeHtml(t('resultTitle'))}</strong>
-          <span class="cache-badge ${cacheBadgeClass}">${escapeHtml(cacheBadgeText)}</span>
-        </div>
-        ${emptyNoticeHtml}
-        ${gridHtml}
-        <div class="result-actions">
-          <button type="button" class="action-btn" id="btn-copy-result">${escapeHtml(t('copy'))}</button>
-          <a href="${escapeHtml(reportUrl)}" class="action-btn primary" id="btn-request-report">${escapeHtml(t('requestReport'))}</a>
-          <a href="${escapeHtml(botUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn" id="btn-check-bot">${escapeHtml(t('checkViaBot'))}</a>
-        </div>
-      `;
+      function clean(val) {
+        if (val === null || val === undefined) return '';
+        const s = String(val).trim();
+        const low = s.toLowerCase();
+        if (!s || low === 'unknown' || low === 'null' || low === 'undefined' || s === '-') {
+          return '';
+        }
+        return s;
+      }
 
-      container.hidden = false;
+      function digitsOnly(val) {
+        return String(val || '').replace(/\D+/g, '').trim();
+      }
 
-      const copyBtn = document.getElementById('btn-copy-result');
-      if (copyBtn) {
-        copyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(copySummary);
-            copyBtn.textContent = t('copied');
-          } catch {
-            copyBtn.textContent = t('copyFailed');
+      function normalizeWorkerResponse(raw, fallbackImei = '') {
+        const source = (raw && typeof raw.data === 'object' && raw.data !== null && !Array.isArray(raw.data))
+          ? {
+              ...raw.data,
+              ok: raw.ok ?? raw.data.ok,
+              cached: raw.cached ?? raw.data.cached,
+              error: raw.error ?? raw.data.error,
+              message: raw.message ?? raw.data.message
+            }
+          : (raw || {});
+
+        const imei = clean(source.imei) || digitsOnly(fallbackImei);
+        const brand = clean(source.brand ?? source.manufacturer);
+        const modelName = clean(source.model_name ?? source.model);
+        const tac = clean(source.tac) || (imei.length >= 8 ? imei.slice(0, 8) : '');
+        const errorCode = clean(source.error ?? source.code).toLowerCase();
+        const serverMessage = clean(source.message ?? source.error_message);
+
+        const hasDeviceData = Boolean(
+          source.ok === true &&
+          errorCode !== 'invalid_imei_format' &&
+          (modelName || brand || tac)
+        );
+
+        let notice = '';
+        if (!hasDeviceData) {
+          if (errorCode === 'invalid_imei_format') {
+            notice = tr('invalidFormat');
+          } else if (source.ok === false && serverMessage) {
+            notice = serverMessage;
+          } else {
+            notice = tr('noData');
           }
-          setTimeout(() => {
-            if (copyBtn) copyBtn.textContent = t('copy');
-          }, 1500);
-        });
-      }
-    }
+        }
 
-    async function checkImei(rawImei) {
-      const imei = normalizeImei(rawImei);
-      const submitBtn = document.getElementById('submit-btn');
-
-      if (imei.length < 14 || imei.length > 16) {
-        renderImeiResult(
-          { ok: false, cached: false, imei },
-          { inputImei: imei, customNotice: t('invalidImei') }
-        );
-        return;
+        return {
+          ok: Boolean(source.ok === true && hasDeviceData),
+          cached: Boolean(source.cached === true),
+          imei,
+          brand,
+          modelName,
+          tac,
+          hasDeviceData,
+          notice
+        };
       }
 
-      // إلغاء أي طلب سابق غير مكتمل لمنع تضارب النتائج أو تكرارها
-      if (activeController) {
-        activeController.abort();
-      }
-      activeController = new AbortController();
+      function renderImeiResult(rawResponse, options = {}) {
+        const container = document.getElementById('result-container');
+        if (!container) return;
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = t('checking');
-      }
+        lastPayload = { rawResponse, options };
 
-      try {
-        const res = await fetch(`${CONFIG.workerEndpoint}?imei=${encodeURIComponent(imei)}`, {
-          signal: activeController.signal,
-          headers: { Accept: 'application/json' }
-        });
-        const data = await res.json();
-        renderImeiResult(data, { inputImei: imei });
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        renderImeiResult(
-          { ok: false, cached: false, imei },
-          { inputImei: imei, customNotice: t('networkError') }
-        );
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = t('check');
+        const { imei, brand, modelName, tac, cached, hasDeviceData, notice } =
+          normalizeWorkerResponse(rawResponse, options.inputImei);
+
+        const badgeText = cached ? tr('cached') : tr('fresh');
+        const badgeClass = cached ? 'is-cached' : 'is-fresh';
+
+        const rows = [
+          { label: tr('brand'), value: brand },
+          { label: tr('model'), value: modelName },
+          { label: tr('tac'), value: tac },
+          { label: tr('imei'), value: imei }
+        ].filter((item) => item.value);
+
+        const gridHtml = hasDeviceData && rows.length
+          ? `
+            <div class="device-grid">
+              ${rows.map((item) => `
+                <div class="device-item">
+                  <span class="device-label">${escapeHtml(item.label)}</span>
+                  <span class="device-value" dir="ltr">${escapeHtml(item.value)}</span>
+                </div>
+              `).join('')}
+            </div>
+          `
+          : '';
+
+        const noticeHtml = !hasDeviceData
+          ? `<p class="empty-notice" role="status">${escapeHtml(notice)}</p>`
+          : '';
+
+        const reportUrl = options.reportUrl || `${CONFIG.reportBaseUrl}${imei ? `?imei=${encodeURIComponent(imei)}` : ''}`;
+        const botUrl = options.botUrl || `${CONFIG.botBaseUrl}${imei ? `?start=${encodeURIComponent(imei)}` : ''}`;
+
+        const copyLines = [
+          brand ? `${tr('brand')}: ${brand}` : '',
+          modelName ? `${tr('model')}: ${modelName}` : '',
+          tac ? `${tr('tac')}: ${tac}` : '',
+          imei ? `${tr('imei')}: ${imei}` : '',
+          !hasDeviceData ? notice : '',
+          `${tr('status')}: ${badgeText}`
+        ].filter(Boolean);
+
+        container.innerHTML = `
+          <div class="result-header">
+            <strong>${escapeHtml(tr('resultTitle'))}</strong>
+            <span class="cache-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+          </div>
+          ${noticeHtml}
+          ${gridHtml}
+          <div class="result-actions">
+            <button type="button" class="action-btn" id="btn-copy-result">${escapeHtml(tr('copy'))}</button>
+            <a href="${escapeHtml(reportUrl)}" class="action-btn primary" id="btn-request-report">${escapeHtml(tr('report'))}</a>
+            <a href="${escapeHtml(botUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn" id="btn-check-bot">${escapeHtml(tr('bot'))}</a>
+          </div>
+        `;
+
+        container.hidden = false;
+
+        const copyBtn = document.getElementById('btn-copy-result');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(copyLines.join('\n'));
+              copyBtn.textContent = tr('copied');
+            } catch {
+              copyBtn.textContent = tr('copyFailed');
+            }
+            setTimeout(() => {
+              if (copyBtn) copyBtn.textContent = tr('copy');
+            }, 1500);
+          });
         }
       }
-    }
 
-    function applyLanguage(lang) {
-      currentLang = I18N[lang] ? lang : 'ar';
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = t('dir');
+      async function handleCheck(rawInput) {
+        const inputEl = document.getElementById('imei-input');
+        const btnEl = document.getElementById('submit-btn');
+        const cleanedInput = String(rawInput ?? (inputEl ? inputEl.value : '')).trim();
+        const digits = digitsOnly(cleanedInput);
 
-      document.getElementById('ui-title').textContent = t('title');
-      document.getElementById('imei-input').placeholder = t('placeholder');
-      const submitBtn = document.getElementById('submit-btn');
-      if (!submitBtn.disabled) {
-        submitBtn.textContent = t('check');
+        if (!/^\d{15}$/.test(digits)) {
+          renderImeiResult(
+            { ok: false, cached: false, error: 'invalid_imei_format', imei: cleanedInput },
+            { inputImei: cleanedInput }
+          );
+          return;
+        }
+
+        if (activeController) {
+          activeController.abort();
+        }
+        activeController = new AbortController();
+
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = tr('checking');
+        }
+
+        try {
+          const url = `${CONFIG.workerUrl}?imei=${encodeURIComponent(digits)}`;
+          const response = await fetch(url, {
+            signal: activeController.signal,
+            headers: { Accept: 'application/json' }
+          });
+
+          let data = null;
+          try {
+            data = await response.json();
+          } catch {
+            data = { ok: false, cached: false, imei: digits };
+          }
+
+          renderImeiResult(data, { inputImei: digits });
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          renderImeiResult(
+            { ok: false, cached: false, imei: digits, message: tr('networkError') },
+            { inputImei: digits }
+          );
+        } finally {
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = tr('check');
+          }
+        }
       }
 
-      // إعادة رسم البطاقة الحالية باللغة الجديدة دون تكرار
-      if (lastRenderedState) {
-        renderImeiResult(lastRenderedState.data, lastRenderedState.options);
+      function applyLanguage(lang) {
+        currentLang = I18N[lang] ? lang : 'ar';
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = tr('dir');
+
+        document.getElementById('ui-title').textContent = tr('title');
+        document.getElementById('imei-input').placeholder = tr('placeholder');
+
+        const submitBtn = document.getElementById('submit-btn');
+        if (submitBtn && !submitBtn.disabled) {
+          submitBtn.textContent = tr('check');
+        }
+
+        if (lastPayload) {
+          renderImeiResult(lastPayload.rawResponse, lastPayload.options);
+        }
       }
-    }
 
-    document.getElementById('imei-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('imei-input');
-      checkImei(input.value);
-    });
+      function bindEvents() {
+        const form = document.getElementById('imei-form');
+        const input = document.getElementById('imei-input');
+        const langSelect = document.getElementById('lang-select');
+        const themeToggle = document.getElementById('theme-toggle');
 
-    document.getElementById('lang-select').addEventListener('change', (e) => {
-      applyLanguage(e.target.value);
-    });
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleCheck(input ? input.value : '');
+          });
+        }
 
-    document.getElementById('theme-toggle').addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      if (isDark) {
-        document.documentElement.removeAttribute('data-theme');
+        if (langSelect) {
+          langSelect.addEventListener('change', (e) => {
+            applyLanguage(e.target.value);
+          });
+        }
+
+        if (themeToggle) {
+          themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+              document.documentElement.removeAttribute('data-theme');
+            } else {
+              document.documentElement.setAttribute('data-theme', 'dark');
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          bindEvents();
+          applyLanguage('ar');
+        });
       } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
+        bindEvents();
+        applyLanguage('ar');
       }
-    });
 
-    applyLanguage('ar');
+      window.renderImeiResult = renderImeiResult;
+    })();
   </script>
 </body>
   </html>
