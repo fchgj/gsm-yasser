@@ -5,6 +5,7 @@
   var LANG_KEY = "gsm_yasser_lang";
   var THEME_KEY = "gsm_yasser_theme";
   var CHANNEL_NAME = "gsm-yasser-sync";
+  var WORKER_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
   var sharedChannel = null;
 
   function read(key, fallback) {
@@ -115,9 +116,91 @@
     };
   }
 
+  function submitOrder(payload, workerUrl) {
+    var endpoint = workerUrl || WORKER_URL;
+    var bodyData = {
+      customer_name: String((payload && payload.customer_name) || "").trim(),
+      contact_info: String((payload && payload.contact_info) || "").trim(),
+      service_type: String((payload && payload.service_type) || "").trim(),
+      imei: String((payload && payload.imei) || "").trim(),
+      notes: String((payload && payload.notes) || "").trim()
+    };
+
+    if (!bodyData.service_type) {
+      return Promise.reject(new Error("نوع الخدمة (service_type) مطلوب."));
+    }
+
+    return fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(bodyData)
+    }).then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok || !data || data.ok !== true) {
+          throw new Error((data && data.error) || "تعذر حفظ الطلب في قاعدة البيانات.");
+        }
+        return data;
+      });
+    });
+  }
+
+  function extractFormPayload(form) {
+    function pickValue(names) {
+      for (var i = 0; i < names.length; i++) {
+        var el = form.querySelector('[name="' + names[i] + '"], #' + names[i]);
+        if (el && typeof el.value === "string" && el.value.trim() !== "") {
+          return el.value.trim();
+        }
+      }
+      return "";
+    }
+
+    return {
+      customer_name: pickValue(["customer_name", "name", "customerName", "full_name"]),
+      contact_info: pickValue(["contact_info", "contact", "phone", "whatsapp", "email"]),
+      service_type: pickValue(["service_type", "service", "serviceType", "report_type"]),
+      imei: pickValue(["imei", "device_imei", "serial"]),
+      notes: pickValue(["notes", "note", "message", "details"])
+    };
+  }
+
+  function bindAutoForms() {
+    var doc = global.document;
+    if (!doc || typeof doc.addEventListener !== "function") return;
+
+    doc.addEventListener("submit", function (event) {
+      var form = event.target;
+      if (!form || !form.matches || !form.matches("[data-gsm-order-form]")) return;
+
+      event.preventDefault();
+      var payload = extractFormPayload(form);
+      var submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      submitOrder(payload)
+        .then(function (res) {
+          global.dispatchEvent(new CustomEvent("gsm:order:success", { detail: res }));
+          if (submitBtn) submitBtn.disabled = false;
+        })
+        .catch(function (err) {
+          global.dispatchEvent(new CustomEvent("gsm:order:error", { detail: { error: err.message } }));
+          if (submitBtn) submitBtn.disabled = false;
+        });
+    });
+  }
+
+  if (global.document && global.document.readyState === "loading") {
+    global.document.addEventListener("DOMContentLoaded", bindAutoForms);
+  } else {
+    bindAutoForms();
+  }
+
   global.GSMBridge = {
     setLanguage: setLanguage,
     setTheme: setTheme,
-    applySavedPreferences: applySavedPreferences
+    applySavedPreferences: applySavedPreferences,
+    submitOrder: submitOrder
   };
 })(window);
