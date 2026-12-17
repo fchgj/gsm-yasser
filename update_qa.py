@@ -81,30 +81,23 @@ def build_qa_from_entry(title: str, summary: str, link: str, source_name: str):
         trimmed = answer_text[:357].rsplit(" ", 1)[0].strip()
         answer_text = (trimmed or answer_text[:357].strip()) + "..."
 
-    question_1 = f"ما الجديد حول: {clean_title}؟"
-    question_2 = f"ملخص خبر ({safe_source_name}): {clean_title}"
+    question = f"ما الجديد حول: {clean_title}؟"
 
     return [
         {
-            "id": make_id(question_1),
-            "question": question_1,
+            "id": make_id(question),
+            "question": question,
             "answer": answer_text,
             "source": safe_link,
             "source_name": safe_source_name,
-        },
-        {
-            "id": make_id(question_2),
-            "question": question_2,
-            "answer": answer_text,
-            "source": safe_link,
-            "source_name": safe_source_name,
-        },
+        }
     ]
 
 
 def main():
     existing_qa = load_json(QA_FILE, [])
-    processed = set(load_json(HISTORY_FILE, []))
+    processed = load_json(HISTORY_FILE, [])  # قائمة للحفاظ على الترتيب
+    seen_articles = set(processed)
     seen_q_ids = {item.get("id") for item in existing_qa if isinstance(item, dict) and item.get("id")}
     new_qa = []
 
@@ -131,20 +124,20 @@ def main():
             summary = str(entry.get("summary") or entry.get("description") or "").strip()
             art_id = make_id(link or title)
 
-            if not title or art_id in processed:
+            if not title or art_id in seen_articles:
                 continue
 
-            generated = build_qa_from_entry(title, summary, link, src_name)
-            for qa in generated:
+            for qa in build_qa_from_entry(title, summary, link, src_name):
                 if qa["id"] not in seen_q_ids:
                     seen_q_ids.add(qa["id"])
                     new_qa.append(qa)
 
-            processed.add(art_id)
+            seen_articles.add(art_id)
+            processed.append(art_id)
 
     updated_qa = (new_qa + existing_qa)[:MAX_QUESTIONS]
     save_json(QA_FILE, updated_qa)
-    save_json(HISTORY_FILE, list(processed)[-600:])
+    save_json(HISTORY_FILE, processed[-600:])
     print(f"تم الجلب والتحديث. إجمالي الأسئلة في {QA_FILE}: {len(updated_qa)}")
 
 
