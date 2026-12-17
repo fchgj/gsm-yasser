@@ -3,36 +3,267 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>فحص IMEI</title>
+  <title>فحص IMEI المجاني</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #334155;
+      --ok: #16a34a;
+      --err: #dc2626;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .lookup-box {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .lookup-box h1 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .lookup-box p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-row input {
+      flex: 1 1 220px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+
+    .form-row button {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-row button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .form-row button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status[data-visible="true"] {
+      display: block;
+    }
+
+    .status[data-type="info"] {
+      background: rgba(2, 132, 199, 0.15);
+      border: 1px solid var(--info);
+    }
+
+    .status[data-type="success"] {
+      background: rgba(22, 163, 74, 0.15);
+      border: 1px solid var(--ok);
+    }
+
+    .status[data-type="error"] {
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid var(--err);
+    }
+
+    .result {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #0f172a;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 0.92rem;
+    }
+
+    .result-row:last-child {
+      border-bottom: 0;
+    }
+
+    .result-label {
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
+  <main class="lookup-box" id="imei-lookup-widget">
+    <h1>فحص بيانات جهاز IMEI</h1>
+    <p>أدخل رقم IMEI المكوّن من 15 رقماً لعرض العلامة التجارية والطراز المتوفر في قاعدة البيانات.</p>
 
-  <!-- باقي محتوى الصفحة أو الهيدر -->
-
-  <!-- ضع كود الواجهة الأمامية هنا في المكان الذي يظهر فيه النموذج -->
-  <div id="imei-lookup-widget" dir="rtl">
     <form id="imei-form">
-      <label for="imei-input">رقم IMEI (15 رقماً)</label>
-      <input
-        type="text"
-        id="imei-input"
-        name="imei"
-        inputmode="numeric"
-        maxlength="20"
-        placeholder="أدخل رقم IMEI المكوّن من 15 رقماً"
-        autocomplete="off"
-        required
-      />
-      <button type="submit" id="imei-submit-btn">فحص الجهاز</button>
+      <div class="form-row">
+        <input
+          type="text"
+          id="imei-input"
+          name="imei"
+          inputmode="numeric"
+          maxlength="25"
+          placeholder="مثال: 490154203237518"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="imei-submit-btn">فحص</button>
+      </div>
     </form>
 
-    <div id="imei-status" role="status" aria-live="polite"></div>
-    <div id="imei-result" hidden></div>
-  </div>
+    <div id="imei-status" class="status" role="status" aria-live="polite"></div>
+    <div id="imei-result" class="result" hidden></div>
+  </main>
 
   <script>
-    // ضع كود الجافاسكريبت هنا أو انقله إلى ملف JS خارجي
-  </script>
+    (() => {
+      const API_BASE_URL = "https://gsm-yasser-api.yasserkhelifi125.workers.dev/";
 
+      const form = document.getElementById("imei-form");
+      const input = document.getElementById("imei-input");
+      const submitBtn = document.getElementById("imei-submit-btn");
+      const statusEl = document.getElementById("imei-status");
+      const resultEl = document.getElementById("imei-result");
+
+      const ERROR_MESSAGES = {
+        invalid_imei_format: "صيغة رقم IMEI غير صحيحة. يجب إدخال 15 رقماً بالضبط.",
+        invalid_luhn: "رقم IMEI غير صالح (فشل التحقق الحسابي Luhn). راجع الأرقام المدخلة.",
+        rate_limit_exceeded: "تم تجاوز الحد المسموح من الطلبات في الدقيقة. انتظر قليلاً ثم أعد المحاولة.",
+        missing_d1_binding_DB: "تعذر الوصول إلى قاعدة البيانات مؤقتاً. حاول لاحقاً."
+      };
+
+      function setStatus(message, type = "info") {
+        statusEl.textContent = message;
+        statusEl.dataset.type = type;
+        statusEl.dataset.visible = message ? "true" : "false";
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function renderResult(data) {
+        const rows = [
+          ["الطراز", data.model_name || "غير متوفر في قاعدة TAC"],
+          ["العلامة التجارية", data.brand || "غير محدد"],
+          ["TAC", data.tac || "—"],
+          ["IMEI", data.imei || "—"],
+          ["حالة الكاش", data.cached ? "من الكاش (cached: true)" : "جديد (cached: false)"]
+        ];
+
+        resultEl.innerHTML = rows
+          .map(
+            ([label, val]) =>
+              `<div class="result-row"><span class="result-label">${escapeHtml(label)}</span><strong>${escapeHtml(val)}</strong></div>`
+          )
+          .join("");
+
+        resultEl.hidden = false;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const cleanedImei = input.value.replace(/\s+/g, "").trim();
+        resultEl.hidden = true;
+        resultEl.innerHTML = "";
+
+        if (!/^\d{15}$/.test(cleanedImei)) {
+          setStatus(ERROR_MESSAGES.invalid_imei_format, "error");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        setStatus("جاري فحص الرقم...", "info");
+
+        try {
+          const url = `${API_BASE_URL}?imei=${encodeURIComponent(cleanedImei)}`;
+          const response = await fetch(url, {
+            method: "GET",
+            headers: { "Accept": "application/json" }
+          });
+
+          let data = null;
+          try {
+            data = await response.json();
+          } catch (_) {
+            throw new Error("invalid_json");
+          }
+
+          if (!response.ok || !data || data.ok === false) {
+            const errCode = data && data.error ? data.error : "";
+            const msg =
+              ERROR_MESSAGES[errCode] ||
+              "تعذر إتمام عملية الفحص حالياً. يرجى المحاولة مرة أخرى.";
+            setStatus(msg, "error");
+            return;
+          }
+
+          setStatus("تم جلب بيانات الجهاز بنجاح.", "success");
+          renderResult(data);
+        } catch (_) {
+          setStatus("تعذر الاتصال بالخادم. تحقق من الشبكة أو إعدادات CORS وحاول مجدداً.", "error");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
