@@ -1,407 +1,66 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أخبار آبل وآيفون — GSM Yasser Server</title>
-  <style>
-    :root {
-      --bg: #040b18;
-      --card: #091730;
-      --card-2: #0d2144;
-      --border: rgba(56, 189, 248, 0.35);
-      --text: #ffffff;
-      --muted: #cbd5e1;
-      --accent: #eab308;
-      --accent-soft: rgba(234, 179, 8, 0.16);
-      --sky: #38bdf8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      padding: 14px;
-      max-width: 780px;
-      margin: 0 auto;
-      line-height: 1.6;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .top-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .back-link {
-      color: var(--sky);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.92rem;
-      border: 1px solid var(--border);
-      background: var(--card);
-      padding: 6px 12px;
-      border-radius: 10px;
-    }
-
-    .filters {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .filter-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
-    .filter-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #fde047;
-    }
-
-    .search-input {
-      width: 100%;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.96rem;
-      margin-bottom: 16px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--sky);
-    }
-
-    .news-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .news-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .img-box {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, #0d2144 0%, #07142b 100%);
-      overflow: hidden;
-      position: relative;
-    }
-
-    .img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-body {
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .cat-pill {
-      background: var(--accent-soft);
-      color: #fde047;
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1.45;
-      direction: ltr;
-      text-align: left;
-    }
-
-    .card-desc {
-      font-size: 0.92rem;
-      color: var(--muted);
-      direction: ltr;
-      text-align: left;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .card-foot {
-      margin-top: 4px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.88rem;
-    }
-
-    .source-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .source-name {
-      color: var(--muted);
-      direction: ltr;
-    }
-
-    .status-box {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأخبار — GSM Yasser Server</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#0a1a3a;color:#fff;font:16px/1.7 sans-serif}
+main{max-width:700px;margin:auto}
+h1{text-align:center;font-size:24px}
+a{color:#7fd6ff}
+article{background:#0f2450;border:1px solid #2a5a9a;border-radius:12px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:18px}
+p{margin:0 0 8px;color:#dbe6f5}
+</style>
 </head>
 <body>
-  <div class="top-bar">
-    <h1 class="top-title">أخبار آبل وآيفون</h1>
-    <a href="./index.html" class="back-link">→ الرئيسية</a>
-  </div>
+<main>
+  <a href="index.html">🏠 الرئيسية</a>
+  <h1>أخبار آيفون وأبل</h1>
+  <p id="status" role="status">جاري تحميل الأخبار...</p>
+  <div id="news"></div>
+</main>
+<script>
+var statusEl = document.getElementById('status');
 
-  <div class="filters">
-    <button type="button" class="filter-btn active" data-cat="all">الكل</button>
-    <button type="button" class="filter-btn" data-cat="iOS">iOS</button>
-    <button type="button" class="filter-btn" data-cat="iPhone">iPhone</button>
-    <button type="button" class="filter-btn" data-cat="Apple">Apple</button>
-  </div>
+fetch('qa_100.json', {cache: 'no-store'})
+  .then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  })
+  .then(function (list) {
+    var box = document.getElementById('news'), seen = {}, count = 0;
 
-  <input type="search" id="searchBox" class="search-input" placeholder="ابحث في العناوين..." />
+    list.forEach(function (item) {
+      if (count >= 20 || !/^https?:\/\//.test(item.source || '') || seen[item.source]) return;
+      seen[item.source] = true;
+      count++;
 
-  <div id="newsList" class="news-list">
-    <div class="status-box">جاري تحميل الأخبار...</div>
-  </div>
+      var card = document.createElement('article');
+      var title = document.createElement('h2');
+      title.textContent = (item.question || '')
+        .replace(/^ما الجديد حول: /, '')
+        .replace(/^ملخص خبر \(.*?\): /, '')
+        .replace(/؟$/, '');
+      var text = document.createElement('p');
+      text.textContent = item.answer || '';
+      var link = document.createElement('a');
+      link.href = item.source;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'اقرأ المزيد — ' + (item.source_name || 'المصدر');
 
-  <script>
-    (function () {
-      "use strict";
+      card.append(title, text, link);
+      box.appendChild(card);
+    });
 
-      const FEEDS = [
-        { name: "9to5Mac", url: "https://9to5mac.com/feed/" },
-        { name: "MacRumors", url: "https://feeds.macrumors.com/MacRumors-All" },
-        { name: "AppleInsider", url: "https://appleinsider.com/rss/news/" }
-      ];
-
-      const FALLBACK_IMG =
-        "data:image/svg+xml;charset=UTF-8," +
-        encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-            <rect width="800" height="450" fill="#0b1d3a"/>
-            <text x="50%" y="47%" dominant-baseline="middle" text-anchor="middle" fill="#facc15" font-family="sans-serif" font-size="34" font-weight="bold">Apple & iPhone News</text>
-            <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="18">GSM Yasser Server</text>
-          </svg>`
-        );
-
-      let articles = [];
-      let activeCategory = "all";
-
-      function isValidUrl(u) {
-        return typeof u === "string" && /^https?:\/\//i.test(u.trim());
-      }
-
-      function toProxyUrl(rawUrl) {
-        const clean = rawUrl.replace(/^https?:\/\//i, "");
-        return "https://images.weserv.nl/?url=" + encodeURIComponent(clean) + "&w=800&fit=cover&output=jpg";
-      }
-
-      function extractRawImage(item) {
-        if (isValidUrl(item.thumbnail)) return item.thumbnail.trim();
-        if (item.enclosure && isValidUrl(item.enclosure.link)) return item.enclosure.link.trim();
-        if (Array.isArray(item.enclosure) && item.enclosure[0] && isValidUrl(item.enclosure[0].link)) {
-          return item.enclosure[0].link.trim();
-        }
-
-        const blobs = [item.content || "", item.description || ""];
-        for (const html of blobs) {
-          const match = html.match(/<img[^>]+(?:src|data-src|data-lazy-src)=["']([^"']+)["']/i);
-          if (match && match[1] && isValidUrl(match[1])) {
-            return match[1].trim();
-          }
-        }
-        return "";
-      }
-
-      function stripTags(html) {
-        const div = document.createElement("div");
-        div.innerHTML = html || "";
-        return (div.textContent || div.innerText || "").trim();
-      }
-
-      function detectCategory(title, desc) {
-        const s = (title + " " + desc).toLowerCase();
-        if (s.includes("iphone")) return "iPhone";
-        if (s.includes("ios") || s.includes("ipados")) return "iOS";
-        return "Apple";
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      window.handleNewsImgError = function (imgEl) {
-        if (!imgEl) return;
-        const step = Number(imgEl.dataset.retryStep || "0");
-        const rawSrc = imgEl.dataset.rawSrc || "";
-
-        if (step === 0 && rawSrc) {
-          imgEl.dataset.retryStep = "1";
-          imgEl.src = toProxyUrl(rawSrc);
-          return;
-        }
-        imgEl.onerror = null;
-        imgEl.src = FALLBACK_IMG;
-      };
-
-      async function fetchAllFeeds() {
-        const listEl = document.getElementById("newsList");
-        try {
-          const requests = FEEDS.map(async (feed) => {
-            const apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed.url);
-            const res = await fetch(apiUrl);
-            if (!res.ok) return [];
-            const data = await res.json();
-            if (data.status !== "ok" || !Array.isArray(data.items)) return [];
-
-            return data.items.map((item) => {
-              const title = stripTags(item.title);
-              const desc = stripTags(item.description);
-              const rawImg = extractRawImage(item);
-              return {
-                title,
-                desc,
-                link: isValidUrl(item.link) ? item.link : "#",
-                date: String(item.pubDate || "").replace("T", " ").slice(0, 16),
-                source: feed.name,
-                category: detectCategory(title, desc),
-                rawImg,
-                initialImg: rawImg || FALLBACK_IMG
-              };
-            });
-          });
-
-          const nested = await Promise.all(requests);
-          articles = nested.flat().sort((a, b) => (b.date > a.date ? 1 : -1));
-          render();
-        } catch (_) {
-          listEl.innerHTML = '<div class="status-box">تعذر تحميل الأخبار حالياً. حاول التحديث بعد قليل.</div>';
-        }
-      }
-
-      function render() {
-        const listEl = document.getElementById("newsList");
-        const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
-
-        const items = articles.filter((item) => {
-          const okCat = activeCategory === "all" || item.category.toLowerCase() === activeCategory.toLowerCase();
-          const okQuery = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-          return okCat && okQuery;
-        });
-
-        if (!items.length) {
-          listEl.innerHTML = '<div class="status-box">لا توجد أخبار مطابقة.</div>';
-          return;
-        }
-
-        listEl.innerHTML = items
-          .map(
-            (item) => `
-          <article class="news-card">
-            <div class="img-box">
-              <img
-                src="${escapeHtml(item.initialImg)}"
-                data-raw-src="${escapeHtml(item.rawImg)}"
-                data-retry-step="0"
-                alt=""
-                loading="lazy"
-                referrerpolicy="no-referrer"
-                onerror="window.handleNewsImgError(this)"
-              />
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="cat-pill">${escapeHtml(item.category)}</span>
-                <span>${escapeHtml(item.date)}</span>
-              </div>
-              <h2 class="card-title">${escapeHtml(item.title)}</h2>
-              <p class="card-desc">${escapeHtml(item.desc)}</p>
-              <div class="card-foot">
-                <span class="source-name">${escapeHtml(item.source)}</span>
-                <a class="source-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">المصدر الأصلي ↗</a>
-              </div>
-            </div>
-          </article>
-        `
-          )
-          .join("");
-      }
-
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeCategory = btn.dataset.cat || "all";
-          render();
-        });
-      });
-
-      document.getElementById("searchBox").addEventListener("input", render);
-      fetchAllFeeds();
-    })();
-  </script>
+    statusEl.textContent = count ? '' : 'لا توجد أخبار حالياً.';
+  })
+  .catch(function () {
+    statusEl.textContent = 'تعذر تحميل الأخبار، حاول لاحقاً.';
+  });
+</script>
 </body>
-  </html>
+</html>
