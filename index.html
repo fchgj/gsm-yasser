@@ -1251,19 +1251,30 @@
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const raw = await res.json();
-    const modelName = raw?.model ?? raw?.model_name ?? raw?.specs?.model_name ?? "";
-    const data = {
-      ...raw,
-      found: Boolean(
-        raw?.found ??
-        raw?.ok ??
-        raw?.specs?.tac_found ??
-        (modelName && !/^TAC\s+\d+\s+Device$/i.test(String(modelName)))
-      ),
-      brand: raw?.brand ?? raw?.specs?.brand ?? "",
-      model: modelName
-    };
-    showResult(data, query);
+    const modelName = raw?.model_name ?? raw?.model ?? raw?.specs?.model_name ?? "";
+      const brandName = raw?.brand ?? raw?.specs?.brand ?? "";
+      const tacCode = raw?.tac ?? raw?.specs?.tac ?? "";
+      const specs = {
+        ...(raw?.specs || {}),
+        brand: brandName,
+        model_name: modelName,
+        tac: tacCode
+      };
+      const data = {
+        ...raw,
+        found: Boolean(
+          raw?.found ??
+          raw?.ok ??
+          raw?.specs?.tac_found ??
+          (modelName && !/^TAC\s+\d+\s+Device$/i.test(String(modelName)))
+        ),
+        brand: brandName,
+        model: modelName,
+        model_name: modelName,
+        tac: tacCode,
+        specs
+      };
+      showResult(data, query);   
     setStatus(t("checkSuccessOk"), "ok");
     const h = getHistory(); h.unshift({ q: query, ts: Date.now() }); saveHistory(h); updateHistoryCount();
     toast(t("checkSuccessOk"), "ok");
