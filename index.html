@@ -1236,21 +1236,7 @@
     reportBox.classList.add("visible");
   }
 }
-      resultPanel.classList.add("visible");
-      resultSummary.textContent = query ? `IMEI/TAC: ${query}` : "";
-      if (!data || !data.found) {
-        notFoundNotice.style.display = "block";
-        notFoundNotice.textContent = t("notFoundTxt");
-        sixSpecsCard.style.display = "none";
-        safeSetMultiline(reportBox, `${t("notFoundSummaryPrefix")}\n\n${t("fullReportNote")} order.html`);
-        reportBox.classList.add("visible");
-        return;
-      }
-      notFoundNotice.style.display = "none";
-      if (data.specs) renderSpecs(data.specs); else sixSpecsCard.style.display = "none";
-      safeSetMultiline(reportBox, data.report || t("foundSummaryPrefix"));
-      reportBox.classList.add("visible");
-    }
+     
 
    async function doCheck(query){ 
   setStatus(t("checkingBtn"), "warn");
