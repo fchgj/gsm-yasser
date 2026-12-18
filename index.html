@@ -1195,34 +1195,46 @@
       reportBox.classList.add("visible");
     }
 
-    async function doCheck(query) {
-      setStatus(t("checkingBtn"), "warn");
-      freeCheckBtn.disabled = true;
-      freeCheckBtn.classList.add("loading");
-      if (freeCheckBtnText) freeCheckBtnText.textContent = t("checkingBtn");
-      try {
-        const res = await fetch(`${CONFIG.apiBase}/check`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query })
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        showResult(data, query);
-        setStatus(t("checkSuccessOk"), "ok");
-        const h = getHistory(); h.unshift({ q: query, ts: Date.now() }); saveHistory(h); updateHistoryCount();
-        toast(t("checkSuccessOk"), "ok");
-      } catch (err) {
-        console.warn("[GSM] API error:", err);
-        showResult({ found: false }, query);
-        setStatus(t("offlineResultWarn"), "warn");
-        toast(t("offlineResultWarn"), "warn");
-      } finally {
-        freeCheckBtn.disabled = false;
-        freeCheckBtn.classList.remove("loading");
-        if (freeCheckBtnText) freeCheckBtnText.textContent = t("freeBtn");
-      }
-    }
+   async function doCheck(query) {
+  setStatus(t("checkingBtn"), "warn");
+  freeCheckBtn.disabled = true;
+  freeCheckBtn.classList.add("loading");
+  if (freeCheckBtnText) freeCheckBtnText.textContent = t("checkingBtn");
+  try {
+    const res = await fetch(`${CONFIG.apiBase}/check`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, imei: query })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const raw = await res.json();
+    const modelName = raw?.model ?? raw?.model_name ?? raw?.specs?.model_name ?? "";
+    const data = {
+      ...raw,
+      found: Boolean(
+        raw?.found ??
+        raw?.ok ??
+        raw?.specs?.tac_found ??
+        (modelName && !/^TAC\s+\d+\s+Device$/i.test(String(modelName)))
+      ),
+      brand: raw?.brand ?? raw?.specs?.brand ?? "",
+      model: modelName
+    };
+    showResult(data, query);
+    setStatus(t("checkSuccessOk"), "ok");
+    const h = getHistory(); h.unshift({ q: query, ts: Date.now() }); saveHistory(h); updateHistoryCount();
+    toast(t("checkSuccessOk"), "ok");
+  } catch (err) {
+    console.warn("[GSM] API error:", err);
+    showResult({ found: false }, query);
+    setStatus(t("offlineResultWarn"), "warn");
+    toast(t("offlineResultWarn"), "warn");
+  } finally {
+    freeCheckBtn.disabled = false;
+    freeCheckBtn.classList.remove("loading");
+    if (freeCheckBtnText) freeCheckBtnText.textContent = t("freeBtn");
+  }
+}    }
 
     imeiForm.addEventListener("submit", (e) => {
       e.preventDefault();
