@@ -1020,6 +1020,18 @@
       applyTheme(curTheme);
     }
 
+    // Cleanup legacy Service Worker & caches once
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { r.unregister(); });
+      }).catch(function () {});
+      if (window.caches) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) { caches.delete(k); });
+        }).catch(function () {});
+      }
+    }
+
     // Menu
     const menuBtn = $("#ysMenuBtn"), menuNav = $("#ysMenu");
     if (menuBtn && menuNav) {
@@ -1421,4 +1433,4 @@
   }, true);
   </script>
 </body>
-  </html>
+        </html>
