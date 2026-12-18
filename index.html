@@ -1179,6 +1179,63 @@
     }
 
     function showResult(data, query) {
+  const info = typeof resolveResultPayload === "function"
+    ? resolveResultPayload(data, query)
+    : {
+        found: Boolean(data?.found ?? data?.ok ?? data?.specs?.tac_found ?? data?.model ?? data?.model_name),
+        imei: String(data?.imei ?? data?.specs?.imei ?? query ?? "").trim(),
+        tac: String(data?.tac ?? data?.specs?.tac ?? String(query || "").slice(0, 8)).trim(),
+        brand: String(data?.brand ?? data?.specs?.brand ?? "").trim(),
+        modelName: String(data?.model ?? data?.model_name ?? data?.specs?.model_name ?? "").trim(),
+        specs: data?.specs ?? null,
+        raw: data ?? {}
+      };
+
+  const setIfExists = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+
+  setIfExists("resImei", info.imei || query || "-");
+  setIfExists("resBrand", info.brand || "-");
+  setIfExists("resModel", info.modelName || "-");
+  setIfExists("resTac", info.tac || "-");
+
+  if (!info.found) {
+    if (typeof notFoundNotice !== "undefined" && notFoundNotice) {
+      notFoundNotice.style.display = "";
+      notFoundNotice.textContent =
+        "لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصل عبر واتساب (+213657241710) — ادفع بعد استلام التقرير.";
+    }
+    if (typeof sixSpecsCard !== "undefined" && sixSpecsCard) {
+      sixSpecsCard.style.display = "none";
+    }
+    if (typeof reportBox !== "undefined" && reportBox) {
+      reportBox.classList.remove("visible");
+    }
+    return;
+  }
+
+  if (typeof notFoundNotice !== "undefined" && notFoundNotice) {
+    notFoundNotice.style.display = "none";
+  }
+  if (info.specs && typeof renderSpecs === "function") {
+    renderSpecs(info.specs);
+  } else if (typeof sixSpecsCard !== "undefined" && sixSpecsCard) {
+    sixSpecsCard.style.display = "none";
+  }
+  if (typeof reportBox !== "undefined" && reportBox) {
+    const summary =
+      info.raw?.report ||
+      `${info.brand || "جهاز"} — ${info.modelName || "طراز غير محدد"} (TAC: ${info.tac || "-"})`;
+    if (typeof safeSetMultiline === "function") {
+      safeSetMultiline(reportBox, summary);
+    } else {
+      reportBox.textContent = summary;
+    }
+    reportBox.classList.add("visible");
+  }
+}
       resultPanel.classList.add("visible");
       resultSummary.textContent = query ? `IMEI/TAC: ${query}` : "";
       if (!data || !data.found) {
