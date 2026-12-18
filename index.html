@@ -1179,6 +1179,31 @@
     }
 
     function showResult(data, query) {
+  const specsCard = document.getElementById('sixSpecsCard');
+  const resultPanel = document.getElementById('resultPanel');
+  if (resultPanel) {
+    resultPanel.hidden = false;
+    resultPanel.style.display = '';
+  }
+  if (specsCard) {
+    const brand = data?.brand || data?.specs?.brand || '';
+    const model = data?.model_name || data?.model || data?.specs?.model_name || '';
+    const tac = data?.tac || data?.specs?.tac || '';
+
+    if (data?.found && (brand || model || tac)) {
+      specsCard.hidden = false;
+      specsCard.style.display = 'grid';
+      if (!specsCard.children.length) {
+        specsCard.innerHTML = `
+          <div><strong>Brand:</strong> ${brand || '-'}</div>
+          <div><strong>Model:</strong> ${model || '-'}</div>
+          <div><strong>TAC:</strong> ${tac || '-'}</div>
+        `;
+      }
+    } else {
+      specsCard.style.display = 'none';
+    }
+  }
   const info = typeof resolveResultPayload === "function"
     ? resolveResultPayload(data, query)
     : {
