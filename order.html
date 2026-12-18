@@ -1,834 +1,293 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>GSM Yasser Server — إرسال طلب ومتابعة الحالة</title>
+  <meta name="description" content="GSM Yasser Server — منصة استعلام مستقلة لطلب تقارير آيفون PDF ومتابعة حالة الطلب." />
+  <title>طلب خدمة — GSM Yasser Server</title>
+
   <style>
     :root {
-      --bg: #0b1120;
-      --surface-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.18);
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --whatsapp: #22c55e;
-      --whatsapp-hover: #16a34a;
-      --radius: 14px;
+      --bg:#050d1d; --surface:#0a1936; --surface-2:#0f244c; --surface-3:#153166;
+      --text:#f1f5f9; --muted:#94a3b8; --border:rgba(148,163,184,0.22);
+      --accent:#00b8ff; --accent-soft:rgba(0,184,255,0.18);
+      --ok:#22c55e; --err:#ef4444; --warn:#fbbf24;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      line-height: 1.6;
-      min-height: 100vh;
-      padding: 24px 16px 48px;
+    [data-theme="light"] {
+      --bg:#f1f5f9; --surface:#fff; --surface-2:#e2e8f0; --surface-3:#cbd5e1;
+      --text:#0f172a; --muted:#475569; --border:rgba(15,23,42,0.14);
+      --accent:#0284c7; --accent-soft:rgba(2,132,199,0.14);
     }
-    .container { max-width: 780px; margin: 0 auto; }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
-    }
-    .home-link {
-      color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.92rem;
-      padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px;
-      background: rgba(17, 24, 39, 0.9);
-    }
-    .lang-switcher {
-      display: inline-flex; background: rgba(17, 24, 39, 0.9);
-      border: 1px solid var(--border); border-radius: 10px; padding: 4px; gap: 4px;
-    }
-    .lang-btn {
-      background: transparent; color: var(--muted); border: none; border-radius: 7px;
-      padding: 6px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
-    }
-    .lang-btn.active { background: var(--accent); color: #061224; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .badge {
-      display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 12px; border-radius: 999px;
-      font-size: 0.85rem; font-weight: 600; margin-bottom: 10px;
-    }
-    .header h1 { margin: 0 0 8px; font-size: 1.75rem; }
-    .header p { margin: 0; color: var(--muted); font-size: 0.98rem; }
-    .card {
-      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px; margin-bottom: 20px;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
-    }
-    .card h2 { margin: 0 0 16px; font-size: 1.2rem; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .full { grid-column: 1 / -1; }
-    label { display: block; font-size: 0.9rem; color: #e2e8f0; margin-bottom: 6px; font-weight: 500; }
-    .hint { display: block; font-size: 0.8rem; color: #fcd34d; margin-top: 5px; }
-    .negotiate-banner {
-      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 14px;
-    }
-    input, select, textarea {
-      width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-      font-size: 1rem; font-family: inherit;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-    }
-    input[aria-invalid="true"] { border-color: #ef4444; }
-    .ltr-input { direction: ltr; text-align: left; }
-    textarea { resize: vertical; min-height: 78px; }
-    .btn {
-      background: var(--accent); color: #061224; border: none; border-radius: 10px;
-      padding: 11px 18px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
-    }
-    .btn:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-wa { background: var(--whatsapp); color: #052e16; width: 100%; padding: 13px; font-size: 1rem; }
-    .btn-wa:hover:not(:disabled) { background: var(--whatsapp-hover); color: #fff; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary {
-      background: rgba(148, 163, 184, 0.16); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; cursor: pointer;
-      text-decoration: none; display: inline-block;
-    }
-    .status-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; display: none; }
-    .status-box.show { display: block; }
-    .status-info { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; }
-    .status-ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #bbf7d0; }
-    .status-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
-    .order-code-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap; margin-top: 8px;
-    }
-    .actions-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tracker-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .tracker-row input {
-      flex: 1; min-width: 220px; text-transform: uppercase; font-weight: 600;
-      letter-spacing: 0.5px; direction: ltr; text-align: left;
-    }
-    .result-card {
-      margin-top: 14px; background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border); border-radius: 10px; padding: 14px;
-    }
-    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
-    .pill-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    .pill-processing { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-    .pill-completed { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-    .pill-cancelled { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .disclaimer { text-align: center; font-size: 0.78rem; color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    @media (max-width: 600px) {
-      .grid, .result-grid { grid-template-columns: 1fr; }
-    }
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+    .wrap{max-width:780px;margin:0 auto;padding:18px 14px 64px}
+    .ltr-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;margin-bottom:16px}
+    .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:900}
+    .brand img{width:38px;height:38px;border-radius:8px;object-fit:contain}
+    .brand span{color:#38bdf8}
+    .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+    .nav-links a,.btn-mini{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:6px 11px;text-decoration:none;font-size:0.88rem;font-weight:800;cursor:pointer}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px}
+    h1{margin:0 0 6px;font-size:1.35rem}
+    .sub{margin:0 0 16px;color:var(--muted);font-size:0.95rem}
+    .field-group{margin-bottom:12px}
+    label{display:block;font-size:0.9rem;font-weight:800;margin-bottom:5px}
+    input,select,textarea{width:100%;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:0.95rem;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+    textarea{min-height:88px;resize:vertical}
+    .btn-wa{width:100%;border:none;border-radius:11px;padding:12px 16px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-size:1rem;font-weight:900;cursor:pointer}
+    .btn-info{border:none;border-radius:10px;padding:10px 16px;background:linear-gradient(90deg,#00b8ff,#0284c7);color:#fff;font-weight:900;cursor:pointer;white-space:nowrap}
+    .status-box{display:none;margin-top:14px;padding:14px;border-radius:12px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.45)}
+    .status-box.open{display:block}
+    .status-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .track-row{display:flex;gap:8px;align-items:center}
+    .track-row input{font-family:var(--mono);direction:ltr;text-align:left}
+    .track-result{margin-top:10px;font-size:0.92rem;color:var(--muted)}
+    .order-footer{text-align:center;color:var(--muted);font-size:0.86rem;line-height:1.6;margin-top:22px}
+    .toast{position:fixed;bottom:18px;inset-inline-end:18px;background:var(--surface-3);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-weight:800;z-index:999;opacity:0;transition:opacity 0.25s ease}
+    .toast.show{opacity:1}
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <a class="home-link" id="homeLink" href="index.html">🏠 الرئيسية</a>
-      <div class="lang-switcher" role="group" aria-label="Language switcher">
-        <button type="button" class="lang-btn" data-lang="ar">العربية</button>
-        <button type="button" class="lang-btn" data-lang="fr">Français</button>
-        <button type="button" class="lang-btn" data-lang="en">English</button>
+  <div class="wrap">
+    <header class="topbar">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="GSM Yasser Server" />
+        <div>GSM <span>Yasser</span> Server</div>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <button type="button" class="btn-mini" id="themeBtn">السمة</button>
       </div>
-    </div>
-
-    <header class="header">
-      <div class="badge">GSM YASSER SERVER</div>
-      <h1 id="pageTitle">بوابة الطلبات ومتابعة الحالة</h1>
-      <p id="pageSubtitle"></p>
     </header>
 
     <section class="card">
-      <h2 id="formCardTitle">📝 إرسال طلب جديد</h2>
-      <div class="negotiate-banner" id="negotiateBanner"></div>
-      <form id="gsmOrderForm" novalidate>
-        <div class="grid">
-          <div>
-            <label for="service_type" id="labelServiceType">نوع الخدمة</label>
-            <select id="service_type" name="service_type" required>
-              <optgroup id="groupGsmChecks" label="فحوصات iPhone / GSX">
-                <option value="GSX Check">GSX Check</option>
-                <option value="Sold By Info">Sold By Info</option>
-                <option value="Warranty Status">Warranty Status</option>
-                <option value="Carrier / SIM Lock Check">Carrier / SIM Lock Check</option>
-                <option value="Full Diagnostic Report">Full Diagnostic Report</option>
-                <option value="Verdict Report">iPhone Verdict Report — تقرير الحكم النهائي</option>
-              </optgroup>
-              <optgroup id="groupSoftwareServices" label="البرمجيات والخدمات التقنية">
-                <option value="Software / Flashing">Software / Flashing</option>
-                <option value="Tool / License Activation">Tool / License Activation</option>
-                <option value="Custom Service" id="optCustomService">خدمة مخصصة (Custom Service)</option>
-              </optgroup>
-            </select>
-          </div>
+      <h1>طلب تقرير استعلام PDF</h1>
+      <p class="sub">التفاوض المباشر على السعر عبر واتساب — الدفع بعد استلام التقرير.</p>
 
-          <div>
-            <label for="price_amount" id="labelPriceAmount">السعر للتفاوض (اختياري - DZD)</label>
-            <input type="number" id="price_amount" name="price_amount" min="0" step="any" inputmode="decimal" />
-            <span class="hint" id="priceHint"></span>
-          </div>
-
-          <div class="full">
-            <label for="target_identifier" id="labelTargetIdentifier">المعرّف (IMEI أو Serial أو معرف الحساب)</label>
-            <input
-              type="text"
-              id="target_identifier"
-              name="target_identifier"
-              class="ltr-input"
-              maxlength="40"
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-              aria-invalid="false"
-              required
-            />
-          </div>
-
-          <div>
-            <label for="customer_name" id="labelCustomerName">اسم العميل</label>
-            <input type="text" id="customer_name" name="customer_name" maxlength="60" />
-          </div>
-
-          <div>
-            <label for="customer_contact" id="labelCustomerContact">وسيلة التواصل (WhatsApp أو Telegram)</label>
-            <input type="text" id="customer_contact" name="customer_contact" maxlength="60" />
-          </div>
-
-          <div class="full">
-            <label for="notes" id="labelNotes">ملاحظات أو تفاصيل التفاوض</label>
-            <textarea id="notes" name="notes" maxlength="300"></textarea>
-          </div>
-
-          <div class="full">
-            <button type="submit" id="submitOrderBtn" class="btn btn-wa"></button>
-          </div>
+      <form id="orderForm">
+        <div class="field-group">
+          <label for="serviceType">نوع التقرير</label>
+          <select id="serviceType" name="serviceType">
+            <option value="iPhone Verdict Report">تقرير الحكم النهائي (Verdict)</option>
+            <option value="GSX Sold By Repairs Report">GSX · Sold By · Repairs (PDF)</option>
+            <option value="Blacklist & GSMA Check">Blacklist &amp; GSMA</option>
+            <option value="Carrier & SIMLock Check">Carrier &amp; SIMLock</option>
+            <option value="iCloud & FMI Status Check">iCloud &amp; FMI</option>
+          </select>
         </div>
 
-        <div id="orderFormStatus" class="status-box" role="status" aria-live="polite"></div>
+        <div class="field-group">
+          <label for="imeiOrSerial">رقم IMEI أو Serial</label>
+          <input id="imeiOrSerial" name="imeiOrSerial" type="text" dir="ltr" placeholder="356771081825578" required />
+        </div>
+
+        <div class="field-group">
+          <label for="fullName">الاسم الكامل</label>
+          <input id="fullName" name="fullName" type="text" placeholder="الاسم الكامل" required />
+        </div>
+
+        <div class="field-group">
+          <label for="contactInfo">وسيلة التواصل (WhatsApp أو Telegram)</label>
+          <input id="contactInfo" name="contactInfo" type="text" dir="ltr" placeholder="@username أو رقم الهاتف" required />
+        </div>
+
+        <div class="field-group">
+          <label for="notes">ملاحظات أو تفاصيل التفاوض</label>
+          <textarea id="notes" name="notes" placeholder="اكتب ملاحظاتك أو أي تفاصيل للتفاوض على السعر..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-wa">إرسال الطلب والتفاوض عبر واتساب</button>
       </form>
+
+      <div id="orderConfirmation" class="status-box" aria-live="polite">
+        <div id="orderConfirmationText"></div>
+        <div class="status-actions">
+          <button type="button" class="btn-mini" id="copyOrderCodeBtn">نسخ الرمز</button>
+          <a class="btn-mini" id="openWaNowBtn" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer">فتح واتساب الآن</a>
+        </div>
+      </div>
     </section>
 
     <section class="card">
-      <h2 id="trackerCardTitle">🔎 متابعة حالة الطلب</h2>
-      <div class="tracker-row">
-        <input type="text" id="orderCodeInput" autocomplete="off" />
-        <button type="button" id="trackOrderBtn" class="btn">استعلام</button>
+      <h2>🔎 متابعة حالة الطلب</h2>
+      <div class="track-row">
+        <button type="button" class="btn-info" id="trackOrderBtn">استعلام</button>
+        <input type="text" id="trackOrderInput" placeholder="ORD-XXXXXXXX" aria-label="رمز الطلب" />
       </div>
-      <div id="orderTrackerResult" role="status" aria-live="polite"></div>
+      <div class="track-result" id="trackResult">أدخل رمز الطلب للتحقق من حالته الحالية.</div>
     </section>
 
-    <p class="disclaimer" id="disclaimer"></p>
-    <p class="disclaimer" dir="ltr" style="opacity:.5">order.html • v5 • 2026-12-18</p>
+    <footer class="order-footer">
+      <p style="margin:0 0 6px;">
+        منصة استعلام مستقلة — يُستخدم رقم IMEI أو Serial لإتمام طلبك ومعالجة التقرير فقط، ولا يُشارك مع أي طرف آخر.
+      </p>
+      <div class="ltr-num" style="opacity:0.8;">order.html • v5 • 2026-12-18</div>
+    </footer>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    const WHATSAPP_NUMBER = "213657241710";
-    const WORKER_BASE_URL = "https://gsm-yasser-bot.yasserkhelifi125.workers.dev";
-    const ORDER_API_URL = `${WORKER_BASE_URL}/api/public-order`;
-    const ORDER_STATUS_API_URL = `${WORKER_BASE_URL}/api/order-status`;
+  (function () {
+    "use strict";
 
-    const SUPPORTED_LANGS = ["ar", "fr", "en"];
-    const FALLBACK_LANG = "ar";
+    const WA_PHONE = "213657241710";
+    const STORAGE_KEY = "gsm_yasser_orders_v1";
+    const THEME_KEY = "gsm_theme";
 
-    // الخدمات التي تتطلب IMEI أو Serial صالحاً (باقي الخدمات تقبل أي معرّف)
-    const STRICT_SERVICES = [
-      "GSX Check",
-      "Sold By Info",
-      "Warranty Status",
-      "Carrier / SIM Lock Check",
-      "Full Diagnostic Report",
-      "Verdict Report"
-    ];
+    const $ = (sel) => document.querySelector(sel);
 
-    const VERDICT_PRICE = 1500; // دج
+    function showToast(msg) {
+      const el = $("#toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
 
-    const TRANSLATIONS = {
-      ar: {
-        dir: "rtl", lang: "ar",
-        title: "GSM Yasser Server — إرسال طلب ومتابعة الحالة",
-        homeLink: "🏠 الرئيسية",
-        pageTitle: "بوابة الطلبات ومتابعة الحالة",
-        pageSubtitle: "أرسل طلب الخدمة مباشرة وسيتم تحويلك إلى واتساب للتفاوض على السعر ومتابعة رمز الطلب <strong>ORD-...</strong>",
-        formCardTitle: "📝 إرسال طلب جديد",
-        negotiateBanner: "💬 ملاحظة: الأسعار مفتوحة للتفاوض عبر واتساب ولا يوجد سعر ثابت مفروض مسبقاً.",
-        labelServiceType: "نوع الخدمة",
-        groupGsmChecks: "فحوصات iPhone / GSX",
-        groupSoftwareServices: "البرمجيات والخدمات التقنية",
-        optCustomService: "خدمة مخصصة (Custom Service)",
-        labelPriceAmount: "السعر المقترح (اختياري - DZD)",
-        placeholderPrice: "قيد التفاوض",
-        priceHint: "يمكنك تركه فارغاً أو كتابة مبلغ مقترح",
-        labelTargetIdentifier: "المعرّف (IMEI أو Serial أو معرف الحساب)",
-        placeholderTarget: "مثال: 351234567890123",
-        labelCustomerName: "اسم العميل (اختياري)",
-        placeholderName: "الاسم الكامل",
-        labelCustomerContact: "وسيلة التواصل (WhatsApp أو Telegram)",
-        placeholderContact: "@username أو رقم الهاتف",
-        labelNotes: "ملاحظات أو تفاصيل التفاوض",
-        placeholderNotes: "اكتب ملاحظاتك أو أي تفاصيل للتفاوض على السعر...",
-        submitOrderBtn: "إرسال الطلب والتفاوض عبر واتساب",
-        submittingText: "جاري تسجيل الطلب وتحويلك إلى واتساب...",
-        missingFieldsError: "يرجى إدخال نوع الخدمة والمعرّف (IMEI أو Serial).",
-        invalidImeiError: "رقم IMEI غير صحيح، تأكد من الأرقام وأعد المحاولة.",
-        invalidIdentifierError: "أدخل رقم IMEI صحيحاً (15 رقماً) أو رقماً تسلسلياً (Serial) صالحاً.",
-        unexpectedResponse: (code) => `استجابة غير متوقعة من الخادم (HTTP ${code})`,
-        submitFailed: (code) => `تعذر إرسال الطلب (HTTP ${code})`,
-        submitSuccessTitle: "تم تسجيل طلبك! جاري الانتقال إلى واتساب للتفاوض...",
-        orderCodeLabel: "رمز الطلب",
-        statusLabel: "الحالة",
-        copyBtn: "نسخ الرمز",
-        openWaBtn: "فتح واتساب الآن",
-        submitErrorPrefix: "خطأ أثناء الإرسال",
-        unknownError: "خطأ غير معروف",
-        trackerCardTitle: "🔎 متابعة حالة الطلب",
-        placeholderOrderCode: "أدخل رمز الطلب مثل: ORD-13EKIACL",
-        trackOrderBtn: "استعلام",
-        emptyOrderCodeError: "يرجى إدخال رمز الطلب أولاً.",
-        searchingOrderText: "جاري البحث عن الطلب...",
-        fetchStatusFailed: "تعذر جلب حالة الطلب",
-        serviceLabel: "الخدمة",
-        priceLabel: "السعر",
-        negotiableText: "قيد التفاوض",
-        trackErrorPrefix: "تعذر الاستعلام",
-        disclaimer: "خدمة مستقلة وغير تابعة لشركة Apple. Apple وiPhone وGSX علامات تجارية تعود لأصحابها. يُستخدم رقم IMEI/Serial لإنجاز طلبك فقط ولا يُشارك مع أي طرف آخر.",
-        waMessage: (o) => {
-          const hasPrice = Number(o.price_amount) > 0;
-          const priceLine = hasPrice
-            ? `• السعر: ${o.price_amount} DZD (قيد التفاوض)`
-            : "• السعر: قيد التفاوض مع العميل";
-          return [
-            "مرحباً GSM Yasser Server، أرغب في التفاوض ومتابعة طلبي:",
-            `• رمز الطلب: ${o.order_code}`,
-            `• الخدمة: ${o.service_type}`,
-            `• المعرّف: ${o.target_identifier}`,
-            priceLine,
-            o.customer_name ? `• الاسم: ${o.customer_name}` : null,
-            o.notes ? `• ملاحظات التفاوض: ${o.notes}` : null
-          ].filter(Boolean).join("\n");
-        },
-        statuses: {
-          pending: { label: "⏳ قيد الانتظار", cls: "pill-pending" },
-          processing: { label: "⚙️ قيد التنفيذ", cls: "pill-processing" },
-          completed: { label: "✅ مكتمل", cls: "pill-completed" },
-          cancelled: { label: "❌ ملغى", cls: "pill-cancelled" }
+    // 1) Auto-replace legacy wording in DOM to enforce consistent independent-platform copy
+    function runAutoReplace() {
+      const cleanCopy = "منصة استعلام مستقلة — يُستخدم رقم IMEI أو Serial لإتمام طلبك ومعالجة التقرير فقط، ولا يُشارك مع أي طرف آخر.";
+      const forbiddenPatterns = [
+        /غير تابعة لشركة\s*Apple/gi,
+        /غير تابع لابل/gi,
+        /BaridiMob/gi,
+        /Binance/gi
+      ];
+      document.querySelectorAll("footer, p, span, div").forEach((el) => {
+        if (el.children.length === 0 && forbiddenPatterns.some((rx) => rx.test(el.textContent))) {
+          el.textContent = cleanCopy;
         }
-      },
-      fr: {
-        dir: "ltr", lang: "fr",
-        title: "GSM Yasser Server — Soumission et suivi de commande",
-        homeLink: "🏠 Accueil",
-        pageTitle: "Portail de commandes et suivi",
-        pageSubtitle: "Soumettez votre demande et poursuivez sur WhatsApp pour négocier le prix avec le code <strong>ORD-...</strong>",
-        formCardTitle: "📝 Nouvelle commande",
-        negotiateBanner: "💬 Note : les prix sont négociables sur WhatsApp, sans tarif fixe imposé.",
-        labelServiceType: "Type de service",
-        groupGsmChecks: "Vérifications iPhone / GSX",
-        groupSoftwareServices: "Logiciels et services techniques",
-        optCustomService: "Service personnalisé (Custom Service)",
-        labelPriceAmount: "Prix proposé (optionnel - DZD)",
-        placeholderPrice: "À négocier",
-        priceHint: "Laissez vide ou indiquez un montant indicatif",
-        labelTargetIdentifier: "Identifiant (IMEI, Serial ou compte)",
-        placeholderTarget: "Ex. : 351234567890123",
-        labelCustomerName: "Nom du client (optionnel)",
-        placeholderName: "Nom complet",
-        labelCustomerContact: "Contact (WhatsApp ou Telegram)",
-        placeholderContact: "@username ou numéro de téléphone",
-        labelNotes: "Notes ou détails de négociation",
-        placeholderNotes: "Indiquez vos remarques ou détails pour négocier le prix...",
-        submitOrderBtn: "Envoyer et négocier sur WhatsApp",
-        submittingText: "Enregistrement de la commande et redirection vers WhatsApp...",
-        missingFieldsError: "Veuillez saisir le type de service et l'identifiant (IMEI ou Serial).",
-        invalidImeiError: "IMEI invalide, vérifiez les chiffres et réessayez.",
-        invalidIdentifierError: "Saisissez un IMEI valide (15 chiffres) ou un numéro de série (Serial) valide.",
-        unexpectedResponse: (code) => `Réponse inattendue du serveur (HTTP ${code})`,
-        submitFailed: (code) => `Impossible d'envoyer la commande (HTTP ${code})`,
-        submitSuccessTitle: "Commande enregistrée ! Redirection vers WhatsApp...",
-        orderCodeLabel: "Code de commande",
-        statusLabel: "Statut",
-        copyBtn: "Copier le code",
-        openWaBtn: "Ouvrir WhatsApp",
-        submitErrorPrefix: "Erreur d'envoi",
-        unknownError: "Erreur inconnue",
-        trackerCardTitle: "🔎 Suivi de commande",
-        placeholderOrderCode: "Entrez le code ex. : ORD-13EKIACL",
-        trackOrderBtn: "Rechercher",
-        emptyOrderCodeError: "Veuillez d'abord saisir un code de commande.",
-        searchingOrderText: "Recherche de la commande en cours...",
-        fetchStatusFailed: "Impossible de récupérer le statut de la commande",
-        serviceLabel: "Service",
-        priceLabel: "Prix",
-        negotiableText: "À négocier",
-        trackErrorPrefix: "Échec de la recherche",
-        disclaimer: "Service indépendant, non affilié à Apple. Apple, iPhone et GSX sont des marques de leurs propriétaires. L'IMEI/Serial sert uniquement à traiter votre demande et n'est partagé avec aucun tiers.",
-        waMessage: (o) => {
-          const hasPrice = Number(o.price_amount) > 0;
-          const priceLine = hasPrice
-            ? `• Prix : ${o.price_amount} DZD (À négocier)`
-            : "• Prix : À négocier avec le client";
-          return [
-            "Bonjour GSM Yasser Server, je souhaite négocier et suivre ma commande :",
-            `• Code : ${o.order_code}`,
-            `• Service : ${o.service_type}`,
-            `• Identifiant : ${o.target_identifier}`,
-            priceLine,
-            o.customer_name ? `• Nom : ${o.customer_name}` : null,
-            o.notes ? `• Notes de négociation : ${o.notes}` : null
-          ].filter(Boolean).join("\n");
-        },
-        statuses: {
-          pending: { label: "⏳ En attente", cls: "pill-pending" },
-          processing: { label: "⚙️ En cours", cls: "pill-processing" },
-          completed: { label: "✅ Terminée", cls: "pill-completed" },
-          cancelled: { label: "❌ Annulée", cls: "pill-cancelled" }
-        }
-      },
-      en: {
-        dir: "ltr", lang: "en",
-        title: "GSM Yasser Server — Order Submission & Status Tracker",
-        homeLink: "🏠 Home",
-        pageTitle: "Order Portal & Status Tracker",
-        pageSubtitle: "Submit your order and continue on WhatsApp to negotiate pricing with your <strong>ORD-...</strong> code",
-        formCardTitle: "📝 Submit a New Order",
-        negotiateBanner: "💬 Note: prices are negotiable on WhatsApp, with no fixed price imposed upfront.",
-        labelServiceType: "Service Type",
-        groupGsmChecks: "iPhone / GSX Checks",
-        groupSoftwareServices: "Software & Technical Services",
-        optCustomService: "Custom Service",
-        labelPriceAmount: "Suggested Price (Optional - DZD)",
-        placeholderPrice: "Negotiable",
-        priceHint: "Leave blank or enter a suggested amount",
-        labelTargetIdentifier: "Identifier (IMEI, Serial, or Account)",
-        placeholderTarget: "e.g. 351234567890123",
-        labelCustomerName: "Customer Name (optional)",
-        placeholderName: "Full name",
-        labelCustomerContact: "Contact (WhatsApp or Telegram)",
-        placeholderContact: "@username or phone number",
-        labelNotes: "Notes or Negotiation Details",
-        placeholderNotes: "Add notes or details for negotiating the price...",
-        submitOrderBtn: "Submit & Negotiate on WhatsApp",
-        submittingText: "Saving your order and redirecting to WhatsApp...",
-        missingFieldsError: "Please enter both service type and identifier (IMEI or Serial).",
-        invalidImeiError: "Invalid IMEI. Please check the digits and try again.",
-        invalidIdentifierError: "Enter a valid IMEI (15 digits) or a valid serial number.",
-        unexpectedResponse: (code) => `Unexpected server response (HTTP ${code})`,
-        submitFailed: (code) => `Failed to submit order (HTTP ${code})`,
-        submitSuccessTitle: "Order registered! Redirecting to WhatsApp...",
-        orderCodeLabel: "Order Code",
-        statusLabel: "Status",
-        copyBtn: "Copy Code",
-        openWaBtn: "Open WhatsApp",
-        submitErrorPrefix: "Submission error",
-        unknownError: "Unknown error",
-        trackerCardTitle: "🔎 Track Order Status",
-        placeholderOrderCode: "Enter order code e.g. ORD-13EKIACL",
-        trackOrderBtn: "Track",
-        emptyOrderCodeError: "Please enter an order code first.",
-        searchingOrderText: "Looking up your order...",
-        fetchStatusFailed: "Unable to fetch order status",
-        serviceLabel: "Service",
-        priceLabel: "Price",
-        negotiableText: "Negotiable",
-        trackErrorPrefix: "Lookup failed",
-        disclaimer: "Independent service, not affiliated with Apple. Apple, iPhone and GSX are trademarks of their respective owners. Your IMEI/Serial is used only to process your request and is not shared with anyone else.",
-        waMessage: (o) => {
-          const hasPrice = Number(o.price_amount) > 0;
-          const priceLine = hasPrice
-            ? `• Price: ${o.price_amount} DZD (Negotiable)`
-            : "• Price: Negotiable with customer";
-          return [
-            "Hello GSM Yasser Server, I would like to negotiate and follow up on my order:",
-            `• Order Code: ${o.order_code}`,
-            `• Service: ${o.service_type}`,
-            `• Identifier: ${o.target_identifier}`,
-            priceLine,
-            o.customer_name ? `• Name: ${o.customer_name}` : null,
-            o.notes ? `• Negotiation Notes: ${o.notes}` : null
-          ].filter(Boolean).join("\n");
-        },
-        statuses: {
-          pending: { label: "⏳ Pending", cls: "pill-pending" },
-          processing: { label: "⚙️ Processing", cls: "pill-processing" },
-          completed: { label: "✅ Completed", cls: "pill-completed" },
-          cancelled: { label: "❌ Cancelled", cls: "pill-cancelled" }
-        }
-      }
-    };
-
-    function normalizeSupportedLang(locale) {
-      if (!locale || typeof locale !== "string") return null;
-      const base = locale.toLowerCase().split(/[-_]/)[0];
-      return SUPPORTED_LANGS.includes(base) ? base : null;
-    }
-
-    function detectBrowserLanguage() {
-      const candidates = [];
-      if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
-      if (navigator.language) candidates.push(navigator.language);
-      for (const candidate of candidates) {
-        const matched = normalizeSupportedLang(candidate);
-        if (matched) return matched;
-      }
-      return FALLBACK_LANG;
-    }
-
-    let currentLang = FALLBACK_LANG;
-    let lastTrackedOrder = null;
-    let lastSubmittedOrder = null;
-
-    const orderForm = document.getElementById("gsmOrderForm");
-    const serviceSelect = document.getElementById("service_type");
-    const priceInput = document.getElementById("price_amount");
-    const identifierInput = document.getElementById("target_identifier");
-    const statusEl = document.getElementById("orderFormStatus");
-    const submitBtn = document.getElementById("submitOrderBtn");
-    const orderCodeInput = document.getElementById("orderCodeInput");
-    const trackOrderBtn = document.getElementById("trackOrderBtn");
-    const trackerResultEl = document.getElementById("orderTrackerResult");
-
-    function t() {
-      return TRANSLATIONS[currentLang] || TRANSLATIONS[FALLBACK_LANG];
-    }
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    /* ---------- التحقق من المعرّف ---------- */
-    function normalizeIdentifier(value) {
-      return String(value || "").toUpperCase().replace(/[\s\-_.]/g, "");
-    }
-
-    function luhnValid(s) {
-      let sum = 0;
-      for (let i = 0; i < 15; i++) {
-        let d = Number(s[14 - i]);
-        if (i % 2 === 1) {
-          d *= 2;
-          if (d > 9) d -= 9;
-        }
-        sum += d;
-      }
-      return sum % 10 === 0;
-    }
-
-    // يرجع نص الخطأ أو "" إذا كان المعرّف صالحاً
-    function validateIdentifier(cleanId, serviceType) {
-      const tr = t();
-      if (!cleanId) return tr.missingFieldsError;
-      if (!STRICT_SERVICES.includes(serviceType)) return "";
-      if (/^\d{15}$/.test(cleanId)) {
-        return luhnValid(cleanId) ? "" : tr.invalidImeiError;
-      }
-      if (/^[A-Z0-9]{8,14}$/.test(cleanId)) return "";
-      return tr.invalidIdentifierError;
-    }
-
-    /* ---------- أدوات العرض ---------- */
-    function formatPriceDisplay(amount, currency) {
-      const tr = t();
-      const num = Number(amount);
-      if (Number.isFinite(num) && num > 0) {
-        return `${escapeHtml(num)} ${escapeHtml(currency || "DZD")} (${escapeHtml(tr.negotiableText)})`;
-      }
-      return escapeHtml(tr.negotiableText);
-    }
-
-    function buildWhatsAppUrl(orderObj) {
-      const cleanPhone = String(WHATSAPP_NUMBER || "").replace(/[^\d]/g, "");
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(t().waMessage(orderObj))}`;
-    }
-
-    function setFormMessage(type, htmlContent) {
-      statusEl.className = `status-box show status-${type}`;
-      statusEl.innerHTML = htmlContent;
-    }
-
-    function renderOrderSuccessBox(orderObj) {
-      const tr = t();
-      const safeCode = escapeHtml(orderObj.order_code);
-      const safeStatus = escapeHtml(orderObj.status);
-      const waUrl = buildWhatsAppUrl(orderObj);
-      setFormMessage(
-        "ok",
-        `
-        <div>${escapeHtml(tr.submitSuccessTitle)}</div>
-        <div class="order-code-row">
-          <div>${escapeHtml(tr.orderCodeLabel)}: <strong>${safeCode}</strong> — ${escapeHtml(tr.statusLabel)}: <strong>${safeStatus}</strong></div>
-          <div class="actions-group">
-            ${
-              orderObj.order_code
-                ? `<button type="button" class="btn-secondary" onclick="copyOrderCode('${safeCode}')">${escapeHtml(tr.copyBtn)}</button>`
-                : ""
-            }
-            <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener" class="btn-secondary">${escapeHtml(tr.openWaBtn)}</a>
-          </div>
-        </div>
-        `
-      );
-    }
-
-    function renderTrackedOrderCard(o) {
-      const tr = t();
-      const meta = tr.statuses[o.status] || { label: escapeHtml(o.status), cls: "pill-pending" };
-      trackerResultEl.innerHTML = `
-        <div class="result-card">
-          <div class="result-grid">
-            <div><strong>${escapeHtml(tr.orderCodeLabel)}:</strong> ${escapeHtml(o.order_code)}</div>
-            <div><strong>${escapeHtml(tr.statusLabel)}:</strong> <span class="pill ${meta.cls}">${meta.label}</span></div>
-            <div><strong>${escapeHtml(tr.serviceLabel)}:</strong> ${escapeHtml(o.service_type)}</div>
-            <div><strong>${escapeHtml(tr.priceLabel)}:</strong> ${formatPriceDisplay(o.price_amount, o.currency)}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function applyLanguage(lang) {
-      if (!TRANSLATIONS[lang]) return;
-      currentLang = lang;
-      const tr = t();
-
-      document.documentElement.lang = tr.lang;
-      document.documentElement.dir = tr.dir;
-      document.title = tr.title;
-
-      document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === lang);
       });
-
-      document.getElementById("homeLink").textContent = tr.homeLink;
-      document.getElementById("pageTitle").textContent = tr.pageTitle;
-      document.getElementById("pageSubtitle").innerHTML = tr.pageSubtitle;
-      document.getElementById("formCardTitle").textContent = tr.formCardTitle;
-      document.getElementById("negotiateBanner").textContent = tr.negotiateBanner;
-      document.getElementById("labelServiceType").textContent = tr.labelServiceType;
-      document.getElementById("groupGsmChecks").label = tr.groupGsmChecks;
-      document.getElementById("groupSoftwareServices").label = tr.groupSoftwareServices;
-      document.getElementById("optCustomService").textContent = tr.optCustomService;
-      document.getElementById("labelPriceAmount").textContent = tr.labelPriceAmount;
-      priceInput.placeholder = tr.placeholderPrice;
-      document.getElementById("priceHint").textContent = tr.priceHint;
-      document.getElementById("labelTargetIdentifier").textContent = tr.labelTargetIdentifier;
-      identifierInput.placeholder = tr.placeholderTarget;
-      document.getElementById("labelCustomerName").textContent = tr.labelCustomerName;
-      orderForm.customer_name.placeholder = tr.placeholderName;
-      document.getElementById("labelCustomerContact").textContent = tr.labelCustomerContact;
-      orderForm.customer_contact.placeholder = tr.placeholderContact;
-      document.getElementById("labelNotes").textContent = tr.labelNotes;
-      orderForm.notes.placeholder = tr.placeholderNotes;
-      submitBtn.textContent = tr.submitOrderBtn;
-      document.getElementById("trackerCardTitle").textContent = tr.trackerCardTitle;
-      orderCodeInput.placeholder = tr.placeholderOrderCode;
-      trackOrderBtn.textContent = tr.trackOrderBtn;
-      document.getElementById("disclaimer").textContent = tr.disclaimer;
-
-      if (lastSubmittedOrder) renderOrderSuccessBox(lastSubmittedOrder);
-      if (lastTrackedOrder) renderTrackedOrderCard(lastTrackedOrder);
     }
 
-    document.querySelectorAll(".lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
-    });
-
-    window.copyOrderCode = async function (code) {
-      try {
-        await navigator.clipboard.writeText(code);
-      } catch {
-        const temp = document.createElement("input");
-        temp.value = code;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
+    // 2) Single cleanup of legacy Service Worker & caches
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
+      }).catch(() => {});
+      if (window.caches) {
+        caches.keys().then((keys) => {
+          keys.forEach((k) => caches.delete(k));
+        }).catch(() => {});
       }
-    };
+    }
 
-    // مسح رسالة الخطأ عند الكتابة
-    identifierInput.addEventListener("input", () => {
-      identifierInput.setAttribute("aria-invalid", "false");
-      if (statusEl.classList.contains("status-err")) {
-        statusEl.className = "status-box";
-        statusEl.innerHTML = "";
-      }
-    });
+    // Theme
+    const themeBtn = $("#themeBtn");
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(THEME_KEY, next);
+      });
+    }
 
-    /* ---------- إرسال الطلب ---------- */
-    orderForm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const tr = t();
+    function loadOrders() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function saveOrders(map) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch {}
+    }
 
-      const serviceType = serviceSelect.value.trim();
-      const rawIdentifier = identifierInput.value.trim();
-      const cleanId = STRICT_SERVICES.includes(serviceType)
-        ? normalizeIdentifier(rawIdentifier)
-        : rawIdentifier;
+    function generateOrderCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "ORD-";
+      for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
 
-      const problem = validateIdentifier(cleanId, serviceType);
-      if (!serviceType || problem) {
-        setFormMessage("err", escapeHtml(problem || tr.missingFieldsError));
-        identifierInput.setAttribute("aria-invalid", "true");
-        identifierInput.focus();
-        return;
-      }
+    function buildWaUrl(order) {
+      const lines = [
+        "طلب تقرير جديد — GSM Yasser Server",
+        `رمز الطلب: ${order.code}`,
+        `الخدمة: ${order.service}`,
+        `IMEI/Serial: ${order.device}`,
+        `الاسم: ${order.name}`,
+        `التواصل: ${order.contact}`,
+        order.notes ? `ملاحظات: ${order.notes}` : "",
+        "ملاحظة: التفاوض على السعر والدفع بعد استلام التقرير."
+      ].filter(Boolean);
+      return `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
 
-      const rawPriceVal = priceInput.value.trim();
-      const parsedPrice = rawPriceVal === "" ? 0 : Number(rawPriceVal);
-      const priceAmount = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
-
-      submitBtn.disabled = true;
-      setFormMessage("info", escapeHtml(tr.submittingText));
-
-      const payload = {
-        service_type: serviceType,
-        target_identifier: cleanId,
-        price_amount: priceAmount,
-        price_negotiable: true,
-        currency: "DZD",
-        customer_name: orderForm.customer_name.value.trim(),
-        customer_contact: orderForm.customer_contact.value.trim(),
-        notes: orderForm.notes.value.trim(),
-        lang: currentLang
-      };
-
-      try {
-        const res = await fetch(ORDER_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        const rawText = await res.text();
-        let data = null;
-        try {
-          data = rawText ? JSON.parse(rawText) : null;
-        } catch {
-          throw new Error(tr.unexpectedResponse(res.status));
-        }
-
-        if (!res.ok || !data || data.ok === false) {
-          throw new Error((data && data.error) || tr.submitFailed(res.status));
-        }
-
-        const orderCode = String(data.order_code || "");
-        const orderStatus = String(data.status || "pending");
-        lastSubmittedOrder = {
-          order_code: orderCode,
-          status: orderStatus,
-          service_type: payload.service_type,
-          target_identifier: payload.target_identifier,
-          price_amount: payload.price_amount,
-          customer_name: payload.customer_name,
-          notes: payload.notes
+    let lastOrderCode = "";
+    const form = $("#orderForm");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = generateOrderCode();
+        const order = {
+          code,
+          service: $("#serviceType").value,
+          device: $("#imeiOrSerial").value.trim(),
+          name: $("#fullName").value.trim(),
+          contact: $("#contactInfo").value.trim(),
+          notes: $("#notes").value.trim(),
+          status: "pending",
+          createdAt: new Date().toISOString()
         };
 
-        renderOrderSuccessBox(lastSubmittedOrder);
-        if (orderCode) orderCodeInput.value = orderCode;
-        orderForm.reset();
+        const orders = loadOrders();
+        orders[code] = order;
+        saveOrders(orders);
 
-        window.location.href = buildWhatsAppUrl(lastSubmittedOrder);
-      } catch (err) {
-        const msg = err && err.message ? err.message : tr.unknownError;
-        setFormMessage("err", `${escapeHtml(tr.submitErrorPrefix)}: ${escapeHtml(msg)}`);
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
+        lastOrderCode = code;
+        const waUrl = buildWaUrl(order);
+        $("#orderConfirmationText").innerHTML =
+          `تم تسجيل طلبك! جاري الانتقال إلى واتساب للتفاوض...<br>` +
+          `رمز الطلب: <strong class="ltr-num">${code}</strong> — الحالة: <strong class="ltr-num">pending</strong>`;
+        $("#openWaNowBtn").href = waUrl;
+        $("#orderConfirmation").classList.add("open");
+        $("#trackOrderInput").value = code;
 
-    /* ---------- متابعة الحالة ---------- */
-    async function fetchOrderStatus() {
-      const tr = t();
-      const code = orderCodeInput.value.trim().toUpperCase();
-
-      if (!code) {
-        trackerResultEl.innerHTML = `<div class="status-box show status-err">${escapeHtml(tr.emptyOrderCodeError)}</div>`;
-        orderCodeInput.focus();
-        return;
-      }
-
-      trackOrderBtn.disabled = true;
-      trackerResultEl.innerHTML = `<div class="status-box show status-info">${escapeHtml(tr.searchingOrderText)}</div>`;
-
-      try {
-        const res = await fetch(`${ORDER_STATUS_API_URL}?code=${encodeURIComponent(code)}`, {
-          method: "GET",
-          headers: { "Accept": "application/json" }
-        });
-
-        const rawText = await res.text();
-        let data = null;
-        try {
-          data = rawText ? JSON.parse(rawText) : null;
-        } catch {
-          throw new Error(tr.unexpectedResponse(res.status));
-        }
-
-        if (!res.ok || !data || !data.ok || !data.order) {
-          throw new Error((data && data.error) || tr.fetchStatusFailed);
-        }
-
-        lastTrackedOrder = data.order;
-        renderTrackedOrderCard(data.order);
-      } catch (err) {
-        const msg = err && err.message ? err.message : tr.unknownError;
-        trackerResultEl.innerHTML = `<div class="status-box show status-err">${escapeHtml(tr.trackErrorPrefix)}: ${escapeHtml(msg)}</div>`;
-      } finally {
-        trackOrderBtn.disabled = false;
-      }
+        setTimeout(() => {
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        }, 350);
+      });
     }
 
-    trackOrderBtn.addEventListener("click", fetchOrderStatus);
-    orderCodeInput.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        fetchOrderStatus();
-      }
-    });
-
-    /* ---------- سعر الحكم النهائي تلقائياً ---------- */
-    let priceWasAuto = false;
-    serviceSelect.addEventListener("change", function () {
-      if (serviceSelect.value === "Verdict Report") {
-        if (!priceInput.value) {
-          priceInput.value = VERDICT_PRICE;
-          priceWasAuto = true;
+    const copyBtn = $("#copyOrderCodeBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const code = lastOrderCode || ($("#trackOrderInput") && $("#trackOrderInput").value.trim());
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast("تم نسخ رمز الطلب.");
+        } catch {
+          showToast("تعذّر النسخ.");
         }
-      } else if (priceWasAuto) {
-        priceInput.value = "";
-        priceWasAuto = false;
-      }
-    });
-    priceInput.addEventListener("input", function () { priceWasAuto = false; });
+      });
+    }
 
-    /* ---------- اختيار الخدمة تلقائياً من الرابط (?service=...) ---------- */
-    (function () {
-      const q = (new URLSearchParams(location.search).get("service") || "").toLowerCase();
-      if (!q) return;
-      let v = "";
-      if (q.includes("verdict")) v = "Verdict Report";
-      else if (q.includes("gsx")) v = "GSX Check";
-      else if (q.includes("sold")) v = "Sold By Info";
-      else if (q.includes("warranty")) v = "Warranty Status";
-      else if (q.includes("sim") || q.includes("carrier") || q.includes("lock")) v = "Carrier / SIM Lock Check";
-      else if (q.includes("diagnostic")) v = "Full Diagnostic Report";
-      else if (q.includes("software") || q.includes("flash")) v = "Software / Flashing";
-      else if (q.includes("license") || q.includes("tool")) v = "Tool / License Activation";
-      if (v) {
-        serviceSelect.value = v;
-        serviceSelect.dispatchEvent(new Event("change"));
-      }
-    })();
+    const trackBtn = $("#trackOrderBtn");
+    if (trackBtn) {
+      trackBtn.addEventListener("click", () => {
+        const code = ($("#trackOrderInput").value || "").trim().toUpperCase();
+        const out = $("#trackResult");
+        if (!code) {
+          out.textContent = "يرجى إدخال رمز الطلب أولاً.";
+          return;
+        }
+        const orders = loadOrders();
+        const found = orders[code];
+        if (!found) {
+          out.textContent = `لم يتم العثور على سجل محلي للرمز ${code}. يمكنك تأكيد حالته مباشرة عبر واتساب.`;
+          return;
+        }
+        out.textContent = `الطلب ${found.code} (${found.service}) — الحالة الحالية: ${found.status} — الدفع بعد استلام التقرير.`;
+      });
+    }
 
-    applyLanguage(detectBrowserLanguage());
+    runAutoReplace();
+  })();
   </script>
 </body>
-              </html>
+      </html>
