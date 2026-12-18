@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>GSM Yasser Server — إرسال طلب ومتابعة الحالة</title>
   <style>
     :root {
       --bg: #0b1120;
-      --surface: #111827;
       --surface-2: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -16,14 +18,9 @@
       --accent-hover: #0ea5e9;
       --whatsapp: #22c55e;
       --whatsapp-hover: #16a34a;
-      --danger: #ef4444;
       --radius: 14px;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
@@ -33,321 +30,107 @@
       min-height: 100vh;
       padding: 24px 16px 48px;
     }
-
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
+    .container { max-width: 780px; margin: 0 auto; }
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
     }
-
-    .lang-switcher {
-      display: inline-flex;
+    .home-link {
+      color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.92rem;
+      padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: rgba(17, 24, 39, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px;
-      gap: 4px;
     }
-
+    .lang-switcher {
+      display: inline-flex; background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border); border-radius: 10px; padding: 4px; gap: 4px;
+    }
     .lang-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 7px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
+      background: transparent; color: var(--muted); border: none; border-radius: 7px;
+      padding: 6px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
     }
-
-    .lang-btn.active {
-      background: var(--accent);
-      color: #061224;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
+    .lang-btn.active { background: var(--accent); color: #061224; }
+    .header { text-align: center; margin-bottom: 24px; }
     .badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 10px;
+      display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 12px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 600; margin-bottom: 10px;
     }
-
-    .header h1 {
-      margin: 0 0 8px;
-      font-size: 1.75rem;
-    }
-
-    .header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-
+    .header h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    .header p { margin: 0; color: var(--muted); font-size: 0.98rem; }
     .card {
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 20px;
+      background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 20px;
       box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
     }
-
-    .card h2 {
-      margin: 0 0 16px;
-      font-size: 1.2rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .hint {
-      display: block;
-      font-size: 0.8rem;
-      color: #fcd34d;
-      margin-top: 5px;
-    }
-
+    .card h2 { margin: 0 0 16px; font-size: 1.2rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.9rem; color: #e2e8f0; margin-bottom: 6px; font-weight: 500; }
+    .hint { display: block; font-size: 0.8rem; color: #fcd34d; margin-top: 5px; }
     .negotiate-banner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      margin-bottom: 14px;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 14px;
     }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      transition: border-color 0.2s, box-shadow 0.2s;
+    input, select, textarea {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-size: 1rem; font-family: inherit;
     }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
     }
-
-    textarea {
-      resize: vertical;
-      min-height: 78px;
-    }
-
+    input[aria-invalid="true"] { border-color: #ef4444; }
+    .ltr-input { direction: ltr; text-align: left; }
+    textarea { resize: vertical; min-height: 78px; }
     .btn {
-      background: var(--accent);
-      color: #061224;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 18px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      background: var(--accent); color: #061224; border: none; border-radius: 10px;
+      padding: 11px 18px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
-
-    .btn:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-wa {
-      background: var(--whatsapp);
-      color: #052e16;
-    }
-
-    .btn-wa:hover:not(:disabled) {
-      background: var(--whatsapp-hover);
-      color: #ffffff;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-wa { background: var(--whatsapp); color: #052e16; width: 100%; padding: 13px; font-size: 1rem; }
+    .btn-wa:hover:not(:disabled) { background: var(--whatsapp-hover); color: #fff; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary {
-      background: rgba(148, 163, 184, 0.16);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      border-radius: 8px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
+      background: rgba(148, 163, 184, 0.16); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; cursor: pointer;
+      text-decoration: none; display: inline-block;
     }
-
-    .btn-secondary:hover {
-      background: rgba(148, 163, 184, 0.26);
-    }
-
-    .status-box {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.93rem;
-      display: none;
-    }
-
-    .status-box.show {
-      display: block;
-    }
-
-    .status-info {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-    }
-
-    .status-ok {
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      color: #bbf7d0;
-    }
-
-    .status-err {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fecaca;
-    }
-
+    .status-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; display: none; }
+    .status-box.show { display: block; }
+    .status-info { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; }
+    .status-ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #bbf7d0; }
+    .status-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
     .order-code-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-top: 8px;
     }
-
-    .actions-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tracker-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .actions-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tracker-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .tracker-row input {
-      flex: 1;
-      min-width: 220px;
-      text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      flex: 1; min-width: 220px; text-transform: uppercase; font-weight: 600;
+      letter-spacing: 0.5px; direction: ltr; text-align: left;
     }
-
     .result-card {
-      margin-top: 14px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      margin-top: 14px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px;
     }
-
-    .result-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .pill-pending {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fcd34d;
-    }
-
-    .pill-processing {
-      background: rgba(56, 189, 248, 0.18);
-      color: #7dd3fc;
-    }
-
-    .pill-completed {
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
-    }
-
-    .pill-cancelled {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-    }
-
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    .pill-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .pill-processing { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .pill-completed { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .pill-cancelled { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .disclaimer { text-align: center; font-size: 0.78rem; color: var(--muted); line-height: 1.7; margin: 8px 0 0; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     @media (max-width: 600px) {
-      .grid,
-      .result-grid {
-        grid-template-columns: 1fr;
-      }
+      .grid, .result-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="topbar">
-      <div class="badge">GSM YASSER SERVER</div>
+      <a class="home-link" id="homeLink" href="index.html">🏠 الرئيسية</a>
       <div class="lang-switcher" role="group" aria-label="Language switcher">
         <button type="button" class="lang-btn" data-lang="ar">العربية</button>
         <button type="button" class="lang-btn" data-lang="fr">Français</button>
@@ -356,15 +139,14 @@
     </div>
 
     <header class="header">
+      <div class="badge">GSM YASSER SERVER</div>
       <h1 id="pageTitle">بوابة الطلبات ومتابعة الحالة</h1>
-      <p id="pageSubtitle">أرسل طلب الخدمة مباشرة وسيتم تحويلك إلى واتساب للتفاوض على السعر ومتابعة رمز الطلب <strong>ORD-...</strong></p>
+      <p id="pageSubtitle"></p>
     </header>
 
     <section class="card">
       <h2 id="formCardTitle">📝 إرسال طلب جديد</h2>
-      <div class="negotiate-banner" id="negotiateBanner">
-        💬 ملاحظة: الأسعار مفتوحة للتفاوض مع العميل عبر واتساب ولا يوجد سعر ثابت مفروض مسبقاً.
-      </div>
+      <div class="negotiate-banner" id="negotiateBanner"></div>
       <form id="gsmOrderForm" novalidate>
         <div class="grid">
           <div>
@@ -376,6 +158,7 @@
                 <option value="Warranty Status">Warranty Status</option>
                 <option value="Carrier / SIM Lock Check">Carrier / SIM Lock Check</option>
                 <option value="Full Diagnostic Report">Full Diagnostic Report</option>
+                <option value="Verdict Report">iPhone Verdict Report — تقرير الحكم النهائي</option>
               </optgroup>
               <optgroup id="groupSoftwareServices" label="البرمجيات والخدمات التقنية">
                 <option value="Software / Flashing">Software / Flashing</option>
@@ -387,15 +170,8 @@
 
           <div>
             <label for="price_amount" id="labelPriceAmount">السعر للتفاوض (اختياري - DZD)</label>
-            <input
-              type="number"
-              id="price_amount"
-              name="price_amount"
-              min="0"
-              step="any"
-              placeholder="قيد التفاوض"
-            />
-            <span class="hint" id="priceHint">السعر في تفاوض مع العميل — يمكنك تركه فارغاً أو كتابة مبلغ مقترح</span>
+            <input type="number" id="price_amount" name="price_amount" min="0" step="any" inputmode="decimal" />
+            <span class="hint" id="priceHint"></span>
           </div>
 
           <div class="full">
@@ -404,43 +180,33 @@
               type="text"
               id="target_identifier"
               name="target_identifier"
-              placeholder="مثال: 351234567890123"
+              class="ltr-input"
+              maxlength="40"
               autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              aria-invalid="false"
               required
             />
           </div>
 
           <div>
             <label for="customer_name" id="labelCustomerName">اسم العميل</label>
-            <input
-              type="text"
-              id="customer_name"
-              name="customer_name"
-              placeholder="الاسم الكامل"
-            />
+            <input type="text" id="customer_name" name="customer_name" maxlength="60" />
           </div>
 
           <div>
             <label for="customer_contact" id="labelCustomerContact">وسيلة التواصل (WhatsApp أو Telegram)</label>
-            <input
-              type="text"
-              id="customer_contact"
-              name="customer_contact"
-              placeholder="@username أو رقم الهاتف"
-            />
+            <input type="text" id="customer_contact" name="customer_contact" maxlength="60" />
           </div>
 
           <div class="full">
             <label for="notes" id="labelNotes">ملاحظات أو تفاصيل التفاوض</label>
-            <textarea
-              id="notes"
-              name="notes"
-              placeholder="اكتب ملاحظاتك أو أي تفاصيل للتفاوض على السعر..."
-            ></textarea>
+            <textarea id="notes" name="notes" maxlength="300"></textarea>
           </div>
 
           <div class="full">
-            <button type="submit" id="submitOrderBtn" class="btn btn-wa">إرسال الطلب والتفاوض عبر واتساب</button>
+            <button type="submit" id="submitOrderBtn" class="btn btn-wa"></button>
           </div>
         </div>
 
@@ -451,16 +217,14 @@
     <section class="card">
       <h2 id="trackerCardTitle">🔎 متابعة حالة الطلب</h2>
       <div class="tracker-row">
-        <input
-          type="text"
-          id="orderCodeInput"
-          placeholder="أدخل رمز الطلب مثل: ORD-13EKIACL"
-          autocomplete="off"
-        />
+        <input type="text" id="orderCodeInput" autocomplete="off" />
         <button type="button" id="trackOrderBtn" class="btn">استعلام</button>
       </div>
       <div id="orderTrackerResult" role="status" aria-live="polite"></div>
     </section>
+
+    <p class="disclaimer" id="disclaimer"></p>
+    <p class="disclaimer" dir="ltr" style="opacity:.5">order.html • v5 • 2026-12-18</p>
   </div>
 
   <script>
@@ -472,25 +236,37 @@
     const SUPPORTED_LANGS = ["ar", "fr", "en"];
     const FALLBACK_LANG = "ar";
 
+    // الخدمات التي تتطلب IMEI أو Serial صالحاً (باقي الخدمات تقبل أي معرّف)
+    const STRICT_SERVICES = [
+      "GSX Check",
+      "Sold By Info",
+      "Warranty Status",
+      "Carrier / SIM Lock Check",
+      "Full Diagnostic Report",
+      "Verdict Report"
+    ];
+
+    const VERDICT_PRICE = 1500; // دج
+
     const TRANSLATIONS = {
       ar: {
-        dir: "rtl",
-        lang: "ar",
+        dir: "rtl", lang: "ar",
         title: "GSM Yasser Server — إرسال طلب ومتابعة الحالة",
+        homeLink: "🏠 الرئيسية",
         pageTitle: "بوابة الطلبات ومتابعة الحالة",
         pageSubtitle: "أرسل طلب الخدمة مباشرة وسيتم تحويلك إلى واتساب للتفاوض على السعر ومتابعة رمز الطلب <strong>ORD-...</strong>",
         formCardTitle: "📝 إرسال طلب جديد",
-        negotiateBanner: "💬 ملاحظة: الأسعار مفتوحة للتفاوض مع العميل عبر واتساب ولا يوجد سعر ثابت مفروض مسبقاً.",
+        negotiateBanner: "💬 ملاحظة: الأسعار مفتوحة للتفاوض عبر واتساب ولا يوجد سعر ثابت مفروض مسبقاً.",
         labelServiceType: "نوع الخدمة",
         groupGsmChecks: "فحوصات iPhone / GSX",
         groupSoftwareServices: "البرمجيات والخدمات التقنية",
         optCustomService: "خدمة مخصصة (Custom Service)",
-        labelPriceAmount: "السعر للتفاوض (اختياري - DZD)",
+        labelPriceAmount: "السعر المقترح (اختياري - DZD)",
         placeholderPrice: "قيد التفاوض",
-        priceHint: "السعر في تفاوض مع العميل — يمكنك تركه فارغاً أو كتابة مبلغ مقترح",
+        priceHint: "يمكنك تركه فارغاً أو كتابة مبلغ مقترح",
         labelTargetIdentifier: "المعرّف (IMEI أو Serial أو معرف الحساب)",
         placeholderTarget: "مثال: 351234567890123",
-        labelCustomerName: "اسم العميل",
+        labelCustomerName: "اسم العميل (اختياري)",
         placeholderName: "الاسم الكامل",
         labelCustomerContact: "وسيلة التواصل (WhatsApp أو Telegram)",
         placeholderContact: "@username أو رقم الهاتف",
@@ -499,6 +275,8 @@
         submitOrderBtn: "إرسال الطلب والتفاوض عبر واتساب",
         submittingText: "جاري تسجيل الطلب وتحويلك إلى واتساب...",
         missingFieldsError: "يرجى إدخال نوع الخدمة والمعرّف (IMEI أو Serial).",
+        invalidImeiError: "رقم IMEI غير صحيح، تأكد من الأرقام وأعد المحاولة.",
+        invalidIdentifierError: "أدخل رقم IMEI صحيحاً (15 رقماً) أو رقماً تسلسلياً (Serial) صالحاً.",
         unexpectedResponse: (code) => `استجابة غير متوقعة من الخادم (HTTP ${code})`,
         submitFailed: (code) => `تعذر إرسال الطلب (HTTP ${code})`,
         submitSuccessTitle: "تم تسجيل طلبك! جاري الانتقال إلى واتساب للتفاوض...",
@@ -518,6 +296,7 @@
         priceLabel: "السعر",
         negotiableText: "قيد التفاوض",
         trackErrorPrefix: "تعذر الاستعلام",
+        disclaimer: "خدمة مستقلة وغير تابعة لشركة Apple. Apple وiPhone وGSX علامات تجارية تعود لأصحابها. يُستخدم رقم IMEI/Serial لإنجاز طلبك فقط ولا يُشارك مع أي طرف آخر.",
         waMessage: (o) => {
           const hasPrice = Number(o.price_amount) > 0;
           const priceLine = hasPrice
@@ -534,30 +313,30 @@
           ].filter(Boolean).join("\n");
         },
         statuses: {
-          pending: { label: "⏳ قيد الانتظار (pending)", cls: "pill-pending" },
-          processing: { label: "⚙️ قيد التنفيذ (processing)", cls: "pill-processing" },
-          completed: { label: "✅ مكتمل (completed)", cls: "pill-completed" },
-          cancelled: { label: "❌ ملغى (cancelled)", cls: "pill-cancelled" }
+          pending: { label: "⏳ قيد الانتظار", cls: "pill-pending" },
+          processing: { label: "⚙️ قيد التنفيذ", cls: "pill-processing" },
+          completed: { label: "✅ مكتمل", cls: "pill-completed" },
+          cancelled: { label: "❌ ملغى", cls: "pill-cancelled" }
         }
       },
       fr: {
-        dir: "ltr",
-        lang: "fr",
+        dir: "ltr", lang: "fr",
         title: "GSM Yasser Server — Soumission et suivi de commande",
+        homeLink: "🏠 Accueil",
         pageTitle: "Portail de commandes et suivi",
         pageSubtitle: "Soumettez votre demande et poursuivez sur WhatsApp pour négocier le prix avec le code <strong>ORD-...</strong>",
         formCardTitle: "📝 Nouvelle commande",
-        negotiateBanner: "💬 Note : Les prix sont ouverts à la négociation avec le client sur WhatsApp, sans tarif fixe imposé.",
+        negotiateBanner: "💬 Note : les prix sont négociables sur WhatsApp, sans tarif fixe imposé.",
         labelServiceType: "Type de service",
         groupGsmChecks: "Vérifications iPhone / GSX",
         groupSoftwareServices: "Logiciels et services techniques",
         optCustomService: "Service personnalisé (Custom Service)",
-        labelPriceAmount: "Prix à négocier (optionnel - DZD)",
+        labelPriceAmount: "Prix proposé (optionnel - DZD)",
         placeholderPrice: "À négocier",
-        priceHint: "Prix en négociation avec le client — laissez vide ou indiquez un montant indicatif",
+        priceHint: "Laissez vide ou indiquez un montant indicatif",
         labelTargetIdentifier: "Identifiant (IMEI, Serial ou compte)",
         placeholderTarget: "Ex. : 351234567890123",
-        labelCustomerName: "Nom du client",
+        labelCustomerName: "Nom du client (optionnel)",
         placeholderName: "Nom complet",
         labelCustomerContact: "Contact (WhatsApp ou Telegram)",
         placeholderContact: "@username ou numéro de téléphone",
@@ -566,6 +345,8 @@
         submitOrderBtn: "Envoyer et négocier sur WhatsApp",
         submittingText: "Enregistrement de la commande et redirection vers WhatsApp...",
         missingFieldsError: "Veuillez saisir le type de service et l'identifiant (IMEI ou Serial).",
+        invalidImeiError: "IMEI invalide, vérifiez les chiffres et réessayez.",
+        invalidIdentifierError: "Saisissez un IMEI valide (15 chiffres) ou un numéro de série (Serial) valide.",
         unexpectedResponse: (code) => `Réponse inattendue du serveur (HTTP ${code})`,
         submitFailed: (code) => `Impossible d'envoyer la commande (HTTP ${code})`,
         submitSuccessTitle: "Commande enregistrée ! Redirection vers WhatsApp...",
@@ -585,6 +366,7 @@
         priceLabel: "Prix",
         negotiableText: "À négocier",
         trackErrorPrefix: "Échec de la recherche",
+        disclaimer: "Service indépendant, non affilié à Apple. Apple, iPhone et GSX sont des marques de leurs propriétaires. L'IMEI/Serial sert uniquement à traiter votre demande et n'est partagé avec aucun tiers.",
         waMessage: (o) => {
           const hasPrice = Number(o.price_amount) > 0;
           const priceLine = hasPrice
@@ -601,30 +383,30 @@
           ].filter(Boolean).join("\n");
         },
         statuses: {
-          pending: { label: "⏳ En attente (pending)", cls: "pill-pending" },
-          processing: { label: "⚙️ En cours (processing)", cls: "pill-processing" },
-          completed: { label: "✅ Terminée (completed)", cls: "pill-completed" },
-          cancelled: { label: "❌ Annulée (cancelled)", cls: "pill-cancelled" }
+          pending: { label: "⏳ En attente", cls: "pill-pending" },
+          processing: { label: "⚙️ En cours", cls: "pill-processing" },
+          completed: { label: "✅ Terminée", cls: "pill-completed" },
+          cancelled: { label: "❌ Annulée", cls: "pill-cancelled" }
         }
       },
       en: {
-        dir: "ltr",
-        lang: "en",
+        dir: "ltr", lang: "en",
         title: "GSM Yasser Server — Order Submission & Status Tracker",
+        homeLink: "🏠 Home",
         pageTitle: "Order Portal & Status Tracker",
         pageSubtitle: "Submit your order and continue on WhatsApp to negotiate pricing with your <strong>ORD-...</strong> code",
         formCardTitle: "📝 Submit a New Order",
-        negotiateBanner: "💬 Note: Prices are open to negotiation with the customer on WhatsApp with no fixed price imposed upfront.",
+        negotiateBanner: "💬 Note: prices are negotiable on WhatsApp, with no fixed price imposed upfront.",
         labelServiceType: "Service Type",
         groupGsmChecks: "iPhone / GSX Checks",
         groupSoftwareServices: "Software & Technical Services",
         optCustomService: "Custom Service",
-        labelPriceAmount: "Negotiable Price (Optional - DZD)",
+        labelPriceAmount: "Suggested Price (Optional - DZD)",
         placeholderPrice: "Negotiable",
-        priceHint: "Price under negotiation with customer — leave blank or enter a suggested amount",
+        priceHint: "Leave blank or enter a suggested amount",
         labelTargetIdentifier: "Identifier (IMEI, Serial, or Account)",
         placeholderTarget: "e.g. 351234567890123",
-        labelCustomerName: "Customer Name",
+        labelCustomerName: "Customer Name (optional)",
         placeholderName: "Full name",
         labelCustomerContact: "Contact (WhatsApp or Telegram)",
         placeholderContact: "@username or phone number",
@@ -633,6 +415,8 @@
         submitOrderBtn: "Submit & Negotiate on WhatsApp",
         submittingText: "Saving your order and redirecting to WhatsApp...",
         missingFieldsError: "Please enter both service type and identifier (IMEI or Serial).",
+        invalidImeiError: "Invalid IMEI. Please check the digits and try again.",
+        invalidIdentifierError: "Enter a valid IMEI (15 digits) or a valid serial number.",
         unexpectedResponse: (code) => `Unexpected server response (HTTP ${code})`,
         submitFailed: (code) => `Failed to submit order (HTTP ${code})`,
         submitSuccessTitle: "Order registered! Redirecting to WhatsApp...",
@@ -652,6 +436,7 @@
         priceLabel: "Price",
         negotiableText: "Negotiable",
         trackErrorPrefix: "Lookup failed",
+        disclaimer: "Independent service, not affiliated with Apple. Apple, iPhone and GSX are trademarks of their respective owners. Your IMEI/Serial is used only to process your request and is not shared with anyone else.",
         waMessage: (o) => {
           const hasPrice = Number(o.price_amount) > 0;
           const priceLine = hasPrice
@@ -668,10 +453,10 @@
           ].filter(Boolean).join("\n");
         },
         statuses: {
-          pending: { label: "⏳ Pending (pending)", cls: "pill-pending" },
-          processing: { label: "⚙️ Processing (processing)", cls: "pill-processing" },
-          completed: { label: "✅ Completed (completed)", cls: "pill-completed" },
-          cancelled: { label: "❌ Cancelled (cancelled)", cls: "pill-cancelled" }
+          pending: { label: "⏳ Pending", cls: "pill-pending" },
+          processing: { label: "⚙️ Processing", cls: "pill-processing" },
+          completed: { label: "✅ Completed", cls: "pill-completed" },
+          cancelled: { label: "❌ Cancelled", cls: "pill-cancelled" }
         }
       }
     };
@@ -684,12 +469,8 @@
 
     function detectBrowserLanguage() {
       const candidates = [];
-      if (Array.isArray(navigator.languages)) {
-        candidates.push(...navigator.languages);
-      }
-      if (navigator.language) {
-        candidates.push(navigator.language);
-      }
+      if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+      if (navigator.language) candidates.push(navigator.language);
       for (const candidate of candidates) {
         const matched = normalizeSupportedLang(candidate);
         if (matched) return matched;
@@ -704,9 +485,9 @@
     const orderForm = document.getElementById("gsmOrderForm");
     const serviceSelect = document.getElementById("service_type");
     const priceInput = document.getElementById("price_amount");
+    const identifierInput = document.getElementById("target_identifier");
     const statusEl = document.getElementById("orderFormStatus");
     const submitBtn = document.getElementById("submitOrderBtn");
-
     const orderCodeInput = document.getElementById("orderCodeInput");
     const trackOrderBtn = document.getElementById("trackOrderBtn");
     const trackerResultEl = document.getElementById("orderTrackerResult");
@@ -723,6 +504,37 @@
         .replace(/"/g, "&quot;");
     }
 
+    /* ---------- التحقق من المعرّف ---------- */
+    function normalizeIdentifier(value) {
+      return String(value || "").toUpperCase().replace(/[\s\-_.]/g, "");
+    }
+
+    function luhnValid(s) {
+      let sum = 0;
+      for (let i = 0; i < 15; i++) {
+        let d = Number(s[14 - i]);
+        if (i % 2 === 1) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        sum += d;
+      }
+      return sum % 10 === 0;
+    }
+
+    // يرجع نص الخطأ أو "" إذا كان المعرّف صالحاً
+    function validateIdentifier(cleanId, serviceType) {
+      const tr = t();
+      if (!cleanId) return tr.missingFieldsError;
+      if (!STRICT_SERVICES.includes(serviceType)) return "";
+      if (/^\d{15}$/.test(cleanId)) {
+        return luhnValid(cleanId) ? "" : tr.invalidImeiError;
+      }
+      if (/^[A-Z0-9]{8,14}$/.test(cleanId)) return "";
+      return tr.invalidIdentifierError;
+    }
+
+    /* ---------- أدوات العرض ---------- */
     function formatPriceDisplay(amount, currency) {
       const tr = t();
       const num = Number(amount);
@@ -734,8 +546,7 @@
 
     function buildWhatsAppUrl(orderObj) {
       const cleanPhone = String(WHATSAPP_NUMBER || "").replace(/[^\d]/g, "");
-      const text = t().waMessage(orderObj);
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(t().waMessage(orderObj))}`;
     }
 
     function setFormMessage(type, htmlContent) {
@@ -769,11 +580,7 @@
 
     function renderTrackedOrderCard(o) {
       const tr = t();
-      const meta = tr.statuses[o.status] || {
-        label: escapeHtml(o.status),
-        cls: "pill-pending"
-      };
-
+      const meta = tr.statuses[o.status] || { label: escapeHtml(o.status), cls: "pill-pending" };
       trackerResultEl.innerHTML = `
         <div class="result-card">
           <div class="result-grid">
@@ -799,6 +606,7 @@
         btn.classList.toggle("active", btn.dataset.lang === lang);
       });
 
+      document.getElementById("homeLink").textContent = tr.homeLink;
       document.getElementById("pageTitle").textContent = tr.pageTitle;
       document.getElementById("pageSubtitle").innerHTML = tr.pageSubtitle;
       document.getElementById("formCardTitle").textContent = tr.formCardTitle;
@@ -811,7 +619,7 @@
       priceInput.placeholder = tr.placeholderPrice;
       document.getElementById("priceHint").textContent = tr.priceHint;
       document.getElementById("labelTargetIdentifier").textContent = tr.labelTargetIdentifier;
-      orderForm.target_identifier.placeholder = tr.placeholderTarget;
+      identifierInput.placeholder = tr.placeholderTarget;
       document.getElementById("labelCustomerName").textContent = tr.labelCustomerName;
       orderForm.customer_name.placeholder = tr.placeholderName;
       document.getElementById("labelCustomerContact").textContent = tr.labelCustomerContact;
@@ -819,17 +627,13 @@
       document.getElementById("labelNotes").textContent = tr.labelNotes;
       orderForm.notes.placeholder = tr.placeholderNotes;
       submitBtn.textContent = tr.submitOrderBtn;
-
       document.getElementById("trackerCardTitle").textContent = tr.trackerCardTitle;
       orderCodeInput.placeholder = tr.placeholderOrderCode;
       trackOrderBtn.textContent = tr.trackOrderBtn;
+      document.getElementById("disclaimer").textContent = tr.disclaimer;
 
-      if (lastSubmittedOrder) {
-        renderOrderSuccessBox(lastSubmittedOrder);
-      }
-      if (lastTrackedOrder) {
-        renderTrackedOrderCard(lastTrackedOrder);
-      }
+      if (lastSubmittedOrder) renderOrderSuccessBox(lastSubmittedOrder);
+      if (lastTrackedOrder) renderTrackedOrderCard(lastTrackedOrder);
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -849,28 +653,44 @@
       }
     };
 
+    // مسح رسالة الخطأ عند الكتابة
+    identifierInput.addEventListener("input", () => {
+      identifierInput.setAttribute("aria-invalid", "false");
+      if (statusEl.classList.contains("status-err")) {
+        statusEl.className = "status-box";
+        statusEl.innerHTML = "";
+      }
+    });
+
+    /* ---------- إرسال الطلب ---------- */
     orderForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       const tr = t();
 
       const serviceType = serviceSelect.value.trim();
-      const targetIdentifier = orderForm.target_identifier.value.trim();
+      const rawIdentifier = identifierInput.value.trim();
+      const cleanId = STRICT_SERVICES.includes(serviceType)
+        ? normalizeIdentifier(rawIdentifier)
+        : rawIdentifier;
+
+      const problem = validateIdentifier(cleanId, serviceType);
+      if (!serviceType || problem) {
+        setFormMessage("err", escapeHtml(problem || tr.missingFieldsError));
+        identifierInput.setAttribute("aria-invalid", "true");
+        identifierInput.focus();
+        return;
+      }
+
       const rawPriceVal = priceInput.value.trim();
       const parsedPrice = rawPriceVal === "" ? 0 : Number(rawPriceVal);
       const priceAmount = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
-
-      if (!serviceType || !targetIdentifier) {
-        setFormMessage("err", escapeHtml(tr.missingFieldsError));
-        orderForm.target_identifier.focus();
-        return;
-      }
 
       submitBtn.disabled = true;
       setFormMessage("info", escapeHtml(tr.submittingText));
 
       const payload = {
         service_type: serviceType,
-        target_identifier: targetIdentifier,
+        target_identifier: cleanId,
         price_amount: priceAmount,
         price_negotiable: true,
         currency: "DZD",
@@ -883,16 +703,12 @@
       try {
         const res = await fetch(ORDER_API_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify(payload)
         });
 
         const rawText = await res.text();
         let data = null;
-
         try {
           data = rawText ? JSON.parse(rawText) : null;
         } catch {
@@ -916,14 +732,10 @@
         };
 
         renderOrderSuccessBox(lastSubmittedOrder);
-
-        if (orderCode) {
-          orderCodeInput.value = orderCode;
-        }
+        if (orderCode) orderCodeInput.value = orderCode;
         orderForm.reset();
 
-        const waUrl = buildWhatsAppUrl(lastSubmittedOrder);
-        window.location.href = waUrl;
+        window.location.href = buildWhatsAppUrl(lastSubmittedOrder);
       } catch (err) {
         const msg = err && err.message ? err.message : tr.unknownError;
         setFormMessage("err", `${escapeHtml(tr.submitErrorPrefix)}: ${escapeHtml(msg)}`);
@@ -932,6 +744,7 @@
       }
     });
 
+    /* ---------- متابعة الحالة ---------- */
     async function fetchOrderStatus() {
       const tr = t();
       const code = orderCodeInput.value.trim().toUpperCase();
@@ -953,7 +766,6 @@
 
         const rawText = await res.text();
         let data = null;
-
         try {
           data = rawText ? JSON.parse(rawText) : null;
         } catch {
@@ -982,7 +794,41 @@
       }
     });
 
+    /* ---------- سعر الحكم النهائي تلقائياً ---------- */
+    let priceWasAuto = false;
+    serviceSelect.addEventListener("change", function () {
+      if (serviceSelect.value === "Verdict Report") {
+        if (!priceInput.value) {
+          priceInput.value = VERDICT_PRICE;
+          priceWasAuto = true;
+        }
+      } else if (priceWasAuto) {
+        priceInput.value = "";
+        priceWasAuto = false;
+      }
+    });
+    priceInput.addEventListener("input", function () { priceWasAuto = false; });
+
+    /* ---------- اختيار الخدمة تلقائياً من الرابط (?service=...) ---------- */
+    (function () {
+      const q = (new URLSearchParams(location.search).get("service") || "").toLowerCase();
+      if (!q) return;
+      let v = "";
+      if (q.includes("verdict")) v = "Verdict Report";
+      else if (q.includes("gsx")) v = "GSX Check";
+      else if (q.includes("sold")) v = "Sold By Info";
+      else if (q.includes("warranty")) v = "Warranty Status";
+      else if (q.includes("sim") || q.includes("carrier") || q.includes("lock")) v = "Carrier / SIM Lock Check";
+      else if (q.includes("diagnostic")) v = "Full Diagnostic Report";
+      else if (q.includes("software") || q.includes("flash")) v = "Software / Flashing";
+      else if (q.includes("license") || q.includes("tool")) v = "Tool / License Activation";
+      if (v) {
+        serviceSelect.value = v;
+        serviceSelect.dispatchEvent(new Event("change"));
+      }
+    })();
+
     applyLanguage(detectBrowserLanguage());
   </script>
 </body>
-</html>
+              </html>
