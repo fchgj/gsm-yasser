@@ -1192,10 +1192,11 @@ specsCard.hidden = false;
 specsCard.style.display = 'grid';
 specsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   const resultPanel = document.getElementById('resultPanel');
-  if (resultPanel) {
-    resultPanel.hidden = false;
-    resultPanel.style.display = '';
-  }
+    if (resultPanel) {
+      resultPanel.hidden = false;
+      resultPanel.classList.remove('hidden', 'd-none');
+      resultPanel.style.setProperty('display', 'block', 'important');
+    }
   if (specsCard) {
     const brand = data?.brand || data?.specs?.brand || '';
     const model = data?.model_name || data?.model || data?.specs?.model_name || '';
