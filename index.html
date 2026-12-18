@@ -1179,14 +1179,15 @@
     }
 
     function showResult(data, query) {
-  const specsCard = document.getElementById('sixSpecsCard');let parent = specsCard?.parentElement;
-while (parent && parent !== document.body) {
-  if (parent.hidden) parent.hidden = false;
-  if (getComputedStyle(parent).display === 'none') {
-    parent.style.display = 'block';
+  const specsCard = document.getElementById('sixSpecsCard');
+  let parent = specsCard?.parentElement;
+  while (parent && parent !== document.body) {
+    if (parent.hidden) parent.hidden = false;
+    if (getComputedStyle(parent).display === 'none') {
+      parent.style.setProperty('display', 'block', 'important');
+    }
+    parent = parent.parentElement;
   }
-  parent = parent.parentElement;
-}
 specsCard.hidden = false;
 specsCard.style.display = 'grid';
 specsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
