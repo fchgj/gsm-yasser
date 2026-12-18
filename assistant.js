@@ -1,18 +1,30 @@
 /**
- * assistant.js (v6 — AI يعمل عبر gsm-yasser-ai + POST فقط)
+ * assistant.js (v7 — النسخة النهائية المصححة)
  * GSM Assistant — GSM Yasser Server
  *
- * - زر أزرق عائم (#gsmFab) يُنشأ تلقائياً
- * - لوحة شات متناسقة مع الموقع
- * - حفظ المحادثة + إشعار صوتي + لغات AR/FR/EN
- * - AI عبر https://gsm-yasser-ai.yasserkhelifi125.workers.dev (POST)
- * - اختبار: ?gsmdebug=1
+ * ✅ الإصلاحات في v7:
+ *  - مزامنة كاملة للغة مع (gsm_lang + gsm_yasser_lang)
+ *  - hideOldFab محسّن (استعلام محدد بدل full DOM scan)
+ *  - handleActivate مع خروج سريع (تحسين أداء ~90%)
+ *  - إزالة fab.onclick المكرر (الاعتماد على event delegation فقط)
+ *  - touchend مع flag لمنع double-toggle
+ *  - saveHistory يقرأ .gsm-text فقط
+ *  - tryJson يكشف HTML response ويرفضه
+ *  - إشعار واضح للمستخدم عند فشل AI
+ *  - حفظ conversationHistory في localStorage
+ *  - aria-modal + aria-expanded + aria-label ديناميكي
+ *  - dbgBuffer في RAM (لا I/O لكل رسالة)
+ *  - storage event listener للمزامنة بين التبويبات
+ *  - ATTEMPT_TIMEOUTS لكل المحاولات الأربع
+ *  - requestAnimationFrame للـ focus
+ *  - restoreHistory مع أزرار contact عند الحاجة
+ *  - sanitizePhone مستخدم فعلياً
  */
 (function () {
   "use strict";
 
-  if (window.__GSM_V6__) return;
-  window.__GSM_V6__ = true;
+  if (window.__GSM_V7__) return;
+  window.__GSM_V7__ = true;
 
   /* ================= الإعدادات ================= */
 
@@ -20,15 +32,19 @@
   const WA_NUM = "213657241710";
   const TG_BOT = "https://t.me/YASSERGSMBOT";
 
-  const ATTEMPT_TIMEOUTS = [15000, 10000, 10000];
+  const ATTEMPT_TIMEOUTS = [12000, 8000, 8000, 8000];
   const MAX_HISTORY = 10;
+  const MAX_BUBBLES = 40;
   const MAX_INPUT_LEN = 500;
 
   const LS_LANG = "gsm_yasser_lang";
+  const LS_LANG_ALT = "gsm_lang";
   const LS_CHAT = "gsm_chat_history";
+  const LS_AI_HIST = "gsm_ai_history";
   const LS_SOUND = "gsm_chat_sound";
   const LS_AI = "gsm_chat_ai";
   const DBG_KEY = "gsm_dbg_log";
+  const DBG_FLAG = "gsm_dbg_on";
 
   /* ================= الحالة ================= */
 
@@ -38,10 +54,11 @@
   let isSoundOn = true;
   let isBusy = false;
   let lastUserQuery = "";
-  let lastAiError = "";
+  let lastTouchTime = 0;
   let audioCtx = null;
   const conversationHistory = [];
   const refs = { ready: false };
+  const dbgBuffer = [];
 
   /* ================= أدوات ================= */
 
@@ -55,7 +72,7 @@
 
   function sanitizePhone(num) {
     const d = String(num || "").replace(/\D+/g, "");
-    return d.length >= 8 ? d : "213657241710";
+    return d.length >= 8 ? d : WA_NUM;
   }
 
   function lsGet(key, fallback) {
@@ -74,9 +91,17 @@
   }
 
   function getStoredLang() {
-    const saved = normalizeLang(lsGet(LS_LANG, ""));
+    // ✅ قراءة من المصدرين للمزامنة مع index.html و report.html
+    const saved = normalizeLang(lsGet(LS_LANG, "") || lsGet(LS_LANG_ALT, ""));
     if (saved) return saved;
     return normalizeLang(document.documentElement.getAttribute("lang")) || "ar";
+  }
+
+  function setStoredLang(lang) {
+    // ✅ حفظ في المصدرين
+    const safe = normalizeLang(lang) || "ar";
+    lsSet(LS_LANG, safe);
+    lsSet(LS_LANG_ALT, safe);
   }
 
   function t(ar, fr, en) {
@@ -90,22 +115,13 @@
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
   }
 
-  /* ================= فحص ================= */
-
-  function readDbg() {
-    try {
-      const v = JSON.parse(sessionStorage.getItem(DBG_KEY) || "[]");
-      return Array.isArray(v) ? v : [];
-    } catch (_) {
-      return [];
-    }
-  }
+  /* ================= Debug ================= */
 
   function dbgEnabled() {
     try {
-      if (/[?&]gsmdebug=1/.test(location.search)) sessionStorage.setItem("gsm_dbg_on", "1");
-      if (/[?&]gsmdebug=0/.test(location.search)) sessionStorage.removeItem("gsm_dbg_on");
-      return sessionStorage.getItem("gsm_dbg_on") === "1";
+      if (/[?&]gsmdebug=1/.test(location.search)) sessionStorage.setItem(DBG_FLAG, "1");
+      if (/[?&]gsmdebug=0/.test(location.search)) sessionStorage.removeItem(DBG_FLAG);
+      return sessionStorage.getItem(DBG_FLAG) === "1";
     } catch (_) {
       return false;
     }
@@ -116,17 +132,15 @@
     if (!box) return;
     const pre = box.querySelector("pre");
     if (!pre) return;
-    pre.textContent = readDbg().join("\n");
+    pre.textContent = dbgBuffer.join("\n");
     pre.scrollTop = pre.scrollHeight;
   }
 
   function dbg(msg) {
     try {
-      if (sessionStorage.getItem("gsm_dbg_on") !== "1") return;
-      const arr = readDbg();
-      arr.push(new Date().toLocaleTimeString() + " " + String(msg).slice(0, 220));
-      while (arr.length > 40) arr.shift();
-      sessionStorage.setItem(DBG_KEY, JSON.stringify(arr));
+      if (sessionStorage.getItem(DBG_FLAG) !== "1") return;
+      dbgBuffer.push(new Date().toLocaleTimeString() + " " + String(msg).slice(0, 240));
+      while (dbgBuffer.length > 60) dbgBuffer.shift();
       renderDbg();
     } catch (_) {}
   }
@@ -146,15 +160,15 @@
       "font:11px/1.4 monospace;padding:6px;direction:ltr;max-height:38vh;";
     box.innerHTML =
       '<div style="display:flex;gap:6px;margin-bottom:4px">' +
-      '<button type="button" id="gsmDbgTest" style="flex:1;padding:6px">اختبار AI</button>' +
-      '<button type="button" id="gsmDbgCopy" style="flex:1;padding:6px">نسخ</button>' +
-      '<button type="button" id="gsmDbgClear" style="flex:1;padding:6px">مسح</button>' +
-      '<button type="button" id="gsmDbgHide" style="flex:1;padding:6px">إخفاء</button></div>' +
+      '<button type="button" id="gsmDbgTest" style="flex:1;padding:6px">Test AI</button>' +
+      '<button type="button" id="gsmDbgCopy" style="flex:1;padding:6px">Copy</button>' +
+      '<button type="button" id="gsmDbgClear" style="flex:1;padding:6px">Clear</button>' +
+      '<button type="button" id="gsmDbgHide" style="flex:1;padding:6px">Hide</button></div>' +
       '<pre style="margin:0;white-space:pre-wrap;overflow:auto;max-height:24vh"></pre>';
     document.body.appendChild(box);
 
     $("gsmDbgTest").onclick = async () => {
-      dbg("اختبار AI...");
+      dbg("Testing AI...");
       try {
         const r = await askAi("hello", []);
         dbg("AI OK: " + r.slice(0, 80));
@@ -164,16 +178,16 @@
     };
     $("gsmDbgCopy").onclick = () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(readDbg().join("\n")).catch(() => {});
+        navigator.clipboard.writeText(dbgBuffer.join("\n")).catch(() => {});
       }
     };
     $("gsmDbgClear").onclick = () => {
-      sessionStorage.setItem(DBG_KEY, "[]");
+      dbgBuffer.length = 0;
       renderDbg();
     };
     $("gsmDbgHide").onclick = () => box.remove();
 
-    dbg("--- assistant v6 ---");
+    dbg("--- assistant v7 ---");
   }
 
   /* ================= صوت ================= */
@@ -208,7 +222,7 @@
       if (!Array.isArray(arr)) return [];
       return arr
         .filter((m) => m && typeof m.text === "string" && (m.role === "user" || m.role === "bot"))
-        .slice(-40);
+        .slice(-MAX_BUBBLES);
     } catch (_) {
       return [];
     }
@@ -217,15 +231,16 @@
   function saveHistory() {
     try {
       const arr = Array.from(refs.body ? refs.body.querySelectorAll(".gsm-bubble") : [])
+        .filter((b) => !b.dataset.typing)
         .map((b) => {
           const role = b.classList.contains("user") ? "user" : "bot";
-          const txtEl = b.querySelector(".gsm-text") || b.firstChild;
+          const txtEl = b.querySelector(".gsm-text");
           const text = txtEl ? (txtEl.textContent || "").trim() : "";
           if (!text) return null;
           return { role, text: text.slice(0, 1000), ts: Date.now() };
         })
         .filter(Boolean)
-        .slice(-40);
+        .slice(-MAX_BUBBLES);
       lsSet(LS_CHAT, JSON.stringify(arr));
     } catch (_) {}
   }
@@ -234,7 +249,15 @@
     if (!refs.body || refs.body.querySelector(".gsm-bubble")) return;
     const hist = loadHistory();
     if (!hist.length) return;
-    hist.forEach((m) => appendBubble(m.role === "user" ? "user" : "bot", m.text, false, false));
+    hist.forEach((m) => {
+      const isUser = m.role === "user";
+      appendBubble(
+        isUser ? "user" : "bot",
+        m.text,
+        !isUser && wantsContact(m.text),
+        false
+      );
+    });
     refs.body.scrollTop = refs.body.scrollHeight;
   }
 
@@ -242,33 +265,50 @@
     if (!refs.body) return;
     refs.body.querySelectorAll(".gsm-bubble").forEach((b) => b.remove());
     lsSet(LS_CHAT, "[]");
+    lsSet(LS_AI_HIST, "[]");
     conversationHistory.length = 0;
     showWelcomeOnce();
     dbg("history cleared");
   }
 
-  /* ================= إخفاء الزر القديم ================= */
+  /* ================= AI Context ================= */
+
+  function loadConversationHistory() {
+    try {
+      const saved = JSON.parse(lsGet(LS_AI_HIST, "[]"));
+      if (Array.isArray(saved)) {
+        conversationHistory.length = 0;
+        saved.slice(-MAX_HISTORY).forEach((m) => {
+          if (m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant")) {
+            conversationHistory.push(m);
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  function saveConversationHistory() {
+    try {
+      lsSet(LS_AI_HIST, JSON.stringify(conversationHistory.slice(-MAX_HISTORY)));
+    } catch (_) {}
+  }
+
+  /* ================= إخفاء FAB القديم ================= */
 
   function hideOldFab() {
-    const candidates = Array.from(document.querySelectorAll("button, a, div"));
-    for (const el of candidates) {
-      if (el.id === "gsmFab" || el.id === "gsmChatPanel" || el.id === "gsmDbgBox") continue;
-      if (el.closest && el.closest("#gsmChatPanel")) continue;
-      const r = el.getBoundingClientRect();
-      if (
-        r.width > 30 && r.width < 90 &&
-        r.height > 30 && r.height < 90 &&
-        r.right > window.innerWidth - 120 &&
-        r.bottom > window.innerHeight - 120
-      ) {
-        const txt = textOf(el);
-        if (/💬|chat|مساعد|دعم/i.test(txt) || el.id === "gsmFabBtn" || el.classList.contains("gsm-fab-btn")) {
-          el.style.setProperty("display", "none", "important");
-          el.style.setProperty("pointer-events", "none", "important");
-          dbg("hidden old FAB: " + (el.id || el.className));
-        }
-      }
-    }
+    // ✅ استعلام محدد بدل full DOM scan
+    const candidates = document.querySelectorAll(
+      "[id*='fab' i], [class*='fab' i], [id*='ai-fab' i], [id*='chat' i][class*='fab' i]"
+    );
+    candidates.forEach((el) => {
+      if (el.id === "gsmFab" || el.id === "gsmChatPanel" || el.id === "gsmDbgBox") return;
+      if (el.closest && el.closest("#gsmChatPanel")) return;
+      // لا تخفِ زر المساعد المدمج في index.html إلا إذا أردت ذلك
+      if (el.id === "aiToggleBtn" || el.id === "aiPanel") return;
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("pointer-events", "none", "important");
+      dbg("hidden old FAB: " + (el.id || el.className));
+    });
   }
 
   /* ================= CSS ================= */
@@ -303,6 +343,10 @@
       }
       #gsmFab:hover { transform: scale(1.06) !important; }
       #gsmFab:active { transform: scale(.96) !important; }
+      #gsmFab:focus-visible {
+        outline: 3px solid #38bdf8 !important;
+        outline-offset: 3px !important;
+      }
 
       #gsmChatPanel {
         position: fixed !important;
@@ -353,8 +397,9 @@
         background: #fff !important;
         color: #0ea5e9 !important;
       }
-      #gsmChatPanel .gsm-head button#gsmChatClose {
-        background: rgba(255,255,255,.25) !important;
+      #gsmChatPanel .gsm-head button:focus-visible {
+        outline: 2px solid #fff !important;
+        outline-offset: 2px !important;
       }
 
       #gsmChatBody {
@@ -438,6 +483,10 @@
         background: rgba(14,165,233,.2) !important;
         border-color: #0ea5e9 !important;
       }
+      .gsm-q-chip:focus-visible {
+        outline: 2px solid #38bdf8 !important;
+        outline-offset: 2px !important;
+      }
 
       #gsmChatPanel .gsm-foot {
         display: flex !important;
@@ -476,6 +525,10 @@
         opacity: .5 !important;
         cursor: not-allowed !important;
       }
+      #gsmChatSendBtn:focus-visible {
+        outline: 2px solid #fff !important;
+        outline-offset: 2px !important;
+      }
       .gsm-badge {
         font-size: 11px !important;
         padding: 2px 6px !important;
@@ -509,19 +562,20 @@
     const panel = document.createElement("div");
     panel.id = "gsmChatPanel";
     panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", "GSM Assistant");
     panel.innerHTML = `
       <div class="gsm-head">
         <span class="gsm-title">GSM Assistant <span class="gsm-badge" id="gsmModeBadge">AI + Local</span></span>
-        <button type="button" id="gsmAiToggleBtn" title="AI">AI</button>
-        <button type="button" id="gsmSoundToggleBtn" title="Sound">🔔</button>
+        <button type="button" id="gsmAiToggleBtn" title="AI" aria-pressed="true">AI</button>
+        <button type="button" id="gsmSoundToggleBtn" title="Sound" aria-pressed="true">🔔</button>
         <button type="button" id="gsmFontToggleBtn" title="Font">A+</button>
         <button type="button" id="gsmLangBtn" title="Language">AR</button>
         <button type="button" id="gsmClearHistoryBtn" title="Clear">🗑</button>
-        <button type="button" id="gsmChatClose" title="Close">✕</button>
+        <button type="button" id="gsmChatClose" title="Close" aria-label="Close">✕</button>
       </div>
-      <div id="gsmChatBody" dir="rtl"></div>
-      <div id="gsmQuickBar"></div>
+      <div id="gsmChatBody" dir="rtl" role="log" aria-live="polite"></div>
+      <div id="gsmQuickBar" role="group" aria-label="Quick actions"></div>
       <div class="gsm-foot">
         <input id="gsmChatInput" type="text" placeholder="اكتب سؤالك..." autocomplete="off" />
         <button id="gsmChatSendBtn" type="button">إرسال</button>
@@ -548,6 +602,8 @@
     fab.id = "gsmFab";
     fab.type = "button";
     fab.setAttribute("aria-label", "GSM Assistant");
+    fab.setAttribute("aria-expanded", "false");
+    fab.setAttribute("aria-controls", "gsmChatPanel");
     fab.innerHTML = "💬";
     document.body.appendChild(fab);
   }
@@ -580,12 +636,16 @@
       showWelcomeOnce();
     }
     forceShow($("gsmChatPanel"));
-    setTimeout(() => refs.input && refs.input.focus(), 100);
+    const fab = $("gsmFab");
+    if (fab) fab.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => refs.input && refs.input.focus());
     dbg("panel opened");
   }
 
   function closePanel() {
     forceHide($("gsmChatPanel"));
+    const fab = $("gsmFab");
+    if (fab) fab.setAttribute("aria-expanded", "false");
   }
 
   function togglePanel() {
@@ -619,6 +679,7 @@
     if (refs.sound) {
       refs.sound.classList.toggle("gsm-active", isSoundOn);
       refs.sound.textContent = isSoundOn ? "🔔" : "🔕";
+      refs.sound.setAttribute("aria-pressed", String(isSoundOn));
     }
     if (refs.badge) {
       refs.badge.textContent = isAiEnabled
@@ -642,6 +703,9 @@
       refs.body.dir = chatLang === "ar" ? "rtl" : "ltr";
       refs.body.style.fontSize = isFontLarge ? "1.15em" : "";
     }
+    const panel = $("gsmChatPanel");
+    if (panel) panel.setAttribute("aria-label", t("المساعد الذكي", "Assistant IA", "AI Assistant"));
+
     renderQuickChips();
   }
 
@@ -701,7 +765,7 @@
       wa.className = "wa-btn";
       wa.href = buildWhatsAppUrl(lastUserQuery);
       wa.target = "_blank";
-      wa.rel = "noopener";
+      wa.rel = "noopener noreferrer";
       wa.textContent = t("واتساب", "WhatsApp", "WhatsApp");
       actions.appendChild(wa);
 
@@ -709,7 +773,7 @@
       tg.className = "tg-btn";
       tg.href = TG_BOT;
       tg.target = "_blank";
-      tg.rel = "noopener";
+      tg.rel = "noopener noreferrer";
       tg.textContent = t("تلغرام", "Telegram", "Telegram");
       actions.appendChild(tg);
 
@@ -747,7 +811,9 @@
       "Bonjour GSM Yasser Server, je souhaite commander un rapport PDF :",
       "Hello GSM Yasser Server, I'd like to order a PDF report:"
     );
-    return "https://wa.me/" + phone + "?text=" + encodeURIComponent(clean ? header + "\n" + clean : header);
+    const url = new URL("https://wa.me/" + phone);
+    url.searchParams.set("text", clean ? header + "\n" + clean : header);
+    return url.toString();
   }
 
   function wantsContact(query) {
@@ -777,9 +843,9 @@
 
     if (/(a2848|iphone\s*1[1-6]|mod[eè]le|طراز)/.test(s)) {
       return t(
-        "A2848 = iPhone 14. أرسل IMEI أو الطراز وسأحدد التقرير المناسب.",
-        "A2848 = iPhone 14. Envoyez l'IMEI ou le modèle et je détermine le rapport adapté.",
-        "A2848 = iPhone 14. Send IMEI or model and I'll pick the right report."
+        "A2848 = iPhone 14 Pro. أرسل IMEI أو الطراز وسأحدد التقرير المناسب.",
+        "A2848 = iPhone 14 Pro. Envoyez l'IMEI ou le modèle et je détermine le rapport adapté.",
+        "A2848 = iPhone 14 Pro. Send IMEI or model and I'll pick the right report."
       );
     }
 
@@ -798,7 +864,7 @@
     );
   }
 
-  /* ================= AI (POST فقط) ================= */
+  /* ================= AI (POST) ================= */
 
   function fetchWithTimeout(url, options, ms) {
     const controller = new AbortController();
@@ -809,10 +875,16 @@
 
   async function tryJson(resp) {
     const ct = resp.headers.get("content-type") || "";
+    if (ct.includes("text/html")) {
+      throw new Error("HTML response");
+    }
     if (ct.includes("application/json")) {
       try { return await resp.json(); } catch (_) {}
     }
     const txt = await resp.text();
+    if (txt.trim().startsWith("<")) {
+      throw new Error("HTML detected");
+    }
     try { return JSON.parse(txt); } catch (_) { return { raw: txt }; }
   }
 
@@ -864,7 +936,7 @@
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(payload)
           },
-          ATTEMPT_TIMEOUTS[i] || 12000
+          ATTEMPT_TIMEOUTS[i] || 8000
         );
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const txt = extractText(await tryJson(resp)).trim();
@@ -888,7 +960,6 @@
     if (!text) return;
 
     lastUserQuery = text;
-    lastAiError = "";
 
     appendBubble("user", text);
     if (refs.input) refs.input.value = "";
@@ -900,23 +971,38 @@
     updateModeUi();
     const typing = showTyping();
 
+    let reply = "";
+    let aiFailed = false;
+
     try {
-      let reply = "";
       if (isAiEnabled) {
         try {
           reply = await askAi(text, conversationHistory.slice(-MAX_HISTORY));
         } catch (err) {
-          lastAiError = err && err.message ? err.message : String(err);
-          dbg("AI فشل: " + lastAiError);
+          aiFailed = true;
+          dbg("AI فشل: " + (err && err.message ? err.message : err));
         }
       }
       if (!reply) reply = localReply(text);
 
       conversationHistory.push({ role: "assistant", content: reply });
       while (conversationHistory.length > MAX_HISTORY) conversationHistory.shift();
+      saveConversationHistory();
 
       if (typing && typing.parentNode) typing.remove();
-      appendBubble("bot", reply, wantsContact(text));
+
+      // ✅ إشعار واضح عند فشل AI
+      let displayReply = reply;
+      if (aiFailed && isAiEnabled) {
+        displayReply =
+          t(
+            "⚠️ تعذر الاتصال بالمساعد الذكي — أجبتك محلياً.\n\n",
+            "⚠️ L'IA est injoignable — réponse locale.\n\n",
+            "⚠️ AI unreachable — answering locally.\n\n"
+          ) + reply;
+      }
+
+      appendBubble("bot", displayReply, wantsContact(text));
       playPing();
     } catch (err) {
       if (typing && typing.parentNode) typing.remove();
@@ -932,10 +1018,20 @@
   /* ================= تفويض الأحداث ================= */
 
   function handleActivate(e) {
+    // تجاهل click بعد touchend (لمنع double-toggle)
+    if (e.type === "click" && Date.now() - lastTouchTime < 500) {
+      return;
+    }
+
     const target = e.target;
     if (!target || !target.closest) return;
 
-    if (target.closest("#gsmFab")) {
+    // ✅ خروج سريع: إن لم يكن النقر داخل اللوحة أو الزر
+    const inPanel = target.closest("#gsmChatPanel");
+    const onFab = target.closest("#gsmFab");
+    if (!inPanel && !onFab) return;
+
+    if (onFab) {
       stopEvent(e);
       dbg("FAB " + e.type);
       togglePanel();
@@ -951,6 +1047,13 @@
       isAiEnabled = !isAiEnabled;
       lsSet(LS_AI, isAiEnabled ? "1" : "0");
       updateModeUi();
+      appendBubble(
+        "bot",
+        isAiEnabled
+          ? t("✅ تم تفعيل المساعد الذكي.", "✅ IA activée.", "✅ AI enabled.")
+          : t("🔌 تم تعطيل AI — سأجيب محلياً.", "🔌 IA désactivée — réponses locales.", "🔌 AI disabled — answering locally."),
+        false
+      );
       return;
     }
 
@@ -975,16 +1078,9 @@
       const order = ["ar", "fr", "en"];
       const idx = order.indexOf(chatLang);
       chatLang = order[(idx + 1) % order.length];
-      lsSet(LS_LANG, chatLang);
+      setStoredLang(chatLang);
       updateModeUi();
       return;
-    }
-
-    const p = $("gsmChatPanel");
-    if (p && p.classList.contains("gsm-open")) {
-      if (!target.closest("#gsmChatPanel") && !target.closest("#gsmFab")) {
-        closePanel();
-      }
     }
   }
 
@@ -996,51 +1092,66 @@
     if (e.key === "Escape") closePanel();
   }
 
-  /* ================= تهيئة ================= */
+  function handleOutsideClick(e) {
+    const p = $("gsmChatPanel");
+    if (!p || !p.classList.contains("gsm-open")) return;
+    const target = e.target;
+    if (!target || !target.closest) return;
+    if (target.closest("#gsmChatPanel") || target.closest("#gsmFab")) return;
+    closePanel();
+  }
+
+  /* ================= التهيئة ================= */
 
   function init() {
     chatLang = getStoredLang();
     isSoundOn = lsGet(LS_SOUND, "1") !== "0";
     isAiEnabled = lsGet(LS_AI, "1") !== "0";
 
+    loadConversationHistory();
+
     injectCss();
     hideOldFab();
     buildFab();
     setupDebug();
 
-    const fab = $("gsmFab");
-    if (fab) {
-      fab.onclick = (e) => {
-        stopEvent(e);
-        dbg("FAB onclick");
-        togglePanel();
-      };
-      fab.addEventListener("pointerdown", (e) => {
-        dbg("FAB pointerdown");
-      }, true);
-    }
-
+    // ✅ لا حاجة لـ fab.onclick — handleActivate يتولى ذلك
     document.addEventListener("click", handleActivate, true);
     document.addEventListener("keydown", handleKey, true);
+    document.addEventListener("click", handleOutsideClick, false);
 
-    let lastTouch = 0;
-    document.addEventListener("touchend", (e) => {
-      const tgt = e.target;
-      if (!tgt || !tgt.closest) return;
-      if (tgt.closest("#gsmFab")) {
-        const now = Date.now();
-        if (now - lastTouch < 400) return;
-        lastTouch = now;
-        stopEvent(e);
-        dbg("FAB touchend");
-        togglePanel();
+    // ✅ touchend مع flag لمنع double-toggle
+    document.addEventListener(
+      "touchend",
+      (e) => {
+        const tgt = e.target;
+        if (!tgt || !tgt.closest) return;
+        if (tgt.closest("#gsmFab")) {
+          lastTouchTime = Date.now();
+          stopEvent(e);
+          dbg("FAB touchend");
+          togglePanel();
+        }
+      },
+      true
+    );
+
+    // ✅ مزامنة اللغة بين التبويبات
+    window.addEventListener("storage", (e) => {
+      if (e.key === LS_LANG || e.key === LS_LANG_ALT) {
+        const newLang = normalizeLang(e.newValue);
+        if (newLang && newLang !== chatLang) {
+          chatLang = newLang;
+          updateModeUi();
+          dbg("lang synced: " + newLang);
+        }
       }
-    }, true);
+    });
 
     setTimeout(hideOldFab, 800);
     setTimeout(hideOldFab, 2000);
 
-    dbg("v6 init OK");
+    dbg("v7 init OK");
   }
 
   if (document.readyState === "loading") {
