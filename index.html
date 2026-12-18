@@ -1,648 +1,1426 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>فحص IMEI وتفاصيل الجهاز</title>
+  <meta name="description" content="GSM Yasser Server — منصة فحص IMEI وتقارير GSX لآيفون عبر واتساب وبوت تلغرام." />
+  <title>GSM Yasser Server</title>
+
+  <link rel="preconnect" href="https://gsm-yasser-api.yasserkhelifi125.workers.dev" />
+  <link rel="preconnect" href="https://gsm-yasser-ai.yasserkhelifi125.workers.dev" />
+  <link rel="preload" as="image" href="./IMG-20261215-WA0001.jpg" fetchpriority="high" />
+
   <style>
+    [id*="captcha" i],[class*="captcha" i],.cf-turnstile{display:none!important}
+
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --surface: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-text: #ffffff;
-      --warn-bg: #fff7ed;
-      --warn-border: #fed7aa;
-      --warn-text: #9a3412;
-      --cache-bg: #e0f2fe;
-      --cache-text: #0369a1;
-      --fresh-bg: #dcfce7;
-      --fresh-text: #15803d;
+      --bg:#050d1d; --surface:#0a1936; --surface-2:#0f244c; --surface-3:#153166;
+      --text:#f1f5f9; --muted:#94a3b8; --border:rgba(148,163,184,0.22);
+      --accent:#00b8ff; --accent-soft:rgba(0,184,255,0.18);
+      --ok:#22c55e; --err:#ef4444; --warn:#fbbf24;
+      --gold:#facc15; --gold-soft:rgba(250,204,21,0.14);
+      --shadow:0 10px 28px rgba(0,0,0,0.35);
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    }
+    [data-theme="light"] {
+      --bg:#f1f5f9; --surface:#fff; --surface-2:#e2e8f0; --surface-3:#cbd5e1;
+      --text:#0f172a; --muted:#475569; --border:rgba(15,23,42,0.14);
+      --accent:#0284c7; --accent-soft:rgba(2,132,199,0.14);
+      --shadow:0 8px 22px rgba(15,23,42,0.08);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow-x:clip}
+    img[src^="data:image/svg"]{width:46px!important;height:46px!important}
+    .ltr-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+    button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    @media(prefers-contrast:high){:root{--border:rgba(255,255,255,0.6)}}
+
+    #pageLoader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2000;transition:opacity 0.25s ease}
+    #pageLoader.hidden{opacity:0;pointer-events:none;visibility:hidden}
+    .page-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+    .wrap{width:100%;max-width:1200px;margin:0 auto;padding:10px 14px 124px}
+
+    .ys-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);z-index:300;width:100%}
+    .ys-brand-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);min-width:0}
+    .ys-header img{width:46px;height:46px;display:block;object-fit:contain;border-radius:7px;flex-shrink:0}
+    .ys-brand-title{font-size:0.98rem;font-weight:900;letter-spacing:0.01em;white-space:nowrap;color:var(--text)}
+    .ys-brand-title span,.hero-content h1 span{color:#38bdf8}
+    [data-theme="light"] .ys-brand-title span,[data-theme="light"] .hero-content h1 span{color:var(--accent)}
+
+    #ysMenuBtn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:4px 10px;font-size:19px;line-height:1.1;cursor:pointer;flex-shrink:0;transition:border-color 0.2s ease,background 0.2s ease}
+    #ysMenuBtn:hover,#ysMenuBtn[aria-expanded="true"]{border-color:var(--accent);background:var(--surface-3)}
+
+    .ys-header nav{display:none;position:absolute;inset-inline-end:0;top:calc(100% + 6px);width:min(260px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:var(--shadow);flex-direction:column;gap:2px;z-index:400}
+    .ys-header nav.open{display:flex;animation:fadeIn 0.16s ease}
+    .ys-header nav a,.ys-header nav .ys-nav-action{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;background:transparent;border:none;font-family:inherit;font-size:0.86rem;font-weight:700;cursor:pointer;text-align:start}
+    .ys-header nav a:hover,.ys-header nav .ys-nav-action:hover{background:var(--surface-2)}
+
+    .ys-extracted-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;width:100%;position:relative;z-index:50}
+    .lang-pill-box{display:inline-flex;gap:4px}
+    .lang-pill-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:0.82rem;font-weight:800;cursor:pointer}
+    .lang-pill-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+    .theme-switch-pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:0.84rem;font-weight:800;cursor:pointer}
+    .theme-switch-track{width:32px;height:17px;border-radius:999px;background:var(--surface-3);position:relative;display:inline-block}
+    .theme-switch-thumb{width:13px;height:13px;border-radius:50%;background:#fff;position:absolute;top:2px;inset-inline-start:2px;transition:transform 0.2s ease}
+    [data-theme="dark"] .theme-switch-thumb{transform:translateX(15px)}
+
+    .hero-showcase{display:flex;flex-direction:column;align-items:center;gap:14px;margin:12px 0 14px;width:100%}
+    .hero-phones-art{width:100%;max-width:100%;min-width:0}
+    .banner-stage{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:100%;background:linear-gradient(180deg,rgba(15,36,76,0.55) 0%,rgba(10,25,54,0.35) 100%);border:1px solid rgba(56,189,248,0.34);border-radius:18px;padding:8px;box-shadow:var(--shadow);overflow:hidden}
+    [data-theme="light"] .banner-stage{background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);border-color:rgba(2,132,199,0.25)}
+    .side-phones-banner-row{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:10px;width:100%}
+
+    .iphone-mockup{width:134px;height:274px;flex-shrink:0;border-radius:26px;padding:6px;background:linear-gradient(145deg,#334155 0%,#0f172a 55%,#1e293b 100%);border:1.5px solid rgba(148,163,184,0.45);box-shadow:0 14px 30px rgba(0,0,0,0.48),inset 0 0 0 1px rgba(255,255,255,0.14);display:flex;flex-direction:column}
+    .iphone-screen{flex:1;border-radius:21px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;color:#fff}
+    .iphone-island{width:44px;height:11px;border-radius:999px;background:#020617;border:1px solid rgba(255,255,255,0.08);flex-shrink:0}
+    .iphone-hello .iphone-screen{background:radial-gradient(circle at 20% 15%,rgba(251,113,133,0.55),transparent 55%),radial-gradient(circle at 85% 35%,rgba(56,189,248,0.55),transparent 55%),radial-gradient(circle at 50% 90%,rgba(168,85,247,0.5),transparent 60%),linear-gradient(160deg,#0b1736 0%,#172554 100%)}
+    .hello-center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .hello-word{font-family:"Brush Script MT","Segoe Script","Lucida Handwriting",cursive,sans-serif;font-size:1.65rem;font-weight:700;line-height:1.1;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.35);direction:ltr}
+    .hello-sub{font-size:0.64rem;font-weight:700;color:rgba(248,250,252,0.9)}
+    .iphone-home-bar{width:42px;height:3.5px;border-radius:999px;background:rgba(255,255,255,0.72);flex-shrink:0}
+    .iphone-passcode .iphone-screen{background:radial-gradient(circle at 50% 10%,rgba(14,165,233,0.25),transparent 60%),linear-gradient(175deg,#091326 0%,#050b18 100%);padding:9px 7px;gap:5px}
+    .lock-top{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px}
+    .lock-icon{font-size:0.72rem;line-height:1}
+    .passcode-label{font-size:0.64rem;font-weight:800;color:#e2e8f0;letter-spacing:0.03em;direction:ltr}
+    .passcode-dots{display:flex;gap:6px;margin:2px 0;direction:ltr}
+    .passcode-dots span{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,255,255,0.75);background:rgba(255,255,255,0.12)}
+    .passcode-dots span.filled{background:#38bdf8;border-color:#38bdf8}
+    .keypad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;max-width:112px;direction:ltr}
+    .keypad-key{height:27px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#fff}
+    .keypad-num{font-size:0.74rem;font-weight:800}
+    .keypad-sub{font-size:0.42rem;letter-spacing:0.06em;color:rgba(226,232,240,0.75);margin-top:1px}
+
+    #ysBannerSlider.ys-slider{display:flex!important;flex-direction:column;visibility:visible!important;opacity:1!important;flex:1 1 auto;position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(56,189,248,0.42);background:#050d1d;box-shadow:var(--shadow);width:100%;max-width:100%;min-width:0;direction:ltr}
+    .ys-track{display:flex;flex:1 1 auto;align-items:stretch;transition:transform 0.45s ease;will-change:transform;width:100%}
+    .ys-slide{flex:0 0 100%;width:100%;min-width:100%;height:100%;min-height:190px;display:flex;align-items:stretch;justify-content:center;text-decoration:none;color:inherit;overflow:hidden;position:relative;background:#050d1d}
+    .ys-slide-fr-top{background:#050d1d;padding:0;margin:0}
+    .ys-slide-fr-top img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;margin:0;padding:0}
+    .ys-promo-banner{width:100%;height:100%;padding:16px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;position:relative;overflow:hidden;background:radial-gradient(circle at 85% 18%,rgba(0,196,255,0.26),transparent 48%),radial-gradient(circle at 15% 85%,rgba(34,197,94,0.16),transparent 50%),linear-gradient(135deg,#0c2756 0%,#071735 55%,#050f24 100%);color:#f8fafc}
+    .ys-promo-banner::after{content:"";position:absolute;inset:8px;border-radius:10px;border:1px solid rgba(125,211,252,0.18);pointer-events:none}
+    .ys-promo-badge{position:relative;z-index:1;font-size:0.76rem;font-weight:900;padding:4px 12px;border-radius:999px;background:rgba(14,165,233,0.18);border:1px solid rgba(125,211,252,0.45);color:#7dd3fc;letter-spacing:0.03em;direction:ltr;unicode-bidi:isolate}
+    .ys-promo-title{position:relative;z-index:1;font-size:1.32rem;font-weight:900;line-height:1.3;max-width:760px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.35);unicode-bidi:isolate}
+    .ys-promo-sub{position:relative;z-index:1;font-size:0.92rem;color:#cbd5e1;max-width:720px;line-height:1.45;unicode-bidi:isolate}
+    .ys-promo-tags{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:1px}
+    .ys-promo-tag{font-size:0.76rem;font-weight:800;padding:3px 10px;border-radius:8px;background:rgba(255,255,255,0.07);border:1px solid rgba(148,163,184,0.25);color:#e2e8f0;direction:ltr;unicode-bidi:isolate}
+    .ys-promo-cta{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:7px 18px;border-radius:999px;background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;font-size:0.88rem;font-weight:900;box-shadow:0 6px 18px rgba(0,196,255,0.34);unicode-bidi:isolate;transform:translateY(-18px)}
+    .ys-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:4;display:flex;justify-content:center;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:rgba(4,11,24,0.72);backdrop-filter:blur(4px)}
+    .ys-dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(148,163,184,0.65);cursor:pointer;transition:transform 0.2s ease,background 0.2s ease}
+    .ys-dots button.on{background:#1fb6ff;transform:scale(1.22)}
+
+    .hero-content{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:var(--text);width:100%}
+    .hero-kicker{font-size:1rem;font-weight:800;color:var(--muted);margin-bottom:2px}
+    .hero-content h1{font-size:1.95rem;font-weight:900;line-height:1.22;margin:0 0 8px;color:var(--text);direction:ltr;unicode-bidi:isolate}
+    .hero-content p{color:var(--muted);font-size:1.02rem;margin:0 0 12px;max-width:740px;unicode-bidi:isolate}
+    .hero-cta-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+    .hero-jump-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;text-decoration:none;border:none;border-radius:11px;min-height:42px;padding:0 18px;font-size:0.98rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:0 6px 18px rgba(0,196,255,0.32);transition:transform 0.12s ease,filter 0.15s ease;direction:ltr;unicode-bidi:isolate}
+    .hero-jump-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+    .featured-strip{margin-bottom:14px}
+    .featured-strip-head{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}
+    .featured-strip-line{flex:1;max-width:240px;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,0.65),transparent)}
+    .featured-strip-title{font-size:1.16rem;font-weight:900;color:var(--text);white-space:nowrap;display:inline-flex;align-items:center;gap:8px;margin:0}
+    .featured-4-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    @media(min-width:640px){.featured-4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:1100px){.featured-4-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+    .mini-srv-card{background:linear-gradient(180deg,#0b234d 0%,#071632 100%);border:1px solid rgba(56,189,248,0.4);border-radius:14px;padding:14px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;box-shadow:var(--shadow);color:#fff;transition:transform 0.16s ease,border-color 0.2s ease}
+    [data-theme="light"] .mini-srv-card{background:var(--surface);color:var(--text)}
+    .mini-srv-card:hover{transform:translateY(-2px);border-color:#38bdf8}
+    .mini-srv-thumb{width:72px;height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 22px rgba(255,255,255,0.12);margin-bottom:4px}
+    .mini-srv-thumb svg{width:40px;height:40px}
+    .mini-srv-thumb.t-blacklist{background:linear-gradient(135deg,#ef4444,#991b1b)}
+    .mini-srv-thumb.t-gsx{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+    .mini-srv-thumb.t-carrier{background:linear-gradient(135deg,#8b5cf6,#5b21b6)}
+    .mini-srv-thumb.t-icloud{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+    .mini-srv-name{font-size:0.98rem;font-weight:900;line-height:1.3;direction:ltr;unicode-bidi:isolate}
+    .mini-srv-sub{font-size:0.88rem;color:var(--muted);line-height:1.45;unicode-bidi:isolate}
+    .mini-srv-sub em{font-style:normal;font-size:0.8rem;font-weight:800;color:var(--accent);display:inline-block;margin-top:2px}
+    .mini-srv-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;text-decoration:none;border-radius:999px;padding:6px 15px;font-size:0.9rem;font-weight:900;display:inline-flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,196,255,0.28)}
+
+    .trust-bar{background:linear-gradient(90deg,#06142e 0%,#0c2654 50%,#06142e 100%);border:1px solid rgba(56,189,248,0.4);border-radius:14px;padding:9px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#fff}
+    [data-theme="light"] .trust-bar{background:var(--surface);color:var(--text)}
+    .trust-items{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:0.94rem;font-weight:800}
+    .trust-cta-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .trust-cta-btn{background:linear-gradient(90deg,#00c4ff 0%,#0284c7 100%);color:#fff;text-decoration:none;border-radius:999px;padding:6px 15px;font-size:0.92rem;font-weight:900;display:inline-flex;align-items:center;gap:6px}
+
+    .main-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;width:100%;max-width:100%;min-width:0}
+    .left-column{display:flex;flex-direction:column;width:100%;min-width:0}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;width:100%;max-width:100%;min-width:0;overflow:hidden}
+    #imeiCheckSection{border-color:rgba(56,189,248,0.52)}
+    #paidServicesSection{justify-content:space-between;gap:8px;min-height:0}
+    .card-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+    .card-title{font-size:1.16rem;font-weight:900;display:inline-flex;align-items:center;gap:8px;margin:0}
+    .header-actions-inline{display:inline-flex;align-items:center;gap:6px;position:relative}
+    .free-pill{background:rgba(34,197,94,0.22);color:var(--ok);font-size:0.84rem;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+
+    .tips-icon-btn{width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold);border:1px solid rgba(250,204,21,0.55);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.15s ease,background 0.2s ease}
+    .tips-icon-btn:hover,.tips-icon-btn[aria-expanded="true"]{transform:scale(1.06);background:rgba(250,204,21,0.28)}
+    .tips-icon-btn svg{width:16px;height:16px}
+    .tips-popover{display:none;margin-top:6px;margin-bottom:6px;background:var(--surface-2);border:1px solid rgba(250,204,21,0.55);border-radius:10px;padding:8px 11px;font-size:0.9rem;color:var(--muted);animation:fadeIn 0.2s ease}
+    .tips-popover.open{display:block}
+    .tips-popover-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;color:var(--text);font-weight:800}
+    .tips-popover-close{background:transparent;border:none;color:var(--text);font-size:0.94rem;font-weight:800;cursor:pointer;padding:2px 6px}
+    .tips-popover ul{margin:0;padding-inline-start:18px}
+    .tips-popover li{margin-bottom:3px;unicode-bidi:isolate}
+    .card-sub{color:var(--muted);font-size:0.93rem;line-height:1.5;margin:0 0 10px;unicode-bidi:isolate}
+    #paidServicesSection .card-sub{margin-bottom:4px;font-size:0.88rem}
+
+    #imeiForm{display:flex;flex-direction:column;width:100%;min-width:0}
+    .field{width:100%;max-width:100%;min-height:42px;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;font-size:0.98rem;outline:none;transition:border-color 0.2s ease,box-shadow 0.2s ease}
+    .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    #imeiInput.imei-field{display:block;width:100%;font-family:var(--mono);letter-spacing:0.08em;font-size:1.05rem;font-weight:800;direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important}
+    #imeiInput.imei-field::placeholder{font-family:var(--mono);letter-spacing:0.04em;font-size:0.94rem;font-weight:700;direction:ltr;unicode-bidi:isolate;text-align:left;color:var(--muted);opacity:0.92}
+    #imeiInput.valid{border-color:var(--ok)}
+    #imeiInput.invalid{border-color:var(--err)}
+    .imei-hint{font-size:0.85rem;font-weight:800;margin-top:5px;color:var(--muted);unicode-bidi:isolate}
+    .imei-hint:empty{display:none}
+    .imei-hint.ok{color:var(--ok)}
+    .imei-hint.err{color:var(--err)}
+
+    .primary-btn{width:100%;max-width:100%;min-height:42px;margin-top:10px;background:linear-gradient(90deg,#00b8ff 0%,#0284c7 100%);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:0.98rem;font-weight:900;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 5px 15px rgba(0,184,255,0.26);transition:filter 0.2s ease,transform 0.08s ease}
+    .primary-btn:hover{filter:brightness(1.06)}
+    .primary-btn:active{transform:scale(0.99)}
+    .primary-btn:disabled{opacity:0.65;cursor:not-allowed}
+    .primary-btn .progress{position:absolute;inset:0;background:rgba(255,255,255,0.18);transform-origin:left;transform:scaleX(0);transition:transform 0.3s ease;pointer-events:none}
+    [dir="rtl"] .primary-btn .progress{transform-origin:right}
+    .primary-btn.loading .progress{transform:scaleX(1)}
+
+    .help-line{text-align:center;margin-top:8px;font-size:0.88rem;color:var(--muted);max-width:100%;unicode-bidi:isolate}
+    .help-line a{color:#7dd3fc;text-decoration:none;font-weight:800;cursor:pointer}
+    [data-theme="light"] .help-line a{color:var(--accent)}
+    .help-line a:hover{text-decoration:underline}
+
+    .msg{margin-top:8px;font-size:0.92rem;font-weight:800;unicode-bidi:isolate}
+    .msg:empty{display:none}
+    .msg.err{color:var(--err)}
+    .msg.ok{color:var(--ok)}
+    .msg.warn{color:var(--warn)}
+
+    .result-panel{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);animation:fadeIn 0.3s ease}
+    .result-panel.visible{display:block}
+    .result-summary{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:0.9rem;margin-bottom:8px;font-family:var(--mono);word-break:break-all;direction:ltr;unicode-bidi:isolate;text-align:left}
+    .six-specs-card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:7px}
+    .six-spec-item{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 9px;min-width:0}
+    .six-spec-label{display:block;font-size:0.8rem;font-weight:800;color:var(--muted);margin-bottom:2px;unicode-bidi:isolate}
+    .six-spec-val{display:block;font-size:0.9rem;font-weight:800;color:var(--text);word-break:break-word;unicode-bidi:isolate}
+    .report-box{display:none;background:var(--surface-2);border:1.5px solid #38bdf8;border-radius:12px;padding:11px 12px;margin-top:8px;font-size:0.9rem;line-height:1.55;color:var(--text)}
+    .report-box.visible{display:block}
+    .report-box h3{font-size:1rem;margin:0 0 5px;color:#7dd3fc;unicode-bidi:isolate}
+    [data-theme="light"] .report-box h3{color:var(--accent)}
+    .report-box p{margin:0 0 4px;unicode-bidi:isolate}
+    .not-found-box{background:rgba(251,191,36,0.16);border:1px solid rgba(251,191,36,0.55);border-radius:10px;padding:8px 10px;margin-bottom:8px;color:var(--text);font-size:0.9rem;line-height:1.5;unicode-bidi:isolate}
+    .result-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .result-actions > *{flex:1;min-width:100px;min-height:36px;justify-content:center}
+
+    .chip-btn,.copy-btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:6px 11px;font-size:0.88rem;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+    .chip-btn.active{border-color:var(--accent);background:var(--accent-soft)}
+
+    .services-grid{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;margin-top:2px;flex:1 1 auto;justify-content:center}
+    .product-row{display:flex;align-items:center;gap:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 11px;text-decoration:none;color:var(--text);transition:transform 0.16s ease,border-color 0.2s ease,box-shadow 0.2s ease;min-width:0}
+    .product-row:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 6px 16px rgba(0,184,255,0.14)}
+    .product-thumb{width:60px;height:60px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;color:#fff;box-shadow:inset 0 0 16px rgba(255,255,255,0.12)}
+    .product-thumb svg{width:32px;height:32px;display:block}
+    .product-thumb.t-verdict{background:linear-gradient(135deg,#16a34a,#065f46)}
+    .product-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+    .product-name{font-size:0.98rem;font-weight:900;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
+    .product-chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+    .chip-price{background:rgba(148,163,184,0.18);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:2px 9px;font-size:0.85rem;font-weight:900;direction:ltr;unicode-bidi:isolate;font-family:var(--mono)}
+    .chip-chip{background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);border-radius:8px;padding:2px 9px;font-size:0.78rem;font-weight:900;letter-spacing:0.03em}
+    [data-theme="light"] .chip-chip{color:#0369a1}
+
+    .product-row.featured-product{background:linear-gradient(135deg,rgba(22,163,74,0.12) 0%,var(--surface-2) 65%);border:1px solid rgba(22,163,74,0.48);padding:10px 12px;position:relative;overflow:hidden}
+    .product-row.featured-product:hover{border-color:#22c55e;box-shadow:0 6px 18px rgba(22,163,74,0.18)}
+    .product-row.featured-product .product-thumb{width:64px;height:64px;border:1.5px solid rgba(255,255,255,0.15);box-shadow:0 4px 12px rgba(22,163,74,0.3)}
+    .product-row.featured-product .product-thumb svg{width:34px;height:34px}
+    .product-badges-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1px}
+    .badge-new{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e293b;font-size:0.7rem;font-weight:900;padding:2px 8px;border-radius:999px;letter-spacing:0.03em}
+    .badge-verdict{background:rgba(22,163,74,0.22);color:#86efac;border:1px solid rgba(22,163,74,0.55);font-size:0.7rem;font-weight:900;padding:2px 8px;border-radius:999px}
+    [data-theme="light"] .badge-verdict{color:#15803d}
+    .product-row.featured-product .product-name{font-size:1rem}
+    .product-desc{font-size:0.84rem;line-height:1.45;color:var(--muted);margin:0}
+    .product-row.featured-product .chip-price{background:rgba(22,163,74,0.22);color:#86efac;border-color:rgba(22,163,74,0.55);font-size:0.84rem}
+    [data-theme="light"] .product-row.featured-product .chip-price{color:#15803d}
+    .chip-fast{background:rgba(250,204,21,0.2);color:#fde047;border-color:rgba(250,204,21,0.5)}
+    [data-theme="light"] .chip-fast{color:#92400e}
+
+    .product-cta{width:38px;height:38px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(37,211,102,0.35);transition:transform 0.2s ease}
+    .product-row.featured-product:hover .product-cta{transform:scale(1.06)}
+
+    .footer-box{text-align:center;margin-top:14px;padding:14px 18px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;font-size:0.94rem;color:var(--muted);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;min-width:0}
+    .footer-top-row{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+    .social-icons-only{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+    .sc-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;color:#fff;text-decoration:none;border:none;box-shadow:0 4px 12px rgba(0,0,0,0.25);transition:transform 0.22s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.25s ease,filter 0.25s ease;overflow:visible}
+    .sc-icon svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.25))}
+    .sc-icon:hover{transform:translateY(-4px) scale(1.07);box-shadow:0 10px 24px rgba(0,0,0,0.35),0 0 20px var(--glow,rgba(0,184,255,0.5));filter:brightness(1.1)}
+    .sc-wa{background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);--glow:rgba(37,211,102,0.55)}
+    .sc-fb{background:linear-gradient(135deg,#1877f2 0%,#0a58ca 100%);--glow:rgba(24,119,242,0.55)}
+    .sc-tt{background:linear-gradient(135deg,#000 0%,#333 100%);--glow:rgba(255,255,255,0.4)}
+    .sc-tg-bot{background:linear-gradient(135deg,#0088cc 0%,#006ba6 100%);--glow:rgba(0,136,204,0.55)}
+    .sc-channel{background:linear-gradient(135deg,#8774e1 0%,#6d5bd0 100%);--glow:rgba(135,116,225,0.55)}
+    .sc-gm{background:linear-gradient(135deg,#ea4335 0%,#c5221f 100%);--glow:rgba(234,67,53,0.55)}
+    .sc-bot-tag,.sc-channel-tag{position:absolute;bottom:-7px;right:-7px;color:#fff;font-size:0.5rem;font-weight:900;line-height:1;padding:3px 5px;border-radius:6px;border:2px solid var(--surface);letter-spacing:0.03em;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,0.3)}
+    .sc-bot-tag{background:#0284c7}
+    .sc-channel-tag{background:#8774e1}
+
+    .footer-pills{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+    .footer-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;min-height:34px;padding:5px 11px;font-size:0.9rem;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer}
+    .footer-pill:hover{border-color:var(--accent)}
+    .footer-bottom-row{width:100%;padding-top:9px;border-top:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+    .legal-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px}
+    .legal-links a{color:var(--text);text-decoration:none;font-size:0.9rem;font-weight:700;white-space:nowrap;unicode-bidi:isolate;cursor:pointer}
+    .legal-links a:hover{text-decoration:underline;color:var(--accent)}
+    .legal-sep{color:var(--border)}
+    .copyright-line{font-size:0.88rem;color:var(--muted);unicode-bidi:isolate}
+
+    .info-modal-backdrop{position:fixed;inset:0;background:rgba(2,6,18,0.78);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;z-index:1500}
+    .info-modal-backdrop.open{display:flex;animation:fadeIn 0.2s ease}
+    .info-modal{width:100%;max-width:620px;max-height:85vh;background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,0.68);display:flex;flex-direction:column;overflow:hidden}
+    .info-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+    .info-modal-title{font-size:1.12rem;font-weight:900;color:var(--text);display:flex;align-items:center;gap:8px;margin:0}
+    .info-modal-close{width:34px;height:34px;border-radius:10px;background:var(--surface);color:var(--text);border:1px solid var(--border);font-size:1.05rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .info-modal-close:hover{border-color:var(--err);color:var(--err)}
+    .info-modal-body{padding:18px;overflow-y:auto;font-size:0.95rem;line-height:1.7;color:var(--muted);display:flex;flex-direction:column;gap:12px}
+    .info-modal-body h4{font-size:1rem;font-weight:900;color:var(--text);margin:4px 0 0}
+    .info-modal-body ul{padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;margin:0}
+    .info-modal-body li strong{color:var(--text)}
+    .info-modal-foot{padding:12px 18px;background:var(--surface-2);border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+    .ai-fab{position:fixed;bottom:16px;inset-inline-start:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.24);background:linear-gradient(135deg,#00b8ff 0%,#1d4ed8 100%);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.38);z-index:1040;display:inline-flex;align-items:center;justify-content:center;transition:transform 0.16s ease,filter 0.16s ease}
+    .ai-fab:hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.08)}
+    .ai-panel{position:fixed;bottom:68px;inset-inline-start:16px;width:min(375px,calc(100vw - 28px));height:480px;max-height:calc(100vh - 96px);background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,0.62);z-index:1045;font-family:inherit}
+    .ai-panel.open{display:flex;animation:fadeIn 0.2s ease}
+    .ai-header{padding:12px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:0.96rem}
+    .ai-close-btn{background:transparent;border:none;color:var(--muted);font-size:18px;font-weight:900;cursor:pointer;line-height:1;padding:4px 6px;border-radius:8px}
+    .ai-close-btn:hover{color:var(--text);background:var(--surface-3)}
+    .ai-messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+    .ai-msg{max-width:85%;padding:9px 12px;border-radius:12px;font-size:0.9rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
+    .ai-msg.user{align-self:flex-end;background:#0284c7;color:#fff}
+    .ai-msg.bot{align-self:flex-start;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+    .ai-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);background:var(--surface)}
+    .ai-input{flex:1;min-height:38px;padding:8px 11px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-size:0.9rem;outline:none}
+    .ai-input:focus{border-color:var(--accent)}
+    .ai-send{padding:8px 14px;min-height:38px;border-radius:9px;border:none;background:linear-gradient(90deg,#00b8ff 0%,#0284c7 100%);color:#fff;font-weight:800;font-size:0.9rem;cursor:pointer;white-space:nowrap}
+    .ai-send:disabled{opacity:0.6;cursor:not-allowed}
+
+    .toast-container{position:fixed;bottom:68px;left:16px;display:flex;flex-direction:column;gap:8px;z-index:1020;max-width:calc(100vw - 32px)}
+    [dir="rtl"] .toast-container{left:auto;right:16px}
+    .toast{background:var(--surface-3);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:10px 14px;font-size:0.94rem;font-weight:800;box-shadow:var(--shadow);min-width:200px;unicode-bidi:isolate;white-space:pre-line;transition:opacity 0.3s ease}
+    .toast.ok{border-inline-start:4px solid var(--ok)}
+    .toast.err{border-inline-start:4px solid var(--err)}
+    .toast.warn{border-inline-start:4px solid var(--warn)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    .featured-strip,.trust-bar,.footer-box{content-visibility:auto;contain-intrinsic-size:300px}
+
+    @media(max-width:700px){.iphone-hello,.iphone-passcode{display:none}}
+
+    @media(max-width:767px){
+      .wrap{padding:8px 10px 112px}
+      .ys-header{padding:5px 10px}
+      .ys-brand-title{font-size:0.88rem}
+      #ysMenuBtn{font-size:18px;padding:4px 8px}
+      .ys-header nav{width:min(236px,calc(100vw - 20px));padding:5px}
+      .ys-header nav a,.ys-header nav .ys-nav-action{padding:6px 9px;font-size:0.82rem}
+      .ys-extracted-bar{padding:7px 10px}
+      .banner-stage{padding:6px;border-radius:15px}
+      .side-phones-banner-row{gap:8px}
+      .iphone-mockup{width:112px;height:224px;border-radius:21px;padding:5px}
+      .iphone-screen{border-radius:17px;padding:7px 5px}
+      .hello-word{font-size:1.32rem}
+      .keypad-grid{max-width:92px;gap:3px}
+      .keypad-key{height:22px}
+      .keypad-num{font-size:0.64rem}
+      .ys-slide{min-height:175px}
+      .ys-promo-banner{padding:14px;gap:6px}
+      .ys-promo-banner::after{inset:6px;border-radius:9px}
+      .ys-promo-title{font-size:1.06rem}
+      .ys-promo-sub{font-size:0.82rem}
+      .ys-promo-tag{font-size:0.7rem;padding:2px 8px}
+      .ys-promo-cta{padding:5px 14px;font-size:0.82rem}
+      .hero-content h1{font-size:1.58rem}
+      .card-title{font-size:1.08rem}
+      .main-layout{gap:11px}
+      .card{padding:11px 12px;border-radius:13px}
+      .chip-btn,.copy-btn{min-height:34px;padding:4px 9px;font-size:0.86rem}
+      .lang-pill-btn{padding:3px 6px;font-size:0.78rem}
+      .theme-switch-pill{padding:2px 7px;min-height:32px;font-size:0.8rem;gap:4px}
+      .theme-switch-track{width:28px;height:15px}
+      .theme-switch-thumb{width:11px;height:11px}
+      .footer-box{padding:14px 12px 12px;gap:10px}
+      .sc-icon{width:42px;height:42px;border-radius:13px}
+      .sc-icon svg{width:22px;height:22px}
+      .social-icons-only{gap:11px}
+      .ai-fab{width:38px;height:38px;font-size:16px;bottom:12px;inset-inline-start:12px}
+      .ai-panel{bottom:58px;inset-inline-start:12px;height:430px}
+      .toast-container{bottom:58px}
+      .product-row.featured-product{padding:9px 10px;gap:9px}
+      .product-cta{width:34px;height:34px}
+      .product-row.featured-product .product-thumb{width:54px;height:54px}
+      .product-row.featured-product .product-thumb svg{width:28px;height:28px}
+      .mini-srv-thumb{width:64px;height:64px}
+      .mini-srv-thumb svg{width:34px;height:34px}
     }
 
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --card: #111827;
-      --surface: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --primary-text: #ffffff;
-      --warn-bg: rgba(154, 52, 18, 0.22);
-      --warn-border: rgba(251, 146, 60, 0.45);
-      --warn-text: #fdba74;
-      --cache-bg: rgba(3, 105, 161, 0.25);
-      --cache-text: #7dd3fc;
-      --fresh-bg: rgba(21, 128, 61, 0.25);
-      --fresh-text: #86efac;
+    @media(min-width:768px){
+      .side-phones-banner-row{flex-wrap:nowrap;align-items:stretch}
+      .iphone-mockup{height:260px}
+      .ys-slide{min-height:244px}
+      .main-layout{grid-template-columns:minmax(370px,440px) minmax(0,1fr);gap:14px;align-items:stretch}
+      .left-column,.main-layout > .card{height:100%}
+      .card{padding:13px 15px}
+      .footer-box{padding:16px 20px 14px}
+      .footer-top-row,.footer-bottom-row{flex-direction:row;justify-content:space-between;align-items:center}
     }
 
-    * {
-      box-sizing: border-box;
+    @media(min-width:1440px){
+      .wrap{max-width:1360px;padding:12px 24px 132px}
+      .iphone-mockup{height:280px;width:142px}
+      .ys-slide{min-height:264px}
+      .main-layout{grid-template-columns:minmax(390px,470px) minmax(0,1fr);gap:16px}
+      .card{padding:14px 16px}
+      .footer-box{padding:18px 24px 14px}
     }
 
-    body {
-      margin: 0;
-      padding: 24px 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-    }
-
-    .app-shell {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .app-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .controls-group {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    select,
-    .ghost-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .search-card,
-    .result-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    .search-form {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .imei-input {
-      flex: 1 1 240px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-
-    .imei-input:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-primary {
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--primary);
-      background: var(--primary);
-      color: var(--primary-text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .result-card {
-      margin-top: 16px;
-    }
-
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .cache-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .cache-badge.is-cached {
-      background: var(--cache-bg);
-      color: var(--cache-text);
-    }
-
-    .cache-badge.is-fresh {
-      background: var(--fresh-bg);
-      color: var(--fresh-text);
-    }
-
-    .empty-notice {
-      margin: 0 0 14px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .device-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .device-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-    }
-
-    .device-label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .device-value {
-      display: block;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .result-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .action-btn {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .action-btn:hover {
-      border-color: var(--primary);
-    }
-
-    .action-btn.primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--primary-text);
-    }
-
-    .action-btn.primary:hover {
-      background: var(--primary-hover);
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="top-bar">
-      <h1 class="app-title" id="ui-title">فحص IMEI</h1>
-      <div class="controls-group">
-        <select id="lang-select" aria-label="Language">
-          <option value="ar">العربية</option>
-          <option value="fr">Français</option>
-          <option value="en">English</option>
-        </select>
-        <button type="button" class="ghost-btn" id="theme-toggle">🌙</button>
+  <div id="pageLoader" aria-hidden="true">
+    <div class="page-spinner"></div>
+    <div class="page-loader-text" id="pageLoaderText">جاري تجهيز المنصة...</div>
+  </div>
+
+  <div class="wrap">
+    <header class="ys-header" dir="ltr">
+      <a href="index.html" class="ys-brand-link">
+        <img src="logo.png" alt="GSM Yasser Server" />
+        <span class="ys-brand-title">GSM <span>Yasser</span> Server</span>
+      </a>
+      <button type="button" id="ysMenuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="ysMenu">☰</button>
+      <nav id="ysMenu" aria-label="القائمة الرئيسية">
+        <a href="index.html" data-i18n="navHome">الرئيسية</a>
+        <a href="order-form.html" data-i18n="navOrder">طلب خدمة</a>
+        <a href="steps.html" data-i18n="navSteps">خطوات الطلب</a>
+        <a href="news.html" data-i18n="navNews">الأخبار</a>
+        <a href="report.html" data-i18n="navReport">التقارير</a>
+        <button type="button" class="ys-nav-action" data-modal="about"><span data-i18n="menuAbout">ℹ️ من نحن</span><span>→</span></button>
+        <button type="button" class="ys-nav-action" data-modal="refund"><span data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span>→</span></button>
+        <button type="button" class="ys-nav-action" id="menuAlertsHistory"><span data-i18n="menuAlertsHistory">🔔 سجل الفحوصات</span><span class="ltr-num" id="menuHistoryCount">0</span></button>
+        <button type="button" class="ys-nav-action" id="menuClearHistory"><span data-i18n="menuClearHistory">🗑️ مسح سجل الفحوصات</span><span>×</span></button>
+      </nav>
+    </header>
+
+    <div class="ys-extracted-bar" id="ysControlsBar">
+      <div class="lang-pill-box" role="group" aria-label="اللغة">
+        <button type="button" class="lang-pill-btn" data-lang="en" aria-label="English">EN</button>
+        <button type="button" class="lang-pill-btn" data-lang="fr" aria-label="Français">FR</button>
+        <button type="button" class="lang-pill-btn active" data-lang="ar" aria-label="العربية">🌐 العربية</button>
+      </div>
+      <button type="button" class="theme-switch-pill" id="themeToggle" aria-label="تبديل السمة">
+        <span id="themeIcon">☀️</span>
+        <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+        <span>🌙</span>
+        <span id="themeText" data-i18n="themeDark">داكن</span>
+      </button>
+    </div>
+
+    <section class="hero-showcase" id="top" aria-label="مقدمة المنصة">
+      <div class="hero-phones-art">
+        <div class="banner-stage">
+          <div class="side-phones-banner-row" aria-label="هاتفا آيفون على جانبي البانر">
+            <div class="iphone-mockup iphone-hello" aria-hidden="true">
+              <div class="iphone-screen">
+                <div class="iphone-island"></div>
+                <div class="hello-center">
+                  <div class="hello-word">Hello</div>
+                  <div class="hello-sub">iPhone · GSM</div>
+                </div>
+                <div class="iphone-home-bar"></div>
+              </div>
+            </div>
+
+            <div class="ys-slider" id="ysBannerSlider" dir="ltr" aria-roledescription="carousel" aria-label="عروض وتقارير GSM Yasser Server">
+              <div class="ys-track">
+                <a href="#paidServicesSection" class="ys-slide ys-slide-fr-top" lang="fr" dir="ltr">
+                  <img src="./IMG-20261215-WA0001.jpg" alt="GSM Yasser Server — Vérification IMEI & Rapports GSX" loading="eager" fetchpriority="high" decoding="async" />
+                </a>
+                <a href="#imeiCheckSection" class="ys-slide ys-slide-card">
+                  <div class="ys-promo-banner">
+                    <span class="ys-promo-badge" data-i18n="promoBadge">GSX · SOLD BY · REPAIRS · PDF</span>
+                    <strong class="ys-promo-title" data-i18n="promoTitle">تقرير آيفون الشامل قبل الشراء — تسليم سريع</strong>
+                    <span class="ys-promo-sub" data-i18n="promoSub">تحقق موثوق من حالة الجهاز وسجل الصيانة عبر واتساب وبوت تلغرام</span>
+                    <div class="ys-promo-tags" aria-hidden="true">
+                      <span class="ys-promo-tag">iCloud / FMI</span>
+                      <span class="ys-promo-tag">Blacklist</span>
+                      <span class="ys-promo-tag">SIMLock</span>
+                      <span class="ys-promo-tag">GSX PDF</span>
+                    </div>
+                    <span class="ys-promo-cta" data-i18n="promoCta">🔍 ابدأ الفحص المجاني الآن</span>
+                  </div>
+                </a>
+              </div>
+              <div class="ys-dots" role="tablist" aria-label="اختيار البانر"></div>
+            </div>
+
+            <div class="iphone-mockup iphone-passcode" aria-hidden="true">
+              <div class="iphone-screen">
+                <div class="iphone-island"></div>
+                <div class="lock-top">
+                  <span class="lock-icon">🔒</span>
+                  <span class="passcode-label">Passcode</span>
+                </div>
+                <div class="passcode-dots">
+                  <span class="filled"></span><span class="filled"></span>
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="keypad-grid">
+                  <div class="keypad-key"><span class="keypad-num">1</span></div>
+                  <div class="keypad-key"><span class="keypad-num">2</span><span class="keypad-sub">ABC</span></div>
+                  <div class="keypad-key"><span class="keypad-num">3</span><span class="keypad-sub">DEF</span></div>
+                  <div class="keypad-key"><span class="keypad-num">4</span><span class="keypad-sub">GHI</span></div>
+                  <div class="keypad-key"><span class="keypad-num">5</span><span class="keypad-sub">JKL</span></div>
+                  <div class="keypad-key"><span class="keypad-num">6</span><span class="keypad-sub">MNO</span></div>
+                  <div class="keypad-key"><span class="keypad-num">7</span><span class="keypad-sub">PQRS</span></div>
+                  <div class="keypad-key"><span class="keypad-num">8</span><span class="keypad-sub">TUV</span></div>
+                  <div class="keypad-key"><span class="keypad-num">9</span><span class="keypad-sub">WXYZ</span></div>
+                  <div></div>
+                  <div class="keypad-key"><span class="keypad-num">0</span></div>
+                  <div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-kicker" id="heroKicker" data-i18n="heroKicker">مرحباً بكم في</div>
+        <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
+        <p id="mainSub" data-i18n="heroSub">منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وتقارير PDF، عبر واتساب وبوت تلغرام.</p>
+        <div class="hero-cta-row">
+          <a href="#imeiCheckSection" class="hero-jump-btn" id="heroJumpBtn" lang="fr" dir="ltr">
+            <span aria-hidden="true">🔍</span><span>Commencer le test gratuit</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="featured-strip" aria-label="خدمات الاستعلام المميزة">
+      <div class="featured-strip-head">
+        <span class="featured-strip-line"></span>
+        <h2 class="featured-strip-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z" fill="#facc15"/></svg>
+          <span data-i18n="featuredTitle">تقارير الاستعلام المميزة</span>
+        </h2>
+        <span class="featured-strip-line"></span>
+      </div>
+
+      <div class="featured-4-grid">
+        <div class="mini-srv-card">
+          <div class="mini-srv-thumb t-blacklist" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="1.6"/><path d="M9 9l6 6M15 9l-6 6" stroke="#fecaca" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="mini-srv-name">Blacklist &amp; GSMA</div>
+          <div class="mini-srv-sub">
+            <strong data-i18n="whatYouGet">ماذا تحصل عليه:</strong>
+            <span data-i18n="feat1Sub">هل الجهاز مُدرج في القائمة السوداء (مسروق/مفقود)؟</span><br>
+            <em data-i18n="deliveryTime">⏱️ التسليم: فوري</em>
+          </div>
+          <a class="mini-srv-btn" data-service-query="Blacklist & GSMA Check" href="https://wa.me/213657241710?text=Blacklist%20%26%20GSMA%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+        </div>
+        <div class="mini-srv-card">
+          <div class="mini-srv-thumb t-gsx" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="3" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h4" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="mini-srv-name">GSX · Sold By · Repairs</div>
+          <div class="mini-srv-sub">
+            <strong data-i18n="whatYouGet">ماذا تحصل عليه:</strong>
+            <span data-i18n="feat2Sub">تقرير Apple الكامل: بلد البيع + سجل الإصلاحات + الضمان</span><br>
+            <em data-i18n="deliveryTimeGSX">⏱️ التسليم: 5–15 دقيقة (PDF)</em>
+          </div>
+          <a class="mini-srv-btn" data-service-query="GSX Sold By Repairs Report" href="https://wa.me/213657241710?text=GSX%20Sold%20By%20Repairs%20Report" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+        </div>
+        <div class="mini-srv-card">
+          <div class="mini-srv-thumb t-carrier" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.6"/><path d="M11 6h2M11 9h2" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><path d="M3 12h2M19 12h2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div class="mini-srv-name">Carrier &amp; SIMLock</div>
+          <div class="mini-srv-sub">
+            <strong data-i18n="whatYouGet">ماذا تحصل عليه:</strong>
+            <span data-i18n="feat3Sub">هل الجهاز مقفل على مشغل أم مفتوح لجميع الشبكات؟</span><br>
+            <em data-i18n="deliveryTime">⏱️ التسليم: فوري</em>
+          </div>
+          <a class="mini-srv-btn" data-service-query="Carrier & SIMLock Check" href="https://wa.me/213657241710?text=Carrier%20%26%20SIMLock%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+        </div>
+        <div class="mini-srv-card">
+          <div class="mini-srv-thumb t-icloud" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.6-1.5A3.75 3.75 0 0 1 18 18H7z" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.6"/><path d="M12 11v5M10 14l2 2 2-2" stroke="#fde68a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="mini-srv-name">iCloud &amp; FMI</div>
+          <div class="mini-srv-sub">
+            <strong data-i18n="whatYouGet">ماذا تحصل عليه:</strong>
+            <span data-i18n="feat4Sub">هل iCloud مفعّل؟ هل Find My iPhone يعمل؟</span><br>
+            <em data-i18n="deliveryTime">⏱️ التسليم: فوري</em>
+          </div>
+          <a class="mini-srv-btn" data-service-query="iCloud & FMI Status Check" href="https://wa.me/213657241710?text=iCloud%20%26%20FMI%20Status%20Check" target="_blank" rel="noopener noreferrer"><span data-i18n="orderService">طلب التقرير</span> 🛒</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-bar">
+      <div class="trust-items">
+        <span>⚡ <strong data-i18n="trust1">سرعة في الإنجاز</strong></span>
+        <span>🛡️ <strong data-i18n="trust2">أمان تام لبياناتك</strong></span>
+        <span>🎧 <strong data-i18n="trust3">دعم فني متميز</strong></span>
+        <span>🤝 <strong data-i18n="trust4">خدمة احترافية</strong></span>
+      </div>
+      <div class="trust-cta-group">
+        <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="trust-cta-btn"><span>💬</span><span data-i18n="contactUs">تواصل معنا</span></a>
       </div>
     </div>
 
-    <section class="search-card">
-      <form class="search-form" id="imei-form">
-        <input
-          type="text"
-          id="imei-input"
-          class="imei-input"
-          dir="ltr"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="أدخل رقم IMEI (15 رقماً)"
-        />
-        <button type="submit" class="btn-primary" id="submit-btn">فحص</button>
-      </form>
-    </section>
+    <div class="main-layout">
+      <div class="left-column">
+        <section class="card" id="imeiCheckSection">
+          <div class="card-header-row">
+            <h2 class="card-title" data-i18n="freeCheckTitle">فحص مجاني</h2>
+            <div class="header-actions-inline">
+              <button type="button" class="tips-icon-btn" id="tipsIconBtn" aria-label="نصائح سريعة" aria-expanded="false" aria-controls="tipsPopover">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.2 1.1 2.2h5c0-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="free-pill" data-i18n="freePill">مجاني 100%</span>
+            </div>
+          </div>
+          <p class="card-sub" data-i18n="freeCheckSub">فحص مجاني تلقائي لكل عميل: أدخل رقم IMEI (15 رقماً) أو بادئة TAC أو رقم الطراز لعرض النتيجة الأولية فوراً</p>
 
-    <!-- حاوية واحدة وموحدة للنتيجة لمنع تكرار العناصر أو الرسائل -->
-    <section id="result-container" class="result-card" hidden></section>
+          <div class="tips-popover" id="tipsPopover">
+            <div class="tips-popover-head">
+              <span data-i18n="tipsTitle">💡 نصائح سريعة</span>
+              <button type="button" class="tips-popover-close" id="tipsPopoverClose" aria-label="إغلاق">✕</button>
+            </div>
+            <ul>
+              <li data-i18n="tip1">اطلب *#06# من هاتفك لعرض رقم IMEI.</li>
+              <li data-i18n="tip2">يتم الفحص المجاني تلقائياً عند اكتمال 15 رقماً.</li>
+              <li data-i18n="tip3">يُعرض ملخص فوري وتفاصيل أولية داخل المنصة مباشرة.</li>
+            </ul>
+          </div>
+
+          <form id="imeiForm" novalidate>
+            <label for="imeiInput" class="sr-only">رقم IMEI أو TAC أو الطراز</label>
+            <input type="text" id="imeiInput" name="imei" class="field imei-field" maxlength="17" inputmode="text" autocomplete="off" dir="ltr" placeholder="356771081825578" required />
+            <div id="imeiHint" class="imei-hint" aria-live="polite"></div>
+
+            <button type="submit" class="primary-btn" id="freeCheckBtn">
+              <span class="progress"></span>
+              <span id="freeCheckBtnText" data-i18n="freeBtn">فحص مجاني</span>
+            </button>
+          </form>
+
+          <div id="statusMsg" class="msg" role="status" aria-live="polite"></div>
+
+          <div id="resultPanel" class="result-panel" role="region" aria-label="نتائج الفحص">
+            <div id="resultSummary" class="result-summary"></div>
+            <div id="notFoundNotice" class="not-found-box" style="display:none;"></div>
+            <div id="sixSpecsCard" class="six-specs-card" style="display:none;"></div>
+            <div class="result-actions">
+              <button type="button" class="copy-btn" id="copyImeiBtn"><span data-i18n="copyImei">📋 نسخ رقم IMEI</span></button>
+              <button type="button" class="chip-btn active" id="viewReportBtn" aria-expanded="false" aria-controls="reportBox" data-i18n="viewReport">عرض التقرير</button>
+              <a href="https://t.me/gsmyasseralerts_bot?start=web_check" target="_blank" rel="noopener noreferrer" class="chip-btn" id="checkViaBotBtn">🤖 <span data-i18n="checkViaBot">فحص عبر بوت تلغرام</span></a>
+            </div>
+            <div id="reportBox" class="report-box" aria-live="polite"></div>
+          </div>
+
+          <div class="help-line">
+            <span data-i18n="helpLine">لا تعرف رقم IMEI؟ اطلب</span>
+            <code class="ltr-num">*#06#</code> ·
+            <a role="button" tabindex="0" data-modal="imeiHelp" data-i18n="whereImei">أين أجد رقم IMEI؟</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" id="paidServicesSection">
+        <div>
+          <div class="card-header-row"><h2 class="card-title" data-i18n="paidTitle">تقارير الفحص المضافة حديثاً</h2></div>
+          <p class="card-sub">
+            <span data-i18n="paidSub">اطلب التقرير عبر WhatsApp مع إرساله فوراً</span>
+            <span class="ltr-num">+213657241710</span>
+          </p>
+        </div>
+        <div class="services-grid">
+          <a class="product-row featured-product" data-service-query="iPhone Verdict Report" href="https://wa.me/213657241710?text=iPhone%20Verdict%20Report" target="_blank" rel="noopener noreferrer">
+            <div class="product-thumb t-verdict" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="2" fill="rgba(255,255,255,.15)"/><path d="M8 12.5l2.5 2.5L16 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="product-info">
+              <div class="product-badges-row">
+                <span class="badge-new" data-i18n="badgeNew">✨ جديد</span>
+                <span class="badge-verdict" data-i18n="badgePopular">⭐ الأكثر طلباً</span>
+              </div>
+              <div class="product-name" data-i18n="verdictTitle">تقرير الحكم النهائي — يستحق الشراء / لا تشترِ</div>
+              <p class="product-desc" data-i18n="verdictDesc">تقرير استعلام شامل لجهاز آيفون مع تقييم نهائي واضح لمساعدتك قبل الشراء، مبني على حالة iCloud + Blacklist + SIMLock + سجل الإصلاحات.</p>
+              <div class="product-chips">
+                <span class="chip-price">1500 DZD</span>
+                <span class="chip-chip">VERDICT</span>
+                <span class="chip-chip chip-fast" data-i18n="chipInstant">⚡ فوري</span>
+              </div>
+            </div>
+            <div class="product-cta" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            </div>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer-box">
+      <div class="footer-top-row">
+        <div class="social-icons-only">
+          <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="sc-icon sc-wa">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          </a>
+          <a href="https://www.facebook.com/profile.php?id=61565963716522" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" class="sc-icon sc-fb">
+            <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          <a href="https://www.tiktok.com/@yasser.gsm" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" class="sc-icon sc-tt">
+            <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+          </a>
+          <a href="https://t.me/+DuzJnUWkudIwZmJk" target="_blank" rel="noopener noreferrer" aria-label="تلغرام" class="sc-icon sc-channel">
+            <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <span class="sc-channel-tag">TG</span>
+          </a>
+          <a href="https://t.me/gsmyasseralerts_bot?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot" id="footerBotLink">
+            <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <span class="sc-bot-tag">BOT</span>
+          </a>
+          <a href="mailto:yasserkhelifi125@gmail.com" aria-label="البريد" class="sc-icon sc-gm">
+            <svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-.733.593-1.326 1.326-1.326h2.073L12 10.91l8.601-6.78h2.073c.733 0 1.326.593 1.326 1.327z"/></svg>
+          </a>
+        </div>
+
+        <div class="footer-pills">
+          <a href="#imeiCheckSection" class="footer-pill"><span>🔍</span><span data-i18n="pillImei">فحص IMEI</span></a>
+          <a href="#paidServicesSection" class="footer-pill"><span>📱</span><span data-i18n="pillServices">التقارير</span></a>
+          <button type="button" class="footer-pill" data-modal="about"><span>ℹ️</span><span data-i18n="pillAbout">من نحن</span></button>
+          <a href="https://t.me/+DuzJnUWkudIwZmJk" target="_blank" rel="noopener noreferrer" class="footer-pill" id="footerChannelPill"><span>📢</span><span data-i18n="pillChannel">تلغرام</span></a>
+        </div>
+      </div>
+
+      <div class="footer-bottom-row">
+        <div class="legal-links">
+          <a role="button" tabindex="0" data-modal="refund" data-i18n="legal1">سياسة الاسترجاع</a><span class="legal-sep">|</span>
+          <a role="button" tabindex="0" data-modal="about" data-i18n="legal2">من نحن</a><span class="legal-sep">|</span>
+          <a role="button" tabindex="0" data-modal="privacy" data-i18n="legal3">سياسة الخصوصية</a>
+        </div>
+        <div class="copyright-line">© <span id="footerYear"></span> <span data-i18n="copy">GSM Yasser Server — جميع الحقوق محفوظة.</span></div>
+      </div>
+    </footer>
   </div>
 
+  <div class="info-modal-backdrop" id="infoModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal">
+      <div class="info-modal-head">
+        <h3 class="info-modal-title" id="infoModalTitle"></h3>
+        <button type="button" class="info-modal-close" id="infoModalClose" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="info-modal-body" id="infoModalBody"></div>
+      <div class="info-modal-foot">
+        <button type="button" class="chip-btn active" id="infoModalOkBtn" data-i18n="modalClose">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="ai-fab" id="aiToggleBtn" aria-label="فتح المساعد الذكي" aria-expanded="false" aria-controls="aiPanel">💬</button>
+  <section class="ai-panel" id="aiPanel" aria-label="المساعد الذكي">
+    <div class="ai-header">
+      <span id="aiHeaderTitle">المساعد الذكي (AI)</span>
+      <button type="button" class="ai-close-btn" id="aiCloseBtn" aria-label="إغلاق المساعد الذكي">✕</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg bot" id="aiWelcomeMsg">أهلاً بك! اسألني عن أي موضوع عام أو تقني أو عن خدمات الاستعلام في الموقع.</div>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <label for="aiInput" class="sr-only">اكتب سؤالك هنا</label>
+      <input type="text" class="ai-input" id="aiInput" placeholder="اكتب سؤالك هنا..." autocomplete="off" required />
+      <button type="submit" class="ai-send" id="aiSendBtn">إرسال</button>
+    </form>
+  </section>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
   <script>
-    (() => {
-      const CONFIG = {
-        workerUrl: '/api/check', // استبدله برابط Cloudflare Worker الخاص بك
-        reportBaseUrl: '/report',
-        botBaseUrl: 'https://t.me/YOUR_BOT_USERNAME'
-      };
+  (function () {
+    "use strict";
 
-      const I18N = {
-        ar: {
-          dir: 'rtl',
-          title: 'فحص IMEI',
-          placeholder: 'أدخل رقم IMEI (15 رقماً)',
-          check: 'فحص',
-          checking: 'جاري الفحص...',
-          resultTitle: 'نتيجة الفحص',
-          cached: 'من الكاش',
-          fresh: 'فحص جديد',
-          invalidFormat: 'صيغة رقم IMEI غير صحيحة؛ يرجى إدخال رقم صحيح مكوّن من 15 رقماً.',
-          noData: 'لم يتم العثور على بيانات لهذا الرقم.',
-          networkError: 'تعذر الاتصال بالخادم حالياً.',
-          brand: 'العلامة التجارية',
-          model: 'اسم الطراز',
-          tac: 'بادئة TAC',
-          imei: 'رقم IMEI',
-          copy: 'نسخ النتيجة',
-          copied: 'تم النسخ',
-          copyFailed: 'تعذر النسخ',
-          report: 'طلب التقرير',
-          bot: 'الفحص عبر البوت',
-          status: 'الحالة'
-        },
-        fr: {
-          dir: 'ltr',
-          title: 'Vérification IMEI',
-          placeholder: 'Entrez le numéro IMEI (15 chiffres)',
-          check: 'Vérifier',
-          checking: 'Vérification...',
-          resultTitle: 'Résultat',
-          cached: 'Depuis le cache',
-          fresh: 'Nouvelle vérification',
-          invalidFormat: 'Format IMEI invalide ; saisissez un IMEI valide à 15 chiffres.',
-          noData: 'Aucune donnée trouvée pour ce numéro.',
-          networkError: 'Impossible de contacter le serveur.',
-          brand: 'Marque',
-          model: 'Modèle',
-          tac: 'Préfixe TAC',
-          imei: 'Numéro IMEI',
-          copy: 'Copier',
-          copied: 'Copié',
-          copyFailed: 'Échec copie',
-          report: 'Demander rapport',
-          bot: 'Vérifier via Bot',
-          status: 'Statut'
-        },
-        en: {
-          dir: 'ltr',
-          title: 'IMEI Checker',
-          placeholder: 'Enter IMEI number (15 digits)',
-          check: 'Check',
-          checking: 'Checking...',
-          resultTitle: 'Check Result',
-          cached: 'From Cache',
-          fresh: 'Fresh Check',
-          invalidFormat: 'Invalid IMEI format; please enter a valid 15-digit IMEI.',
-          noData: 'No data found for this number.',
-          networkError: 'Unable to reach the server.',
-          brand: 'Brand',
-          model: 'Model Name',
-          tac: 'TAC Prefix',
-          imei: 'IMEI Number',
-          copy: 'Copy Result',
-          copied: 'Copied',
-          copyFailed: 'Copy Failed',
-          report: 'Request Report',
-          bot: 'Check via Bot',
-          status: 'Status'
-        }
-      };
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-      let currentLang = 'ar';
-      let activeController = null;
-      let lastPayload = null;
+    const CONFIG = {
+      themeKey: "gsm_theme", langKey: "gsm_lang", historyKey: "gsm_history",
+      apiBase: "https://gsm-yasser-api.yasserkhelifi125.workers.dev",
+      workerUrl: "https://gsm-yasser-ai.yasserkhelifi125.workers.dev",
+      tgChannel: "https://t.me/+DuzJnUWkudIwZmJk",
+      tgBot: "https://t.me/gsmyasseralerts_bot",
+      botUser: "gsmyasseralerts_bot",
+      waPhone: "+213657241710", waDigits: "213657241710",
+      maxHistory: 30, sliderIntervalMs: 4000
+    };
 
-      function tr(key) {
-        return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+    const I18N = {
+      ar: {
+        loaderText: "جاري تجهيز المنصة...", themeDark: "داكن", themeLight: "فاتح",
+        navHome: "الرئيسية", navOrder: "طلب خدمة", navSteps: "خطوات الطلب", navNews: "الأخبار", navReport: "التقارير",
+        menuAbout: "ℹ️ من نحن", menuRefund: "📜 سياسة الاسترجاع",
+        menuAlertsHistory: "🔔 سجل الفحوصات", menuClearHistory: "🗑️ مسح سجل الفحوصات",
+        historyClearedToast: "تم مسح سجل الفحوصات.",
+        promoBadge: "GSX · SOLD BY · REPAIRS · PDF",
+        promoTitle: "تقرير آيفون الشامل قبل الشراء — تسليم سريع",
+        promoSub: "تحقق موثوق من حالة الجهاز وسجل الصيانة عبر واتساب وبوت تلغرام",
+        promoCta: "🔍 ابدأ الفحص المجاني الآن",
+        heroKicker: "مرحباً بكم في",
+        heroSub: "منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وتقارير PDF، عبر واتساب وبوت تلغرام.",
+        featuredTitle: "تقارير الاستعلام المميزة",
+        feat1Sub: "هل الجهاز مُدرج في القائمة السوداء (مسروق/مفقود)؟",
+        feat2Sub: "تقرير Apple الكامل: بلد البيع + سجل الإصلاحات + الضمان",
+        feat3Sub: "هل الجهاز مقفل على مشغل أم مفتوح لجميع الشبكات؟",
+        feat4Sub: "هل iCloud مفعّل؟ هل Find My iPhone يعمل؟",
+        whatYouGet: "ماذا تحصل عليه:",
+        deliveryTime: "⏱️ التسليم: فوري",
+        deliveryTimeGSX: "⏱️ التسليم: 5–15 دقيقة (PDF)",
+        orderService: "طلب التقرير",
+        trust1: "سرعة في الإنجاز", trust2: "أمان تام لبياناتك", trust3: "دعم فني متميز", trust4: "خدمة احترافية",
+        contactUs: "تواصل معنا",
+        freeCheckTitle: "فحص مجاني", freePill: "مجاني 100%",
+        freeCheckSub: "فحص مجاني تلقائي لكل عميل: أدخل رقم IMEI (15 رقماً) أو بادئة TAC أو رقم الطراز لعرض النتيجة الأولية فوراً",
+        tipsTitle: "💡 نصائح سريعة",
+        tip1: "اطلب *#06# من هاتفك لعرض رقم IMEI.",
+        tip2: "يتم الفحص المجاني تلقائياً عند اكتمال 15 رقماً.",
+        tip3: "يُعرض ملخص فوري وتفاصيل أولية داخل المنصة مباشرة.",
+        freeBtn: "فحص مجاني", checkingBtn: "جاري الفحص...",
+        copyImei: "📋 نسخ رقم IMEI", copiedImei: "تم نسخ رقم IMEI", copyFailed: "تعذّر النسخ",
+        viewReport: "عرض التقرير", checkViaBot: "فحص عبر بوت تلغرام",
+        helpLine: "لا تعرف رقم IMEI؟ اطلب", whereImei: "أين أجد رقم IMEI؟",
+        paidTitle: "تقارير الفحص المضافة حديثاً",
+        paidSub: "اطلب التقرير عبر WhatsApp مع إرساله فوراً",
+        badgeNew: "✨ جديد", badgePopular: "⭐ الأكثر طلباً", chipInstant: "⚡ فوري",
+        verdictTitle: "تقرير الحكم النهائي — يستحق الشراء / لا تشترِ",
+        verdictDesc: "تقرير استعلام شامل لجهاز آيفون مع تقييم نهائي واضح لمساعدتك قبل الشراء، مبني على حالة iCloud + Blacklist + SIMLock + سجل الإصلاحات.",
+        pillImei: "فحص IMEI", pillServices: "التقارير", pillAbout: "من نحن", pillChannel: "تلغرام",
+        legal1: "سياسة الاسترجاع", legal2: "من نحن", legal3: "سياسة الخصوصية",
+        copy: "GSM Yasser Server — جميع الحقوق محفوظة.",
+        notFoundTxt: "لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصّل عبر واتساب أو بوت تلغرام.",
+        hintValid: "✓ رقم IMEI صالح (15 رقماً) — جاهز للفحص.",
+        hintInvalidLuhn: "✗ رقم IMEI غير صالح (تحقق Luhn فشل).",
+        hintTac: "بادئة TAC (8 أرقام) — اضغط إرسال.",
+        hintModel: "رقم طراز — اضغط إرسال.",
+        hintFormat: "أدخل 15 رقماً، أو TAC (8 أرقام)، أو رقم طراز (مثل A1897).",
+        enterQueryWarn: "أدخل رقم IMEI أو TAC أو الطراز",
+        invalidImeiErr: "رقم IMEI غير صالح",
+        offlineResultWarn: "تعذّر الاتصال بالخدمة — عرضنا نتيجة محلية.",
+        checkSuccessOk: "تم الفحص بنجاح.",
+        foundSummaryPrefix: "تم العثور على بيانات أولية للجهاز.",
+        notFoundSummaryPrefix: "لا توجد بيانات أولية.",
+        fullReportNote: "للتقرير الكامل (GSX) بصيغة PDF، تواصل عبر واتساب:",
+        historyEmpty: "لا يوجد سجل فحوصات بعد.",
+        modalClose: "إغلاق",
+        aiTitle: "المساعد الذكي (AI)",
+        aiWelcome: "أهلاً بك! اسألني عن أي موضوع عام أو تقني أو عن خدمات الاستعلام في الموقع.",
+        aiPlaceholder: "اكتب سؤالك هنا...", aiSend: "إرسال",
+        aiThinking: "جاري التفكير...", aiErrNoReply: "تعذر الحصول على رد الآن.",
+        aiErrHttp: "تعذر إكمال الطلب (رمز الخطأ: {status}).",
+        aiErrNet: "حدث خطأ في الاتصال بالخادم.",
+        aiOpenLabel: "فتح المساعد الذكي", aiCloseLabel: "إغلاق المساعد الذكي",
+        botToastReady: "سيُفتح البوت مع فحص رقم IMEI: ", botToastEmpty: "سيُفتح البوت — أرسل رقم IMEI بعدها",
+        bannerAria: "بانر", menuAria: "القائمة",
+        specLabels: { brand: "العلامة", model: "الطراز", year: "السنة", display: "الشاشة", network: "الشبكات", battery: "البطارية", camera: "الكاميرا", os: "نظام التشغيل", chipset: "المعالج", tac: "TAC" }
+      },
+      en: {
+        loaderText: "Preparing platform...", themeDark: "Dark", themeLight: "Light",
+        navHome: "Home", navOrder: "Order Service", navSteps: "Order Steps", navNews: "News", navReport: "Reports",
+        menuAbout: "ℹ️ About Us", menuRefund: "📜 Refund Policy",
+        menuAlertsHistory: "🔔 Check History", menuClearHistory: "🗑️ Clear Check History",
+        historyClearedToast: "Check history cleared.",
+        promoBadge: "GSX · SOLD BY · REPAIRS · PDF",
+        promoTitle: "Complete iPhone Pre-Purchase Report — Fast Delivery",
+        promoSub: "Reliable verification of device status and repair history via WhatsApp & Telegram Bot",
+        promoCta: "🔍 Start Free Check Now",
+        heroKicker: "Welcome to",
+        heroSub: "An independent platform for iPhone info lookup via IMEI and PDF reports through WhatsApp and Telegram bot.",
+        featuredTitle: "Featured Lookup Reports",
+        feat1Sub: "Is the device blacklisted (stolen/lost)?",
+        feat2Sub: "Full Apple report: country + repair history + warranty",
+        feat3Sub: "Is the device carrier-locked or unlocked?",
+        feat4Sub: "Is iCloud enabled? Is Find My iPhone active?",
+        whatYouGet: "What you get:",
+        deliveryTime: "⏱️ Delivery: Instant",
+        deliveryTimeGSX: "⏱️ Delivery: 5–15 min (PDF)",
+        orderService: "Order Report",
+        trust1: "Fast Delivery", trust2: "Data Security", trust3: "Expert Support", trust4: "Professional Service",
+        contactUs: "Contact Us",
+        freeCheckTitle: "Free Check", freePill: "100% Free",
+        freeCheckSub: "Free automatic lookup: enter IMEI (15 digits), TAC prefix, or model number to get an instant summary.",
+        tipsTitle: "💡 Quick Tips",
+        tip1: "Dial *#06# on your phone to display your IMEI.",
+        tip2: "The free check runs automatically when 15 digits are entered.",
+        tip3: "An instant summary and initial details are shown directly.",
+        freeBtn: "Free Check", checkingBtn: "Checking...",
+        copyImei: "📋 Copy IMEI", copiedImei: "IMEI copied", copyFailed: "Copy failed",
+        viewReport: "View Report", checkViaBot: "Check via Telegram bot",
+        helpLine: "Don't know your IMEI? Dial", whereImei: "Where to find IMEI?",
+        paidTitle: "Recently Added Reports",
+        paidSub: "Order via WhatsApp to receive the report instantly",
+        badgeNew: "✨ New", badgePopular: "⭐ Most Popular", chipInstant: "⚡ Instant",
+        verdictTitle: "Final Verdict Report — Worth Buying / Do Not Buy",
+        verdictDesc: "Comprehensive iPhone lookup report with a clear purchase assessment based on iCloud + Blacklist + SIMLock + repair history.",
+        pillImei: "IMEI Check", pillServices: "Reports", pillAbout: "About", pillChannel: "Telegram",
+        legal1: "Refund Policy", legal2: "About Us", legal3: "Privacy Policy",
+        copy: "GSM Yasser Server — All rights reserved.",
+        notFoundTxt: "No data found for this number. You can request a detailed report via WhatsApp or Telegram bot.",
+        hintValid: "✓ Valid IMEI (15 digits) — ready to check.",
+        hintInvalidLuhn: "✗ Invalid IMEI (Luhn checksum failed).",
+        hintTac: "TAC prefix (8 digits) — press submit.",
+        hintModel: "Model number — press submit.",
+        hintFormat: "Enter 15 digits, 8-digit TAC, or model number (e.g., A1897).",
+        enterQueryWarn: "Enter an IMEI, TAC, or model number",
+        invalidImeiErr: "Invalid IMEI number",
+        offlineResultWarn: "Service unreachable — showing a local fallback result.",
+        checkSuccessOk: "Check completed successfully.",
+        foundSummaryPrefix: "Initial device specs found.",
+        notFoundSummaryPrefix: "No initial specs available.",
+        fullReportNote: "For the full PDF (GSX) report, contact WhatsApp:",
+        historyEmpty: "No check history yet.",
+        modalClose: "Close",
+        aiTitle: "AI Assistant",
+        aiWelcome: "Welcome! Ask me any general or technical question, or about our lookup reports.",
+        aiPlaceholder: "Type your question here...", aiSend: "Send",
+        aiThinking: "Thinking...", aiErrNoReply: "Unable to get a reply right now.",
+        aiErrHttp: "Request failed (status: {status}).", aiErrNet: "Server connection error.",
+        aiOpenLabel: "Open AI Assistant", aiCloseLabel: "Close AI Assistant",
+        botToastReady: "Opening bot with IMEI: ", botToastEmpty: "Opening bot — send your IMEI",
+        bannerAria: "Banner", menuAria: "Menu",
+        specLabels: { brand: "Brand", model: "Model", year: "Year", display: "Display", network: "Network", battery: "Battery", camera: "Camera", os: "OS", chipset: "Chipset", tac: "TAC" }
+      },
+      fr: {
+        loaderText: "Chargement de la plateforme...", themeDark: "Sombre", themeLight: "Clair",
+        navHome: "Accueil", navOrder: "Commander", navSteps: "Étapes", navNews: "Actualités", navReport: "Rapports",
+        menuAbout: "ℹ️ À propos", menuRefund: "📜 Politique de remboursement",
+        menuAlertsHistory: "🔔 Historique", menuClearHistory: "🗑️ Effacer l'historique",
+        historyClearedToast: "Historique effacé.",
+        promoBadge: "GSX · SOLD BY · REPAIRS · PDF",
+        promoTitle: "Rapport iPhone Complet Avant Achat — Livraison Rapide",
+        promoSub: "Vérification fiable de l'état de l'appareil et de l'historique via WhatsApp et Bot Telegram",
+        promoCta: "🔍 Vérification gratuite maintenant",
+        heroKicker: "Bienvenue sur",
+        heroSub: "Plateforme indépendante pour la consultation des infos iPhone via IMEI et rapports PDF via WhatsApp et bot Telegram.",
+        featuredTitle: "Rapports en vedette",
+        feat1Sub: "L'appareil est-il blacklisté (volé/perdu) ?",
+        feat2Sub: "Rapport Apple complet : pays + historique + garantie",
+        feat3Sub: "L'appareil est-il verrouillé opérateur ?",
+        feat4Sub: "iCloud activé ? Find My iPhone actif ?",
+        whatYouGet: "Ce que vous recevez :",
+        deliveryTime: "⏱️ Livraison : Instantanée",
+        deliveryTimeGSX: "⏱️ Livraison : 5–15 min (PDF)",
+        orderService: "Commander le rapport",
+        trust1: "Livraison rapide", trust2: "Sécurité des données", trust3: "Support expert", trust4: "Service professionnel",
+        contactUs: "Contactez-nous",
+        freeCheckTitle: "Vérification gratuite", freePill: "100% Gratuit",
+        freeCheckSub: "Vérification automatique gratuite : entrez l'IMEI (15 chiffres), le préfixe TAC ou le modèle.",
+        tipsTitle: "💡 Conseils rapides",
+        tip1: "Composez *#06# sur votre téléphone pour afficher l'IMEI.",
+        tip2: "La vérification gratuite démarre automatiquement à 15 chiffres.",
+        tip3: "Un résumé instantané et des détails initiaux s'affichent directement.",
+        freeBtn: "Vérification gratuite", checkingBtn: "Vérification...",
+        copyImei: "📋 Copier l'IMEI", copiedImei: "IMEI copié", copyFailed: "Échec de la copie",
+        viewReport: "Voir le rapport", checkViaBot: "Vérifier via le bot Telegram",
+        helpLine: "Vous ne connaissez pas votre IMEI ? Composez", whereImei: "Où trouver l'IMEI ?",
+        paidTitle: "Rapports récemment ajoutés",
+        paidSub: "Commandez via WhatsApp pour recevoir le rapport instantanément",
+        badgeNew: "✨ Nouveau", badgePopular: "⭐ Le plus demandé", chipInstant: "⚡ Instantané",
+        verdictTitle: "Rapport de verdict final — Acheter / Ne pas acheter",
+        verdictDesc: "Rapport complet iPhone avec évaluation claire basée sur iCloud + Blacklist + SIMLock + historique de réparation.",
+        pillImei: "Vérif IMEI", pillServices: "Rapports", pillAbout: "À propos", pillChannel: "Telegram",
+        legal1: "Politique de remboursement", legal2: "À propos", legal3: "Politique de confidentialité",
+        copy: "GSM Yasser Server — Tous droits réservés.",
+        notFoundTxt: "Aucune donnée trouvée pour ce numéro. Commandez un rapport détaillé via WhatsApp ou le bot Telegram.",
+        hintValid: "✓ IMEI valide (15 chiffres) — prêt à vérifier.",
+        hintInvalidLuhn: "✗ IMEI invalide (échec du checksum Luhn).",
+        hintTac: "Préfixe TAC (8 chiffres) — appuyez sur envoyer.",
+        hintModel: "Numéro de modèle — appuyez sur envoyer.",
+        hintFormat: "Entrez 15 chiffres, un TAC (8 chiffres) ou un modèle (ex. A1897).",
+        enterQueryWarn: "Entrez un IMEI, TAC ou numéro de modèle",
+        invalidImeiErr: "Numéro IMEI invalide",
+        offlineResultWarn: "Service inaccessible — résultat local affiché.",
+        checkSuccessOk: "Vérification réussie.",
+        foundSummaryPrefix: "Spécifications initiales trouvées.",
+        notFoundSummaryPrefix: "Aucune spécification initiale.",
+        fullReportNote: "Pour le rapport PDF complet (GSX), contactez WhatsApp :",
+        historyEmpty: "Aucun historique pour le moment.",
+        modalClose: "Fermer",
+        aiTitle: "Assistant IA",
+        aiWelcome: "Bienvenue ! Posez-moi toute question générale, technique ou sur nos rapports.",
+        aiPlaceholder: "Tapez votre question...", aiSend: "Envoyer",
+        aiThinking: "Réflexion...", aiErrNoReply: "Impossible d'obtenir une réponse maintenant.",
+        aiErrHttp: "Échec de la requête (statut : {status}).", aiErrNet: "Erreur de connexion au serveur.",
+        aiOpenLabel: "Ouvrir l'assistant IA", aiCloseLabel: "Fermer l'assistant IA",
+        botToastReady: "Ouverture du bot avec IMEI : ", botToastEmpty: "Ouverture du bot — envoyez votre IMEI",
+        bannerAria: "Bannière", menuAria: "Menu",
+        specLabels: { brand: "Marque", model: "Modèle", year: "Année", display: "Écran", network: "Réseau", battery: "Batterie", camera: "Caméra", os: "OS", chipset: "Puce", tac: "TAC" }
       }
+    };
 
-      function escapeHtml(val) {
-        return String(val)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+    let currentLang = localStorage.getItem(CONFIG.langKey) || "ar";
+    if (!I18N[currentLang]) currentLang = "ar";
+    const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || (I18N.ar[key]) || key;
+
+    function toast(msg, type) {
+      const cont = $("#toastContainer");
+      if (!cont) return;
+      const el = document.createElement("div");
+      el.className = "toast " + (type || "");
+      el.textContent = msg;
+      cont.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; }, 3200);
+      setTimeout(() => { el.remove(); }, 3600);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(CONFIG.themeKey, theme);
+      const icon = $("#themeIcon"); const txt = $("#themeText");
+      if (icon) icon.textContent = theme === "dark" ? "☀️" : "🌙";
+      if (txt) txt.textContent = theme === "dark" ? t("themeDark") : t("themeLight");
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    function applyLang(lang) {
+      if (!I18N[lang]) lang = "ar";
+      currentLang = lang;
+      localStorage.setItem(CONFIG.langKey, lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      $$("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key] != null) el.textContent = I18N[lang][key];
+      });
+      $$(".lang-pill-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-lang") === lang));
+      const menuBtn = $("#ysMenuBtn");
+      if (menuBtn) menuBtn.setAttribute("aria-label", t("menuAria"));
+      const aiTitle = $("#aiHeaderTitle"); if (aiTitle) aiTitle.textContent = t("aiTitle");
+      const aiWelcome = $("#aiWelcomeMsg"); if (aiWelcome) aiWelcome.textContent = t("aiWelcome");
+      const aiInput = $("#aiInput"); if (aiInput) aiInput.placeholder = t("aiPlaceholder");
+      const aiSend = $("#aiSendBtn"); if (aiSend) aiSend.textContent = t("aiSend");
+      const curTheme = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(curTheme);
+    }
+
+    // Menu
+    const menuBtn = $("#ysMenuBtn"), menuNav = $("#ysMenu");
+    if (menuBtn && menuNav) {
+      menuBtn.addEventListener("click", () => {
+        const open = menuNav.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", (e) => {
+        if (!menuNav.contains(e.target) && !menuBtn.contains(e.target)) {
+          menuNav.classList.remove("open");
+          menuBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    // Slider
+    (function initSlider() {
+      const slider = $("#ysBannerSlider"); if (!slider) return;
+      const track = slider.querySelector(".ys-track");
+      const slides = $$(".ys-slide", slider);
+      const dotsWrap = slider.querySelector(".ys-dots");
+      if (!track || slides.length === 0 || !dotsWrap) return;
+      let idx = 0, timer = null;
+      dotsWrap.innerHTML = "";
+      slides.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.setAttribute("role", "tab");
+        b.setAttribute("aria-label", t("bannerAria") + " " + (i + 1));
+        if (i === 0) b.classList.add("on");
+        b.addEventListener("click", () => go(i));
+        dotsWrap.appendChild(b);
+      });
+      function go(i) {
+        idx = (i + slides.length) % slides.length;
+        track.style.transform = `translateX(-${idx * 100}%)`;
+        $$("button", dotsWrap).forEach((d, j) => d.classList.toggle("on", j === idx));
       }
-
-      function clean(val) {
-        if (val === null || val === undefined) return '';
-        const s = String(val).trim();
-        const low = s.toLowerCase();
-        if (!s || low === 'unknown' || low === 'null' || low === 'undefined' || s === '-') {
-          return '';
-        }
-        return s;
-      }
-
-      function digitsOnly(val) {
-        return String(val || '').replace(/\D+/g, '').trim();
-      }
-
-      function normalizeWorkerResponse(raw, fallbackImei = '') {
-        const source = (raw && typeof raw.data === 'object' && raw.data !== null && !Array.isArray(raw.data))
-          ? {
-              ...raw.data,
-              ok: raw.ok ?? raw.data.ok,
-              cached: raw.cached ?? raw.data.cached,
-              error: raw.error ?? raw.data.error,
-              message: raw.message ?? raw.data.message
-            }
-          : (raw || {});
-
-        const imei = clean(source.imei) || digitsOnly(fallbackImei);
-        const brand = clean(source.brand ?? source.manufacturer);
-        const modelName = clean(source.model_name ?? source.model);
-        const tac = clean(source.tac) || (imei.length >= 8 ? imei.slice(0, 8) : '');
-        const errorCode = clean(source.error ?? source.code).toLowerCase();
-        const serverMessage = clean(source.message ?? source.error_message);
-
-        const hasDeviceData = Boolean(
-          source.ok === true &&
-          errorCode !== 'invalid_imei_format' &&
-          (modelName || brand || tac)
-        );
-
-        let notice = '';
-        if (!hasDeviceData) {
-          if (errorCode === 'invalid_imei_format') {
-            notice = tr('invalidFormat');
-          } else if (source.ok === false && serverMessage) {
-            notice = serverMessage;
-          } else {
-            notice = tr('noData');
-          }
-        }
-
-        return {
-          ok: Boolean(source.ok === true && hasDeviceData),
-          cached: Boolean(source.cached === true),
-          imei,
-          brand,
-          modelName,
-          tac,
-          hasDeviceData,
-          notice
-        };
-      }
-
-      function renderImeiResult(rawResponse, options = {}) {
-        const container = document.getElementById('result-container');
-        if (!container) return;
-
-        lastPayload = { rawResponse, options };
-
-        const { imei, brand, modelName, tac, cached, hasDeviceData, notice } =
-          normalizeWorkerResponse(rawResponse, options.inputImei);
-
-        const badgeText = cached ? tr('cached') : tr('fresh');
-        const badgeClass = cached ? 'is-cached' : 'is-fresh';
-
-        const rows = [
-          { label: tr('brand'), value: brand },
-          { label: tr('model'), value: modelName },
-          { label: tr('tac'), value: tac },
-          { label: tr('imei'), value: imei }
-        ].filter((item) => item.value);
-
-        const gridHtml = hasDeviceData && rows.length
-          ? `
-            <div class="device-grid">
-              ${rows.map((item) => `
-                <div class="device-item">
-                  <span class="device-label">${escapeHtml(item.label)}</span>
-                  <span class="device-value" dir="ltr">${escapeHtml(item.value)}</span>
-                </div>
-              `).join('')}
-            </div>
-          `
-          : '';
-
-        const noticeHtml = !hasDeviceData
-          ? `<p class="empty-notice" role="status">${escapeHtml(notice)}</p>`
-          : '';
-
-        const reportUrl = options.reportUrl || `${CONFIG.reportBaseUrl}${imei ? `?imei=${encodeURIComponent(imei)}` : ''}`;
-        const botUrl = options.botUrl || `${CONFIG.botBaseUrl}${imei ? `?start=${encodeURIComponent(imei)}` : ''}`;
-
-        const copyLines = [
-          brand ? `${tr('brand')}: ${brand}` : '',
-          modelName ? `${tr('model')}: ${modelName}` : '',
-          tac ? `${tr('tac')}: ${tac}` : '',
-          imei ? `${tr('imei')}: ${imei}` : '',
-          !hasDeviceData ? notice : '',
-          `${tr('status')}: ${badgeText}`
-        ].filter(Boolean);
-
-        container.innerHTML = `
-          <div class="result-header">
-            <strong>${escapeHtml(tr('resultTitle'))}</strong>
-            <span class="cache-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
-          </div>
-          ${noticeHtml}
-          ${gridHtml}
-          <div class="result-actions">
-            <button type="button" class="action-btn" id="btn-copy-result">${escapeHtml(tr('copy'))}</button>
-            <a href="${escapeHtml(reportUrl)}" class="action-btn primary" id="btn-request-report">${escapeHtml(tr('report'))}</a>
-            <a href="${escapeHtml(botUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn" id="btn-check-bot">${escapeHtml(tr('bot'))}</a>
-          </div>
-        `;
-
-        container.hidden = false;
-
-        const copyBtn = document.getElementById('btn-copy-result');
-        if (copyBtn) {
-          copyBtn.addEventListener('click', async () => {
-            try {
-              await navigator.clipboard.writeText(copyLines.join('\n'));
-              copyBtn.textContent = tr('copied');
-            } catch {
-              copyBtn.textContent = tr('copyFailed');
-            }
-            setTimeout(() => {
-              if (copyBtn) copyBtn.textContent = tr('copy');
-            }, 1500);
-          });
-        }
-      }
-
-      async function handleCheck(rawInput) {
-        const inputEl = document.getElementById('imei-input');
-        const btnEl = document.getElementById('submit-btn');
-        const cleanedInput = String(rawInput ?? (inputEl ? inputEl.value : '')).trim();
-        const digits = digitsOnly(cleanedInput);
-
-        if (!/^\d{15}$/.test(digits)) {
-          renderImeiResult(
-            { ok: false, cached: false, error: 'invalid_imei_format', imei: cleanedInput },
-            { inputImei: cleanedInput }
-          );
-          return;
-        }
-
-        if (activeController) {
-          activeController.abort();
-        }
-        activeController = new AbortController();
-
-        if (btnEl) {
-          btnEl.disabled = true;
-          btnEl.textContent = tr('checking');
-        }
-
-        try {
-          const url = `${CONFIG.workerUrl}?imei=${encodeURIComponent(digits)}`;
-          const response = await fetch(url, {
-            signal: activeController.signal,
-            headers: { Accept: 'application/json' }
-          });
-
-          let data = null;
-          try {
-            data = await response.json();
-          } catch {
-            data = { ok: false, cached: false, imei: digits };
-          }
-
-          renderImeiResult(data, { inputImei: digits });
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-          renderImeiResult(
-            { ok: false, cached: false, imei: digits, message: tr('networkError') },
-            { inputImei: digits }
-          );
-        } finally {
-          if (btnEl) {
-            btnEl.disabled = false;
-            btnEl.textContent = tr('check');
-          }
-        }
-      }
-
-      function applyLanguage(lang) {
-        currentLang = I18N[lang] ? lang : 'ar';
-        document.documentElement.lang = currentLang;
-        document.documentElement.dir = tr('dir');
-
-        document.getElementById('ui-title').textContent = tr('title');
-        document.getElementById('imei-input').placeholder = tr('placeholder');
-
-        const submitBtn = document.getElementById('submit-btn');
-        if (submitBtn && !submitBtn.disabled) {
-          submitBtn.textContent = tr('check');
-        }
-
-        if (lastPayload) {
-          renderImeiResult(lastPayload.rawResponse, lastPayload.options);
-        }
-      }
-
-      function bindEvents() {
-        const form = document.getElementById('imei-form');
-        const input = document.getElementById('imei-input');
-        const langSelect = document.getElementById('lang-select');
-        const themeToggle = document.getElementById('theme-toggle');
-
-        if (form) {
-          form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            handleCheck(input ? input.value : '');
-          });
-        }
-
-        if (langSelect) {
-          langSelect.addEventListener('change', (e) => {
-            applyLanguage(e.target.value);
-          });
-        }
-
-        if (themeToggle) {
-          themeToggle.addEventListener('click', () => {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            if (isDark) {
-              document.documentElement.removeAttribute('data-theme');
-            } else {
-              document.documentElement.setAttribute('data-theme', 'dark');
-            }
-          });
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          bindEvents();
-          applyLanguage('ar');
-        });
-      } else {
-        bindEvents();
-        applyLanguage('ar');
-      }
-
-      window.renderImeiResult = renderImeiResult;
+      function start() { stop(); timer = setInterval(() => go(idx + 1), CONFIG.sliderIntervalMs); }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      slider.addEventListener("mouseenter", stop);
+      slider.addEventListener("mouseleave", start);
+      start();
     })();
+
+    // Tips
+    (function initTips() {
+      const btn = $("#tipsIconBtn"), pop = $("#tipsPopover"), close = $("#tipsPopoverClose");
+      if (!btn || !pop) return;
+      btn.addEventListener("click", () => {
+        const open = pop.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      if (close) close.addEventListener("click", () => {
+        pop.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      });
+    })();
+
+    // IMEI validation
+    function luhnCheck(num) {
+      let sum = 0, alt = false;
+      for (let i = num.length - 1; i >= 0; i--) {
+        let n = parseInt(num[i], 10);
+        if (alt) { n *= 2; if (n > 9) n -= 9; }
+        sum += n; alt = !alt;
+      }
+      return sum % 10 === 0;
+    }
+    function analyzeQuery(q) {
+      const v = (q || "").trim();
+      if (!v) return { type: "empty" };
+      if (/^\d{15}$/.test(v)) return { type: "imei", valid: luhnCheck(v) };
+      if (/^\d{8}$/.test(v)) return { type: "tac" };
+      if (/^[Aa]\d{4}$/.test(v)) return { type: "model" };
+      return { type: "unknown" };
+    }
+
+    const imeiInput = $("#imeiInput"), imeiHint = $("#imeiHint"),
+          statusMsg = $("#statusMsg"), resultPanel = $("#resultPanel"),
+          imeiForm = $("#imeiForm"), freeCheckBtn = $("#freeCheckBtn"),
+          freeCheckBtnText = $("#freeCheckBtnText"),
+          resultSummary = $("#resultSummary"), notFoundNotice = $("#notFoundNotice"),
+          sixSpecsCard = $("#sixSpecsCard"), reportBox = $("#reportBox");
+
+    if (!imeiInput || !imeiHint || !statusMsg || !resultPanel) {
+      console.warn("[GSM] Required DOM elements missing — aborting.");
+      return;
+    }
+
+    function updateHint() {
+      const v = imeiInput.value.trim();
+      imeiHint.className = "imei-hint";
+      imeiInput.classList.remove("valid", "invalid");
+      if (!v) { imeiHint.textContent = ""; return; }
+      const a = analyzeQuery(v);
+      if (a.type === "imei") {
+        if (a.valid) { imeiHint.textContent = t("hintValid"); imeiHint.classList.add("ok"); imeiInput.classList.add("valid"); }
+        else { imeiHint.textContent = t("hintInvalidLuhn"); imeiHint.classList.add("err"); imeiInput.classList.add("invalid"); }
+      } else if (a.type === "tac") { imeiHint.textContent = t("hintTac"); imeiHint.classList.add("ok"); }
+      else if (a.type === "model") { imeiHint.textContent = t("hintModel"); imeiHint.classList.add("ok"); }
+      else { imeiHint.textContent = t("hintFormat"); }
+    }
+    imeiInput.addEventListener("input", updateHint);
+
+    // History
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(CONFIG.historyKey) || "[]"); }
+      catch { return []; }
+    }
+    function saveHistory(h) {
+      try { localStorage.setItem(CONFIG.historyKey, JSON.stringify(h.slice(0, CONFIG.maxHistory))); } catch {}
+    }
+    function updateHistoryCount() {
+      const el = $("#menuHistoryCount"); if (el) el.textContent = String(getHistory().length);
+    }
+    updateHistoryCount();
+
+    // Render specs safely
+    function renderSpecs(specs) {
+      if (!sixSpecsCard) return;
+      sixSpecsCard.textContent = "";
+      if (!specs || Object.keys(specs).length === 0) { sixSpecsCard.style.display = "none"; return; }
+      const labels = (I18N[currentLang] || I18N.ar).specLabels || {};
+      Object.entries(specs).forEach(([key, val]) => {
+        const item = document.createElement("div"); item.className = "six-spec-item";
+        const lab = document.createElement("span"); lab.className = "six-spec-label";
+        lab.textContent = labels[key] || key;
+        const v = document.createElement("span"); v.className = "six-spec-val";
+        v.textContent = String(val ?? "—");
+        item.appendChild(lab); item.appendChild(v);
+        sixSpecsCard.appendChild(item);
+      });
+      sixSpecsCard.style.display = "grid";
+    }
+
+    function setStatus(msg, type) {
+      statusMsg.textContent = msg || "";
+      statusMsg.className = "msg" + (type ? " " + type : "");
+    }
+
+    function showResult(data, query) {
+      resultPanel.classList.add("visible");
+      resultSummary.textContent = query ? `IMEI/TAC: ${query}` : "";
+      if (!data || !data.found) {
+        notFoundNotice.style.display = "block";
+        notFoundNotice.textContent = t("notFoundTxt");
+        sixSpecsCard.style.display = "none";
+        safeSetMultiline(reportBox, `${t("notFoundSummaryPrefix")}\n\n${t("fullReportNote")}\nhttps://wa.me/${CONFIG.waDigits}`);
+        reportBox.classList.add("visible");
+        return;
+      }
+      notFoundNotice.style.display = "none";
+      if (data.specs) renderSpecs(data.specs); else sixSpecsCard.style.display = "none";
+      safeSetMultiline(reportBox, data.report || t("foundSummaryPrefix"));
+      reportBox.classList.add("visible");
+    }
+
+    function safeSetMultiline(el, text) {
+      if (!el) return;
+      el.textContent = "";
+      el.style.whiteSpace = "pre-wrap";
+      el.appendChild(document.createTextNode(String(text ?? "")));
+    }
+
+    async function doCheck(query) {
+      setStatus(t("checkingBtn"), "warn");
+      freeCheckBtn.disabled = true;
+      freeCheckBtn.classList.add("loading");
+      if (freeCheckBtnText) freeCheckBtnText.textContent = t("checkingBtn");
+      try {
+        const res = await fetch(`${CONFIG.apiBase}/check`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        showResult(data, query);
+        setStatus(t("checkSuccessOk"), "ok");
+        const h = getHistory(); h.unshift({ q: query, ts: Date.now() }); saveHistory(h); updateHistoryCount();
+        toast(t("checkSuccessOk"), "ok");
+      } catch (err) {
+        console.warn("[GSM] API error:", err);
+        showResult({ found: false }, query);
+        setStatus(t("offlineResultWarn"), "warn");
+        toast(t("offlineResultWarn"), "warn");
+      } finally {
+        freeCheckBtn.disabled = false;
+        freeCheckBtn.classList.remove("loading");
+        if (freeCheckBtnText) freeCheckBtnText.textContent = t("freeBtn");
+      }
+    }
+
+    imeiForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = imeiInput.value.trim();
+      const a = analyzeQuery(q);
+      if (a.type === "empty" || a.type === "unknown") {
+        setStatus(t("enterQueryWarn"), "err");
+        return;
+      }
+      if (a.type === "imei" && !a.valid) {
+        setStatus(t("invalidImeiErr"), "err");
+        return;
+      }
+      setStatus("");
+      doCheck(q);
+    });
+
+    // Copy IMEI
+    const copyImeiBtn = $("#copyImeiBtn");
+    if (copyImeiBtn) {
+      copyImeiBtn.addEventListener("click", async () => {
+        const v = imeiInput.value.trim();
+        if (!v) { toast(t("copyFailed"), "err"); return; }
+        try {
+          await navigator.clipboard.writeText(v);
+          toast(t("copiedImei"), "ok");
+        } catch { toast(t("copyFailed"), "err"); }
+      });
+    }
+
+    // View report toggle
+    const viewReportBtn = $("#viewReportBtn");
+    if (viewReportBtn && reportBox) {
+      viewReportBtn.addEventListener("click", () => {
+        const open = reportBox.classList.toggle("visible");
+        viewReportBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        viewReportBtn.classList.toggle("active", open);
+      });
+    }
+
+    // History buttons
+    const menuAlertsHistory = $("#menuAlertsHistory");
+    if (menuAlertsHistory) {
+      menuAlertsHistory.addEventListener("click", () => {
+        const h = getHistory();
+        if (h.length === 0) { toast(t("historyEmpty"), "warn"); return; }
+        const lines = h.slice(0, 10).map((x, i) => `${i + 1}. ${x.q}`).join("\n");
+        toast(lines, "ok");
+      });
+    }
+    const menuClearHistory = $("#menuClearHistory");
+    if (menuClearHistory) {
+      menuClearHistory.addEventListener("click", () => {
+        localStorage.removeItem(CONFIG.historyKey);
+        updateHistoryCount();
+        toast(t("historyClearedToast"), "ok");
+      });
+    }
+
+    // Modals
+    const MODALS = {
+      about: {
+        title: "ℹ️ من نحن",
+        body: `<h4>GSM Yasser Server</h4>
+          <p>منصة استعلام مستقلة لفحص معلومات هواتف آيفون عبر IMEI وتقارير GSX بصيغة PDF، عبر واتساب وبوت تلغرام.</p>
+          <ul>
+            <li><strong>خدماتنا:</strong> Blacklist, GSX Sold By, Carrier/SIMLock, iCloud/FMI, Verdict Report.</li>
+            <li><strong>التسليم:</strong> فوري لمعظم التقارير، 5–15 دقيقة لتقارير GSX.</li>
+            <li><strong>الدعم:</strong> عبر واتساب وبوت تلغرام.</li>
+          </ul>`
+      },
+      refund: {
+        title: "📜 سياسة الاسترجاع",
+        body: `<h4>سياسة الاسترجاع</h4>
+          <ul>
+            <li>نظراً لطبيعة الخدمات الرقمية، لا يُمكن استرجاع التقرير بعد تسليمه.</li>
+            <li>إذا تعذّر التسليم بسبب خطأ من جانبنا، يتم استرجاع كامل.</li>
+            <li>يرجى التواصل عبر واتساب خلال 24 ساعة من الطلب.</li>
+          </ul>`
+      },
+      privacy: {
+        title: "🔒 سياسة الخصوصية",
+        body: `<h4>سياسة الخصوصية</h4>
+          <ul>
+            <li>نحترم خصوصيتك ولا نشارك بياناتك مع أطراف ثالثة.</li>
+            <li>نستخدم بيانات IMEI فقط لإجراء الفحص المطلوب.</li>
+            <li>تُخزَّن سجلات الفحص محلياً في متصفحك فقط.</li>
+          </ul>`
+      },
+      imeiHelp: {
+        title: "🔍 أين أجد رقم IMEI؟",
+        body: `<h4>طرق الحصول على IMEI</h4>
+          <ul>
+            <li>اطلب <strong>*#06#</strong> من لوحة الاتصال.</li>
+            <li>الإعدادات → عام → حول → IMEI.</li>
+            <li>على العلبة الأصلية أو الفاتورة.</li>
+          </ul>`
+      }
+    };
+    const backdrop = $("#infoModalBackdrop");
+    const modalTitle = $("#infoModalTitle");
+    const modalBody = $("#infoModalBody");
+    const modalClose = $("#infoModalClose");
+    const modalOk = $("#infoModalOkBtn");
+    function openModal(key) {
+      const m = MODALS[key]; if (!m || !backdrop) return;
+      modalTitle.textContent = m.title;
+      modalBody.innerHTML = m.body; // محتوى ثابت موثوق
+      backdrop.classList.add("open");
+    }
+    function closeModal() { backdrop && backdrop.classList.remove("open"); }
+    document.addEventListener("click", (e) => {
+      const trg = e.target.closest("[data-modal]");
+      if (trg) { e.preventDefault(); openModal(trg.getAttribute("data-modal")); }
+    });
+    if (modalClose) modalClose.addEventListener("click", closeModal);
+    if (modalOk) modalOk.addEventListener("click", closeModal);
+    if (backdrop) backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    // Theme + Language buttons
+    const themeToggle = $("#themeToggle");
+    if (themeToggle) themeToggle.addEventListener("click", toggleTheme);
+    $$(".lang-pill-btn").forEach((b) => {
+      b.addEventListener("click", () => applyLang(b.getAttribute("data-lang")));
+    });
+
+    // AI Assistant
+    const aiToggle = $("#aiToggleBtn"), aiPanel = $("#aiPanel"),
+          aiClose = $("#aiCloseBtn"), aiForm = $("#aiForm"),
+          aiInput = $("#aiInput"), aiSend = $("#aiSendBtn"),
+          aiMessages = $("#aiMessages");
+    let aiBusy = false;
+
+    function aiAppend(role, text) {
+      const el = document.createElement("div");
+      el.className = "ai-msg " + role;
+      el.textContent = text;
+      aiMessages.appendChild(el);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+      return el;
+    }
+
+    if (aiToggle && aiPanel) {
+      aiToggle.addEventListener("click", () => {
+        const open = aiPanel.classList.toggle("open");
+        aiToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) setTimeout(() => aiInput && aiInput.focus(), 100);
+      });
+    }
+    if (aiClose && aiPanel) {
+      aiClose.addEventListener("click", () => {
+        aiPanel.classList.remove("open");
+        aiToggle && aiToggle.setAttribute("aria-expanded", "false");
+      });
+    }
+    if (aiForm) {
+      aiForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (aiBusy) return;
+        const q = aiInput.value.trim();
+        if (!q) return;
+        aiAppend("user", q);
+        aiInput.value = "";
+        aiBusy = true; aiSend.disabled = true;
+        const thinking = aiAppend("bot", t("aiThinking"));
+        try {
+          const res = await fetch(CONFIG.workerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: q, lang: currentLang })
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          const data = await res.json();
+          const reply = data.reply || data.message || data.answer || t("aiErrNoReply");
+          thinking.textContent = reply;
+        } catch (err) {
+          const msg = err && err.message && /^\d+$/.test(err.message)
+            ? t("aiErrHttp").replace("{status}", err.message)
+            : t("aiErrNet");
+          thinking.textContent = msg;
+        } finally {
+          aiBusy = false; aiSend.disabled = false;
+          aiMessages.scrollTop = aiMessages.scrollHeight;
+        }
+      });
+    }
+
+    // Page loader
+    window.addEventListener("load", () => {
+      const loader = $("#pageLoader");
+      if (loader) {
+        loader.classList.add("hidden");
+        setTimeout(() => loader.remove(), 300);
+      }
+    });
+
+    // Init
+    (function init() {
+      const theme = localStorage.getItem(CONFIG.themeKey) || "dark";
+      applyTheme(theme);
+      applyLang(currentLang);
+      const year = $("#footerYear"); if (year) year.textContent = new Date().getFullYear();
+      updateHint();
+    })();
+
+  })();
   </script>
 </body>
   </html>
