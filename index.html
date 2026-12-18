@@ -1179,7 +1179,17 @@
     }
 
     function showResult(data, query) {
-  const specsCard = document.getElementById('sixSpecsCard');
+  const specsCard = document.getElementById('sixSpecsCard');let parent = specsCard?.parentElement;
+while (parent && parent !== document.body) {
+  if (parent.hidden) parent.hidden = false;
+  if (getComputedStyle(parent).display === 'none') {
+    parent.style.display = 'block';
+  }
+  parent = parent.parentElement;
+}
+specsCard.hidden = false;
+specsCard.style.display = 'grid';
+specsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   const resultPanel = document.getElementById('resultPanel');
   if (resultPanel) {
     resultPanel.hidden = false;
