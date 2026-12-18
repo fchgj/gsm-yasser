@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="theme-color" content="#040b18" />
+  <meta name="theme-color" content="#040b18" id="themeColorMeta" />
   <link rel="manifest" href="./manifest.json" />
   <title>تقرير الفحص — GSM Yasser Server | منصة استعلام مستقلة</title>
   <meta name="description" content="صفحة عرض تقرير فحص IMEI ومعلومات الجهاز وطباعة التقرير أو طلب خيارات تقرير PDF مفصل عبر واتساب." />
@@ -73,8 +73,7 @@
 
     html {
       scroll-behavior: smooth;
-      font-size: 16.5px;
-      overflow-x: hidden;
+      overflow-x: clip;
       max-width: 100%;
     }
 
@@ -86,9 +85,21 @@
       color: var(--text);
       line-height: 1.65;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
       max-width: 100%;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-contrast: high) {
+      :root { --border: rgba(255, 255, 255, 0.7); }
     }
 
     .ltr-num, .imei-code {
@@ -116,6 +127,8 @@
       white-space: nowrap;
       border: 0;
     }
+
+    .print-only-title { display: none; }
 
     .wrap {
       width: 100%;
@@ -157,13 +170,8 @@
       unicode-bidi: isolate;
     }
 
-    .brand-mini-title span {
-      color: #38bdf8;
-    }
-
-    [data-theme="light"] .brand-mini-title span {
-      color: var(--accent);
-    }
+    .brand-mini-title span { color: #38bdf8; }
+    [data-theme="light"] .brand-mini-title span { color: var(--accent); }
 
     .topbar-controls {
       display: flex;
@@ -231,9 +239,7 @@
       transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .chip-btn:hover {
-      border-color: var(--accent);
-    }
+    .chip-btn:hover { border-color: var(--accent); }
 
     .chip-btn.active {
       background: linear-gradient(90deg, #00b8ff 0%, #0284c7 100%);
@@ -556,11 +562,16 @@
     }
 
     @media print {
-      @page {
-        margin: 12mm;
-      }
-      .topbar, .lookup-bar, .actions-row, .toast {
+      @page { margin: 12mm; }
+      .topbar, .lookup-bar, .actions-row, .toast, .pro-report-section {
         display: none !important;
+      }
+      .print-only-title {
+        display: block !important;
+        font-size: 1.1rem;
+        font-weight: 900;
+        margin-bottom: 12px;
+        color: #000;
       }
       .wrap {
         padding: 0 !important;
@@ -570,12 +581,27 @@
         background: #ffffff !important;
         color: #000000 !important;
       }
-      .card, .spec-box, .twelve-card, .pro-report-section, .pro-option-card, .pro-summary-box, .notice-box {
+      .card, .spec-box, .twelve-card, .pro-option-card, .pro-summary-box, .notice-box {
         background: #ffffff !important;
         color: #000000 !important;
         border-color: #cbd5e1 !important;
         box-shadow: none !important;
         break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 10px 12px 56px; }
+      .card { padding: 14px 14px; border-radius: 14px; }
+      .report-title { font-size: 1.16rem; }
+      .brand-mini-title { font-size: 0.96rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
       }
     }
   </style>
@@ -588,14 +614,14 @@
       </a>
 
       <div class="topbar-controls">
-        <div class="lang-pill-box" role="group" aria-label="Language">
-          <button type="button" class="lang-pill-btn" data-lang="en">EN</button>
-          <button type="button" class="lang-pill-btn" data-lang="fr">FR</button>
-          <button type="button" class="lang-pill-btn active" data-lang="ar">🌐 العربية</button>
+        <div class="lang-pill-box" role="group" aria-label="Language" id="langGroup">
+          <button type="button" class="lang-pill-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang="fr" aria-pressed="false">FR</button>
+          <button type="button" class="lang-pill-btn active" data-lang="ar" aria-pressed="true">🌐 العربية</button>
         </div>
 
-        <button type="button" class="theme-switch-pill" id="themeBtn">
-          <span id="themeIcon">☀️</span>
+        <button type="button" class="theme-switch-pill" id="themeBtn" role="switch" aria-checked="true" aria-label="Toggle theme">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
           <span id="themeLabel">داكن</span>
         </button>
 
@@ -604,6 +630,8 @@
     </header>
 
     <main class="card">
+      <h1 class="print-only-title">GSM Yasser Server — Inspection Report — IMEI: <span id="printImei" class="ltr-num"></span></h1>
+
       <div class="report-top-bar">
         <div>
           <h1 class="report-title" id="reportHeading">📄 تقرير الفحص المجاني (<span class="en-term">IMEI / TAC</span>)</h1>
@@ -618,7 +646,7 @@
           type="text"
           id="reportImeiInput"
           class="field"
-          maxlength="40"
+          maxlength="17"
           autocomplete="off"
           spellcheck="false"
           placeholder="354829104827163 · A2848"
@@ -672,7 +700,7 @@
         <div class="pro-summary-box">
           <div class="pro-summary-text" id="proSelectedSummary">—</div>
           <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" class="wa-action-btn" id="orderPdfWaBtn">
-            <span>💬</span>
+            <span aria-hidden="true">💬</span>
             <span id="orderPdfWaText">طلب تقرير PDF عبر WhatsApp</span>
           </a>
         </div>
@@ -695,104 +723,79 @@
     (function () {
       "use strict";
 
-      var WA_NUMBER = "213657241710";
-      var selectedPlanId = "gsx_full";
+      const WA_NUMBER = "213657241710";
+      let selectedPlanId = "gsx_full";
 
-      var TAC_DB = {
-        "35677108": {
-          model: "APPLE iPhone 8 Plus (A1897)",
-          mpn: "MQ8L2LL/A · 2017 · iOS · Apple A11 Bionic APL1W72",
-          network: "5G: No | 4G: Yes | 3G: Yes | 2G: Yes",
-          sim: "Physical SIM · 158.4×78.1×7.5 mm · LCD_IPS 5.5\" · 2691.0 mAh · 12.19/7.16 MPx"
-        },
+      // ============ TAC DATABASE ============
+      const TAC_DB = {
+        "35677108": { model: "APPLE iPhone 8 Plus (A1897)", mpn: "MQ8L2LL/A · 2017 · iOS · Apple A11 Bionic APL1W72", network: "5G: No | 4G: Yes | 3G: Yes | 2G: Yes", sim: "Physical SIM · 158.4×78.1×7.5 mm · LCD_IPS 5.5\" · 2691.0 mAh · 12.19/7.16 MPx" },
         "35275608": { model: "APPLE iPhone 8 (A1905)", mpn: "MQ6G2LL/A · 2017 · iOS", network: "3G / 4G LTE", sim: "Physical SIM" },
         "35488210": { model: "APPLE iPhone X (A1901)", mpn: "MQA32LL/A · 2017 · iOS", network: "3G / 4G LTE", sim: "Physical SIM" },
         "35658810": { model: "APPLE iPhone XR (A2105)", mpn: "MT002LL/A · 2018 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
         "35667410": { model: "APPLE iPhone XS Max (A2101)", mpn: "MT6U2LL/A · 2018 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
         "35384111": { model: "APPLE iPhone 11 (A2221)", mpn: "MWL72LL/A · 2019 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
+        "35328610": { model: "APPLE iPhone 11 Pro (A2215)", mpn: "MWC22LL/A · 2019 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
+        "35391410": { model: "APPLE iPhone 11 Pro Max (A2218)", mpn: "MWF42LL/A · 2019 · iOS", network: "3G / 4G LTE", sim: "Physical SIM + eSIM" },
         "35681711": { model: "APPLE iPhone 12 (A2403)", mpn: "MGJ53LL/A · 2020 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35675011": { model: "APPLE iPhone 12 Mini (A2399)", mpn: "MG9D3LL/A · 2020 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35721511": { model: "APPLE iPhone 12 Pro (A2341)", mpn: "MGML3LL/A · 2020 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
         "35483512": { model: "APPLE iPhone 13 (A2633)", mpn: "MLPF3LL/A · 2021 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
-        "35482910": { model: "APPLE iPhone 15 Pro (A2848)", mpn: "MTUU3LL/A · 2023 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" }
+        "35300012": { model: "APPLE iPhone 13 Mini (A2628)", mpn: "MLA13LL/A · 2021 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35619212": { model: "APPLE iPhone 13 Pro (A2638)", mpn: "MLT63LL/A · 2021 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35416713": { model: "APPLE iPhone 14 (A2882)", mpn: "MPVA3LL/A · 2022 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35492513": { model: "APPLE iPhone 14 Pro (A2890)", mpn: "MPXT3LL/A · 2022 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35482910": { model: "APPLE iPhone 15 Pro (A2848)", mpn: "MTUU3LL/A · 2023 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35642014": { model: "APPLE iPhone 15 (A3090)", mpn: "MTLV3LL/A · 2023 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" },
+        "35694014": { model: "APPLE iPhone 15 Pro Max (A3106)", mpn: "MU7A3LL/A · 2023 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" }
       };
 
+      // دمج ذكي مع window.TAC_DB الخارجي (لا يفقد الحقول المحلية)
       if (window.TAC_DB && typeof window.TAC_DB === "object") {
-        Object.keys(window.TAC_DB).forEach(function (k) {
-          var v = window.TAC_DB[k];
-          if (v && typeof v === "object") {
-            TAC_DB[k] = {
-              model: ((v.brand ? v.brand + " " : "") + (v.model || "") + (v.codeName ? " (" + v.codeName + ")" : "")).trim(),
-              mpn: [v.mpn, v.releaseYear, v.os, v.chipset].filter(Boolean).join(" · ") || "—",
-              network: v.network || "3G / 4G / 5G",
-              sim: v.sim || "Physical SIM / eSIM"
-            };
-          }
+        Object.entries(window.TAC_DB).forEach(([k, v]) => {
+          if (!v || typeof v !== "object") return;
+          const existing = TAC_DB[k] || {};
+          TAC_DB[k] = {
+            model: v.model
+              ? ((v.brand ? v.brand + " " : "") + v.model + (v.codeName ? " (" + v.codeName + ")" : "")).trim()
+              : existing.model || "—",
+            mpn: v.mpn
+              ? [v.mpn, v.releaseYear, v.os, v.chipset].filter(Boolean).join(" · ")
+              : existing.mpn || "—",
+            network: v.network || existing.network || "3G / 4G / 5G",
+            sim: v.sim || existing.sim || "Physical SIM / eSIM"
+          };
         });
       }
 
-      var PAID_PLANS = {
+      // فهرس للبحث O(1) بالطراز/MPN
+      const MODEL_INDEX = {};
+      Object.entries(TAC_DB).forEach(([tac, item]) => {
+        MODEL_INDEX[tac] = item;
+        if (item.model) MODEL_INDEX[item.model.toUpperCase()] = item;
+        if (item.mpn) MODEL_INDEX[item.mpn.toUpperCase()] = item;
+      });
+
+      // ============ PAID PLANS ============
+      const PAID_PLANS = {
         ar: [
-          {
-            id: "gsx_full",
-            title: "تقرير شامل GSX + Sold By + Repairs",
-            tag: "الأكثر طلباً",
-            desc: "ملف PDF متكامل يتضمن تفاصيل الجهاز، ومصدر البيع Sold By، وسجل الإصلاحات والضمان والملكية."
-          },
-          {
-            id: "carrier_sim",
-            title: "فحص المشغل والحظر والشبكة",
-            tag: "سريع",
-            desc: "تحقق مفصل لحالة قفل المشغل Carrier، وشريحة SIM، وسجل الحظر الشبكي بصيغة PDF."
-          },
-          {
-            id: "repairs_audit",
-            title: "تدقيق الصيانة والتبديل والضمان",
-            tag: "احترافي",
-            desc: "تقرير مركز يوضح سجل الصيانة السابقة وحالة الاستبدال أو التجديد وتفاصيل التغطية."
-          }
+          { id: "gsx_full", title: "تقرير شامل GSX + Sold By + Repairs", tag: "الأكثر طلباً", desc: "ملف PDF متكامل يتضمن تفاصيل الجهاز، ومصدر البيع Sold By، وسجل الإصلاحات والضمان والملكية." },
+          { id: "carrier_sim", title: "فحص المشغل والحظر والشبكة", tag: "سريع", desc: "تحقق مفصل لحالة قفل المشغل Carrier، وشريحة SIM، وسجل الحظر الشبكي بصيغة PDF." },
+          { id: "repairs_audit", title: "تدقيق الصيانة والتبديل والضمان", tag: "احترافي", desc: "تقرير مركز يوضح سجل الصيانة السابقة وحالة الاستبدال أو التجديد وتفاصيل التغطية." }
         ],
         fr: [
-          {
-            id: "gsx_full",
-            title: "Rapport complet GSX + Sold By + Repairs",
-            tag: "Plus populaire",
-            desc: "PDF complet incluant les détails appareil, l'origine Sold By, l'historique Repairs et la couverture."
-          },
-          {
-            id: "carrier_sim",
-            title: "Vérification opérateur, SIM et statut réseau",
-            tag: "Rapide",
-            desc: "Contrôle détaillé du verrouillage opérateur, de la SIM et de l'état réseau au format PDF."
-          },
-          {
-            id: "repairs_audit",
-            title: "Audit réparations, remplacement et garantie",
-            tag: "Pro",
-            desc: "Rapport ciblé sur l'historique des réparations, le statut remplacé/reconditionné et la garantie."
-          }
+          { id: "gsx_full", title: "Rapport complet GSX + Sold By + Repairs", tag: "Plus populaire", desc: "PDF complet incluant les détails appareil, l'origine Sold By, l'historique Repairs et la couverture." },
+          { id: "carrier_sim", title: "Vérification opérateur, SIM et statut réseau", tag: "Rapide", desc: "Contrôle détaillé du verrouillage opérateur, de la SIM et de l'état réseau au format PDF." },
+          { id: "repairs_audit", title: "Audit réparations, remplacement et garantie", tag: "Pro", desc: "Rapport ciblé sur l'historique des réparations, le statut remplacé/reconditionné et la garantie." }
         ],
         en: [
-          {
-            id: "gsx_full",
-            title: "Full Report: GSX + Sold By + Repairs",
-            tag: "Most Popular",
-            desc: "Complete PDF report covering device details, Sold By origin, Repairs log, and coverage status."
-          },
-          {
-            id: "carrier_sim",
-            title: "Carrier Lock, SIM & Network Status Check",
-            tag: "Fast",
-            desc: "Detailed PDF check for carrier lock status, SIM provisioning, and network standing."
-          },
-          {
-            id: "repairs_audit",
-            title: "Repairs, Replacement & Warranty Audit",
-            tag: "Pro",
-            desc: "Focused report covering prior repair history, replaced/refurbished status, and coverage."
-          }
+          { id: "gsx_full", title: "Full Report: GSX + Sold By + Repairs", tag: "Most Popular", desc: "Complete PDF report covering device details, Sold By origin, Repairs log, and coverage status." },
+          { id: "carrier_sim", title: "Carrier Lock, SIM & Network Status Check", tag: "Fast", desc: "Detailed PDF check for carrier lock status, SIM provisioning, and network standing." },
+          { id: "repairs_audit", title: "Repairs, Replacement & Warranty Audit", tag: "Pro", desc: "Focused report covering prior repair history, replaced/refurbished status, and coverage." }
         ]
       };
 
-      var LABELS_12 = {
+      // ============ LABELS_12 ============
+      const LABELS_12 = {
         ar: [
           "1. اسم الموديل والسعة واللون (Model, Storage & Color)",
           "2. رقم الموديل والمنطقة (Model Number / MPN)",
@@ -837,107 +840,116 @@
         ]
       };
 
-      var I18N = {
+      // ============ I18N ============
+      const I18N = {
         ar: {
           title: "تقرير الفحص — GSM Yasser Server | منصة استعلام مستقلة",
-          backHome: "الرئيسية",
-          dark: "داكن",
-          light: "فاتح",
+          backHome: "الرئيسية", dark: "داكن", light: "فاتح",
           heading: "📄 تقرير الفحص المجاني (IMEI / TAC)",
           subtitle: "منصة استعلام مستقلة — نتيجة فعلية لفحص مجاني مبنية على بيانات الرقم والطراز المتاحة.",
-          placeholder: "354829104827163 · A2848",
-          update: "تحديث التقرير",
-          lblQuery: "رقم IMEI / الاستعلام",
-          lblTac: "بادئة TAC (أول 8 أرقام)",
-          lblModel: "الجهاز / الطراز المطابق",
-          lblFormat: "تحقق الصيغة (Luhn)",
-          lblDate: "تاريخ العرض",
-          lblDelivery: "نوع النتيجة",
-          valDelivery: "فحص مجاني فوري",
+          placeholder: "354829104827163 · A2848", update: "تحديث التقرير",
+          lblQuery: "رقم IMEI / الاستعلام", lblTac: "بادئة TAC (أول 8 أرقام)",
+          lblModel: "الجهاز / الطراز المطابق", lblFormat: "تحقق الصيغة (Luhn)",
+          lblDate: "تاريخ العرض", lblDelivery: "نوع النتيجة", valDelivery: "فحص مجاني فوري",
           twelveTitle: "تفاصيل التقرير (12 عنصراً)",
           freeResult: "فحص مجاني — نتيجة أولية مستخرجة من بيانات الاستعلام",
           proTitle: "⭐ تقرير الخيارات المدفوعة الاحترافية (PDF)",
           proBadge: "إرسال PDF عبر WhatsApp",
           proSub: "اختر الباقة أو التقرير المدفوع المناسب لرقم الجهاز الحالي لإرسال طلب منسّق مباشرة إلى WhatsApp والحصول على تقرير PDF مفصل.",
-          selectedPrefix: "الخيار المحدد:",
+          selectedPrefix: "الخيار المحدد:", paidAvailable: "متوفر في التقرير المدفوع",
           note: "يعرض هذا التقرير نتيجة فعلية لفحص مجاني مبنية على الرقم أو الطراز المدخل، مع إمكانية طباعة التقرير أو طلب تقرير PDF مفصل عبر WhatsApp.",
-          copy: "نسخ ملخص التقرير",
-          print: "طباعة / حفظ PDF",
+          copy: "نسخ ملخص التقرير", print: "طباعة / حفظ PDF",
           waOrder: "طلب تقرير PDF عبر WhatsApp",
-          luhnOk: "صالح (Luhn OK)",
-          luhnFail: "غير مؤكد / صيغة غير مكتملة",
+          luhnOk: "صالح (Luhn OK)", luhnFail: "غير مؤكد / صيغة غير مكتملة",
           emptyQuery: "لم يتم إدخال رقم IMEI أو طراز بعد",
           unknownModel: "غير مدرج في قاعدة TAC المحلية",
-          copied: "تم نسخ ملخص التقرير بنجاح."
+          copied: "تم نسخ ملخص التقرير بنجاح.",
+          langAria: "اللغة", themeAria: "تبديل السمة"
         },
         fr: {
           title: "Rapport de vérification — GSM Yasser Server",
-          backHome: "Accueil",
-          dark: "Sombre",
-          light: "Clair",
+          backHome: "Accueil", dark: "Sombre", light: "Clair",
           heading: "📄 Rapport de test gratuit (IMEI / TAC)",
           subtitle: "Plateforme de consultation indépendante — résultat réel d'un test gratuit basé sur les données disponibles.",
-          placeholder: "354829104827163 · A2848",
-          update: "Mettre à jour",
-          lblQuery: "IMEI / Requête",
-          lblTac: "Préfixe TAC (8 chiffres)",
-          lblModel: "Modèle correspondant",
-          lblFormat: "Vérification Luhn",
-          lblDate: "Date d'affichage",
-          lblDelivery: "Type de résultat",
-          valDelivery: "Test gratuit immédiat",
+          placeholder: "354829104827163 · A2848", update: "Mettre à jour",
+          lblQuery: "IMEI / Requête", lblTac: "Préfixe TAC (8 chiffres)",
+          lblModel: "Modèle correspondant", lblFormat: "Vérification Luhn",
+          lblDate: "Date d'affichage", lblDelivery: "Type de résultat", valDelivery: "Test gratuit immédiat",
           twelveTitle: "Détails du rapport (12 éléments)",
           freeResult: "Test gratuit — résultat initial issu de la requête",
           proTitle: "⭐ Options de rapport payant professionnel (PDF)",
           proBadge: "Envoi PDF via WhatsApp",
           proSub: "Sélectionnez l'option payante adaptée pour envoyer une demande structurée sur WhatsApp et recevoir un rapport PDF détaillé.",
-          selectedPrefix: "Option sélectionnée :",
+          selectedPrefix: "Option sélectionnée :", paidAvailable: "Disponible dans le rapport payant",
           note: "Ce rapport affiche un résultat réel de test gratuit basé sur l'identifiant saisi, avec impression ou commande d'un rapport PDF détaillé via WhatsApp.",
-          copy: "Copier le résumé",
-          print: "Imprimer / PDF",
+          copy: "Copier le résumé", print: "Imprimer / PDF",
           waOrder: "Commander le PDF sur WhatsApp",
-          luhnOk: "Valide (Luhn OK)",
-          luhnFail: "Non vérifié / incomplet",
+          luhnOk: "Valide (Luhn OK)", luhnFail: "Non vérifié / incomplet",
           emptyQuery: "Aucun IMEI ou modèle saisi",
           unknownModel: "Non répertorié dans la base TAC locale",
-          copied: "Résumé du rapport copié."
+          copied: "Résumé du rapport copié.",
+          langAria: "Langue", themeAria: "Basculer le thème"
         },
         en: {
           title: "Inspection Report — GSM Yasser Server",
-          backHome: "Home",
-          dark: "Dark",
-          light: "Light",
+          backHome: "Home", dark: "Dark", light: "Light",
           heading: "📄 Free Check Report (IMEI / TAC)",
           subtitle: "Independent lookup platform — actual free-check result built from available query data.",
-          placeholder: "354829104827163 · A2848",
-          update: "Update Report",
-          lblQuery: "IMEI / Query",
-          lblTac: "TAC Prefix (First 8 digits)",
-          lblModel: "Matched Device / Model",
-          lblFormat: "Luhn Check",
-          lblDate: "Display Date",
-          lblDelivery: "Result Type",
-          valDelivery: "Instant Free Check",
+          placeholder: "354829104827163 · A2848", update: "Update Report",
+          lblQuery: "IMEI / Query", lblTac: "TAC Prefix (First 8 digits)",
+          lblModel: "Matched Device / Model", lblFormat: "Luhn Check",
+          lblDate: "Display Date", lblDelivery: "Result Type", valDelivery: "Instant Free Check",
           twelveTitle: "Report Details (12 Items)",
           freeResult: "Free check — initial result from query data",
           proTitle: "⭐ Professional Paid Report Options (PDF)",
           proBadge: "PDF Delivery via WhatsApp",
           proSub: "Choose a paid report option for your current query to send a structured WhatsApp request and receive a detailed PDF report.",
-          selectedPrefix: "Selected Option:",
+          selectedPrefix: "Selected Option:", paidAvailable: "Available in the paid report",
           note: "This report shows an actual free-check result based on the entered value, with print support or optional detailed PDF ordering via WhatsApp.",
-          copy: "Copy Report Summary",
-          print: "Print / Save PDF",
+          copy: "Copy Report Summary", print: "Print / Save PDF",
           waOrder: "Order PDF Report on WhatsApp",
-          luhnOk: "Valid (Luhn OK)",
-          luhnFail: "Unverified / incomplete",
+          luhnOk: "Valid (Luhn OK)", luhnFail: "Unverified / incomplete",
           emptyQuery: "No IMEI or model entered yet",
           unknownModel: "Not listed in local TAC table",
-          copied: "Report summary copied."
+          copied: "Report summary copied.",
+          langAria: "Language", themeAria: "Toggle theme"
         }
       };
 
+      // ============ DOM CACHE ============
+      const DOM = {};
+      function cacheDom() {
+        DOM.input = document.getElementById("reportImeiInput");
+        DOM.form = document.getElementById("reportLookupForm");
+        DOM.valQuery = document.getElementById("valQuery");
+        DOM.valTac = document.getElementById("valTac");
+        DOM.valModel = document.getElementById("valModel");
+        DOM.valFormat = document.getElementById("valFormat");
+        DOM.valDate = document.getElementById("valDate");
+        DOM.valDelivery = document.getElementById("valDelivery");
+        DOM.badge = document.getElementById("luhnBadge");
+        DOM.twelveGrid = document.getElementById("reportTwelveGrid");
+        DOM.proGrid = document.getElementById("proOptionsGrid");
+        DOM.proSummary = document.getElementById("proSelectedSummary");
+        DOM.waBtn = document.getElementById("orderPdfWaBtn");
+        DOM.toast = document.getElementById("toastEl");
+        DOM.themeBtn = document.getElementById("themeBtn");
+        DOM.themeIcon = document.getElementById("themeIcon");
+        DOM.themeLabel = document.getElementById("themeLabel");
+        DOM.themeColorMeta = document.getElementById("themeColorMeta");
+        DOM.langGroup = document.getElementById("langGroup");
+        DOM.copyBtn = document.getElementById("copyReportBtn");
+        DOM.printBtn = document.getElementById("printReportBtn");
+        DOM.printImei = document.getElementById("printImei");
+      }
+
+      function setText(el, text) {
+        if (el) el.textContent = text;
+      }
+
+      // ============ STORAGE ============
       function getLang() {
-        var l = "";
+        let l = "";
         try {
           l = localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("gsm_lang") || "";
         } catch (_) {}
@@ -947,7 +959,7 @@
       }
 
       function getTheme() {
-        var t = "";
+        let t = "";
         try {
           t = localStorage.getItem("gsm_yasser_theme") || localStorage.getItem("gsm_theme") || "";
         } catch (_) {}
@@ -955,94 +967,230 @@
         return String(t).toLowerCase() === "light" ? "light" : "dark";
       }
 
+      // ============ THEME ============
       function applyTheme(theme) {
-        var safe = theme === "light" ? "light" : "dark";
+        const safe = theme === "light" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", safe);
         try {
           localStorage.setItem("gsm_yasser_theme", safe);
           localStorage.setItem("gsm_theme", safe);
         } catch (_) {}
-        var t = I18N[getLang()];
-        var icon = document.getElementById("themeIcon");
-        var lbl = document.getElementById("themeLabel");
-        if (icon) icon.textContent = safe === "light" ? "🌙" : "☀️";
-        if (lbl) lbl.textContent = safe === "light" ? t.light : t.dark;
+        const t = I18N[getLang()];
+        setText(DOM.themeIcon, safe === "light" ? "🌙" : "☀️");
+        setText(DOM.themeLabel, safe === "light" ? t.light : t.dark);
+        if (DOM.themeBtn) DOM.themeBtn.setAttribute("aria-checked", safe === "dark" ? "true" : "false");
+        if (DOM.themeColorMeta) DOM.themeColorMeta.setAttribute("content", safe === "light" ? "#eef4fb" : "#040b18");
       }
 
+      // ============ PLAN ============
       function getActivePlan(lang) {
-        var list = PAID_PLANS[lang] || PAID_PLANS.ar;
-        for (var i = 0; i < list.length; i++) {
-          if (list[i].id === selectedPlanId) return list[i];
-        }
-        return list[0];
+        const list = PAID_PLANS[lang] || PAID_PLANS.ar;
+        return list.find(p => p.id === selectedPlanId) || list[0];
       }
 
-      function renderPaidOptions(lang, rawQuery) {
-        var grid = document.getElementById("proOptionsGrid");
-        var summaryEl = document.getElementById("proSelectedSummary");
-        var waBtn = document.getElementById("orderPdfWaBtn");
-        if (!grid) return;
-
-        var t = I18N[lang];
-        var list = PAID_PLANS[lang] || PAID_PLANS.ar;
-        var activePlan = getActivePlan(lang);
-
-        grid.replaceChildren();
-        list.forEach(function (plan) {
-          var isSelected = plan.id === activePlan.id;
-          var btn = document.createElement("button");
+      // رسم بطاقات الباقات مرة واحدة عند تبديل اللغة فقط
+      function renderPaidCards(lang) {
+        if (!DOM.proGrid) return;
+        const list = PAID_PLANS[lang] || PAID_PLANS.ar;
+        DOM.proGrid.replaceChildren();
+        list.forEach((plan, idx) => {
+          const isSelected = plan.id === selectedPlanId;
+          const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "pro-option-card" + (isSelected ? " selected" : "");
           btn.setAttribute("role", "radio");
           btn.setAttribute("aria-checked", String(isSelected));
+          btn.dataset.planId = plan.id;
+          btn.tabIndex = isSelected ? 0 : -1;
 
-          var top = document.createElement("div");
+          const top = document.createElement("div");
           top.className = "pro-opt-top";
-
-          var titleSpan = document.createElement("span");
+          const titleSpan = document.createElement("span");
           titleSpan.textContent = plan.title;
-
-          var tagSpan = document.createElement("span");
+          const tagSpan = document.createElement("span");
           tagSpan.className = "pro-opt-tag";
           tagSpan.textContent = plan.tag;
-
           top.appendChild(titleSpan);
           top.appendChild(tagSpan);
 
-          var descP = document.createElement("p");
+          const descP = document.createElement("p");
           descP.className = "pro-opt-desc";
           descP.textContent = plan.desc;
 
           btn.appendChild(top);
           btn.appendChild(descP);
 
-          btn.addEventListener("click", function () {
+          btn.addEventListener("click", () => {
             selectedPlanId = plan.id;
-            renderReport();
+            updatePaidSelection(lang);
+          });
+          btn.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+              e.preventDefault();
+              const next = list[(idx + 1) % list.length];
+              selectedPlanId = next.id;
+              updatePaidSelection(lang, true);
+            } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+              e.preventDefault();
+              const prev = list[(idx - 1 + list.length) % list.length];
+              selectedPlanId = prev.id;
+              updatePaidSelection(lang, true);
+            }
           });
 
-          grid.appendChild(btn);
+          DOM.proGrid.appendChild(btn);
         });
+      }
 
-        if (summaryEl) {
-          summaryEl.textContent = t.selectedPrefix + " " + activePlan.title + (rawQuery ? " · (" + rawQuery + ")" : "");
+      function updatePaidSelection(lang, focusSelected) {
+        const list = PAID_PLANS[lang] || PAID_PLANS.ar;
+        const activePlan = getActivePlan(lang);
+        const raw = DOM.input ? DOM.input.value.trim() : "";
+
+        if (DOM.proGrid) {
+          Array.from(DOM.proGrid.children).forEach((btn) => {
+            const isSel = btn.dataset.planId === activePlan.id;
+            btn.classList.toggle("selected", isSel);
+            btn.setAttribute("aria-checked", String(isSel));
+            btn.tabIndex = isSel ? 0 : -1;
+            if (focusSelected && isSel) btn.focus();
+          });
         }
 
-        if (waBtn) {
-          var msgText = "";
+        const t = I18N[lang];
+        setText(DOM.proSummary, t.selectedPrefix + " " + activePlan.title + (raw ? " · (" + raw + ")" : ""));
+
+        if (DOM.waBtn) {
+          let msgText;
           if (lang === "fr") {
-            msgText = "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (" + activePlan.title + ")" + (rawQuery ? " pour : " + rawQuery : "") + ".";
+            msgText = "Bonjour GSM Yasser Server, je souhaite commander le rapport PDF (" + activePlan.title + ")" + (raw ? " pour : " + raw : "") + ".";
           } else if (lang === "en") {
-            msgText = "Hello GSM Yasser Server, I would like to order the PDF report (" + activePlan.title + ")" + (rawQuery ? " for: " + rawQuery : "") + ".";
+            msgText = "Hello GSM Yasser Server, I would like to order the PDF report (" + activePlan.title + ")" + (raw ? " for: " + raw : "") + ".";
           } else {
-            msgText = "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (" + activePlan.title + ")" + (rawQuery ? " للرقم/الطراز: " + rawQuery : "") + ".";
+            msgText = "مرحباً GSM Yasser Server، أرغب بطلب تقرير PDF (" + activePlan.title + ")" + (raw ? " للرقم/الطراز: " + raw : "") + ".";
           }
-          waBtn.setAttribute("href", "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msgText));
+          const url = new URL("https://wa.me/" + WA_NUMBER);
+          url.searchParams.set("text", msgText);
+          DOM.waBtn.setAttribute("href", url.toString());
         }
       }
 
+      // ============ VALIDATION ============
+      function isValidLuhn(digits) {
+        if (!/^\d{15}$/.test(digits)) return false;
+        let sum = 0, alt = false;
+        for (let i = digits.length - 1; i >= 0; i--) {
+          let n = parseInt(digits[i], 10);
+          if (alt) { n *= 2; if (n > 9) n -= 9; }
+          sum += n;
+          alt = !alt;
+        }
+        return sum % 10 === 0;
+      }
+
+      function findEntryByQuery(raw) {
+        const upper = String(raw || "").toUpperCase().trim();
+        if (!upper) return null;
+        const digits = upper.replace(/\D/g, "");
+        if (digits.length >= 8) {
+          const tac = digits.slice(0, 8);
+          if (TAC_DB[tac]) return TAC_DB[tac];
+        }
+        // بحث O(1) عبر الفهرس
+        if (MODEL_INDEX[upper]) return MODEL_INDEX[upper];
+        // بحث جزئي احتياطي
+        if (upper.length >= 3) {
+          for (const key in MODEL_INDEX) {
+            if (key.includes(upper)) return MODEL_INDEX[key];
+          }
+        }
+        return null;
+      }
+
+      // ============ TWELVE GRID ============
+      function buildTwelveData(lang, raw, digits, luhnOk, entry) {
+        const t = I18N[lang];
+        const paid = t.paidAvailable;
+        const activeDigits = (raw || "").replace(/\D/g, "");
+        const tacPrefix = activeDigits.length >= 8 ? activeDigits.slice(0, 8) : (activeDigits || "—");
+        const luhnStatusText = activeDigits.length === 15 ? (luhnOk ? "Luhn OK" : "Luhn Check Failed") : "Initial Lookup";
+        const checkSummary = t.freeResult + " · TAC: " + tacPrefix + " · " + luhnStatusText;
+
+        if (!raw) {
+          return Array.from({ length: 12 }, () => "—");
+        }
+
+        const isKnown = !!entry;
+        return [
+          isKnown ? entry.model : t.unknownModel,
+          isKnown ? entry.mpn : paid,
+          activeDigits.length === 15 ? ("IMEI: " + activeDigits) : raw,
+          checkSummary,
+          paid,
+          paid,
+          paid,
+          paid,
+          paid,
+          isKnown ? entry.network : paid,
+          paid,
+          isKnown ? (entry.sim + " · " + luhnStatusText) : paid
+        ];
+      }
+
+      function renderTwelveGrid(lang, raw, digits, luhnOk, entry) {
+        if (!DOM.twelveGrid) return [];
+        const labels = LABELS_12[lang] || LABELS_12.ar;
+        const values = buildTwelveData(lang, raw, digits, luhnOk, entry);
+
+        DOM.twelveGrid.replaceChildren();
+        labels.forEach((label, idx) => {
+          const card = document.createElement("div");
+          card.className = "twelve-card";
+          const lblEl = document.createElement("div");
+          lblEl.className = "twelve-card-label";
+          lblEl.textContent = label;
+          const valEl = document.createElement("div");
+          valEl.className = "twelve-card-val";
+          valEl.textContent = values[idx] || "—";
+          card.appendChild(lblEl);
+          card.appendChild(valEl);
+          DOM.twelveGrid.appendChild(card);
+        });
+
+        return labels.map((label, idx) => label + ": " + (values[idx] || "—"));
+      }
+
+      // ============ REPORT RENDER ============
+      function renderReport() {
+        const lang = getLang();
+        const t = I18N[lang];
+        const raw = String((DOM.input && DOM.input.value) || "").trim();
+        const digits = raw.replace(/\D/g, "");
+        const tac = digits.length >= 8 ? digits.slice(0, 8) : (digits || "—");
+        const luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
+        const entry = raw ? findEntryByQuery(raw) : null;
+        const modelLabel = entry && entry.model ? entry.model : "";
+
+        setText(DOM.valQuery, raw || t.emptyQuery);
+        setText(DOM.valTac, tac);
+        setText(DOM.valModel, modelLabel || (raw ? t.unknownModel : "—"));
+        setText(DOM.valFormat, raw ? (luhnOk ? t.luhnOk : t.luhnFail) : "—");
+        setText(DOM.valDate, new Date().toISOString().slice(0, 10));
+        setText(DOM.printImei, digits.length === 15 ? digits : (raw || "—"));
+
+        if (DOM.badge) {
+          DOM.badge.textContent = raw ? (luhnOk ? t.luhnOk : t.luhnFail) : "—";
+          DOM.badge.className = "status-pill " + (luhnOk ? "status-ok" : "status-warn");
+        }
+
+        renderTwelveGrid(lang, raw, digits, luhnOk, entry);
+        // ✅ لا نعيد رسم البطاقات هنا — فقط نحدّث الملخص ورابط واتساب
+        updatePaidSelection(lang);
+      }
+
+      // ============ LANGUAGE ============
       function applyLang(lang) {
-        var safe = (lang === "ar" || lang === "fr" || lang === "en") ? lang : "ar";
+        const safe = (lang === "ar" || lang === "fr" || lang === "en") ? lang : "ar";
         document.documentElement.setAttribute("lang", safe);
         document.documentElement.setAttribute("dir", safe === "ar" ? "rtl" : "ltr");
         try {
@@ -1050,200 +1198,124 @@
           localStorage.setItem("gsm_lang", safe);
         } catch (_) {}
 
-        document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-lang") === safe);
+        document.querySelectorAll(".lang-pill-btn[data-lang]").forEach((btn) => {
+          const active = btn.getAttribute("data-lang") === safe;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
         });
 
-        var t = I18N[safe];
+        const t = I18N[safe];
         document.title = t.title;
-        document.getElementById("backHomeText").textContent = t.backHome;
-        document.getElementById("reportHeading").textContent = t.heading;
-        document.getElementById("reportSubtitle").textContent = t.subtitle;
-        document.getElementById("reportImeiInput").placeholder = t.placeholder;
-        document.getElementById("updateReportText").textContent = t.update;
-        document.getElementById("lblQuery").textContent = t.lblQuery;
-        document.getElementById("lblTac").textContent = t.lblTac;
-        document.getElementById("lblModel").textContent = t.lblModel;
-        document.getElementById("lblFormat").textContent = t.lblFormat;
-        document.getElementById("lblDate").textContent = t.lblDate;
-        document.getElementById("lblDelivery").textContent = t.lblDelivery;
-        document.getElementById("valDelivery").textContent = t.valDelivery;
-        document.getElementById("twelveSectionTitle").textContent = t.twelveTitle;
-        document.getElementById("proSectionTitle").textContent = t.proTitle;
-        document.getElementById("proSectionBadge").textContent = t.proBadge;
-        document.getElementById("proSectionSub").textContent = t.proSub;
-        document.getElementById("reportNoteBox").textContent = t.note;
-        document.getElementById("copyReportText").textContent = t.copy;
-        document.getElementById("printReportText").textContent = t.print;
-        document.getElementById("orderPdfWaText").textContent = t.waOrder;
+
+        const setMap = {
+          backHomeText: t.backHome,
+          reportHeading: t.heading,
+          reportSubtitle: t.subtitle,
+          updateReportText: t.update,
+          lblQuery: t.lblQuery,
+          lblTac: t.lblTac,
+          lblModel: t.lblModel,
+          lblFormat: t.lblFormat,
+          lblDate: t.lblDate,
+          lblDelivery: t.lblDelivery,
+          valDelivery: t.valDelivery,
+          twelveSectionTitle: t.twelveTitle,
+          proSectionTitle: t.proTitle,
+          proSectionBadge: t.proBadge,
+          proSectionSub: t.proSub,
+          reportNoteBox: t.note,
+          copyReportText: t.copy,
+          printReportText: t.print,
+          orderPdfWaText: t.waOrder
+        };
+        Object.entries(setMap).forEach(([id, text]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        });
+
+        if (DOM.input) DOM.input.placeholder = t.placeholder;
+        if (DOM.langGroup) DOM.langGroup.setAttribute("aria-label", t.langAria);
+        if (DOM.themeBtn) DOM.themeBtn.setAttribute("aria-label", t.themeAria);
 
         applyTheme(getTheme());
+        renderPaidCards(safe);
         renderReport();
       }
 
-      function isValidLuhn(digits) {
-        if (!/^\d{15}$/.test(digits)) return false;
-        var sum = 0;
-        for (var i = 0; i < digits.length; i++) {
-          var n = parseInt(digits[digits.length - 1 - i], 10);
-          if (i % 2 === 1) {
-            n *= 2;
-            if (n > 9) n -= 9;
-          }
-          sum += n;
-        }
-        return sum % 10 === 0;
-      }
-
-      function findEntryByQuery(raw) {
-        var upper = String(raw || "").toUpperCase();
-        var digits = upper.replace(/\D/g, "");
-        if (digits.length >= 8 && TAC_DB[digits.slice(0, 8)]) {
-          return TAC_DB[digits.slice(0, 8)];
-        }
-        var keys = Object.keys(TAC_DB);
-        for (var i = 0; i < keys.length; i++) {
-          var item = TAC_DB[keys[i]];
-          var modelStr = (item && item.model) || "";
-          var mpnStr = (item && item.mpn) || "";
-          if (upper.length >= 3 && (modelStr.toUpperCase().indexOf(upper) !== -1 || mpnStr.toUpperCase().indexOf(upper) !== -1)) {
-            return item;
-          }
-        }
-        return null;
-      }
-
-      function renderTwelveGrid(lang, raw, digits, luhnOk, entry) {
-        var grid = document.getElementById("reportTwelveGrid");
-        if (!grid) return [];
-
-        var t = I18N[lang];
-        var labels = LABELS_12[lang] || LABELS_12.ar;
-        var activeRaw = raw || "356771081825578";
-        var activeDigits = activeRaw.replace(/\D/g, "");
-        var tacPrefix = activeDigits.length >= 8 ? activeDigits.slice(0, 8) : (activeDigits || "—");
-        var luhnStatusText = activeDigits.length === 15 ? (luhnOk ? "Luhn OK" : "Luhn Check Failed") : "Initial Lookup";
-        var checkSummary = t.freeResult + " · TAC: " + tacPrefix + " · " + luhnStatusText;
-
-        var values = [
-          entry && entry.model ? entry.model : (raw ? t.unknownModel : "APPLE iPhone 8 Plus (A1897)"),
-          entry && entry.mpn ? entry.mpn : "—",
-          activeDigits.length === 15 ? ("IMEI: " + activeDigits) : activeRaw,
-          checkSummary,
-          checkSummary,
-          checkSummary,
-          checkSummary,
-          checkSummary,
-          checkSummary,
-          entry && entry.network ? entry.network : "3G / 4G / 5G",
-          checkSummary,
-          (entry && entry.sim ? entry.sim : "Physical SIM / eSIM") + " · " + luhnStatusText
-        ];
-        var paid = {ar:"متوفر في التقرير المدفوع",fr:"Disponible dans le rapport payant",en:"Available in the paid report"}[lang];
-        values = values.map(function (v) { return v === checkSummary ? paid : v; });
-        if (!entry) { values[9] = paid; values[11] = paid; }
-        if (!raw) { values = values.map(function () { return "—"; }); }
-
-        grid.replaceChildren();
-        labels.forEach(function (label, idx) {
-          var card = document.createElement("div");
-          card.className = "twelve-card";
-
-          var lblEl = document.createElement("div");
-          lblEl.className = "twelve-card-label";
-          lblEl.textContent = label;
-
-          var valEl = document.createElement("div");
-          valEl.className = "twelve-card-val";
-          valEl.textContent = values[idx] || "—";
-
-          card.appendChild(lblEl);
-          card.appendChild(valEl);
-          grid.appendChild(card);
-        });
-
-        return labels.map(function (label, idx) {
-          return label + ": " + (values[idx] || "—");
-        });
-      }
-
+      // ============ TOAST ============
       function showToast(msg) {
-        var el = document.getElementById("toastEl");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        setTimeout(function () {
-          el.classList.remove("show");
-        }, 2400);
+        if (!DOM.toast) return;
+        DOM.toast.textContent = "";
+        setTimeout(() => { DOM.toast.textContent = msg; }, 30);
+        DOM.toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => DOM.toast.classList.remove("show"), 2400);
       }
 
+      // ============ URL SYNC ============
       function syncUrlQuery(val) {
         try {
-          var url = new URL(window.location.href);
-          if (val) {
-            url.searchParams.set("imei", val);
-          } else {
-            url.searchParams.delete("imei");
-          }
+          const url = new URL(window.location.href);
+          if (val) url.searchParams.set("imei", val);
+          else url.searchParams.delete("imei");
           history.replaceState(null, "", url.toString());
         } catch (_) {}
       }
 
-      function renderReport() {
-        var lang = getLang();
-        var t = I18N[lang];
-        var inputEl = document.getElementById("reportImeiInput");
-        var raw = String((inputEl && inputEl.value) || "").trim();
-        var digits = raw.replace(/\D/g, "");
-        var tac = digits.length >= 8 ? digits.slice(0, 8) : (digits || "—");
-        var luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
-        var entry = raw ? findEntryByQuery(raw) : null;
-        var modelLabel = entry && entry.model ? entry.model : "";
+      // ============ COPY SUMMARY ============
+      function buildSummary(lang) {
+        const t = I18N[lang];
+        const raw = String((DOM.input && DOM.input.value) || "").trim();
+        const digits = raw.replace(/\D/g, "");
+        const luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
+        const entry = raw ? findEntryByQuery(raw) : null;
+        const twelveLines = renderTwelveGrid(lang, raw, digits, luhnOk, entry) || [];
+        const activePlan = getActivePlan(lang);
 
-        document.getElementById("valQuery").textContent = raw || t.emptyQuery;
-        document.getElementById("valTac").textContent = tac;
-        document.getElementById("valModel").textContent = modelLabel || (raw ? t.unknownModel : "—");
-        document.getElementById("valFormat").textContent = raw ? (luhnOk ? t.luhnOk : t.luhnFail) : "—";
-        document.getElementById("valDate").textContent = new Date().toISOString().slice(0, 10);
-
-        var badge = document.getElementById("luhnBadge");
-        badge.textContent = raw ? (luhnOk ? t.luhnOk : t.luhnFail) : "—";
-        badge.className = "status-pill " + (luhnOk ? "status-ok" : "status-warn");
-
-        renderTwelveGrid(lang, raw, digits, luhnOk, entry);
-        renderPaidOptions(lang, raw);
+        return [
+          "GSM Yasser Server",
+          t.lblQuery + ": " + (DOM.valQuery ? DOM.valQuery.textContent : "—"),
+          t.lblTac + ": " + (DOM.valTac ? DOM.valTac.textContent : "—"),
+          t.lblModel + ": " + (DOM.valModel ? DOM.valModel.textContent : "—"),
+          t.lblFormat + ": " + (DOM.valFormat ? DOM.valFormat.textContent : "—"),
+          t.lblDate + ": " + (DOM.valDate ? DOM.valDate.textContent : "—"),
+          t.selectedPrefix + " " + activePlan.title,
+          "--- " + t.twelveTitle + " ---"
+        ].concat(twelveLines).join("\n");
       }
 
-      window.addEventListener("DOMContentLoaded", function () {
-        var params = new URLSearchParams(window.location.search);
-        var initial = (params.get("imei") || "").trim();
+      // ============ INIT ============
+      window.addEventListener("DOMContentLoaded", () => {
+        cacheDom();
+        if (!DOM.input || !DOM.form) {
+          console.warn("[GSM report] Required elements missing");
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        let initial = (params.get("imei") || "").trim();
         if (!initial) {
           try {
             initial = (localStorage.getItem("gsm_yasser_last_imei") || localStorage.getItem("gsm_last_imei") || "").trim();
           } catch (_) {}
         }
-        var inputEl = document.getElementById("reportImeiInput");
-        if (inputEl && initial) {
-          inputEl.value = initial;
+        if (initial) DOM.input.value = initial;
+
+        document.querySelectorAll(".lang-pill-btn[data-lang]").forEach((btn) => {
+          btn.addEventListener("click", () => applyLang(btn.getAttribute("data-lang")));
+        });
+
+        if (DOM.themeBtn) {
+          DOM.themeBtn.addEventListener("click", () => {
+            applyTheme(getTheme() === "light" ? "dark" : "light");
+          });
         }
 
-        document.querySelectorAll(".lang-pill-btn[data-lang]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            applyLang(btn.getAttribute("data-lang"));
-          });
-        });
+        DOM.input.addEventListener("input", renderReport);
 
-        document.getElementById("themeBtn").addEventListener("click", function () {
-          applyTheme(getTheme() === "light" ? "dark" : "light");
-        });
-
-        inputEl.addEventListener("input", function () {
-          renderReport();
-        });
-
-        document.getElementById("reportLookupForm").addEventListener("submit", function (e) {
+        DOM.form.addEventListener("submit", (e) => {
           e.preventDefault();
-          var val = String(inputEl.value || "").trim();
+          const val = String(DOM.input.value || "").trim();
           try {
             if (val) {
               localStorage.setItem("gsm_yasser_last_imei", val);
@@ -1254,41 +1326,25 @@
           renderReport();
         });
 
-        document.getElementById("copyReportBtn").addEventListener("click", function () {
-          var lang = getLang();
-          var t = I18N[lang];
-          var raw = String((inputEl && inputEl.value) || "").trim();
-          var digits = raw.replace(/\D/g, "");
-          var luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
-          var entry = raw ? findEntryByQuery(raw) : null;
-          var twelveLines = renderTwelveGrid(lang, raw, digits, luhnOk, entry) || [];
-          var activePlan = getActivePlan(lang);
-
-          var summary = [
-            "GSM Yasser Server",
-            document.getElementById("lblQuery").textContent + ": " + document.getElementById("valQuery").textContent,
-            document.getElementById("lblTac").textContent + ": " + document.getElementById("valTac").textContent,
-            document.getElementById("lblModel").textContent + ": " + document.getElementById("valModel").textContent,
-            document.getElementById("lblFormat").textContent + ": " + document.getElementById("valFormat").textContent,
-            document.getElementById("lblDate").textContent + ": " + document.getElementById("valDate").textContent,
-            t.selectedPrefix + " " + activePlan.title,
-            "--- " + t.twelveTitle + " ---"
-          ].concat(twelveLines).join("\n");
-
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(summary).then(function () {
+        if (DOM.copyBtn) {
+          DOM.copyBtn.addEventListener("click", () => {
+            const lang = getLang();
+            const t = I18N[lang];
+            const summary = buildSummary(lang);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(summary).then(
+                () => showToast(t.copied),
+                () => showToast(t.copied)
+              );
+            } else {
               showToast(t.copied);
-            }).catch(function () {
-              showToast(t.copied);
-            });
-          } else {
-            showToast(t.copied);
-          }
-        });
+            }
+          });
+        }
 
-        document.getElementById("printReportBtn").addEventListener("click", function () {
-          window.print();
-        });
+        if (DOM.printBtn) {
+          DOM.printBtn.addEventListener("click", () => window.print());
+        }
 
         applyLang(getLang());
       });
