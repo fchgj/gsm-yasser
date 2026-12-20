@@ -365,46 +365,6 @@
       word-break: break-word;
     }
 
-    .twelve-section {
-      margin-bottom: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .twelve-title {
-      font-size: 1.06rem;
-      font-weight: 900;
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-
-    .twelve-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-    }
-
-    .twelve-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-    }
-
-    .twelve-card-label {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-
-    .twelve-card-val {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--text);
-      word-break: break-word;
-    }
-
     .pro-report-section {
       margin-bottom: 16px;
       padding: 15px;
@@ -581,7 +541,7 @@
         background: #ffffff !important;
         color: #000000 !important;
       }
-      .card, .spec-box, .twelve-card, .pro-option-card, .pro-summary-box, .notice-box {
+      .card, .spec-box, .pro-option-card, .pro-summary-box, .notice-box {
         background: #ffffff !important;
         color: #000000 !important;
         border-color: #cbd5e1 !important;
@@ -681,11 +641,6 @@
         </div>
       </div>
 
-      <section class="twelve-section" id="reportTwelveSection" aria-label="تفاصيل التقرير (12 عنصراً)">
-        <h2 class="twelve-title" id="twelveSectionTitle">تفاصيل التقرير (12 عنصراً)</h2>
-        <div class="twelve-grid" id="reportTwelveGrid"></div>
-      </section>
-
       <section class="pro-report-section" id="proReportSection" aria-label="خيارات التقرير المدفوع">
         <div class="pro-report-head">
           <h2 class="pro-report-title" id="proSectionTitle">⭐ تقرير الخيارات المدفوعة الاحترافية (<span class="en-term">PDF</span>)</h2>
@@ -726,7 +681,6 @@
       const WA_NUMBER = "213657241710";
       let selectedPlanId = "gsx_full";
 
-      // ============ TAC DATABASE ============
       const TAC_DB = {
         "35677108": { model: "APPLE iPhone 8 Plus (A1897)", mpn: "MQ8L2LL/A · 2017 · iOS · Apple A11 Bionic APL1W72", network: "5G: No | 4G: Yes | 3G: Yes | 2G: Yes", sim: "Physical SIM · 158.4×78.1×7.5 mm · LCD_IPS 5.5\" · 2691.0 mAh · 12.19/7.16 MPx" },
         "35275608": { model: "APPLE iPhone 8 (A1905)", mpn: "MQ6G2LL/A · 2017 · iOS", network: "3G / 4G LTE", sim: "Physical SIM" },
@@ -749,7 +703,6 @@
         "35694014": { model: "APPLE iPhone 15 Pro Max (A3106)", mpn: "MU7A3LL/A · 2023 · iOS", network: "3G / 4G / 5G", sim: "Physical SIM + eSIM" }
       };
 
-      // دمج ذكي مع window.TAC_DB الخارجي (لا يفقد الحقول المحلية)
       if (window.TAC_DB && typeof window.TAC_DB === "object") {
         Object.entries(window.TAC_DB).forEach(([k, v]) => {
           if (!v || typeof v !== "object") return;
@@ -767,7 +720,6 @@
         });
       }
 
-      // فهرس للبحث O(1) بالطراز/MPN
       const MODEL_INDEX = {};
       Object.entries(TAC_DB).forEach(([tac, item]) => {
         MODEL_INDEX[tac] = item;
@@ -775,7 +727,6 @@
         if (item.mpn) MODEL_INDEX[item.mpn.toUpperCase()] = item;
       });
 
-      // ============ PAID PLANS ============
       const PAID_PLANS = {
         ar: [
           { id: "gsx_full", title: "تقرير شامل GSX + Sold By + Repairs", tag: "الأكثر طلباً", desc: "ملف PDF متكامل يتضمن تفاصيل الجهاز، ومصدر البيع Sold By، وسجل الإصلاحات والضمان والملكية." },
@@ -794,53 +745,6 @@
         ]
       };
 
-      // ============ LABELS_12 ============
-      const LABELS_12 = {
-        ar: [
-          "1. اسم الموديل والسعة واللون (Model, Storage & Color)",
-          "2. رقم الموديل والمنطقة (Model Number / MPN)",
-          "3. الرقم التسلسلي و IMEI (Serial & IMEI)",
-          "4. حالة التنشيط (Activation Status)",
-          "5. تاريخ الشراء التقديري (Purchase Date)",
-          "6. حالة الضمان وتاريخ انتهائه (Warranty & End Date)",
-          "7. حالة الدعم الفني والصيانة (Tech Support & Repairs)",
-          "8. حالة الاستبدال أو التجديد (Replaced / Refurbished)",
-          "9. الشركة البائعة وبلد الشراء (Sold By & Country)",
-          "10. أقصى دعم للشبكة (Network: 3G / 4G / 5G)",
-          "11. قابلية تغطية AppleCare أو حالة الإقراض (AppleCare Eligible / Loaner)",
-          "12. نوع شريحة الاتصال المدعومة (SIM Type: Physical / eSIM)"
-        ],
-        fr: [
-          "1. Modèle, capacité et couleur (Model, Storage & Color)",
-          "2. Numéro de modèle / région (Model Number / MPN)",
-          "3. Numéro de série et IMEI (Serial & IMEI)",
-          "4. État d'activation (Activation Status)",
-          "5. Date d'achat estimée (Purchase Date)",
-          "6. Garantie et date d'expiration (Warranty & End Date)",
-          "7. Support technique et réparations (Tech Support & Repairs)",
-          "8. Remplacé ou reconditionné (Replaced / Refurbished)",
-          "9. Vendeur et pays d'achat (Sold By & Country)",
-          "10. Réseau max (Network: 3G / 4G / 5G)",
-          "11. Éligibilité AppleCare / Prêt (AppleCare Eligible / Loaner)",
-          "12. Type de SIM (SIM Type: Physical / eSIM)"
-        ],
-        en: [
-          "1. Model, Storage & Color",
-          "2. Model Number / MPN",
-          "3. Serial & IMEI",
-          "4. Activation Status",
-          "5. Purchase Date",
-          "6. Warranty & End Date",
-          "7. Tech Support & Repairs",
-          "8. Replaced / Refurbished",
-          "9. Sold By & Country",
-          "10. Network: 3G / 4G / 5G",
-          "11. AppleCare Eligible / Loaner",
-          "12. SIM Type: Physical / eSIM"
-        ]
-      };
-
-      // ============ I18N ============
       const I18N = {
         ar: {
           title: "تقرير الفحص — GSM Yasser Server | منصة استعلام مستقلة",
@@ -851,12 +755,10 @@
           lblQuery: "رقم IMEI / الاستعلام", lblTac: "بادئة TAC (أول 8 أرقام)",
           lblModel: "الجهاز / الطراز المطابق", lblFormat: "تحقق الصيغة (Luhn)",
           lblDate: "تاريخ العرض", lblDelivery: "نوع النتيجة", valDelivery: "فحص مجاني فوري",
-          twelveTitle: "تفاصيل التقرير (12 عنصراً)",
-          freeResult: "فحص مجاني — نتيجة أولية مستخرجة من بيانات الاستعلام",
           proTitle: "⭐ تقرير الخيارات المدفوعة الاحترافية (PDF)",
           proBadge: "إرسال PDF عبر WhatsApp",
           proSub: "اختر الباقة أو التقرير المدفوع المناسب لرقم الجهاز الحالي لإرسال طلب منسّق مباشرة إلى WhatsApp والحصول على تقرير PDF مفصل.",
-          selectedPrefix: "الخيار المحدد:", paidAvailable: "متوفر في التقرير المدفوع",
+          selectedPrefix: "الخيار المحدد:",
           note: "يعرض هذا التقرير نتيجة فعلية لفحص مجاني مبنية على الرقم أو الطراز المدخل، مع إمكانية طباعة التقرير أو طلب تقرير PDF مفصل عبر WhatsApp.",
           copy: "نسخ ملخص التقرير", print: "طباعة / حفظ PDF",
           waOrder: "طلب تقرير PDF عبر WhatsApp",
@@ -875,12 +777,10 @@
           lblQuery: "IMEI / Requête", lblTac: "Préfixe TAC (8 chiffres)",
           lblModel: "Modèle correspondant", lblFormat: "Vérification Luhn",
           lblDate: "Date d'affichage", lblDelivery: "Type de résultat", valDelivery: "Test gratuit immédiat",
-          twelveTitle: "Détails du rapport (12 éléments)",
-          freeResult: "Test gratuit — résultat initial issu de la requête",
           proTitle: "⭐ Options de rapport payant professionnel (PDF)",
           proBadge: "Envoi PDF via WhatsApp",
           proSub: "Sélectionnez l'option payante adaptée pour envoyer une demande structurée sur WhatsApp et recevoir un rapport PDF détaillé.",
-          selectedPrefix: "Option sélectionnée :", paidAvailable: "Disponible dans le rapport payant",
+          selectedPrefix: "Option sélectionnée :",
           note: "Ce rapport affiche un résultat réel de test gratuit basé sur l'identifiant saisi, avec impression ou commande d'un rapport PDF détaillé via WhatsApp.",
           copy: "Copier le résumé", print: "Imprimer / PDF",
           waOrder: "Commander le PDF sur WhatsApp",
@@ -899,12 +799,10 @@
           lblQuery: "IMEI / Query", lblTac: "TAC Prefix (First 8 digits)",
           lblModel: "Matched Device / Model", lblFormat: "Luhn Check",
           lblDate: "Display Date", lblDelivery: "Result Type", valDelivery: "Instant Free Check",
-          twelveTitle: "Report Details (12 Items)",
-          freeResult: "Free check — initial result from query data",
           proTitle: "⭐ Professional Paid Report Options (PDF)",
           proBadge: "PDF Delivery via WhatsApp",
           proSub: "Choose a paid report option for your current query to send a structured WhatsApp request and receive a detailed PDF report.",
-          selectedPrefix: "Selected Option:", paidAvailable: "Available in the paid report",
+          selectedPrefix: "Selected Option:",
           note: "This report shows an actual free-check result based on the entered value, with print support or optional detailed PDF ordering via WhatsApp.",
           copy: "Copy Report Summary", print: "Print / Save PDF",
           waOrder: "Order PDF Report on WhatsApp",
@@ -916,7 +814,6 @@
         }
       };
 
-      // ============ DOM CACHE ============
       const DOM = {};
       function cacheDom() {
         DOM.input = document.getElementById("reportImeiInput");
@@ -928,7 +825,6 @@
         DOM.valDate = document.getElementById("valDate");
         DOM.valDelivery = document.getElementById("valDelivery");
         DOM.badge = document.getElementById("luhnBadge");
-        DOM.twelveGrid = document.getElementById("reportTwelveGrid");
         DOM.proGrid = document.getElementById("proOptionsGrid");
         DOM.proSummary = document.getElementById("proSelectedSummary");
         DOM.waBtn = document.getElementById("orderPdfWaBtn");
@@ -947,7 +843,6 @@
         if (el) el.textContent = text;
       }
 
-      // ============ STORAGE ============
       function getLang() {
         let l = "";
         try {
@@ -967,7 +862,6 @@
         return String(t).toLowerCase() === "light" ? "light" : "dark";
       }
 
-      // ============ THEME ============
       function applyTheme(theme) {
         const safe = theme === "light" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", safe);
@@ -982,13 +876,11 @@
         if (DOM.themeColorMeta) DOM.themeColorMeta.setAttribute("content", safe === "light" ? "#eef4fb" : "#040b18");
       }
 
-      // ============ PLAN ============
       function getActivePlan(lang) {
         const list = PAID_PLANS[lang] || PAID_PLANS.ar;
         return list.find(p => p.id === selectedPlanId) || list[0];
       }
 
-      // رسم بطاقات الباقات مرة واحدة عند تبديل اللغة فقط
       function renderPaidCards(lang) {
         if (!DOM.proGrid) return;
         const list = PAID_PLANS[lang] || PAID_PLANS.ar;
@@ -1027,13 +919,11 @@
           btn.addEventListener("keydown", (e) => {
             if (e.key === "ArrowRight" || e.key === "ArrowDown") {
               e.preventDefault();
-              const next = list[(idx + 1) % list.length];
-              selectedPlanId = next.id;
+              selectedPlanId = list[(idx + 1) % list.length].id;
               updatePaidSelection(lang, true);
             } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
               e.preventDefault();
-              const prev = list[(idx - 1 + list.length) % list.length];
-              selectedPlanId = prev.id;
+              selectedPlanId = list[(idx - 1 + list.length) % list.length].id;
               updatePaidSelection(lang, true);
             }
           });
@@ -1043,7 +933,6 @@
       }
 
       function updatePaidSelection(lang, focusSelected) {
-        const list = PAID_PLANS[lang] || PAID_PLANS.ar;
         const activePlan = getActivePlan(lang);
         const raw = DOM.input ? DOM.input.value.trim() : "";
 
@@ -1075,7 +964,6 @@
         }
       }
 
-      // ============ VALIDATION ============
       function isValidLuhn(digits) {
         if (!/^\d{15}$/.test(digits)) return false;
         let sum = 0, alt = false;
@@ -1096,9 +984,7 @@
           const tac = digits.slice(0, 8);
           if (TAC_DB[tac]) return TAC_DB[tac];
         }
-        // بحث O(1) عبر الفهرس
         if (MODEL_INDEX[upper]) return MODEL_INDEX[upper];
-        // بحث جزئي احتياطي
         if (upper.length >= 3) {
           for (const key in MODEL_INDEX) {
             if (key.includes(upper)) return MODEL_INDEX[key];
@@ -1107,68 +993,19 @@
         return null;
       }
 
-      // ============ TWELVE GRID ============
-      function buildTwelveData(lang, raw, digits, luhnOk, entry) {
-        const t = I18N[lang];
-        const paid = t.paidAvailable;
-        const activeDigits = (raw || "").replace(/\D/g, "");
-        const tacPrefix = activeDigits.length >= 8 ? activeDigits.slice(0, 8) : (activeDigits || "—");
-        const luhnStatusText = activeDigits.length === 15 ? (luhnOk ? "Luhn OK" : "Luhn Check Failed") : "Initial Lookup";
-        const checkSummary = t.freeResult + " · TAC: " + tacPrefix + " · " + luhnStatusText;
-
-        if (!raw) {
-          return Array.from({ length: 12 }, () => "—");
-        }
-
-        const isKnown = !!entry;
-        return [
-          isKnown ? entry.model : t.unknownModel,
-          isKnown ? entry.mpn : paid,
-          activeDigits.length === 15 ? ("IMEI: " + activeDigits) : raw,
-          checkSummary,
-          paid,
-          paid,
-          paid,
-          paid,
-          paid,
-          isKnown ? entry.network : paid,
-          paid,
-          isKnown ? (entry.sim + " · " + luhnStatusText) : paid
-        ];
-      }
-
-      function renderTwelveGrid(lang, raw, digits, luhnOk, entry) {
-        if (!DOM.twelveGrid) return [];
-        const labels = LABELS_12[lang] || LABELS_12.ar;
-        const values = buildTwelveData(lang, raw, digits, luhnOk, entry);
-
-        DOM.twelveGrid.replaceChildren();
-        labels.forEach((label, idx) => {
-          const card = document.createElement("div");
-          card.className = "twelve-card";
-          const lblEl = document.createElement("div");
-          lblEl.className = "twelve-card-label";
-          lblEl.textContent = label;
-          const valEl = document.createElement("div");
-          valEl.className = "twelve-card-val";
-          valEl.textContent = values[idx] || "—";
-          card.appendChild(lblEl);
-          card.appendChild(valEl);
-          DOM.twelveGrid.appendChild(card);
-        });
-
-        return labels.map((label, idx) => label + ": " + (values[idx] || "—"));
-      }
-
-      // ============ REPORT RENDER ============
-      function renderReport() {
+      function getReportState() {
         const lang = getLang();
         const t = I18N[lang];
         const raw = String((DOM.input && DOM.input.value) || "").trim();
         const digits = raw.replace(/\D/g, "");
         const tac = digits.length >= 8 ? digits.slice(0, 8) : (digits || "—");
-        const luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
+        const luhnOk = isValidLuhn(raw);
         const entry = raw ? findEntryByQuery(raw) : null;
+        return { lang, t, raw, digits, tac, luhnOk, entry };
+      }
+
+      function renderReport() {
+        const { lang, t, raw, digits, tac, luhnOk, entry } = getReportState();
         const modelLabel = entry && entry.model ? entry.model : "";
 
         setText(DOM.valQuery, raw || t.emptyQuery);
@@ -1183,12 +1020,9 @@
           DOM.badge.className = "status-pill " + (luhnOk ? "status-ok" : "status-warn");
         }
 
-        renderTwelveGrid(lang, raw, digits, luhnOk, entry);
-        // ✅ لا نعيد رسم البطاقات هنا — فقط نحدّث الملخص ورابط واتساب
         updatePaidSelection(lang);
       }
 
-      // ============ LANGUAGE ============
       function applyLang(lang) {
         const safe = (lang === "ar" || lang === "fr" || lang === "en") ? lang : "ar";
         document.documentElement.setAttribute("lang", safe);
@@ -1219,7 +1053,6 @@
           lblDate: t.lblDate,
           lblDelivery: t.lblDelivery,
           valDelivery: t.valDelivery,
-          twelveSectionTitle: t.twelveTitle,
           proSectionTitle: t.proTitle,
           proSectionBadge: t.proBadge,
           proSectionSub: t.proSub,
@@ -1242,17 +1075,14 @@
         renderReport();
       }
 
-      // ============ TOAST ============
       function showToast(msg) {
         if (!DOM.toast) return;
-        DOM.toast.textContent = "";
-        setTimeout(() => { DOM.toast.textContent = msg; }, 30);
+        DOM.toast.textContent = msg;
         DOM.toast.classList.add("show");
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => DOM.toast.classList.remove("show"), 2400);
       }
 
-      // ============ URL SYNC ============
       function syncUrlQuery(val) {
         try {
           const url = new URL(window.location.href);
@@ -1262,14 +1092,8 @@
         } catch (_) {}
       }
 
-      // ============ COPY SUMMARY ============
       function buildSummary(lang) {
         const t = I18N[lang];
-        const raw = String((DOM.input && DOM.input.value) || "").trim();
-        const digits = raw.replace(/\D/g, "");
-        const luhnOk = /^\d{15}$/.test(raw) && isValidLuhn(raw);
-        const entry = raw ? findEntryByQuery(raw) : null;
-        const twelveLines = renderTwelveGrid(lang, raw, digits, luhnOk, entry) || [];
         const activePlan = getActivePlan(lang);
 
         return [
@@ -1279,12 +1103,11 @@
           t.lblModel + ": " + (DOM.valModel ? DOM.valModel.textContent : "—"),
           t.lblFormat + ": " + (DOM.valFormat ? DOM.valFormat.textContent : "—"),
           t.lblDate + ": " + (DOM.valDate ? DOM.valDate.textContent : "—"),
-          t.selectedPrefix + " " + activePlan.title,
-          "--- " + t.twelveTitle + " ---"
-        ].concat(twelveLines).join("\n");
+          t.lblDelivery + ": " + (DOM.valDelivery ? DOM.valDelivery.textContent : "—"),
+          t.selectedPrefix + " " + activePlan.title
+        ].join("\n");
       }
 
-      // ============ INIT ============
       window.addEventListener("DOMContentLoaded", () => {
         cacheDom();
         if (!DOM.input || !DOM.form) {
@@ -1351,4 +1174,4 @@
     })();
   </script>
 </body>
-  </html>
+</html>
