@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport iPhone - GSM Yasser Server</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;max-width:820px;margin:0 auto;padding:12px;color:#16222e}
+header{background:#0b2a4a;color:#fff;padding:16px;border-bottom:4px solid #0a7ea4;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;color:#bcd3e6}
+.meta{display:flex;flex-direction:column;gap:6px;min-width:170px}
+.meta input{background:#fff}
+h2{font-size:15px;border-left:4px solid #0a7ea4;padding-left:8px;margin:20px 0 8px;color:#0b2a4a}
+h2 small{font-weight:normal;color:#5b6b7c;margin-left:6px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.row label{flex:0 0 42%;font-weight:bold;font-size:13px}
+.row label small{display:block;font-weight:normal;color:#5b6b7c}
+input,select,textarea{flex:1;min-width:0;width:100%;padding:8px;border:1px solid #cfd9e3;background:#f3f7fb;font:inherit;font-size:14px;border-radius:4px;color:#0b2a4a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.grid label{font-weight:bold;font-size:13px;display:block;margin-bottom:4px}
+.grid label small{font-weight:normal;color:#5b6b7c}
+textarea{min-height:80px}
+footer{margin-top:22px;border-top:1px solid #cfd9e3;padding-top:10px;font-size:11px;color:#5b6b7c}
+footer b{color:#0b2a4a;font-size:13px}
+button{margin-top:16px;width:100%;padding:14px;background:#0a7ea4;color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
+@media print{
+  body{padding:0}
+  button{display:none}
+  input,select,textarea{border:0;background:none;padding:2px 0;appearance:none;-webkit-appearance:none}
+  .meta input{color:#fff}
+  header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>GSM Yasser Server</h1>
+    <p>Rapport de vérification iPhone<br>iPhone verification report</p>
+  </div>
+  <div class="meta">
+    <input placeholder="Rapport N° / Report No.">
+    <input type="date">
+  </div>
+</header>
+
+<h2>Commande <small>Order</small></h2>
+<div class="row"><label>Client / Customer</label><input></div>
+<div class="row"><label>Email</label><input type="email"></div>
+<div class="row"><label>Service</label>
+  <select>
+    <option>Rapport complet / Full report</option>
+    <option>Garantie / Warranty</option>
+    <option>iCloud - Find My</option>
+    <option>Verrouillage opérateur / Carrier lock</option>
+    <option>Blacklist / Blocklist</option>
+  </select>
+</div>
+
+<h2>Identification de l'appareil <small>Device identification</small></h2>
+<div class="row"><label>1. Modèle, capacité, couleur<small>Model, storage &amp; color</small></label><input></div>
+<div class="row"><label>2. Référence et région (MPN)<small>Model number &amp; region</small></label><input></div>
+<div class="row"><label>3. N° de série / IMEI<small>Serial number &amp; IMEI</small></label><input></div>
+<div class="row"><label>4. État d'activation<small>Activation status</small></label><input></div>
+<div class="row"><label>5. Date d'achat estimée<small>Estimated purchase date</small></label><input></div>
+<div class="row"><label>6. Garantie et date de fin<small>Warranty &amp; end date</small></label><input></div>
+<div class="row"><label>7. Support technique et réparations<small>Tech support &amp; repairs</small></label><input></div>
+<div class="row"><label>8. Remplacé / reconditionné<small>Replaced / refurbished</small></label><input></div>
+<div class="row"><label>9. Vendu par et pays d'achat<small>Sold by &amp; country</small></label><input></div>
+<div class="row"><label>10. Réseau maximal (3G/4G/5G)<small>Maximum network</small></label><input></div>
+<div class="row"><label>11. AppleCare / appareil de prêt<small>AppleCare / loaner</small></label><input></div>
+<div class="row"><label>12. Type de SIM (physique / eSIM)<small>SIM type</small></label><input></div>
+
+<h2>Statut de l'appareil <small>Device status</small></h2>
+<div class="grid">
+  <div><label>iCloud / Find My</label><select><option>-</option><option>OK / Propre - Clean</option><option>Attention</option><option>Bloqué - Locked</option><option>Non vérifié - Not checked</option></select></div>
+  <div><label>Blacklist</label><select><option>-</option><option>OK / Propre - Clean</option><option>Attention</option><option>Bloqué - Blocked</option><option>Non vérifié - Not checked</option></select></div>
+  <div><label>Verrou opérateur <small>Carrier lock</small></label><select><option>-</option><option>OK / Libre - Unlocked</option><option>Attention</option><option>Verrouillé - Locked</option><option>Non vérifié - Not checked</option></select></div>
+  <div><label>Garantie <small>Warranty</small></label><select><option>-</option><option>Active</option><option>Expirée - Expired</option><option>Non vérifié - Not checked</option></select></div>
+</div>
+
+<h2>Observations <small>Notes</small></h2>
+<textarea></textarea>
+
+<footer>
+  <p>Ce résultat est exact au moment de la vérification uniquement; l'état de l'appareil peut changer. Rapport à titre informatif.<br>
+  This result is accurate at the time of the check only; the device status may change. Provided for information only.</p>
+  <p><b>WhatsApp: +213 657 24 17 10</b> &nbsp;·&nbsp; GSM Yasser Server</p>
+</footer>
+
+<button onclick="window.print()">Print / Save as PDF</button>
+</body>
+</html>
