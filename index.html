@@ -8,14 +8,13 @@
 
   <link rel="preconnect" href="https://gsm-yasser-api.yasserkhelifi125.workers.dev" />
   <link rel="preconnect" href="https://gsm-yasser-ai.yasserkhelifi125.workers.dev" />
-  <link rel="preload" as="image" href="./IMG-20261215-WA0001.jpg" fetchpriority="high" />
 
   <style>
     [id*="captcha" i],[class*="captcha" i],.cf-turnstile{display:none!important}
 
     :root{
       --bg:#010a1a;--surface:#061a3c;--surface-2:#0b2b5e;--surface-3:#123c7d;
-      --text:#f8fafc;--muted:#cbd5e1;--border:rgba(56,189,248,0.38);
+      --text:#f8fafc;--muted:#cbd5e1;--border:rgba(56,189,248,0.42);
       --accent:#00b8ff;--accent-2:#0284c7;--accent-soft:rgba(0,184,255,0.18);
       --ok:#22c55e;--err:#ef4444;--warn:#fbbf24;--gold:#facc15;
       --shadow:0 14px 36px rgba(0,0,0,0.55);
@@ -32,12 +31,11 @@
     body{
       margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
       background:
-        radial-gradient(circle at 50% 0%,rgba(0,184,255,0.26),transparent 54%),
+        radial-gradient(circle at 50% 0%,rgba(0,184,255,0.28),transparent 54%),
         linear-gradient(180deg,#021029 0%,var(--bg) 55%,#010714 100%);
       color:var(--text);line-height:1.5;overflow-x:clip;min-height:100vh;
     }
     [data-theme="light"] body{background:radial-gradient(circle at 50% 0%,rgba(2,132,199,0.12),transparent 52%),var(--bg)}
-    img[src^="data:image/svg"]{width:44px!important;height:44px!important}
     .ltr-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -55,7 +53,7 @@
       position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
       padding:8px 14px;border-radius:14px;
       background:linear-gradient(90deg,#021029 0%,#08295c 50%,#021029 100%);
-      border:1px solid rgba(56,189,248,0.45);box-shadow:var(--shadow);z-index:300;
+      border:1px solid rgba(56,189,248,0.48);box-shadow:var(--shadow);z-index:300;
     }
     [data-theme="light"] .ys-header{background:var(--surface);border-color:var(--border)}
     .ys-brand-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex-shrink:0}
@@ -63,7 +61,7 @@
       width:46px;height:46px;border-radius:12px;
       background:radial-gradient(circle at 35% 30%,#38bdf8,#0369a1 72%,#04132b);
       border:2px solid rgba(125,211,252,0.75);display:flex;align-items:center;justify-content:center;
-      box-shadow:0 0 18px rgba(0,184,255,0.45);overflow:hidden;
+      box-shadow:0 0 18px rgba(0,184,255,0.45);overflow:hidden;color:#fff;font-weight:900;font-size:0.9rem;
     }
     .ys-header img{width:38px;height:38px;object-fit:contain;display:block}
     .ys-brand-stack{display:flex;flex-direction:column;line-height:1.15;direction:ltr;text-align:left}
@@ -104,7 +102,7 @@
       border-radius:9px;padding:5px 11px;font-size:19px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;
     }
 
-    /* القائمة المنسدلة (Drawer) */
+    /* القائمة المنسدلة */
     .ys-header nav#ysMenu{
       display:none;position:absolute;inset-inline-start:0;inset-inline-end:0;top:calc(100% + 8px);
       width:100%;max-width:420px;margin-inline-start:auto;
@@ -127,100 +125,73 @@
     .ys-nav-meta{flex-shrink:0;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
     .ys-nav-sep{height:1px;background:var(--border);margin:4px 6px}
 
-    /* بانر البطل المستعاد من الصورة المرفقة */
+    /* بانر البطل المستعاد من الصورة */
     .hero-stage{
-      position:relative;border-radius:18px;padding:20px 18px 22px;
+      position:relative;border-radius:18px;padding:18px 18px 20px;
       background:
-        radial-gradient(circle at 14% 48%,rgba(56,189,248,0.34),transparent 36%),
-        radial-gradient(circle at 82% 36%,rgba(0,196,255,0.36),transparent 46%),
-        repeating-linear-gradient(90deg,rgba(125,211,252,0.08) 0 1px,transparent 1px 42px),
-        repeating-linear-gradient(0deg,rgba(125,211,252,0.08) 0 1px,transparent 1px 42px),
-        linear-gradient(135deg,#02102b 0%,#06275e 52%,#010c21 100%);
-      border:1px solid rgba(56,189,248,0.56);box-shadow:var(--shadow);overflow:hidden;
-    }
-    .hero-stage::before{
-      content:"";position:absolute;inset:0;
-      background:url("./IMG-20261215-WA0001.jpg") center/cover no-repeat;
-      opacity:0.18;mix-blend-mode:screen;pointer-events:none;
+        radial-gradient(circle at 12% 45%,rgba(56,189,248,0.35),transparent 38%),
+        radial-gradient(circle at 84% 38%,rgba(0,196,255,0.38),transparent 48%),
+        repeating-linear-gradient(90deg,rgba(125,211,252,0.07) 0 1px,transparent 1px 44px),
+        repeating-linear-gradient(0deg,rgba(125,211,252,0.07) 0 1px,transparent 1px 44px),
+        linear-gradient(135deg,#02102b 0%,#062c69 52%,#010d24 100%);
+      border:1.5px solid rgba(56,189,248,0.58);box-shadow:var(--shadow);overflow:hidden;
     }
     .hero-stage > *{position:relative;z-index:1}
     [data-theme="light"] .hero-stage{background:linear-gradient(135deg,#dbeafe 0%,#eff6ff 55%,#e0f2fe 100%)}
-    [data-theme="light"] .hero-stage::before{opacity:0.08;mix-blend-mode:multiply}
 
     .hero-grid{
-      display:grid;grid-template-columns:255px minmax(0,1fr) 132px;
-      align-items:center;gap:16px;margin-bottom:16px;
+      display:grid;grid-template-columns:310px minmax(0,1fr) 128px;
+      align-items:center;gap:16px;margin-bottom:14px;
     }
     .hero-visual-card{
-      position:relative;border-radius:16px;padding:10px;
-      background:linear-gradient(155deg,rgba(14,165,233,0.28),rgba(2,13,36,0.92));
-      border:1.5px solid rgba(125,211,252,0.68);box-shadow:0 14px 30px rgba(0,0,0,0.55);
-      display:flex;align-items:center;gap:10px;overflow:hidden;
+      position:relative;border-radius:16px;padding:6px;
+      background:linear-gradient(155deg,rgba(14,165,233,0.32),rgba(2,13,36,0.95));
+      border:1.5px solid rgba(125,211,252,0.72);box-shadow:0 14px 30px rgba(0,0,0,0.55);overflow:hidden;
     }
-    .hero-banner-thumb{
-      width:96px;height:142px;border-radius:12px;object-fit:cover;flex-shrink:0;
-      border:1px solid rgba(186,230,253,0.65);background:#04132b;
-    }
-    .hero-phones{display:flex;align-items:flex-end;gap:6px;flex:1;min-width:0}
-    .iphone-mockup{
-      width:54px;height:118px;border-radius:13px;padding:3px;
-      background:linear-gradient(145deg,#334155 0%,#0f172a 60%,#1e293b 100%);
-      border:1.5px solid rgba(125,211,252,0.65);box-shadow:0 10px 22px rgba(0,0,0,0.5);display:flex;
-    }
-    .iphone-mockup.tall{width:68px;height:136px;border-color:#38bdf8}
-    .iphone-screen{
-      flex:1;border-radius:10px;padding:6px 4px;color:#fff;
-      display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-      background:radial-gradient(circle at 50% 20%,rgba(56,189,248,0.48),rgba(2,132,199,0.22) 58%,#041026 100%);
-    }
-    .iphone-island{width:22px;height:4px;border-radius:999px;background:#020617}
-    .hello-word{font-family:"Brush Script MT","Segoe Script",cursive,sans-serif;font-size:0.78rem;font-weight:700;direction:ltr;text-align:center}
-    .pad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%;font-size:0.52rem;font-weight:800;text-align:center}
-    .pad-grid span{background:rgba(56,189,248,0.2);border:1px solid rgba(125,211,252,0.35);border-radius:4px;padding:1px 0}
-    .iphone-home-bar{width:22px;height:2.5px;border-radius:999px;background:rgba(255,255,255,0.75)}
+    .hero-banner-svg{width:100%;height:158px;border-radius:12px;display:block;background:#041536}
 
-    .hero-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
-    .hero-kicker{font-size:0.86rem;font-weight:800;color:#93c5fd}
+    .hero-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .hero-kicker{font-size:0.84rem;font-weight:800;color:#93c5fd}
     [data-theme="light"] .hero-kicker{color:var(--muted)}
-    .hero-content h1{font-size:clamp(1.85rem,3.8vw,2.95rem);font-weight:900;font-style:italic;line-height:1.08;margin:0;color:#fff;direction:ltr;text-shadow:0 4px 20px rgba(0,184,255,0.35)}
+    .hero-content h1{font-size:clamp(1.9rem,4vw,3.1rem);font-weight:900;font-style:italic;line-height:1.06;margin:0;color:#fff;direction:ltr;text-shadow:0 4px 22px rgba(0,184,255,0.42)}
     .hero-content h1 span{color:#38bdf8}
     [data-theme="light"] .hero-content h1{color:var(--text);text-shadow:none}
-    .hero-tagline{font-size:clamp(1.08rem,2.1vw,1.5rem);font-weight:800;color:#e2e8f0;margin:0}
+    .hero-tagline{font-size:clamp(1.12rem,2.2vw,1.58rem);font-weight:800;color:#e2e8f0;margin:0}
     [data-theme="light"] .hero-tagline{color:var(--text)}
-    .hero-sub{color:#cbd5e1;font-size:0.94rem;margin:0;max-width:720px}
+    .hero-sub{color:#cbd5e1;font-size:0.92rem;margin:0;max-width:720px}
     [data-theme="light"] .hero-sub{color:var(--muted)}
     .hero-cta-pill{
       margin-top:4px;text-decoration:none;
       background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
-      font-size:0.95rem;font-weight:900;padding:8px 24px;border-radius:999px;
-      box-shadow:0 6px 22px rgba(0,184,255,0.45);display:inline-flex;align-items:center;gap:8px;
+      font-size:0.96rem;font-weight:900;padding:8px 26px;border-radius:999px;
+      box-shadow:0 6px 22px rgba(0,184,255,0.48);display:inline-flex;align-items:center;gap:8px;
     }
 
     .hero-emblem{
-      width:116px;height:116px;border-radius:50%;margin:0 auto;
+      width:112px;height:112px;border-radius:50%;margin:0 auto;
       background:radial-gradient(circle at 35% 30%,#38bdf8,#0369a1 72%,#04132b);
       border:3px solid rgba(186,230,253,0.82);box-shadow:0 0 34px rgba(0,184,255,0.58);
       display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;
     }
     .hero-emblem-mark{font-size:2.3rem;line-height:1;filter:drop-shadow(0 0 10px rgba(255,255,255,0.45))}
-    .hero-emblem small{font-size:0.64rem;letter-spacing:0.04em;margin-top:4px}
+    .hero-emblem small{font-size:0.62rem;letter-spacing:0.04em;margin-top:4px}
 
     /* شريط الفحص بدون TAC */
-    .lookup-dock{display:grid;grid-template-columns:155px minmax(0,1fr) 155px;align-items:center;gap:12px}
+    .lookup-dock{display:grid;grid-template-columns:152px minmax(0,1fr) 152px;align-items:center;gap:12px}
     .side-stat{
       display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;
-      background:rgba(3,16,42,0.88);border:1px solid rgba(56,189,248,0.42);color:#fff;font-size:0.84rem;font-weight:800;
+      background:rgba(3,16,42,0.88);border:1px solid rgba(56,189,248,0.45);color:#fff;font-size:0.84rem;font-weight:800;
     }
     .dot-ok{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex-shrink:0;transition:opacity 0.25s ease}
     .lookup-panel{
-      background:rgba(4,20,52,0.94);border:1.5px solid rgba(56,189,248,0.58);
+      background:rgba(4,20,52,0.94);border:1.5px solid rgba(56,189,248,0.62);
       border-radius:18px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.48);
     }
     [data-theme="light"] .lookup-panel{background:var(--surface)}
     .lookup-head{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
     .lookup-badge{
       background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
-      font-size:0.92rem;font-weight:900;padding:6px 22px;border-radius:999px;
+      font-size:0.92rem;font-weight:900;padding:6px 24px;border-radius:999px;
       box-shadow:0 4px 16px rgba(0,184,255,0.35);
     }
     .free-pill{background:rgba(34,197,94,0.2);color:var(--ok);font-size:0.8rem;font-weight:800;padding:3px 10px;border-radius:999px}
@@ -233,17 +204,17 @@
     .tips-popover-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-weight:800;margin-bottom:4px}
     .tips-popover ul{margin:0;padding-inline-start:18px}
 
-    #imeiForm{display:grid;grid-template-columns:210px minmax(0,1fr) 175px;gap:10px;align-items:center}
+    #imeiForm{display:grid;grid-template-columns:235px minmax(0,1fr) 185px;gap:10px;align-items:center}
     .field{
-      width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);
-      background:#f8fafc;color:#0f172a;padding:8px 14px;font-size:0.94rem;font-weight:700;outline:none;
+      width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);
+      background:#f8fafc;color:#0f172a;padding:8px 14px;font-size:0.95rem;font-weight:700;outline:none;
     }
     #imeiInput.imei-field{font-family:var(--mono);letter-spacing:0.04em;direction:ltr;text-align:left}
     #imeiInput.valid{border-color:var(--ok)}
     #imeiInput.invalid{border-color:var(--err)}
     .primary-btn{
-      width:100%;min-height:46px;border:none;border-radius:12px;
-      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;font-size:0.98rem;font-weight:900;
+      width:100%;min-height:48px;border:none;border-radius:12px;
+      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;font-size:1rem;font-weight:900;
       cursor:pointer;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,184,255,0.35);
     }
     .primary-btn:disabled{opacity:0.65;cursor:not-allowed}
@@ -372,7 +343,7 @@
     @media(max-width:1120px){
       .featured-4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       .hero-grid,.lookup-dock{grid-template-columns:1fr;text-align:center}
-      .hero-visual-card{justify-content:center;max-width:420px;margin:0 auto}
+      .hero-visual-card{justify-content:center;max-width:440px;margin:0 auto}
       .side-stat{justify-content:center}
       #imeiForm{grid-template-columns:1fr 1fr}
       .primary-btn{grid-column:1 / -1}
@@ -381,7 +352,6 @@
       .ys-top-nav,.ys-controls{display:none}
       #ysMenuBtn{display:inline-flex}
       .wrap{padding:8px 10px 112px}
-      .hero-phones{display:none}
       .ai-fab{width:38px;height:38px;font-size:16px;bottom:12px;inset-inline-start:12px}
       #imeiInput.imei-field{padding-inline-end:52px}
     }
@@ -400,7 +370,9 @@
   <div class="wrap">
     <header class="ys-header" dir="ltr">
       <a href="index.html" class="ys-brand-link">
-        <span class="ys-logo-ring"><img src="logo.png" alt="GSM Yasser Server" onerror="this.style.display='none'" /></span>
+        <span class="ys-logo-ring">
+          <img src="logo.png" alt="GSM Yasser Server" onerror="this.style.display='none';this.parentElement.textContent='YS';" />
+        </span>
         <span class="ys-brand-stack">
           <span class="ys-brand-title">GSM <span>Yasser</span> Server</span>
           <span class="ys-brand-sub">iPhone IMEI Check &amp; GSX Reports</span>
@@ -451,23 +423,48 @@
     <section class="hero-stage" id="top" aria-label="مقدمة المنصة">
       <div class="hero-grid">
         <div class="hero-visual-card" aria-hidden="true">
-          <img src="./IMG-20261215-WA0001.jpg" alt="" class="hero-banner-thumb" onerror="this.style.display='none'" />
-          <div class="hero-phones">
-            <div class="iphone-mockup">
-              <div class="iphone-screen">
-                <div class="iphone-island"></div>
-                <div class="pad-grid"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
-                <div class="iphone-home-bar"></div>
-              </div>
-            </div>
-            <div class="iphone-mockup tall">
-              <div class="iphone-screen">
-                <div class="iphone-island"></div>
-                <div class="hello-word">IMEI Check</div>
-                <div class="iphone-home-bar"></div>
-              </div>
-            </div>
-          </div>
+          <svg class="hero-banner-svg" viewBox="0 0 380 196" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgBanner" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#04193f"/>
+                <stop offset="55%" stop-color="#0b3f8c"/>
+                <stop offset="100%" stop-color="#021029"/>
+              </linearGradient>
+              <linearGradient id="screenGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#0369a1" stop-opacity="0.18"/>
+              </linearGradient>
+            </defs>
+            <rect width="380" height="196" fill="url(#bgBanner)"/>
+            <g fill="#7dd3fc" opacity="0.25">
+              <circle cx="255" cy="48" r="2.2"/><circle cx="272" cy="44" r="2"/><circle cx="290" cy="54" r="2.5"/>
+              <circle cx="310" cy="46" r="2.1"/><circle cx="330" cy="58" r="2.4"/><circle cx="350" cy="50" r="2"/>
+              <circle cx="264" cy="70" r="2.2"/><circle cx="284" cy="78" r="2.4"/><circle cx="304" cy="72" r="2.5"/>
+              <circle cx="324" cy="84" r="2.2"/><circle cx="344" cy="76" r="2.1"/><circle cx="276" cy="102" r="2.2"/>
+              <circle cx="298" cy="108" r="2.4"/><circle cx="320" cy="102" r="2.2"/><circle cx="290" cy="128" r="2"/>
+            </g>
+            <!-- هاتف يساري -->
+            <rect x="16" y="16" width="102" height="164" rx="17" fill="#0f172a" stroke="#7dd3fc" stroke-width="2.6"/>
+            <rect x="22" y="23" width="90" height="150" rx="13" fill="url(#screenGlow)"/>
+            <rect x="50" y="27" width="34" height="6" rx="3" fill="#020617"/>
+            <text x="67" y="54" fill="#e0f2fe" font-size="10" font-weight="800" text-anchor="middle" font-family="monospace">IMEI CHECK</text>
+            <g fill="#0ea5e9" fill-opacity="0.34" stroke="#bae6fd" stroke-width="0.9">
+              <rect x="32" y="64" width="20" height="17" rx="3.5"/><rect x="57" y="64" width="20" height="17" rx="3.5"/><rect x="82" y="64" width="20" height="17" rx="3.5"/>
+              <rect x="32" y="86" width="20" height="17" rx="3.5"/><rect x="57" y="86" width="20" height="17" rx="3.5"/><rect x="82" y="86" width="20" height="17" rx="3.5"/>
+              <rect x="32" y="108" width="20" height="17" rx="3.5"/><rect x="57" y="108" width="20" height="17" rx="3.5"/><rect x="82" y="108" width="20" height="17" rx="3.5"/>
+            </g>
+            <rect x="32" y="135" width="70" height="20" rx="7" fill="#00b8ff"/>
+            <text x="67" y="148" fill="#ffffff" font-size="9" font-weight="800" text-anchor="middle">*#06# READY</text>
+            <!-- بطاقة تقرير جانبية -->
+            <rect x="132" y="32" width="230" height="132" rx="13" fill="#041536" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1.6"/>
+            <circle cx="154" cy="56" r="6.5" fill="#22c55e"/>
+            <text x="169" y="60" fill="#e0f2fe" font-size="10.5" font-weight="800">GSX &amp; IMEI REPORT</text>
+            <rect x="150" y="76" width="184" height="8" rx="4" fill="#38bdf8" opacity="0.4"/>
+            <rect x="150" y="95" width="152" height="8" rx="4" fill="#38bdf8" opacity="0.3"/>
+            <rect x="150" y="114" width="168" height="8" rx="4" fill="#22c55e" opacity="0.45"/>
+            <rect x="150" y="134" width="102" height="16" rx="8" fill="#0284c7"/>
+            <text x="201" y="145" fill="#fff" font-size="8.5" font-weight="800" text-anchor="middle">PDF VERIFIED</text>
+          </svg>
         </div>
 
         <div class="hero-content">
@@ -521,8 +518,8 @@
               <option value="iPhone 14 Pro">iPhone 14 Pro</option>
               <option value="iPhone 8 Plus (A1897)">iPhone 8 Plus (A1897)</option>
             </select>
-            <label for="imeiInput" class="sr-only">رقم IMEI أو الطراز</label>
-            <input type="text" id="imeiInput" name="imei" class="field imei-field" maxlength="17" inputmode="text" autocomplete="off" dir="ltr" placeholder="أدخل رقم IMEI (15 رقماً) أو الطراز" required />
+            <label for="imeiInput" class="sr-only">رقم IMEI</label>
+            <input type="text" id="imeiInput" name="imei" class="field imei-field" maxlength="15" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="أدخل رقم IMEI (15 رقماً)" required />
             <button type="submit" class="primary-btn" id="freeCheckBtn">
               <span class="progress"></span>
               <span id="freeCheckBtnText" data-i18n="freeBtn">⚡ بدء الفحص</span>
@@ -705,7 +702,7 @@
       <button type="button" class="ai-close-btn" id="aiCloseBtn" aria-label="إغلاق المساعد الذكي">✕</button>
     </div>
     <div class="ai-messages" id="aiMessages">
-      <div class="ai-msg bot" id="aiWelcomeMsg">أهلاً بك! اسألني عن أي موضوع عام أو تقني أو عن خدمات الاستعلام في الموقع.</div>
+      <div class="ai-msg bot" id="aiWelcomeMsg">أهلاً بك! اسألني عن خدمات الاستعلام في الموقع.</div>
     </div>
     <form class="ai-form" id="aiForm">
       <label for="aiInput" class="sr-only">اكتب سؤالك هنا</label>
@@ -729,7 +726,6 @@
       workerUrl: "https://gsm-yasser-ai.yasserkhelifi125.workers.dev",
       tgChannel: "https://t.me/+DuzJnUWkudIwZmJk",
       tgBot: "https://t.me/gsmyasseralerts_bot",
-      botUser: "gsmyasseralerts_bot",
       waPhone: "+213657241710", waDigits: "213657241710",
       supportEmail: "support@gsm-yasser.com",
       maxHistory: 30,
@@ -772,15 +768,14 @@
         pillImei: "فحص IMEI", pillServices: "التقارير", pillAbout: "من نحن", pillChannel: "تلغرام",
         legal1: "سياسة الاسترجاع", legal2: "من نحن", legal3: "سياسة الخصوصية", copy: "GSM Yasser Server — منصة استعلام مستقلة.",
         hintValid: "✓ رقم IMEI صالح (15 رقماً) — جاهز للفحص.", hintInvalidLuhn: "✗ رقم IMEI غير صالح (تحقق Luhn فشل).",
-        hintTac: "بادئة TAC (8 أرقام) — اضغط إرسال.", hintModel: "رقم طراز — اضغط إرسال.",
-        hintFormat: "أدخل 15 رقماً، أو TAC (8 أرقام)، أو رقم طراز (مثل A1897).",
-        enterQueryWarn: "أدخل رقم IMEI أو TAC أو الطراز", invalidImeiErr: "رقم IMEI غير صالح",
+        hintFormat: "أدخل رقم IMEI المكوّن من 15 رقماً.",
+        enterQueryWarn: "أدخل رقم IMEI المكوّن من 15 رقماً", invalidImeiErr: "رقم IMEI غير صالح",
         offlineResultWarn: "تعذّر الاتصال بالخدمة — عرضنا نتيجة محلية.", checkSuccessOk: "تم الفحص بنجاح.",
         historyEmpty: "لا يوجد سجل فحوصات بعد.", modalClose: "إغلاق",
-        aiTitle: "المساعد الذكي (AI)", aiWelcome: "أهلاً بك! اسألني عن أي موضوع عام أو تقني أو عن خدمات الاستعلام في الموقع.",
+        aiTitle: "المساعد الذكي (AI)", aiWelcome: "أهلاً بك! اسألني عن خدمات الاستعلام في الموقع.",
         aiPlaceholder: "اكتب سؤالك هنا...", aiSend: "إرسال", aiThinking: "جاري التفكير...",
         aiErrNoReply: "تعذر الحصول على رد الآن.", aiErrHttp: "تعذر إكمال الطلب (رمز الخطأ: {status}).", aiErrNet: "حدث خطأ في الاتصال بالخادم.",
-        specLabels: { brand: "العلامة", model: "الطراز", year: "السنة", display: "الشاشة", network: "الشبكات", battery: "البطارية", camera: "الكاميرا", os: "نظام التشغيل", chipset: "المعالج", tac: "TAC" }
+        specLabels: { brand: "العلامة", model: "الطراز", year: "السنة", display: "الشاشة", network: "الشبكات", battery: "البطارية", camera: "الكاميرا", os: "نظام التشغيل", chipset: "المعالج" }
       },
       en: {
         themeDark: "Dark", themeLight: "Light",
@@ -806,14 +801,14 @@
         pillImei: "IMEI Check", pillServices: "Reports", pillAbout: "About", pillChannel: "Telegram",
         legal1: "Refund Policy", legal2: "About Us", legal3: "Privacy Policy", copy: "GSM Yasser Server — Independent lookup platform.",
         hintValid: "✓ Valid IMEI (15 digits).", hintInvalidLuhn: "✗ Invalid IMEI (Luhn failed).",
-        hintTac: "TAC prefix (8 digits).", hintModel: "Model number.", hintFormat: "Enter 15 digits, 8-digit TAC, or model.",
-        enterQueryWarn: "Enter IMEI, TAC, or model", invalidImeiErr: "Invalid IMEI",
+        hintFormat: "Enter a 15-digit IMEI.",
+        enterQueryWarn: "Enter a 15-digit IMEI", invalidImeiErr: "Invalid IMEI",
         offlineResultWarn: "Service unreachable — local fallback.", checkSuccessOk: "Check completed.",
         historyEmpty: "No check history yet.", modalClose: "Close",
         aiTitle: "AI Assistant", aiWelcome: "Hi! Ask me about iPhone lookup reports.",
         aiPlaceholder: "Type your question...", aiSend: "Send", aiThinking: "Thinking...",
         aiErrNoReply: "No reply right now.", aiErrHttp: "Request failed ({status}).", aiErrNet: "Connection error.",
-        specLabels: { brand: "Brand", model: "Model", year: "Year", display: "Display", network: "Network", battery: "Battery", camera: "Camera", os: "OS", chipset: "Chipset", tac: "TAC" }
+        specLabels: { brand: "Brand", model: "Model", year: "Year", display: "Display", network: "Network", battery: "Battery", camera: "Camera", os: "OS", chipset: "Chipset" }
       },
       fr: {
         themeDark: "Sombre", themeLight: "Clair",
@@ -839,14 +834,14 @@
         pillImei: "IMEI", pillServices: "Rapports", pillAbout: "À propos", pillChannel: "Telegram",
         legal1: "Remboursement", legal2: "À propos", legal3: "Confidentialité", copy: "GSM Yasser Server — Plateforme indépendante.",
         hintValid: "✓ IMEI valide.", hintInvalidLuhn: "✗ IMEI invalide.",
-        hintTac: "Préfixe TAC.", hintModel: "Modèle.", hintFormat: "15 chiffres, TAC ou modèle.",
-        enterQueryWarn: "Entrez IMEI, TAC ou modèle", invalidImeiErr: "IMEI invalide",
+        hintFormat: "Entrez un IMEI à 15 chiffres.",
+        enterQueryWarn: "Entrez un IMEI à 15 chiffres", invalidImeiErr: "IMEI invalide",
         offlineResultWarn: "Service indisponible.", checkSuccessOk: "Vérification réussie.",
         historyEmpty: "Aucun historique.", modalClose: "Fermer",
         aiTitle: "Assistant IA", aiWelcome: "Bonjour ! Posez vos questions.",
         aiPlaceholder: "Votre question...", aiSend: "Envoyer", aiThinking: "Réflexion...",
         aiErrNoReply: "Aucune réponse.", aiErrHttp: "Erreur ({status}).", aiErrNet: "Erreur réseau.",
-        specLabels: { brand: "Marque", model: "Modèle", year: "Année", display: "Écran", network: "Réseau", battery: "Batterie", camera: "Caméra", os: "OS", chipset: "Puce", tac: "TAC" }
+        specLabels: { brand: "Marque", model: "Modèle", year: "Année", display: "Écran", network: "Réseau", battery: "Batterie", camera: "Caméra", os: "OS", chipset: "Puce" }
       }
     };
 
@@ -927,13 +922,11 @@
       }
       return sum % 10 === 0;
     }
-    function analyzeQuery(q) {
-      const v = (q || "").trim();
+    function analyzeImei(q) {
+      const v = (q || "").replace(/\D/g, "").trim();
       if (!v) return { type: "empty" };
-      if (/^\d{15}$/.test(v)) return { type: "imei", valid: luhnCheck(v) };
-      if (/^\d{8}$/.test(v)) return { type: "tac" };
-      if (/^[Aa]\d{4}$/.test(v)) return { type: "model" };
-      return { type: "unknown" };
+      if (/^\d{15}$/.test(v)) return { type: "imei", value: v, valid: luhnCheck(v) };
+      return { type: "invalid", value: v };
     }
 
     const imeiInput = $("#imeiInput"), modelSelect = $("#modelSelect"),
@@ -943,17 +936,19 @@
           sixSpecsCard = $("#sixSpecsCard"), reportBox = $("#reportBox");
 
     function updateHint() {
-      const v = imeiInput.value.trim();
+      const raw = imeiInput.value.trim();
+      const digits = raw.replace(/\D/g, "");
+      if (digits !== raw) imeiInput.value = digits;
       imeiHint.className = "imei-hint";
       imeiInput.classList.remove("valid", "invalid");
-      if (!v) { imeiHint.textContent = ""; return; }
-      const a = analyzeQuery(v);
+      if (!digits) { imeiHint.textContent = ""; return; }
+      const a = analyzeImei(digits);
       if (a.type === "imei") {
         if (a.valid) { imeiHint.textContent = t("hintValid"); imeiHint.classList.add("ok"); imeiInput.classList.add("valid"); }
         else { imeiHint.textContent = t("hintInvalidLuhn"); imeiHint.classList.add("err"); imeiInput.classList.add("invalid"); }
-      } else if (a.type === "tac") { imeiHint.textContent = t("hintTac"); imeiHint.classList.add("ok"); }
-      else if (a.type === "model") { imeiHint.textContent = t("hintModel"); imeiHint.classList.add("ok"); }
-      else { imeiHint.textContent = t("hintFormat"); }
+      } else {
+        imeiHint.textContent = t("hintFormat");
+      }
     }
     imeiInput.addEventListener("input", updateHint);
 
@@ -980,15 +975,13 @@
     function setStatus(msg, type) { statusMsg.textContent = msg || ""; statusMsg.className = "msg" + (type ? " " + type : ""); }
     function safeSetMultiline(el, text) { if (!el) return; el.textContent = ""; el.style.whiteSpace = "pre-wrap"; el.appendChild(document.createTextNode(String(text ?? ""))); }
 
-    function showResult(data, query) {
+    function showResult(data, imei) {
       resultPanel.classList.add("visible");
       resultPanel.style.display = "block";
       const found = Boolean(data?.found ?? data?.ok ?? data?.specs?.tac_found ?? data?.model ?? data?.model_name);
-      const imei = String(data?.imei ?? query ?? "").trim();
-      const tac = String(data?.tac ?? query.slice(0, 8)).trim();
       const brand = String(data?.brand ?? data?.specs?.brand ?? "").trim();
       const modelName = String(data?.model ?? data?.model_name ?? modelSelect.value ?? "").trim();
-      resultSummary.textContent = `IMEI: ${imei || "-"} | Brand: ${brand || "-"} | Model: ${modelName || "-"} | TAC: ${tac || "-"}`;
+      resultSummary.textContent = `IMEI: ${imei || "-"} | Brand: ${brand || "-"} | Model: ${modelName || "-"}`;
 
       if (!found) {
         notFoundNotice.style.display = "";
@@ -998,12 +991,15 @@
         return;
       }
       notFoundNotice.style.display = "none";
-      renderSpecs(data?.specs || { brand, model: modelName, tac });
-      safeSetMultiline(reportBox, data?.report || `${brand || "جهاز"} — ${modelName || "طراز غير محدد"} (TAC: ${tac || "-"})`);
+      const cleanSpecs = { ...(data?.specs || {}) };
+      delete cleanSpecs.tac;
+      delete cleanSpecs.tac_found;
+      renderSpecs({ brand, model: modelName, ...cleanSpecs });
+      safeSetMultiline(reportBox, data?.report || `${brand || "جهاز"} — ${modelName || "طراز غير محدد"}`);
       reportBox.classList.add("visible");
     }
 
-    async function doCheck(query) {
+    async function doCheck(imei) {
       setStatus(t("checkingBtn"), "warn");
       freeCheckBtn.disabled = true;
       freeCheckBtn.classList.add("loading");
@@ -1012,26 +1008,25 @@
         const res = await fetch(`${CONFIG.apiBase}/check`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, imei: query, model: modelSelect.value || undefined })
+          body: JSON.stringify({ query: imei, imei, model: modelSelect.value || undefined })
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const raw = await res.json();
         const modelName = raw?.model_name ?? raw?.model ?? raw?.specs?.model_name ?? "";
         const brandName = raw?.brand ?? raw?.specs?.brand ?? "";
-        const tacCode = raw?.tac ?? raw?.specs?.tac ?? "";
         const data = {
           ...raw,
           found: Boolean(raw?.found ?? raw?.ok ?? raw?.specs?.tac_found ?? (modelName && !/^TAC\s+\d+\s+Device$/i.test(String(modelName)))),
-          brand: brandName, model: modelName, model_name: modelName, tac: tacCode,
-          specs: { ...(raw?.specs || {}), brand: brandName, model_name: modelName, tac: tacCode }
+          brand: brandName, model: modelName, model_name: modelName,
+          specs: { ...(raw?.specs || {}), brand: brandName, model_name: modelName }
         };
-        showResult(data, query);
+        showResult(data, imei);
         setStatus(t("checkSuccessOk"), "ok");
-        const h = getHistory(); h.unshift({ q: query, ts: Date.now() }); saveHistory(h); updateHistoryCount();
+        const h = getHistory(); h.unshift({ q: imei, ts: Date.now() }); saveHistory(h); updateHistoryCount();
         toast(t("checkSuccessOk"), "ok");
       } catch (err) {
         console.warn("[GSM] API error:", err);
-        showResult({ found: false }, query);
+        showResult({ found: false }, imei);
         setStatus(t("offlineResultWarn"), "warn");
         toast(t("offlineResultWarn"), "warn");
       } finally {
@@ -1043,12 +1038,11 @@
 
     imeiForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const q = (imeiInput.value.trim() || modelSelect.value.trim());
-      const a = analyzeQuery(q);
-      if (a.type === "empty" || a.type === "unknown") { setStatus(t("enterQueryWarn"), "err"); return; }
-      if (a.type === "imei" && !a.valid) { setStatus(t("invalidImeiErr"), "err"); return; }
+      const a = analyzeImei(imeiInput.value);
+      if (a.type === "empty" || a.type === "invalid") { setStatus(t("enterQueryWarn"), "err"); return; }
+      if (!a.valid) { setStatus(t("invalidImeiErr"), "err"); return; }
       setStatus("");
-      doCheck(q);
+      doCheck(a.value);
     });
 
     $("#copyImeiBtn")?.addEventListener("click", async () => {
@@ -1189,7 +1183,6 @@
       } finally { aiBusy = false; aiSend.disabled = false; aiMessages.scrollTop = aiMessages.scrollHeight; }
     });
 
-    // تحديث تلقائي خفيف بدون إعادة تحميل مفاجئة
     let autoSyncTimer = null;
     async function syncPlatformState() {
       if (document.hidden) return;
