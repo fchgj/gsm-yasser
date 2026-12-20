@@ -427,8 +427,8 @@
         </aside>
 
         <div class="gys-slider" id="gysSlider">
-          <img src="1000129125.jpg" class="active" alt="GSM Yasser Server" onerror="this.style.display='none'">
-          <img src="1000129124.jpg" alt="GSM Yasser Server" onerror="this.style.display='none'">
+          <img src="./1000129125.jpg" class="active" alt="GSM Yasser Server Banner 1">
+          <img src="./1000129124.jpg" alt="GSM Yasser Server Banner 2">
           <div class="gys-dots"></div>
         </div>
 
@@ -674,29 +674,68 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script>
-  (function(){
-    var imgs=document.querySelectorAll('#gysSlider img');
-    var list=['1000129125.jpg','1000129124.jpg'];
-    imgs.forEach(function(img,n){ if(list[n]) img.src=list[n]; });
-    var dots=document.querySelector('#gysSlider .gys-dots');
-    var i=0,timer;
-    imgs.forEach(function(_,n){
-      var d=document.createElement('span');
-      d.onclick=function(){show(n);restart();};
-      dots.appendChild(d);
+  (function () {
+    var slider = document.getElementById('gysSlider');
+    if (!slider) return;
+
+    var imgs = Array.from(slider.querySelectorAll('img'));
+    var dots = slider.querySelector('.gys-dots');
+    var sources = [
+      ['./1000129125.jpg', '1000129125.jpg', './assets/1000129125.jpg', './img/1000129125.jpg'],
+      ['./1000129124.jpg', '1000129124.jpg', './assets/1000129124.jpg', './img/1000129124.jpg']
+    ];
+
+    var index = 0;
+    var timer = null;
+
+    function attachFallback(img, candidates) {
+      var attempt = 0;
+      img.addEventListener('error', function () {
+        attempt += 1;
+        if (attempt < candidates.length) {
+          img.src = candidates[attempt];
+        } else {
+          img.dataset.broken = '1';
+        }
+      });
+      img.src = candidates[0];
+    }
+
+    dots.innerHTML = '';
+    imgs.forEach(function (img, n) {
+      if (sources[n]) {
+        attachFallback(img, sources[n]);
+      }
+      var dot = document.createElement('span');
+      if (n === 0) dot.classList.add('active');
+      dot.addEventListener('click', function () {
+        show(n);
+        restart();
+      });
+      dots.appendChild(dot);
     });
-    function show(n){
-      imgs[i].classList.remove('active');
-      dots.children[i].classList.remove('active');
-      i=n;
-      imgs[i].classList.add('active');
-      dots.children[i].classList.add('active');
+
+    function show(n) {
+      if (!imgs.length) return;
+      imgs[index].classList.remove('active');
+      if (dots.children[index]) dots.children[index].classList.remove('active');
+
+      index = (n + imgs.length) % imgs.length;
+      imgs[index].classList.add('active');
+      if (dots.children[index]) dots.children[index].classList.add('active');
     }
-    function restart(){
+
+    function restart() {
       clearInterval(timer);
-      timer=setInterval(function(){show((i+1)%imgs.length);},4000);
+      if (imgs.length > 1) {
+        timer = setInterval(function () {
+          show(index + 1);
+        }, 4000);
+      }
     }
-    if(imgs.length){show(0);restart();}
+
+    show(0);
+    restart();
   })();
   </script>
 
