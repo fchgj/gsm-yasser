@@ -427,8 +427,8 @@
         </aside>
 
         <div class="gys-slider" id="gysSlider">
-          <img src="1000129114.png" class="active" alt="GSM Yasser Server">
-          <img src="1000129113_2.jpg" alt="GSM Yasser Server">
+          <img src="1000129125.jpg" class="active" alt="GSM Yasser Server" onerror="this.style.display='none'">
+          <img src="1000129124.jpg" alt="GSM Yasser Server" onerror="this.style.display='none'">
           <div class="gys-dots"></div>
         </div>
 
@@ -676,6 +676,8 @@
   <script>
   (function(){
     var imgs=document.querySelectorAll('#gysSlider img');
+    var list=['1000129125.jpg','1000129124.jpg'];
+    imgs.forEach(function(img,n){ if(list[n]) img.src=list[n]; });
     var dots=document.querySelector('#gysSlider .gys-dots');
     var i=0,timer;
     imgs.forEach(function(_,n){
@@ -694,7 +696,7 @@
       clearInterval(timer);
       timer=setInterval(function(){show((i+1)%imgs.length);},4000);
     }
-    show(0);restart();
+    if(imgs.length){show(0);restart();}
   })();
   </script>
 
