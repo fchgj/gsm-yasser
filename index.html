@@ -100,20 +100,31 @@
 
     #ysMenuBtn{
       display:none;background:var(--surface-2);color:var(--text);border:1px solid var(--border);
-      border-radius:9px;padding:4px 10px;font-size:19px;cursor:pointer;
+      border-radius:9px;padding:5px 11px;font-size:19px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;
     }
-    .ys-header nav{
-      display:none;position:absolute;inset-inline-end:0;top:calc(100% + 6px);
-      width:min(265px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--border);
-      border-radius:12px;padding:6px;box-shadow:var(--shadow);flex-direction:column;gap:2px;z-index:400;
+
+    /* القائمة المنسدلة (Drawer) — إصلاح المحاذاة والاتجاه */
+    .ys-header nav#ysMenu{
+      display:none;position:absolute;inset-inline-start:0;inset-inline-end:0;top:calc(100% + 8px);
+      width:100%;max-width:420px;margin-inline-start:auto;
+      background:linear-gradient(180deg,#061838 0%,#041129 100%);
+      border:1px solid rgba(56,189,248,0.45);border-radius:14px;padding:8px;
+      box-shadow:0 18px 40px rgba(0,0,0,0.65);flex-direction:column;gap:4px;z-index:450;
+      max-height:min(76vh,540px);overflow-y:auto;
     }
-    .ys-header nav.open{display:flex;animation:fadeIn 0.16s ease}
-    .ys-header nav a,.ys-header nav .ys-nav-action{
-      display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;
-      border-radius:8px;color:var(--text);text-decoration:none;background:transparent;border:none;
-      font-family:inherit;font-size:0.86rem;font-weight:700;cursor:pointer;text-align:start;
+    [data-theme="light"] .ys-header nav#ysMenu{background:var(--surface);border-color:var(--border)}
+    .ys-header nav#ysMenu.open{display:flex;animation:fadeIn 0.16s ease}
+    .ys-header nav#ysMenu a,
+    .ys-header nav#ysMenu .ys-nav-action{
+      display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;
+      border-radius:10px;color:var(--text);text-decoration:none;background:transparent;border:1px solid transparent;
+      font-family:inherit;font-size:0.9rem;font-weight:800;cursor:pointer;text-align:start;
     }
-    .ys-header nav a:hover,.ys-header nav .ys-nav-action:hover{background:var(--surface-2)}
+    .ys-header nav#ysMenu a:hover,
+    .ys-header nav#ysMenu .ys-nav-action:hover{background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.28)}
+    .ys-nav-label{flex:1;min-width:0;text-align:start}
+    .ys-nav-meta{flex-shrink:0;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+    .ys-nav-sep{height:1px;background:var(--border);margin:4px 6px}
 
     .hero-stage{
       position:relative;border-radius:18px;padding:18px 16px 20px;
@@ -143,7 +154,7 @@
     .hello-word{font-family:"Brush Script MT","Segoe Script",cursive,sans-serif;font-size:1.05rem;font-weight:700;direction:ltr}
     .iphone-home-bar{width:28px;height:3px;border-radius:999px;background:rgba(255,255,255,0.75)}
 
-    .hero-center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .hero-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
     .hero-kicker{font-size:0.86rem;font-weight:800;color:#93c5fd}
     [data-theme="light"] .hero-kicker{color:var(--muted)}
     .hero-content h1{font-size:clamp(1.75rem,3.6vw,2.75rem);font-weight:900;font-style:italic;line-height:1.08;margin:0;color:#fff;direction:ltr}
@@ -194,7 +205,7 @@
       width:100%;min-height:42px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);
       background:#f8fafc;color:#0f172a;padding:8px 12px;font-size:0.92rem;font-weight:700;outline:none;
     }
-    #imeiInput.imei-field{font-family:var(--mono);letter-spacing:0.06em;direction:ltr;text-align:left}
+    #imeiInput.imei-field{font-family:var(--mono);letter-spacing:0.04em;direction:ltr;text-align:left}
     #imeiInput.valid{border-color:var(--ok)}
     #imeiInput.invalid{border-color:var(--err)}
     .primary-btn{
@@ -323,6 +334,7 @@
     @media(max-width:1080px){
       .featured-4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       .hero-grid,.lookup-dock{grid-template-columns:1fr;text-align:center}
+      .side-stat{justify-content:center}
       #imeiForm{grid-template-columns:1fr 1fr}
       .primary-btn{grid-column:1 / -1}
     }
@@ -330,10 +342,13 @@
       .ys-top-nav,.ys-controls{display:none}
       #ysMenuBtn{display:inline-flex}
       .wrap{padding:8px 10px 112px}
+      .hero-phones{display:none}
       .ai-fab{width:38px;height:38px;font-size:16px;bottom:12px;inset-inline-start:12px}
+      #imeiInput.imei-field{padding-inline-end:52px}
     }
     @media(max-width:560px){
       .featured-4-grid,#imeiForm{grid-template-columns:1fr}
+      .ys-header nav#ysMenu{max-width:none}
     }
   </style>
 </head>
@@ -378,17 +393,19 @@
 
       <button type="button" id="ysMenuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="ysMenu">☰</button>
       <nav id="ysMenu" aria-label="القائمة الرئيسية">
-        <a href="index.html" data-i18n="navHome">الرئيسية</a>
-        <a href="order.html" data-i18n="navOrder">طلب خدمة</a>
-        <a href="steps.html" data-i18n="navSteps">خطوات الطلب</a>
-        <a href="news.html" data-i18n="navNews">الأخبار</a>
-        <a href="report.html" data-i18n="navReport">التقارير</a>
-        <button type="button" class="ys-nav-action" data-modal="about"><span data-i18n="menuAbout">ℹ️ من نحن</span><span>→</span></button>
-        <button type="button" class="ys-nav-action" data-modal="refund"><span data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span>→</span></button>
-        <button type="button" class="ys-nav-action" id="menuAlertsHistory"><span data-i18n="menuAlertsHistory">🔔 سجل الفحوصات</span><span class="ltr-num" id="menuHistoryCount">0</span></button>
-        <button type="button" class="ys-nav-action" id="menuClearHistory"><span data-i18n="menuClearHistory">🗑️ مسح سجل الفحوصات</span><span>×</span></button>
-        <button type="button" class="ys-nav-action" id="drawerLangBtn">🌐 العربية / FR / EN</button>
-        <button type="button" class="ys-nav-action" id="drawerThemeBtn">🌓 تبديل السمة</button>
+        <a href="index.html"><span class="ys-nav-label" data-i18n="navHome">الرئيسية</span><span class="ys-nav-meta">›</span></a>
+        <a href="order.html"><span class="ys-nav-label" data-i18n="navOrder">طلب خدمة</span><span class="ys-nav-meta">›</span></a>
+        <a href="steps.html"><span class="ys-nav-label" data-i18n="navSteps">خطوات الطلب</span><span class="ys-nav-meta">›</span></a>
+        <a href="news.html"><span class="ys-nav-label" data-i18n="navNews">الأخبار</span><span class="ys-nav-meta">›</span></a>
+        <a href="report.html"><span class="ys-nav-label" data-i18n="navReport">التقارير</span><span class="ys-nav-meta">›</span></a>
+        <div class="ys-nav-sep" role="separator"></div>
+        <button type="button" class="ys-nav-action" data-modal="about"><span class="ys-nav-label" data-i18n="menuAbout">ℹ️ من نحن</span><span class="ys-nav-meta">→</span></button>
+        <button type="button" class="ys-nav-action" data-modal="refund"><span class="ys-nav-label" data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span class="ys-nav-meta">→</span></button>
+        <button type="button" class="ys-nav-action" id="menuAlertsHistory"><span class="ys-nav-label" data-i18n="menuAlertsHistory">🔔 سجل الفحوصات</span><span class="ys-nav-meta ltr-num" id="menuHistoryCount">0</span></button>
+        <button type="button" class="ys-nav-action" id="menuClearHistory"><span class="ys-nav-label" data-i18n="menuClearHistory">🗑️ مسح سجل الفحوصات</span><span class="ys-nav-meta">×</span></button>
+        <div class="ys-nav-sep" role="separator"></div>
+        <button type="button" class="ys-nav-action" id="drawerLangBtn"><span class="ys-nav-label" data-i18n="drawerLang">🌐 العربية / FR / EN</span><span class="ys-nav-meta" id="drawerLangCode">AR</span></button>
+        <button type="button" class="ys-nav-action" id="drawerThemeBtn"><span class="ys-nav-label" data-i18n="drawerTheme">🌓 تبديل السمة</span><span class="ys-nav-meta" id="drawerThemeState">DARK</span></button>
       </nav>
     </header>
 
@@ -676,6 +693,7 @@
         navHome: "الرئيسية", navServices: "خدماتنا", navOrder: "طلب خدمة", navSteps: "خطوات الطلب", navNews: "الأخبار", navReport: "التقارير",
         menuAbout: "ℹ️ من نحن", menuRefund: "📜 سياسة الاسترجاع",
         menuAlertsHistory: "🔔 سجل الفحوصات", menuClearHistory: "🗑️ مسح سجل الفحوصات",
+        drawerLang: "🌐 اللغة (AR / FR / EN)", drawerTheme: "🌓 تبديل السمة",
         historyClearedToast: "تم مسح سجل الفحوصات.",
         promoTitle: "جميع خدمات آيفون في مكان واحد",
         heroKicker: "مرحباً بكم في",
@@ -713,6 +731,7 @@
         navHome: "Home", navServices: "Services", navOrder: "Order", navSteps: "Steps", navNews: "News", navReport: "Reports",
         menuAbout: "ℹ️ About Us", menuRefund: "📜 Refund Policy",
         menuAlertsHistory: "🔔 Check History", menuClearHistory: "🗑️ Clear Check History",
+        drawerLang: "🌐 Language (AR / FR / EN)", drawerTheme: "🌓 Toggle Theme",
         historyClearedToast: "Check history cleared.", promoTitle: "All iPhone Services in One Place",
         heroKicker: "Welcome to", heroSub: "Independent lookup platform for iPhone info via IMEI and PDF reports — pay after receiving the report.",
         safeBadge: "Safe & Trusted", serverOnline: "Site Online", selectModel: "📱 Model",
@@ -745,6 +764,7 @@
         navHome: "Accueil", navServices: "Services", navOrder: "Commander", navSteps: "Étapes", navNews: "Actualités", navReport: "Rapports",
         menuAbout: "ℹ️ À propos", menuRefund: "📜 Remboursement",
         menuAlertsHistory: "🔔 Historique", menuClearHistory: "🗑️ Effacer",
+        drawerLang: "🌐 Langue (AR / FR / EN)", drawerTheme: "🌓 Changer le thème",
         historyClearedToast: "Historique effacé.", promoTitle: "Tous les services iPhone au même endroit",
         heroKicker: "Bienvenue sur", heroSub: "Plateforme indépendante pour la consultation des infos iPhone via IMEI et rapports PDF — paiement après réception.",
         safeBadge: "Sûr & Fiable", serverOnline: "Site en ligne", selectModel: "📱 Modèle",
@@ -790,9 +810,10 @@
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem(CONFIG.themeKey, theme);
-      const icon = $("#themeIcon"), txt = $("#themeText");
+      const icon = $("#themeIcon"), txt = $("#themeText"), state = $("#drawerThemeState");
       if (icon) icon.textContent = theme === "dark" ? "☀️" : "🌙";
       if (txt) txt.textContent = theme === "dark" ? t("themeDark") : t("themeLight");
+      if (state) state.textContent = theme.toUpperCase();
     }
     function toggleTheme() { applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"); }
 
@@ -804,6 +825,7 @@
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       $$("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (I18N[lang][k] != null) el.textContent = I18N[lang][k]; });
       $$(".lang-pill-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-lang") === lang));
+      const langCode = $("#drawerLangCode"); if (langCode) langCode.textContent = lang.toUpperCase();
       const aiTitle = $("#aiHeaderTitle"); if (aiTitle) aiTitle.textContent = t("aiTitle");
       const aiWelcome = $("#aiWelcomeMsg"); if (aiWelcome) aiWelcome.textContent = t("aiWelcome");
       const aiInput = $("#aiInput"); if (aiInput) aiInput.placeholder = t("aiPlaceholder");
