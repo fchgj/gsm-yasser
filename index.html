@@ -185,6 +185,15 @@
     }
     .gys-dots span:hover{background:rgba(255,255,255,0.7)}
     .gys-dots span.active{background:#fff;transform:scale(1.2)}
+    .gys-auto-overlay{
+      position:absolute;inset-inline-start:12px;bottom:12px;z-index:4;
+      display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;
+    }
+    .gys-auto-pill{
+      background:rgba(2,16,43,0.82);color:#e0f2fe;
+      border:1px solid rgba(56,189,248,0.55);border-radius:999px;
+      padding:4px 10px;font-size:0.76rem;font-weight:800;
+    }
 
     /* شريط الفحص */
     .lookup-dock{display:grid;grid-template-columns:152px minmax(0,1fr) 152px;align-items:center;gap:12px}
@@ -463,6 +472,9 @@
             <strong>GSM Yasser Server</strong>
             <small>منصة استعلام مستقلة — تأكد من رفع 1000129125.jpg و 1000129124.jpg في نفس مجلد index.html</small>
           </div>
+          <div class="gys-auto-overlay" aria-hidden="true">
+            <span class="gys-auto-pill" id="gysAutoBadge">منصة استعلام مستقلة</span>
+          </div>
           <div class="gys-dots" aria-hidden="true"></div>
         </div>
         <!-- ===== نهاية السلايدر ===== -->
@@ -723,7 +735,8 @@
       supportEmail: "support@gsm-yasser.com",
       maxHistory: 30,
       autoSyncMs: 5 * 60 * 1000,
-      bannerIntervalMs: 4000,   // ⏱️ وقت التبديل التلقائي للبانر = 4 ثوانٍ
+      bannerIntervalMs: 4000,
+      preferredBanner: "1000129125.jpg",
       serviceKeys: {
         blacklist: "Blacklist & GSMA Check",
         sold_by: "GSX Sold By Repairs Report",
@@ -735,6 +748,10 @@
 
     const I18N = {
       ar: {
+        pageTitle: "GSM Yasser Server — منصة استعلام مستقلة",
+        metaDesc: "GSM Yasser Server — منصة استعلام مستقلة لفحص IMEI وتقارير PDF لآيفون عبر واتساب.",
+        badge: "منصة استعلام مستقلة",
+        payPolicy: "ادفع بعد استلام التقرير",
         themeDark: "داكن", themeLight: "فاتح",
         navHome: "🏠 الرئيسية", navServices: "خدماتنا", navOrder: "طلب خدمة", navSteps: "خطوات الطلب", navNews: "الأخبار", navReport: "التقارير",
         menuAbout: "ℹ️ من نحن", menuRefund: "📜 سياسة الاسترجاع",
@@ -769,6 +786,10 @@
         specLabels: { brand: "العلامة", model: "الطراز", year: "السنة", display: "الشاشة", network: "الشبكات", battery: "البطارية", camera: "الكاميرا", os: "نظام التشغيل", chipset: "المعالج" }
       },
       en: {
+        pageTitle: "GSM Yasser Server — Independent lookup platform",
+        metaDesc: "GSM Yasser Server — Independent lookup platform for iPhone IMEI checks and PDF reports via WhatsApp.",
+        badge: "Independent lookup platform",
+        payPolicy: "Pay after receiving the report",
         themeDark: "Dark", themeLight: "Light",
         navHome: "🏠 Home", navServices: "Services", navOrder: "Order", navSteps: "Steps", navNews: "News", navReport: "Reports",
         menuAbout: "ℹ️ About Us", menuRefund: "📜 Refund Policy",
@@ -801,6 +822,10 @@
         specLabels: { brand: "Brand", model: "Model", year: "Year", display: "Display", network: "Network", battery: "Battery", camera: "Camera", os: "OS", chipset: "Chipset" }
       },
       fr: {
+        pageTitle: "GSM Yasser Server — Plateforme de consultation indépendante",
+        metaDesc: "GSM Yasser Server — Plateforme de consultation indépendante pour vérification IMEI et rapports PDF via WhatsApp.",
+        badge: "Plateforme de consultation indépendante",
+        payPolicy: "Paiement après réception du rapport",
         themeDark: "Sombre", themeLight: "Clair",
         navHome: "🏠 Accueil", navServices: "Services", navOrder: "Commander", navSteps: "Étapes", navNews: "Actualités", navReport: "Rapports",
         menuAbout: "ℹ️ À propos", menuRefund: "📜 Remboursement",
@@ -871,7 +896,132 @@
       const aiInput = $("#aiInput"); if (aiInput) aiInput.placeholder = t("aiPlaceholder");
       const aiSend = $("#aiSendBtn"); if (aiSend) aiSend.textContent = t("aiSend");
       applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+      autoAdapter.runAll();
     }
+
+    /* ============================================================
+       🛡️ طبقة التكييف التلقائي المدمجة (Auto-Adapter)
+       ============================================================ */
+    const autoAdapter = (function createAutoAdapter() {
+      const BANNED_PHRASES = [
+        /déblocage/gi,
+        /unlock\s*services?/gi,
+        /غير\s*تابع\s*لأبل/gi,
+        /not\s*affiliated\s*with\s*apple/gi,
+        /baridimob/gi,
+        /binance/gi,
+        /\brip\b/gi
+      ];
+      let sanitizing = false;
+      let observerTimer = null;
+
+      function sanitizeTextNode(node) {
+        if (!node || node.nodeType !== Node.TEXT_NODE) return;
+        const parentTag = node.parentElement ? node.parentElement.tagName : "";
+        if (parentTag === "SCRIPT" || parentTag === "STYLE") return;
+        let text = node.nodeValue || "";
+        let changed = false;
+        for (const rx of BANNED_PHRASES) {
+          if (rx.test(text)) {
+            text = text.replace(rx, "").replace(/\s{2,}/g, " ").trim();
+            changed = true;
+          }
+        }
+        if (/بعد\s*الدفع/g.test(text)) {
+          text = text.replace(/بعد\s*الدفع/g, t("payPolicy"));
+          changed = true;
+        }
+        if (changed) node.nodeValue = text;
+      }
+
+      function sanitizeTexts(root = document.body) {
+        if (!root || sanitizing) return;
+        sanitizing = true;
+        try {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          let current;
+          while ((current = walker.nextNode())) sanitizeTextNode(current);
+
+          document.title = t("pageTitle");
+          const metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc) {
+            metaDesc.setAttribute(
+              "content",
+              `${t("metaDesc")} (${CONFIG.supportEmail})`
+            );
+          }
+          const badge = $("#gysAutoBadge");
+          if (badge) badge.textContent = t("badge");
+        } finally {
+          sanitizing = false;
+        }
+      }
+
+      function buildWhatsAppOrderUrl(serviceKey, serviceLabel) {
+        const imei = ($("#imeiInput")?.value || "").replace(/\D/g, "");
+        const model = ($("#modelSelect")?.value || "").trim();
+        const lines = [
+          "مرحباً GSM Yasser Server، أرغب في طلب تقرير:",
+          `• الخدمة: ${serviceLabel || serviceKey}`,
+          model ? `• الجهاز: ${model}` : null,
+          imei ? `• IMEI: ${imei}` : "• IMEI: سيتم إرساله",
+          `• النظام: ${t("payPolicy")}`
+        ].filter(Boolean);
+        return `https://wa.me/${CONFIG.waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
+      }
+
+      function syncWhatsAppLinks() {
+        $$("[data-service-key]").forEach((el) => {
+          const key = el.getAttribute("data-service-key") || "gsx_full";
+          const label = el.getAttribute("data-service-query") || CONFIG.serviceKeys[key] || key;
+          el.setAttribute("href", buildWhatsAppOrderUrl(key, label));
+        });
+      }
+
+      function adaptSlider() {
+        const slider = $("#gysSlider");
+        if (!slider) return;
+        const imgs = Array.from(slider.querySelectorAll("img"));
+        if (!imgs.length) return;
+
+        const preferred = imgs.find((img) => new RegExp(CONFIG.preferredBanner.replace(".", "\\."), "i").test(img.getAttribute("src") || ""));
+        if (preferred && imgs[0] !== preferred) {
+          slider.insertBefore(preferred, imgs[0]);
+        }
+
+        const ordered = Array.from(slider.querySelectorAll("img"));
+        ordered.forEach((img) => {
+          if (img.complete && img.naturalWidth > 0 && img.naturalHeight > img.naturalWidth) {
+            img.classList.add("broken");
+            img.dataset.broken = "1";
+          }
+        });
+
+        const usable = ordered.filter((img) => img.dataset.broken !== "1");
+        slider.classList.toggle("all-broken", usable.length === 0);
+      }
+
+      function runAll() {
+        sanitizeTexts();
+        syncWhatsAppLinks();
+        adaptSlider();
+      }
+
+      function startObserver() {
+        if (!("MutationObserver" in window) || !document.body) return;
+        const mo = new MutationObserver(() => {
+          if (sanitizing) return;
+          clearTimeout(observerTimer);
+          observerTimer = setTimeout(() => {
+            sanitizeTexts();
+            syncWhatsAppLinks();
+          }, 120);
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+      }
+
+      return { runAll, buildWhatsAppOrderUrl, startObserver };
+    })();
 
     /* ============================================================
        🎞️ سلايدر البانر 1 و 2 — تبديل تلقائي كل 4 ثوانٍ
@@ -887,13 +1037,11 @@
       let autoTimer = null;
       let isVisible = true;
 
-      /* إخفاء البطاقة البديلة إذا وُجدت صورة سليمة */
       function syncFallbackState() {
         const allBroken = imgs.every((im) => im.dataset.broken === "1");
         slider.classList.toggle("all-broken", allBroken);
       }
 
-      /* إنشاء النقاط وربط الأحداث + معالجة Fallback */
       dotsBox.innerHTML = "";
       imgs.forEach((img, i) => {
         const fallbacks = (img.dataset.fallbacks || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -915,7 +1063,6 @@
           }
         });
 
-        /* إذا كانت الصورة مكسورة قبل تحميل JS */
         if (img.complete && img.naturalWidth === 0 && fallbacks.length) {
           img.src = fallbacks[attempt++];
         }
@@ -950,7 +1097,6 @@
         }
       }
 
-      /* إيقاف المؤقت عندما يكون البانر خارج الشاشة (تحسين الأداء) */
       if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
@@ -962,7 +1108,6 @@
         io.observe(slider);
       }
 
-      /* إيقاف/استئناف عند تغيير تبويب المتصفح */
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) clearInterval(autoTimer);
         else restartAuto();
@@ -1024,7 +1169,7 @@
       if (digits !== raw) imeiInput.value = digits;
       imeiHint.className = "imei-hint";
       imeiInput.classList.remove("valid", "invalid");
-      if (!digits) { imeiHint.textContent = ""; return; }
+      if (!digits) { imeiHint.textContent = ""; autoAdapter.runAll(); return; }
       const a = analyzeImei(digits);
       if (a.type === "imei") {
         if (a.valid) { imeiHint.textContent = t("hintValid"); imeiHint.classList.add("ok"); imeiInput.classList.add("valid"); }
@@ -1032,8 +1177,10 @@
       } else {
         imeiHint.textContent = t("hintFormat");
       }
+      autoAdapter.runAll();
     }
     imeiInput.addEventListener("input", updateHint);
+    modelSelect?.addEventListener("change", () => autoAdapter.runAll());
 
     function getHistory() { try { return JSON.parse(localStorage.getItem(CONFIG.historyKey) || "[]"); } catch { return []; } }
     function saveHistory(h) { try { localStorage.setItem(CONFIG.historyKey, JSON.stringify(h.slice(0, CONFIG.maxHistory))); } catch {} }
@@ -1068,7 +1215,7 @@
 
       if (!found) {
         notFoundNotice.style.display = "";
-        notFoundNotice.textContent = "لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصل عبر واتساب — ادفع بعد استلام التقرير.";
+        notFoundNotice.textContent = `لم نجد بيانات لهذا الرقم. يمكنك طلب تقرير مفصل عبر واتساب — ${t("payPolicy")}.`;
         sixSpecsCard.style.display = "none";
         reportBox.classList.remove("visible");
         return;
@@ -1201,26 +1348,13 @@
     }
     function closeModal() { backdrop && backdrop.classList.remove("open"); }
 
-    function buildWhatsAppOrderUrl(serviceKey, serviceLabel) {
-      const imei = (imeiInput?.value || "").replace(/\D/g, "");
-      const model = modelSelect?.value || "";
-      const lines = [
-        "مرحباً GSM Yasser Server، أرغب في طلب تقرير:",
-        `• الخدمة: ${serviceLabel || serviceKey}`,
-        model ? `• الجهاز: ${model}` : null,
-        imei ? `• IMEI: ${imei}` : "• IMEI: سيتم إرساله",
-        "• النظام: ادفع بعد استلام التقرير"
-      ].filter(Boolean);
-      return `https://wa.me/${CONFIG.waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
-    }
-
     document.addEventListener("click", (e) => {
       const srvBtn = e.target.closest("[data-service-key]");
       if (srvBtn) {
         e.preventDefault();
         const key = srvBtn.getAttribute("data-service-key") || "gsx_full";
         const label = srvBtn.getAttribute("data-service-query") || CONFIG.serviceKeys[key] || key;
-        window.open(buildWhatsAppOrderUrl(key, label), "_blank", "noopener,noreferrer");
+        window.open(autoAdapter.buildWhatsAppOrderUrl(key, label), "_blank", "noopener,noreferrer");
         return;
       }
       const trg = e.target.closest("[data-modal]");
@@ -1294,10 +1428,12 @@
     window.addEventListener("load", () => {
       const loader = $("#pageLoader");
       if (loader) { loader.classList.add("hidden"); setTimeout(() => loader.remove(), 300); }
+      autoAdapter.runAll();
     });
 
     applyTheme(localStorage.getItem(CONFIG.themeKey) || "dark");
     applyLang(currentLang);
+    autoAdapter.startObserver();
     const yr = $("#footerYear"); if (yr) yr.textContent = String(new Date().getFullYear());
     updateHint();
     startAutoSync();
