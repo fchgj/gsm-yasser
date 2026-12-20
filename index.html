@@ -172,7 +172,7 @@
     .banner-slide{
       position:absolute;inset:0;width:100%;height:100%;
       object-fit:contain;background:#020e26;
-      opacity:0;transition:opacity 0.55s ease;pointer-events:none;
+      opacity:0;transition:opacity 0.65s ease;pointer-events:none;
     }
     .banner-slide.is-active{opacity:1;z-index:2}
     .banner-fallback{
@@ -444,22 +444,22 @@
 
         <div class="banner-viewport" id="bannerViewport">
           <img
-            src="1000129113.jpg"
+            src="1000129114.png"
             alt="GSM Yasser Server — Banner 1"
             class="banner-slide is-active"
             data-banner-slide
-            data-base-name="1000129113"
-            data-exts="jpg,jpeg,png,webp"
+            data-base-name="1000129114"
+            data-exts="png,jpg,jpeg,webp"
             decoding="async"
             loading="eager"
           />
           <img
-            src="1000129112.webp"
+            src="1000129113_2.jpg"
             alt="GSM Yasser Server — Banner 2"
             class="banner-slide"
             data-banner-slide
-            data-base-name="1000129112"
-            data-exts="webp,jpg,jpeg,png"
+            data-base-name="1000129113_2"
+            data-exts="jpg,jpeg,png,webp"
             decoding="async"
             loading="eager"
           />
@@ -884,7 +884,7 @@
       if (window.caches) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
 
-    /* إصلاح تلقائي وتبديل الصور فقط */
+    /* إصلاح تلقائي وتبديل تلقائي بين الصورتين */
     (function initAutoBanner() {
       const slides = $$("[data-banner-slide]");
       const fallback = $("#bannerFallback");
@@ -894,7 +894,7 @@
       const candidateUrls = (img) => {
         const initial = img.getAttribute("src") || "";
         const base = img.getAttribute("data-base-name") || "";
-        const exts = (img.getAttribute("data-exts") || "jpg,webp,png").split(",").map((s) => s.trim()).filter(Boolean);
+        const exts = (img.getAttribute("data-exts") || "png,jpg,webp").split(",").map((s) => s.trim()).filter(Boolean);
         const list = [];
         if (initial) list.push(initial);
         CONFIG.bannerDirs.forEach((dir) => {
@@ -942,7 +942,6 @@
         entry.img.addEventListener("error", () => {
           tryNextUrl(entry);
         });
-        // تحقق فوري إذا كانت الصورة قد فشل تحميلها قبل ربط المستمع
         if (entry.img.complete && entry.img.naturalWidth === 0) {
           tryNextUrl(entry);
         } else if (entry.img.complete && entry.img.naturalWidth > 0) {
@@ -965,7 +964,6 @@
         if (document.hidden) return;
         const working = state.map((s, i) => ({ s, i })).filter((x) => x.s.loaded && !x.s.failed);
         if (!working.length) {
-          // إعادة محاولة صامتة للتصحيح التلقائي
           state.forEach((s) => { if (s.failed) { s.idx = 0; tryNextUrl(s); } });
           syncFallback();
           return;
