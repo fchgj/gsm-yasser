@@ -166,20 +166,22 @@
       border:1.5px solid rgba(56,189,248,0.72);
       background:radial-gradient(circle at 30% 35%,rgba(0,184,255,0.26),rgba(2,13,36,0.96) 72%);
       overflow:hidden;box-shadow:0 14px 32px rgba(0,0,0,0.5);
-      display:flex;align-items:center;justify-content:center;min-height:190px;
+      display:flex;align-items:center;justify-content:center;
+      min-height:244px;aspect-ratio:16 / 6;
     }
-    .banner-img{
-      width:100%;height:100%;max-height:310px;
-      object-fit:contain;display:block;background:#020e26;
-      opacity:1;transition:opacity 0.45s ease;
+    .banner-slide{
+      position:absolute;inset:0;width:100%;height:100%;
+      object-fit:contain;background:#020e26;
+      opacity:0;transition:opacity 0.55s ease;pointer-events:none;
     }
-    .banner-img.fading{opacity:0.15}
+    .banner-slide.is-active{opacity:1;z-index:2}
     .banner-fallback{
-      width:100%;padding:24px 20px;text-align:center;color:#f8fafc;
-      display:flex;flex-direction:column;align-items:center;gap:8px;
+      position:relative;z-index:3;width:100%;padding:24px 20px;text-align:center;color:#f8fafc;
+      display:none;flex-direction:column;align-items:center;gap:8px;
     }
     .banner-fallback strong{font-size:1.25rem;font-weight:900;color:#7dd3fc}
     .banner-fallback span{font-size:0.95rem;color:#e2e8f0}
+    .banner-fix-note{font-size:0.78rem;color:#93c5fd;opacity:0.9}
 
     /* شريط الفحص بدون TAC */
     .lookup-dock{display:grid;grid-template-columns:152px minmax(0,1fr) 152px;align-items:center;gap:12px}
@@ -352,6 +354,7 @@
       .side-stat{justify-content:center}
       #imeiForm{grid-template-columns:1fr 1fr}
       .primary-btn{grid-column:1 / -1}
+      .banner-viewport{aspect-ratio:16 / 9}
     }
     @media(max-width:920px){
       .ys-top-nav,.ys-controls{display:none}
@@ -439,17 +442,31 @@
           </div>
         </aside>
 
-        <div class="banner-viewport">
+        <div class="banner-viewport" id="bannerViewport">
           <img
-            id="bannerImg"
             src="1000129113.jpg"
-            alt="GSM Yasser Server — IMEI Check & Digital Services"
-            class="banner-img"
-            onerror="this.style.display='none';document.getElementById('bannerFallback').style.display='flex';"
+            alt="GSM Yasser Server — Banner 1"
+            class="banner-slide is-active"
+            data-banner-slide
+            data-base-name="1000129113"
+            data-exts="jpg,jpeg,png,webp"
+            decoding="async"
+            loading="eager"
           />
-          <div class="banner-fallback" id="bannerFallback" style="display:none;">
+          <img
+            src="1000129112.webp"
+            alt="GSM Yasser Server — Banner 2"
+            class="banner-slide"
+            data-banner-slide
+            data-base-name="1000129112"
+            data-exts="webp,jpg,jpeg,png"
+            decoding="async"
+            loading="eager"
+          />
+          <div class="banner-fallback" id="bannerFallback">
             <strong>GSM Yasser Server</strong>
-            <span>IMEI Check • Services • Support</span>
+            <span>منصة استعلام مستقلة • IMEI Check &amp; GSX Reports</span>
+            <small class="banner-fix-note" id="bannerFixNote">جاري التحقق من مسارات الصور...</small>
           </div>
         </div>
 
@@ -711,8 +728,8 @@
       supportEmail: "support@gsm-yasser.com",
       maxHistory: 30,
       autoSyncMs: 5 * 60 * 1000,
-      bannerImages: ["1000129113.jpg", "1000129112.webp"],
       bannerIntervalMs: 5000,
+      bannerDirs: ["./", "", "assets/", "images/", "img/"],
       serviceKeys: {
         blacklist: "Blacklist & GSMA Check",
         sold_by: "GSX Sold By Repairs Report",
@@ -867,25 +884,97 @@
       if (window.caches) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
 
-    /* تبديل تلقائي بين الصورتين فقط */
-    const bannerImg = $("#bannerImg"), bannerFallback = $("#bannerFallback");
-    if (bannerImg && Array.isArray(CONFIG.bannerImages) && CONFIG.bannerImages.length > 1) {
-      let bannerIdx = 0;
-      CONFIG.bannerImages.forEach((src) => { const pre = new Image(); pre.src = src; });
+    /* إصلاح تلقائي وتبديل الصور فقط */
+    (function initAutoBanner() {
+      const slides = $$("[data-banner-slide]");
+      const fallback = $("#bannerFallback");
+      const note = $("#bannerFixNote");
+      if (!slides.length) return;
+
+      const candidateUrls = (img) => {
+        const initial = img.getAttribute("src") || "";
+        const base = img.getAttribute("data-base-name") || "";
+        const exts = (img.getAttribute("data-exts") || "jpg,webp,png").split(",").map((s) => s.trim()).filter(Boolean);
+        const list = [];
+        if (initial) list.push(initial);
+        CONFIG.bannerDirs.forEach((dir) => {
+          exts.forEach((ext) => {
+            if (base) list.push(`${dir}${base}.${ext}`);
+          });
+        });
+        return Array.from(new Set(list));
+      };
+
+      const state = slides.map((img) => ({
+        img,
+        urls: candidateUrls(img),
+        idx: 0,
+        loaded: false,
+        failed: false
+      }));
+
+      const syncFallback = () => {
+        const anyLoaded = state.some((s) => s.loaded);
+        if (fallback) fallback.style.display = anyLoaded ? "none" : "flex";
+        if (!anyLoaded && note) {
+          const names = state.map((s) => s.img.getAttribute("src")).join(" ، ");
+          note.textContent = `تعذّر العثور على الملفات (${names}) في جذر المستودع أو المجلدات الشائعة.`;
+        }
+      };
+
+      const tryNextUrl = (entry) => {
+        if (entry.idx >= entry.urls.length) {
+          entry.failed = true;
+          entry.img.style.opacity = "0";
+          syncFallback();
+          return;
+        }
+        const nextUrl = entry.urls[entry.idx++];
+        entry.img.src = nextUrl;
+      };
+
+      state.forEach((entry) => {
+        entry.img.addEventListener("load", () => {
+          entry.loaded = true;
+          entry.failed = false;
+          syncFallback();
+        });
+        entry.img.addEventListener("error", () => {
+          tryNextUrl(entry);
+        });
+        // تحقق فوري إذا كانت الصورة قد فشل تحميلها قبل ربط المستمع
+        if (entry.img.complete && entry.img.naturalWidth === 0) {
+          tryNextUrl(entry);
+        } else if (entry.img.complete && entry.img.naturalWidth > 0) {
+          entry.loaded = true;
+          syncFallback();
+        }
+      });
+
+      let activeIdx = 0;
+      const showSlide = (idx) => {
+        activeIdx = idx % state.length;
+        state.forEach((s, i) => {
+          const isActive = i === activeIdx;
+          s.img.classList.toggle("is-active", isActive);
+          s.img.style.opacity = isActive && s.loaded ? "1" : "0";
+        });
+      };
+
       setInterval(() => {
         if (document.hidden) return;
-        bannerIdx = (bannerIdx + 1) % CONFIG.bannerImages.length;
-        const nextSrc = CONFIG.bannerImages[bannerIdx];
-        bannerImg.classList.add("fading");
-        setTimeout(() => {
-          bannerImg.style.display = "block";
-          if (bannerFallback) bannerFallback.style.display = "none";
-          bannerImg.src = nextSrc;
-          bannerImg.onload = () => bannerImg.classList.remove("fading");
-          setTimeout(() => bannerImg.classList.remove("fading"), 450);
-        }, 220);
+        const working = state.map((s, i) => ({ s, i })).filter((x) => x.s.loaded && !x.s.failed);
+        if (!working.length) {
+          // إعادة محاولة صامتة للتصحيح التلقائي
+          state.forEach((s) => { if (s.failed) { s.idx = 0; tryNextUrl(s); } });
+          syncFallback();
+          return;
+        }
+        const currentPos = working.findIndex((x) => x.i === activeIdx);
+        const nextPos = (currentPos + 1) % working.length;
+        showSlide(working[nextPos].i);
       }, CONFIG.bannerIntervalMs);
-    }
+    })();
 
     const menuBtn = $("#ysMenuBtn"), menuNav = $("#ysMenu");
     if (menuBtn && menuNav) {
