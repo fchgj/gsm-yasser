@@ -102,7 +102,7 @@
       border-radius:9px;padding:5px 11px;font-size:19px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;
     }
 
-    /* إصلاح واجهة القائمة المنسدلة (مضبوطة الاتجاه بدون انقلاب) */
+    /* القائمة المنسدلة مضبوطة الاتجاه بدون انقلاب */
     .ys-header nav#ysMenu{
       display:none;position:absolute;inset-inline-start:0;inset-inline-end:0;top:calc(100% + 8px);
       width:100%;max-width:420px;margin-inline-start:auto;
@@ -170,8 +170,10 @@
     }
     .banner-img{
       width:100%;height:100%;max-height:310px;
-      object-fit:contain;display:block;background:#ffffff;
+      object-fit:contain;display:block;background:#020e26;
+      opacity:1;transition:opacity 0.45s ease;
     }
+    .banner-img.fading{opacity:0.15}
     .banner-fallback{
       width:100%;padding:24px 20px;text-align:center;color:#f8fafc;
       display:flex;flex-direction:column;align-items:center;gap:8px;
@@ -439,7 +441,8 @@
 
         <div class="banner-viewport">
           <img
-            src="1000129108.png"
+            id="bannerImg"
+            src="1000129113.jpg"
             alt="GSM Yasser Server — IMEI Check & Digital Services"
             class="banner-img"
             onerror="this.style.display='none';document.getElementById('bannerFallback').style.display='flex';"
@@ -708,6 +711,8 @@
       supportEmail: "support@gsm-yasser.com",
       maxHistory: 30,
       autoSyncMs: 5 * 60 * 1000,
+      bannerImages: ["1000129113.jpg", "1000129112.webp"],
+      bannerIntervalMs: 5000,
       serviceKeys: {
         blacklist: "Blacklist & GSMA Check",
         sold_by: "GSX Sold By Repairs Report",
@@ -860,6 +865,26 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
       if (window.caches) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+    }
+
+    /* تبديل تلقائي بين الصورتين فقط */
+    const bannerImg = $("#bannerImg"), bannerFallback = $("#bannerFallback");
+    if (bannerImg && Array.isArray(CONFIG.bannerImages) && CONFIG.bannerImages.length > 1) {
+      let bannerIdx = 0;
+      CONFIG.bannerImages.forEach((src) => { const pre = new Image(); pre.src = src; });
+      setInterval(() => {
+        if (document.hidden) return;
+        bannerIdx = (bannerIdx + 1) % CONFIG.bannerImages.length;
+        const nextSrc = CONFIG.bannerImages[bannerIdx];
+        bannerImg.classList.add("fading");
+        setTimeout(() => {
+          bannerImg.style.display = "block";
+          if (bannerFallback) bannerFallback.style.display = "none";
+          bannerImg.src = nextSrc;
+          bannerImg.onload = () => bannerImg.classList.remove("fading");
+          setTimeout(() => bannerImg.classList.remove("fading"), 450);
+        }, 220);
+      }, CONFIG.bannerIntervalMs);
     }
 
     const menuBtn = $("#ysMenuBtn"), menuNav = $("#ysMenu");
