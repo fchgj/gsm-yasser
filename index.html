@@ -102,30 +102,34 @@
       border-radius:9px;padding:5px 11px;font-size:19px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;
     }
 
-    /* القائمة المنسدلة */
+    /* إصلاح واجهة القائمة المنسدلة */
     .ys-header nav#ysMenu{
       display:none;position:absolute;inset-inline-start:0;inset-inline-end:0;top:calc(100% + 8px);
       width:100%;max-width:420px;margin-inline-start:auto;
+      direction:inherit;
       background:linear-gradient(180deg,#061c42 0%,#031029 100%);
-      border:1px solid rgba(56,189,248,0.48);border-radius:14px;padding:8px;
-      box-shadow:0 18px 40px rgba(0,0,0,0.68);flex-direction:column;gap:4px;z-index:450;
+      border:1px solid rgba(56,189,248,0.55);border-radius:14px;padding:8px;
+      box-shadow:0 18px 40px rgba(0,0,0,0.72);flex-direction:column;gap:4px;z-index:450;
       max-height:min(76vh,540px);overflow-y:auto;
     }
     [data-theme="light"] .ys-header nav#ysMenu{background:var(--surface);border-color:var(--border)}
     .ys-header nav#ysMenu.open{display:flex;animation:fadeIn 0.16s ease}
     .ys-header nav#ysMenu a,
     .ys-header nav#ysMenu .ys-nav-action{
-      display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;
-      border-radius:10px;color:var(--text);text-decoration:none;background:transparent;border:1px solid transparent;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 13px;
+      border-radius:10px;color:var(--text);text-decoration:none;background:rgba(255,255,255,0.02);border:1px solid transparent;
       font-family:inherit;font-size:0.9rem;font-weight:800;cursor:pointer;text-align:start;
     }
+    [data-theme="light"] .ys-header nav#ysMenu a,
+    [data-theme="light"] .ys-header nav#ysMenu .ys-nav-action{background:rgba(2,132,199,0.04)}
     .ys-header nav#ysMenu a:hover,
-    .ys-header nav#ysMenu .ys-nav-action:hover{background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.32)}
+    .ys-header nav#ysMenu .ys-nav-action:hover{background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.38)}
     .ys-nav-label{flex:1;min-width:0;text-align:start}
-    .ys-nav-meta{flex-shrink:0;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
+    .ys-nav-meta{flex-shrink:0;font-size:0.8rem;color:#7dd3fc;font-family:var(--mono)}
+    [data-theme="light"] .ys-nav-meta{color:var(--accent-2)}
     .ys-nav-sep{height:1px;background:var(--border);margin:4px 6px}
 
-    /* مسرح البانر (بانر واحد مدمج + هاتفان جانبيان) */
+    /* مسرح البانر */
     .hero-stage{
       position:relative;border-radius:18px;padding:16px 16px 18px;
       background:
@@ -159,14 +163,20 @@
     .banner-viewport{
       position:relative;border-radius:18px;
       border:1.5px solid rgba(56,189,248,0.72);
-      background:#020d24;
+      background:radial-gradient(circle at 30% 35%,rgba(0,184,255,0.26),rgba(2,13,36,0.96) 72%);
       overflow:hidden;box-shadow:0 14px 32px rgba(0,0,0,0.5);
-      display:flex;align-items:center;justify-content:center;
+      display:flex;align-items:center;justify-content:center;min-height:190px;
     }
     .banner-img{
       width:100%;height:100%;max-height:310px;
       object-fit:cover;display:block;
     }
+    .banner-fallback{
+      width:100%;padding:24px 20px;text-align:center;color:#f8fafc;
+      display:flex;flex-direction:column;align-items:center;gap:8px;
+    }
+    .banner-fallback strong{font-size:1.25rem;font-weight:900;color:#7dd3fc}
+    .banner-fallback span{font-size:0.95rem;color:#e2e8f0}
 
     /* شريط الفحص بدون TAC */
     .lookup-dock{display:grid;grid-template-columns:152px minmax(0,1fr) 152px;align-items:center;gap:12px}
@@ -427,7 +437,16 @@
         </aside>
 
         <div class="banner-viewport">
-          <img src="1000129105.jpg" alt="GSM Yasser Server — Vérification IMEI & services de déblocage" class="banner-img" />
+          <img
+            src="1000129105.jpg"
+            alt="GSM Yasser Server — Vérification IMEI & services de déblocage"
+            class="banner-img"
+            onerror="this.style.display='none';document.getElementById('bannerFallback').style.display='flex';"
+          />
+          <div class="banner-fallback" id="bannerFallback" style="display:none;">
+            <strong>GSM Yasser Server</strong>
+            <span>Vérification IMEI • GSX • Blacklist • iCloud • SIMLock</span>
+          </div>
         </div>
 
         <aside class="side-phone" aria-hidden="true">
