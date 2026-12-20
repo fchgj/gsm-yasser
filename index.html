@@ -127,15 +127,15 @@
     .ys-nav-meta{flex-shrink:0;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
     .ys-nav-sep{height:1px;background:var(--border);margin:4px 6px}
 
-    /* قسم البطل مع شبكة تقنية زرقاء */
+    /* بانر البطل المستعاد */
     .hero-stage{
       position:relative;border-radius:18px;padding:20px 18px 22px;
       background:
-        radial-gradient(circle at 50% 25%,rgba(0,184,255,0.32),transparent 58%),
-        repeating-linear-gradient(90deg,rgba(56,189,248,0.06) 0 1px,transparent 1px 44px),
-        repeating-linear-gradient(0deg,rgba(56,189,248,0.06) 0 1px,transparent 1px 44px),
-        linear-gradient(135deg,#031538 0%,#082d69 50%,#03122d 100%);
-      border:1px solid rgba(56,189,248,0.48);box-shadow:var(--shadow);overflow:hidden;
+        radial-gradient(circle at 50% 22%,rgba(0,196,255,0.34),transparent 58%),
+        repeating-linear-gradient(90deg,rgba(56,189,248,0.07) 0 1px,transparent 1px 44px),
+        repeating-linear-gradient(0deg,rgba(56,189,248,0.07) 0 1px,transparent 1px 44px),
+        linear-gradient(135deg,#021230 0%,#082c69 50%,#021029 100%);
+      border:1px solid rgba(56,189,248,0.52);box-shadow:var(--shadow);overflow:hidden;
     }
     [data-theme="light"] .hero-stage{background:linear-gradient(135deg,#dbeafe 0%,#eff6ff 55%,#e0f2fe 100%)}
     .hero-grid{
@@ -192,7 +192,7 @@
       display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;
       background:rgba(3,16,42,0.88);border:1px solid rgba(56,189,248,0.42);color:#fff;font-size:0.84rem;font-weight:800;
     }
-    .dot-ok{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex-shrink:0}
+    .dot-ok{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex-shrink:0;transition:opacity 0.25s ease}
     .lookup-panel{
       background:rgba(4,20,52,0.94);border:1.5px solid rgba(56,189,248,0.58);
       border-radius:18px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.48);
@@ -251,7 +251,7 @@
     .report-box{display:none;background:var(--surface-2);border:1.5px solid #38bdf8;border-radius:12px;padding:11px 12px;margin-top:8px;font-size:0.9rem}
     .report-box.visible{display:block}
 
-    /* شبكة الخدمات الفاتحة على خلفية زرقاء */
+    /* شبكة الخدمات */
     .section-divider{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.25rem;font-weight:900}
     .section-divider span.line{flex:1;max-width:300px;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,0.7),transparent)}
     .featured-4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -498,8 +498,8 @@
               <option value="iPhone 14 Pro">iPhone 14 Pro</option>
               <option value="iPhone 8 Plus (A1897)">iPhone 8 Plus (A1897)</option>
             </select>
-            <label for="imeiInput" class="sr-only">رقم IMEI أو TAC أو الطراز</label>
-            <input type="text" id="imeiInput" name="imei" class="field imei-field" maxlength="17" inputmode="text" autocomplete="off" dir="ltr" placeholder="أدخل رقم IMEI (15 رقماً) أو TAC أو الطراز" required />
+            <label for="imeiInput" class="sr-only">رقم IMEI أو الطراز</label>
+            <input type="text" id="imeiInput" name="imei" class="field imei-field" maxlength="17" inputmode="text" autocomplete="off" dir="ltr" placeholder="أدخل رقم IMEI (15 رقماً) أو الطراز" required />
             <button type="submit" class="primary-btn" id="freeCheckBtn">
               <span class="progress"></span>
               <span id="freeCheckBtnText" data-i18n="freeBtn">⚡ بدء الفحص</span>
@@ -710,6 +710,7 @@
       waPhone: "+213657241710", waDigits: "213657241710",
       supportEmail: "support@gsm-yasser.com",
       maxHistory: 30,
+      autoSyncMs: 5 * 60 * 1000,
       serviceKeys: {
         blacklist: "Blacklist & GSMA Check",
         sold_by: "GSX Sold By Repairs Report",
@@ -1165,6 +1166,32 @@
       } finally { aiBusy = false; aiSend.disabled = false; aiMessages.scrollTop = aiMessages.scrollHeight; }
     });
 
+    // تحديث تلقائي خفيف بدون إعادة تحميل مفاجئة
+    let autoSyncTimer = null;
+    async function syncPlatformState() {
+      if (document.hidden) return;
+      updateHistoryCount();
+      try {
+        const res = await fetch(`${CONFIG.apiBase}/health`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        const dot = $(".dot-ok");
+        if (dot) dot.style.opacity = data && data.ok === false ? "0.45" : "1";
+      } catch {}
+    }
+    function startAutoSync() {
+      if (autoSyncTimer) clearInterval(autoSyncTimer);
+      autoSyncTimer = setInterval(syncPlatformState, CONFIG.autoSyncMs);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncPlatformState();
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === CONFIG.historyKey) updateHistoryCount();
+      if (e.key === CONFIG.themeKey && e.newValue) applyTheme(e.newValue);
+      if (e.key === CONFIG.langKey && e.newValue) applyLang(e.newValue);
+    });
+
     window.addEventListener("load", () => {
       const loader = $("#pageLoader");
       if (loader) { loader.classList.add("hidden"); setTimeout(() => loader.remove(), 300); }
@@ -1174,6 +1201,7 @@
     applyLang(currentLang);
     const yr = $("#footerYear"); if (yr) yr.textContent = String(new Date().getFullYear());
     updateHint();
+    startAutoSync();
   })();
   </script>
 </body>
