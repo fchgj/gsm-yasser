@@ -125,58 +125,50 @@
     .ys-nav-meta{flex-shrink:0;font-size:0.8rem;color:var(--muted);font-family:var(--mono)}
     .ys-nav-sep{height:1px;background:var(--border);margin:4px 6px}
 
-    /* بانر 1: البطل المستعاد من الصورة */
+    /* مسرح البانر (بانر واحد مدمج + هاتفان جانبيان) */
     .hero-stage{
-      position:relative;border-radius:18px;padding:18px 18px 20px;
+      position:relative;border-radius:18px;padding:16px 16px 18px;
       background:
-        radial-gradient(circle at 12% 45%,rgba(56,189,248,0.35),transparent 38%),
-        radial-gradient(circle at 84% 38%,rgba(0,196,255,0.38),transparent 48%),
-        repeating-linear-gradient(90deg,rgba(125,211,252,0.07) 0 1px,transparent 1px 44px),
-        repeating-linear-gradient(0deg,rgba(125,211,252,0.07) 0 1px,transparent 1px 44px),
+        radial-gradient(circle at 12% 45%,rgba(56,189,248,0.28),transparent 38%),
+        radial-gradient(circle at 84% 38%,rgba(0,196,255,0.30),transparent 48%),
+        repeating-linear-gradient(90deg,rgba(125,211,252,0.06) 0 1px,transparent 1px 44px),
+        repeating-linear-gradient(0deg,rgba(125,211,252,0.06) 0 1px,transparent 1px 44px),
         linear-gradient(135deg,#02102b 0%,#062c69 52%,#010d24 100%);
       border:1.5px solid rgba(56,189,248,0.58);box-shadow:var(--shadow);overflow:hidden;
     }
     .hero-stage > *{position:relative;z-index:1}
     [data-theme="light"] .hero-stage{background:linear-gradient(135deg,#dbeafe 0%,#eff6ff 55%,#e0f2fe 100%)}
 
-    .hero-grid{
-      display:grid;grid-template-columns:310px minmax(0,1fr) 128px;
-      align-items:center;gap:16px;margin-bottom:14px;
+    .banner-showcase{
+      display:grid;grid-template-columns:168px minmax(0,1fr) 168px;
+      gap:14px;align-items:stretch;margin-bottom:14px;
     }
-    .hero-visual-card{
-      position:relative;border-radius:16px;padding:6px;
-      background:linear-gradient(155deg,rgba(14,165,233,0.32),rgba(2,13,36,0.95));
-      border:1.5px solid rgba(125,211,252,0.72);box-shadow:0 14px 30px rgba(0,0,0,0.55);overflow:hidden;
+    .side-phone{
+      background:linear-gradient(180deg,#071b3d,#030e24);
+      border:2px solid rgba(125,211,252,0.65);border-radius:24px;
+      padding:14px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+      box-shadow:0 12px 26px rgba(0,0,0,0.45);min-height:244px;
     }
-    .hero-banner-svg{width:100%;height:158px;border-radius:12px;display:block;background:#041536}
+    .phone-notch{width:54px;height:8px;border-radius:999px;background:#020817;border:1px solid rgba(125,211,252,0.35)}
+    .phone-hello{text-align:center;color:#f8fafc}
+    .phone-hello strong{display:block;font-size:1.5rem;font-weight:900;background:linear-gradient(90deg,#f472b6,#60a5fa,#34d399);-webkit-background-clip:text;color:transparent}
+    .phone-hello small{color:#93c5fd;font-size:0.76rem;font-weight:700}
+    .keypad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+    .keypad-key{height:28px;border-radius:8px;background:rgba(15,23,42,0.9);border:1px solid rgba(125,211,252,0.35);color:#e2e8f0;font-size:0.78rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 
-    .hero-content{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-    .hero-kicker{font-size:0.84rem;font-weight:800;color:#93c5fd}
-    [data-theme="light"] .hero-kicker{color:var(--muted)}
-    .hero-content h1{font-size:clamp(1.9rem,4vw,3.1rem);font-weight:900;font-style:italic;line-height:1.06;margin:0;color:#fff;direction:ltr;text-shadow:0 4px 22px rgba(0,184,255,0.42)}
-    .hero-content h1 span{color:#38bdf8}
-    [data-theme="light"] .hero-content h1{color:var(--text);text-shadow:none}
-    .hero-tagline{font-size:clamp(1.12rem,2.2vw,1.58rem);font-weight:800;color:#e2e8f0;margin:0}
-    [data-theme="light"] .hero-tagline{color:var(--text)}
-    .hero-sub{color:#cbd5e1;font-size:0.92rem;margin:0;max-width:720px}
-    [data-theme="light"] .hero-sub{color:var(--muted)}
-    .hero-cta-pill{
-      margin-top:4px;text-decoration:none;
-      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
-      font-size:0.96rem;font-weight:900;padding:8px 26px;border-radius:999px;
-      box-shadow:0 6px 22px rgba(0,184,255,0.48);display:inline-flex;align-items:center;gap:8px;
+    .banner-viewport{
+      position:relative;border-radius:18px;
+      border:1.5px solid rgba(56,189,248,0.72);
+      background:#020d24;
+      overflow:hidden;box-shadow:0 14px 32px rgba(0,0,0,0.5);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .banner-img{
+      width:100%;height:100%;max-height:310px;
+      object-fit:cover;display:block;
     }
 
-    .hero-emblem{
-      width:112px;height:112px;border-radius:50%;margin:0 auto;
-      background:radial-gradient(circle at 35% 30%,#38bdf8,#0369a1 72%,#04132b);
-      border:3px solid rgba(186,230,253,0.82);box-shadow:0 0 34px rgba(0,184,255,0.58);
-      display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;
-    }
-    .hero-emblem-mark{font-size:2.3rem;line-height:1;filter:drop-shadow(0 0 10px rgba(255,255,255,0.45))}
-    .hero-emblem small{font-size:0.62rem;letter-spacing:0.04em;margin-top:4px}
-
-    /* بانر 2: شريط الفحص بدون TAC */
+    /* شريط الفحص بدون TAC */
     .lookup-dock{display:grid;grid-template-columns:152px minmax(0,1fr) 152px;align-items:center;gap:12px}
     .side-stat{
       display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;
@@ -342,8 +334,8 @@
 
     @media(max-width:1120px){
       .featured-4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .hero-grid,.lookup-dock{grid-template-columns:1fr;text-align:center}
-      .hero-visual-card{justify-content:center;max-width:440px;margin:0 auto}
+      .banner-showcase,.lookup-dock{grid-template-columns:1fr;text-align:center}
+      .side-phone{display:none}
       .side-stat{justify-content:center}
       #imeiForm{grid-template-columns:1fr 1fr}
       .primary-btn{grid-column:1 / -1}
@@ -421,70 +413,34 @@
     </header>
 
     <section class="hero-stage" id="top" aria-label="مقدمة المنصة">
-      <!-- بانر 1 -->
-      <div class="hero-grid" id="banner1">
-        <div class="hero-visual-card" aria-hidden="true">
-          <svg class="hero-banner-svg" viewBox="0 0 380 196" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="bgBanner" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#04193f"/>
-                <stop offset="55%" stop-color="#0b3f8c"/>
-                <stop offset="100%" stop-color="#021029"/>
-              </linearGradient>
-              <linearGradient id="screenGlow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/>
-                <stop offset="100%" stop-color="#0369a1" stop-opacity="0.18"/>
-              </linearGradient>
-            </defs>
-            <rect width="380" height="196" fill="url(#bgBanner)"/>
-            <g fill="#7dd3fc" opacity="0.25">
-              <circle cx="255" cy="48" r="2.2"/><circle cx="272" cy="44" r="2"/><circle cx="290" cy="54" r="2.5"/>
-              <circle cx="310" cy="46" r="2.1"/><circle cx="330" cy="58" r="2.4"/><circle cx="350" cy="50" r="2"/>
-              <circle cx="264" cy="70" r="2.2"/><circle cx="284" cy="78" r="2.4"/><circle cx="304" cy="72" r="2.5"/>
-              <circle cx="324" cy="84" r="2.2"/><circle cx="344" cy="76" r="2.1"/><circle cx="276" cy="102" r="2.2"/>
-              <circle cx="298" cy="108" r="2.4"/><circle cx="320" cy="102" r="2.2"/><circle cx="290" cy="128" r="2"/>
-            </g>
-            <!-- هاتف يساري -->
-            <rect x="16" y="16" width="102" height="164" rx="17" fill="#0f172a" stroke="#7dd3fc" stroke-width="2.6"/>
-            <rect x="22" y="23" width="90" height="150" rx="13" fill="url(#screenGlow)"/>
-            <rect x="50" y="27" width="34" height="6" rx="3" fill="#020617"/>
-            <text x="67" y="54" fill="#e0f2fe" font-size="10" font-weight="800" text-anchor="middle" font-family="monospace">IMEI CHECK</text>
-            <g fill="#0ea5e9" fill-opacity="0.34" stroke="#bae6fd" stroke-width="0.9">
-              <rect x="32" y="64" width="20" height="17" rx="3.5"/><rect x="57" y="64" width="20" height="17" rx="3.5"/><rect x="82" y="64" width="20" height="17" rx="3.5"/>
-              <rect x="32" y="86" width="20" height="17" rx="3.5"/><rect x="57" y="86" width="20" height="17" rx="3.5"/><rect x="82" y="86" width="20" height="17" rx="3.5"/>
-              <rect x="32" y="108" width="20" height="17" rx="3.5"/><rect x="57" y="108" width="20" height="17" rx="3.5"/><rect x="82" y="108" width="20" height="17" rx="3.5"/>
-            </g>
-            <rect x="32" y="135" width="70" height="20" rx="7" fill="#00b8ff"/>
-            <text x="67" y="148" fill="#ffffff" font-size="9" font-weight="800" text-anchor="middle">*#06# READY</text>
-            <!-- بطاقة تقرير جانبية -->
-            <rect x="132" y="32" width="230" height="132" rx="13" fill="#041536" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1.6"/>
-            <circle cx="154" cy="56" r="6.5" fill="#22c55e"/>
-            <text x="169" y="60" fill="#e0f2fe" font-size="10.5" font-weight="800">GSX &amp; IMEI REPORT</text>
-            <rect x="150" y="76" width="184" height="8" rx="4" fill="#38bdf8" opacity="0.4"/>
-            <rect x="150" y="95" width="152" height="8" rx="4" fill="#38bdf8" opacity="0.3"/>
-            <rect x="150" y="114" width="168" height="8" rx="4" fill="#22c55e" opacity="0.45"/>
-            <rect x="150" y="134" width="102" height="16" rx="8" fill="#0284c7"/>
-            <text x="201" y="145" fill="#fff" font-size="8.5" font-weight="800" text-anchor="middle">PDF VERIFIED</text>
-          </svg>
-        </div>
-
-        <div class="hero-content">
-          <div class="hero-kicker" data-i18n="heroKicker">منصة استعلام مستقلة</div>
-          <h1 id="mainTitle">GSM <span>Yasser</span> Server</h1>
-          <p class="hero-tagline" data-i18n="promoTitle">جميع خدمات آيفون في مكان واحد</p>
-          <p class="hero-sub" id="mainSub" data-i18n="heroSub">فحص معلومات هواتف آيفون عبر IMEI وتقارير PDF — ادفع بعد استلام التقرير.</p>
-          <a href="#imeiCheckSection" class="hero-cta-pill" data-i18n="freeCheckTitle">🔍 فحص مجاني لرقم IMEI</a>
-        </div>
-
-        <div aria-hidden="true">
-          <div class="hero-emblem">
-            <span class="hero-emblem-mark"></span>
-            <small>GSM YASSER</small>
+      <div class="banner-showcase">
+        <aside class="side-phone" aria-hidden="true">
+          <div class="phone-notch"></div>
+          <div class="phone-hello">
+            <strong>Hello</strong>
+            <small>iPhone • GSM</small>
           </div>
+          <div class="keypad-grid">
+            <span class="keypad-key">*</span><span class="keypad-key">#</span><span class="keypad-key">0</span>
+            <span class="keypad-key">6</span><span class="keypad-key">#</span><span class="keypad-key">✓</span>
+          </div>
+        </aside>
+
+        <div class="banner-viewport">
+          <img src="1000129105.jpg" alt="GSM Yasser Server — Vérification IMEI & services de déblocage" class="banner-img" />
         </div>
+
+        <aside class="side-phone" aria-hidden="true">
+          <div class="phone-notch"></div>
+          <div class="keypad-grid">
+            <span class="keypad-key">1</span><span class="keypad-key">2</span><span class="keypad-key">3</span>
+            <span class="keypad-key">4</span><span class="keypad-key">5</span><span class="keypad-key">6</span>
+            <span class="keypad-key">7</span><span class="keypad-key">8</span><span class="keypad-key">9</span>
+            <span class="keypad-key">*</span><span class="keypad-key">0</span><span class="keypad-key">#</span>
+          </div>
+        </aside>
       </div>
 
-      <!-- بانر 2 -->
       <div class="lookup-dock" id="imeiCheckSection">
         <div class="side-stat">
           <span>🛡️</span>
@@ -749,9 +705,6 @@
         menuAlertsHistory: "🔔 سجل الفحوصات", menuClearHistory: "🗑️ مسح سجل الفحوصات",
         drawerLang: "🌐 اللغة (AR / FR / EN)", drawerTheme: "🌓 تبديل السمة",
         historyClearedToast: "تم مسح سجل الفحوصات.",
-        promoTitle: "جميع خدمات آيفون في مكان واحد",
-        heroKicker: "منصة استعلام مستقلة",
-        heroSub: "فحص معلومات هواتف آيفون عبر IMEI وتقارير PDF — ادفع بعد استلام التقرير.",
         safeBadge: "آمن وموثوق", serverOnline: "الموقع يعمل", selectModel: "📱 اختر الجهاز",
         featuredTitle: "جميع خدمات آيفون المتوفرة",
         feat1Sub: "هل الجهاز مُدرج في القائمة السوداء (مسروق/مفقود)؟",
@@ -785,8 +738,7 @@
         menuAbout: "ℹ️ About Us", menuRefund: "📜 Refund Policy",
         menuAlertsHistory: "🔔 Check History", menuClearHistory: "🗑️ Clear Check History",
         drawerLang: "🌐 Language (AR / FR / EN)", drawerTheme: "🌓 Toggle Theme",
-        historyClearedToast: "Check history cleared.", promoTitle: "All iPhone Services in One Place",
-        heroKicker: "Independent lookup platform", heroSub: "iPhone info via IMEI and PDF reports — pay after receiving the report.",
+        historyClearedToast: "Check history cleared.",
         safeBadge: "Safe & Trusted", serverOnline: "Site Online", selectModel: "📱 Model",
         featuredTitle: "Available iPhone Services",
         feat1Sub: "Is the device blacklisted (stolen/lost)?", feat2Sub: "Full report: country + repair history + warranty",
@@ -818,8 +770,7 @@
         menuAbout: "ℹ️ À propos", menuRefund: "📜 Remboursement",
         menuAlertsHistory: "🔔 Historique", menuClearHistory: "🗑️ Effacer",
         drawerLang: "🌐 Langue (AR / FR / EN)", drawerTheme: "🌓 Changer le thème",
-        historyClearedToast: "Historique effacé.", promoTitle: "Tous les services iPhone au même endroit",
-        heroKicker: "Plateforme indépendante", heroSub: "Infos iPhone via IMEI et rapports PDF — paiement après réception.",
+        historyClearedToast: "Historique effacé.",
         safeBadge: "Sûr & Fiable", serverOnline: "Site en ligne", selectModel: "📱 Modèle",
         featuredTitle: "Services iPhone disponibles",
         feat1Sub: "Blacklisté (volé/perdu) ?", feat2Sub: "Pays + historique + garantie",
