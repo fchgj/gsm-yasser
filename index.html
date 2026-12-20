@@ -102,16 +102,17 @@
       border-radius:9px;padding:5px 11px;font-size:19px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;
     }
 
-    /* إصلاح واجهة القائمة المنسدلة */
+    /* إصلاح واجهة القائمة المنسدلة (مضبوطة الاتجاه بدون انقلاب) */
     .ys-header nav#ysMenu{
       display:none;position:absolute;inset-inline-start:0;inset-inline-end:0;top:calc(100% + 8px);
       width:100%;max-width:420px;margin-inline-start:auto;
-      direction:inherit;
+      direction:rtl;
       background:linear-gradient(180deg,#061c42 0%,#031029 100%);
       border:1px solid rgba(56,189,248,0.55);border-radius:14px;padding:8px;
       box-shadow:0 18px 40px rgba(0,0,0,0.72);flex-direction:column;gap:4px;z-index:450;
       max-height:min(76vh,540px);overflow-y:auto;
     }
+    html[dir="ltr"] .ys-header nav#ysMenu{direction:ltr}
     [data-theme="light"] .ys-header nav#ysMenu{background:var(--surface);border-color:var(--border)}
     .ys-header nav#ysMenu.open{display:flex;animation:fadeIn 0.16s ease}
     .ys-header nav#ysMenu a,
@@ -169,7 +170,7 @@
     }
     .banner-img{
       width:100%;height:100%;max-height:310px;
-      object-fit:cover;display:block;
+      object-fit:contain;display:block;background:#ffffff;
     }
     .banner-fallback{
       width:100%;padding:24px 20px;text-align:center;color:#f8fafc;
@@ -438,14 +439,14 @@
 
         <div class="banner-viewport">
           <img
-            src="1000129105.jpg"
-            alt="GSM Yasser Server — Vérification IMEI & services de déblocage"
+            src="1000129108.png"
+            alt="GSM Yasser Server — IMEI Check & Digital Services"
             class="banner-img"
             onerror="this.style.display='none';document.getElementById('bannerFallback').style.display='flex';"
           />
           <div class="banner-fallback" id="bannerFallback" style="display:none;">
             <strong>GSM Yasser Server</strong>
-            <span>Vérification IMEI • GSX • Blacklist • iCloud • SIMLock</span>
+            <span>IMEI Check • Services • Support</span>
           </div>
         </div>
 
