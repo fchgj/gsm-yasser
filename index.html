@@ -189,12 +189,12 @@
     .tips-popover-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-weight:800;margin-bottom:4px}
     .tips-popover ul{margin:0;padding-inline-start:18px}
 
-    #imeiForm{display:grid;grid-template-columns:175px minmax(0,1fr) 150px 150px;gap:8px;align-items:center}
+    #imeiForm{display:grid;grid-template-columns:190px minmax(0,1fr) 170px;gap:8px;align-items:center}
     .field{
       width:100%;min-height:42px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);
       background:#f8fafc;color:#0f172a;padding:8px 12px;font-size:0.92rem;font-weight:700;outline:none;
     }
-    #imeiInput.imei-field,#tacInput.imei-field{font-family:var(--mono);letter-spacing:0.06em;direction:ltr;text-align:left}
+    #imeiInput.imei-field{font-family:var(--mono);letter-spacing:0.06em;direction:ltr;text-align:left}
     #imeiInput.valid{border-color:var(--ok)}
     #imeiInput.invalid{border-color:var(--err)}
     .primary-btn{
@@ -274,11 +274,26 @@
     .footer-top-row,.footer-bottom-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
     .footer-pills,.legal-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
     .footer-pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:7px 13px;font-size:0.88rem;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer}
-    .social-icons-only{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-    .sc-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;color:#fff;text-decoration:none;font-weight:900;font-size:0.85rem}
-    .sc-wa{background:#22c55e}.sc-fb{background:#1877f2}.sc-tt{background:#111827;border:1px solid rgba(255,255,255,0.2)}
-    .sc-channel{background:#8774e1}.sc-tg-bot{background:#0284c7}.sc-gm{background:#ea4335}
-    .sc-bot-tag,.sc-channel-tag{position:absolute;bottom:-5px;inset-inline-end:-5px;font-size:0.55rem;background:#050d1d;color:#fff;padding:1px 4px;border-radius:5px;border:1px solid rgba(255,255,255,0.3)}
+    .social-icons-only{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    .sc-icon{
+      position:relative;display:inline-flex;align-items:center;justify-content:center;
+      width:46px;height:46px;border-radius:14px;color:#fff;text-decoration:none;
+      box-shadow:0 4px 12px rgba(0,0,0,0.28);transition:transform 0.2s ease,filter 0.2s ease;
+    }
+    .sc-icon:hover{transform:translateY(-3px) scale(1.06);filter:brightness(1.08)}
+    .sc-icon svg{width:24px;height:24px;fill:#fff;display:block}
+    .sc-wa{background:linear-gradient(135deg,#25d366 0%,#128c7e 100%)}
+    .sc-fb{background:linear-gradient(135deg,#1877f2 0%,#0a58ca 100%)}
+    .sc-tt{background:linear-gradient(135deg,#0f172a 0%,#334155 100%);border:1px solid rgba(255,255,255,0.22)}
+    .sc-channel{background:linear-gradient(135deg,#8774e1 0%,#6d5bd0 100%)}
+    .sc-tg-bot{background:linear-gradient(135deg,#0088cc 0%,#006ba6 100%)}
+    .sc-gm{background:linear-gradient(135deg,#ea4335 0%,#c5221f 100%)}
+    .sc-bot-tag,.sc-channel-tag{
+      position:absolute;bottom:-6px;inset-inline-end:-6px;color:#fff;font-size:0.52rem;font-weight:900;
+      line-height:1;padding:2px 5px;border-radius:6px;border:2px solid var(--surface);
+    }
+    .sc-bot-tag{background:#0284c7}
+    .sc-channel-tag{background:#8774e1}
     .footer-bottom-row{border-top:1px solid var(--border);padding-top:10px;font-size:0.86rem}
     .legal-links a{color:var(--text);text-decoration:none;font-weight:700;cursor:pointer}
 
@@ -435,8 +450,7 @@
               <option value="iPhone 8 Plus (A1897)">iPhone 8 Plus (A1897)</option>
             </select>
             <label for="imeiInput" class="sr-only">رقم IMEI أو TAC أو الطراز</label>
-            <input type="text" id="imeiInput" name="imei" class="field imei-field" maxlength="17" inputmode="text" autocomplete="off" dir="ltr" placeholder="أدخل رقم IMEI (15 رقماً)" required />
-            <input type="text" id="tacInput" class="field imei-field" maxlength="8" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="أدخل TAC (8 أرقام)" aria-label="TAC" />
+            <input type="text" id="imeiInput" name="imei" class="field imei-field" maxlength="17" inputmode="text" autocomplete="off" dir="ltr" placeholder="أدخل رقم IMEI (15 رقماً) أو TAC أو الطراز" required />
             <button type="submit" class="primary-btn" id="freeCheckBtn">
               <span class="progress"></span>
               <span id="freeCheckBtnText" data-i18n="freeBtn">بدء الفحص</span>
@@ -565,12 +579,26 @@
         </div>
 
         <div class="social-icons-only">
-          <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="sc-icon sc-wa">WA</a>
-          <a href="https://www.facebook.com/profile.php?id=61565963716522" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" class="sc-icon sc-fb">f</a>
-          <a href="https://www.tiktok.com/@yasser.gsm" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" class="sc-icon sc-tt">♪</a>
-          <a href="https://t.me/+DuzJnUWkudIwZmJk" target="_blank" rel="noopener noreferrer" aria-label="تلغرام" class="sc-icon sc-channel">✈<span class="sc-channel-tag">TG</span></a>
-          <a href="https://t.me/gsmyasseralerts_bot?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot" id="footerBotLink">✈<span class="sc-bot-tag">BOT</span></a>
-          <a href="mailto:support@gsm-yasser.com" aria-label="البريد" class="sc-icon sc-gm">M</a>
+          <a href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="sc-icon sc-wa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          </a>
+          <a href="https://www.facebook.com/profile.php?id=61565963716522" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" class="sc-icon sc-fb">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          <a href="https://www.tiktok.com/@yasser.gsm" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" class="sc-icon sc-tt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+          </a>
+          <a href="https://t.me/+DuzJnUWkudIwZmJk" target="_blank" rel="noopener noreferrer" aria-label="تلغرام" class="sc-icon sc-channel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <span class="sc-channel-tag">TG</span>
+          </a>
+          <a href="https://t.me/gsmyasseralerts_bot?start=web_footer" target="_blank" rel="noopener noreferrer" aria-label="بوت تلغرام" class="sc-icon sc-tg-bot" id="footerBotLink">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <span class="sc-bot-tag">BOT</span>
+          </a>
+          <a href="mailto:support@gsm-yasser.com" aria-label="البريد" class="sc-icon sc-gm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-.733.593-1.326 1.326-1.326h2.073L12 10.91l8.601-6.78h2.073c.733 0 1.326.593 1.326 1.327z"/></svg>
+          </a>
         </div>
       </div>
 
@@ -830,7 +858,7 @@
       return { type: "unknown" };
     }
 
-    const imeiInput = $("#imeiInput"), tacInput = $("#tacInput"), modelSelect = $("#modelSelect"),
+    const imeiInput = $("#imeiInput"), modelSelect = $("#modelSelect"),
           imeiHint = $("#imeiHint"), statusMsg = $("#statusMsg"), resultPanel = $("#resultPanel"),
           imeiForm = $("#imeiForm"), freeCheckBtn = $("#freeCheckBtn"), freeCheckBtnText = $("#freeCheckBtnText"),
           resultSummary = $("#resultSummary"), notFoundNotice = $("#notFoundNotice"),
@@ -850,7 +878,6 @@
       else { imeiHint.textContent = t("hintFormat"); }
     }
     imeiInput.addEventListener("input", updateHint);
-    if (tacInput) tacInput.addEventListener("input", () => { tacInput.value = tacInput.value.replace(/\D/g, "").slice(0, 8); });
 
     function getHistory() { try { return JSON.parse(localStorage.getItem(CONFIG.historyKey) || "[]"); } catch { return []; } }
     function saveHistory(h) { try { localStorage.setItem(CONFIG.historyKey, JSON.stringify(h.slice(0, CONFIG.maxHistory))); } catch {} }
@@ -938,7 +965,7 @@
 
     imeiForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const q = (imeiInput.value.trim() || tacInput.value.trim() || modelSelect.value.trim());
+      const q = (imeiInput.value.trim() || modelSelect.value.trim());
       const a = analyzeQuery(q);
       if (a.type === "empty" || a.type === "unknown") { setStatus(t("enterQueryWarn"), "err"); return; }
       if (a.type === "imei" && !a.valid) { setStatus(t("invalidImeiErr"), "err"); return; }
@@ -947,7 +974,7 @@
     });
 
     $("#copyImeiBtn")?.addEventListener("click", async () => {
-      const v = imeiInput.value.trim() || tacInput.value.trim();
+      const v = imeiInput.value.trim();
       if (!v) { toast(t("copyFailed"), "err"); return; }
       try { await navigator.clipboard.writeText(v); toast(t("copiedImei"), "ok"); } catch { toast(t("copyFailed"), "err"); }
     });
