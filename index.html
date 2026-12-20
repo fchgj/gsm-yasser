@@ -155,6 +155,7 @@
     .keypad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
     .keypad-key{height:28px;border-radius:8px;background:rgba(15,23,42,0.9);border:1px solid rgba(125,211,252,0.35);color:#e2e8f0;font-size:0.78rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 
+    /* السلايدر */
     .gys-slider{
       position:relative;width:100%;max-width:960px;margin:auto;aspect-ratio:960/327;
       overflow:hidden;border-radius:12px;
@@ -163,7 +164,8 @@
     }
     .gys-slider img{
       position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-      opacity:0;transition:opacity 0.6s ease;pointer-events:none;
+      opacity:0;transition:opacity 0.7s ease;pointer-events:none;
+      user-select:none;-webkit-user-drag:none;
     }
     .gys-slider img.active{opacity:1;pointer-events:auto}
     .gys-slider img.broken{display:none}
@@ -175,9 +177,14 @@
     .gys-slider.all-broken .gys-fallback-card{display:flex}
     .gys-fallback-card strong{font-size:1.05rem;color:#7dd3fc}
     .gys-fallback-card small{font-size:0.82rem;color:#cbd5e1}
-    .gys-dots{position:absolute;bottom:8px;left:0;right:0;text-align:center;z-index:2}
-    .gys-dots span{display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;background:rgba(255,255,255,0.4);cursor:pointer}
-    .gys-dots span.active{background:#fff;transform:scale(1.15)}
+    .gys-dots{position:absolute;bottom:8px;left:0;right:0;text-align:center;z-index:5}
+    .gys-dots span{
+      display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;
+      background:rgba(255,255,255,0.4);cursor:pointer;
+      transition:background 0.25s ease,transform 0.25s ease;
+    }
+    .gys-dots span:hover{background:rgba(255,255,255,0.7)}
+    .gys-dots span.active{background:#fff;transform:scale(1.2)}
 
     /* شريط الفحص */
     .lookup-dock{display:grid;grid-template-columns:152px minmax(0,1fr) 152px;align-items:center;gap:12px}
@@ -437,24 +444,28 @@
           </div>
         </aside>
 
-        <div class="gys-slider" id="gysSlider">
+        <!-- ===== سلايدر البانر 1 و 2 ===== -->
+        <div class="gys-slider" id="gysSlider" aria-label="بانر GSM Yasser Server">
           <img
             src="./1000129125.jpg"
             class="active"
             alt="GSM Yasser Server Banner 1"
+            draggable="false"
             data-fallbacks="1000129125.jpg,./assets/1000129125.jpg,./img/1000129125.jpg,https://raw.githubusercontent.com/fchgj/gsr/main/1000129125.jpg"
           />
           <img
             src="./1000129124.jpg"
             alt="GSM Yasser Server Banner 2"
+            draggable="false"
             data-fallbacks="1000129124.jpg,./assets/1000129124.jpg,./img/1000129124.jpg,https://raw.githubusercontent.com/fchgj/gsr/main/1000129124.jpg"
           />
           <div class="gys-fallback-card">
             <strong>GSM Yasser Server</strong>
             <small>منصة استعلام مستقلة — تأكد من رفع 1000129125.jpg و 1000129124.jpg في نفس مجلد index.html</small>
           </div>
-          <div class="gys-dots"></div>
+          <div class="gys-dots" aria-hidden="true"></div>
         </div>
+        <!-- ===== نهاية السلايدر ===== -->
 
         <aside class="side-phone" aria-hidden="true">
           <div class="phone-notch"></div>
@@ -712,6 +723,7 @@
       supportEmail: "support@gsm-yasser.com",
       maxHistory: 30,
       autoSyncMs: 5 * 60 * 1000,
+      bannerIntervalMs: 4000,   // ⏱️ وقت التبديل التلقائي للبانر = 4 ثوانٍ
       serviceKeys: {
         blacklist: "Blacklist & GSMA Check",
         sold_by: "GSX Sold By Repairs Report",
@@ -861,24 +873,29 @@
       applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
     }
 
-    /* سلايدر البانر 1 و 2 الموحّد */
-    (function initSlider() {
+    /* ============================================================
+       🎞️ سلايدر البانر 1 و 2 — تبديل تلقائي كل 4 ثوانٍ
+       ============================================================ */
+    (function initBannerSlider() {
       const slider = $("#gysSlider");
       if (!slider) return;
       const imgs = Array.from(slider.querySelectorAll("img"));
-      const dots = slider.querySelector(".gys-dots");
-      if (!imgs.length || !dots) return;
+      const dotsBox = slider.querySelector(".gys-dots");
+      if (!imgs.length || !dotsBox) return;
 
-      let index = 0;
-      let timer = null;
+      let current = 0;
+      let autoTimer = null;
+      let isVisible = true;
 
+      /* إخفاء البطاقة البديلة إذا وُجدت صورة سليمة */
       function syncFallbackState() {
         const allBroken = imgs.every((im) => im.dataset.broken === "1");
         slider.classList.toggle("all-broken", allBroken);
       }
 
-      dots.innerHTML = "";
-      imgs.forEach((img, n) => {
+      /* إنشاء النقاط وربط الأحداث + معالجة Fallback */
+      dotsBox.innerHTML = "";
+      imgs.forEach((img, i) => {
         const fallbacks = (img.dataset.fallbacks || "").split(",").map((s) => s.trim()).filter(Boolean);
         let attempt = 0;
 
@@ -898,33 +915,61 @@
           }
         });
 
+        /* إذا كانت الصورة مكسورة قبل تحميل JS */
         if (img.complete && img.naturalWidth === 0 && fallbacks.length) {
           img.src = fallbacks[attempt++];
         }
 
         const dot = document.createElement("span");
-        if (n === 0) dot.classList.add("active");
-        dot.addEventListener("click", () => { show(n); restart(); });
-        dots.appendChild(dot);
+        dot.setAttribute("role", "button");
+        dot.setAttribute("tabindex", "0");
+        dot.setAttribute("aria-label", `بانر ${i + 1}`);
+        if (i === 0) dot.classList.add("active");
+        const go = () => { showSlide(i); restartAuto(); };
+        dot.addEventListener("click", go);
+        dot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        dotsBox.appendChild(dot);
       });
 
-      function show(n) {
-        imgs[index].classList.remove("active");
-        if (dots.children[index]) dots.children[index].classList.remove("active");
-        index = (n + imgs.length) % imgs.length;
-        imgs[index].classList.add("active");
-        if (dots.children[index]) dots.children[index].classList.add("active");
+      function showSlide(n) {
+        if (imgs[current]) imgs[current].classList.remove("active");
+        if (dotsBox.children[current]) dotsBox.children[current].classList.remove("active");
+
+        current = (n + imgs.length) % imgs.length;
+
+        if (imgs[current]) imgs[current].classList.add("active");
+        if (dotsBox.children[current]) dotsBox.children[current].classList.add("active");
       }
 
-      function restart() {
-        clearInterval(timer);
-        if (imgs.length > 1) {
-          timer = setInterval(() => show(index + 1), 4000);
+      function nextSlide() { showSlide(current + 1); }
+
+      function restartAuto() {
+        clearInterval(autoTimer);
+        if (imgs.length > 1 && isVisible && !document.hidden) {
+          autoTimer = setInterval(nextSlide, CONFIG.bannerIntervalMs);
         }
       }
 
-      show(0);
-      restart();
+      /* إيقاف المؤقت عندما يكون البانر خارج الشاشة (تحسين الأداء) */
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            isVisible = entry.isIntersecting;
+            if (isVisible) restartAuto();
+            else clearInterval(autoTimer);
+          });
+        }, { threshold: 0.05 });
+        io.observe(slider);
+      }
+
+      /* إيقاف/استئناف عند تغيير تبويب المتصفح */
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearInterval(autoTimer);
+        else restartAuto();
+      });
+
+      showSlide(0);
+      restartAuto();
     })();
 
     const menuBtn = $("#ysMenuBtn"), menuNav = $("#ysMenu");
