@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="GSM Yasser Server — منصة استعلام مستقلة لفحص IMEI وتقارير PDF لآيفون عبر واتساب." />
+  <meta name="theme-color" content="#040b18" />
   <title>GSM Yasser Server</title>
 
+  <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://gsm-yasser-api.yasserkhelifi125.workers.dev" />
   <link rel="preconnect" href="https://gsm-yasser-ai.yasserkhelifi125.workers.dev" />
 
@@ -373,24 +375,14 @@
       content:" ›";color:var(--accent);font-weight:900;
     }
     .future-row-result{
-      margin-top:8px;
-      padding:10px 12px;
-      border-radius:10px;
-      background:rgba(0,184,255,0.1);
-      border:1px solid rgba(56,189,248,0.45);
-      font-size:0.85rem;
-      color:var(--muted);
-      line-height:1.6;
+      margin-top:8px;padding:10px 12px;border-radius:10px;
+      background:rgba(0,184,255,0.1);border:1px solid rgba(56,189,248,0.45);
+      font-size:0.85rem;color:var(--muted);line-height:1.6;
     }
     .future-row-result a{
-      display:inline-block;
-      margin-top:6px;
-      background:linear-gradient(90deg,#00c4ff,#0284c7);
-      color:#fff;
-      border-radius:999px;
-      padding:5px 12px;
-      font-size:0.8rem;
-      font-weight:900;
+      display:inline-block;margin-top:6px;
+      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
+      border-radius:999px;padding:5px 12px;font-size:0.8rem;font-weight:900;
       text-decoration:none;
     }
 
@@ -1821,6 +1813,15 @@
     const yr = $("#footerYear"); if (yr) yr.textContent = String(new Date().getFullYear());
     updateHint();
     startAutoSync();
+
+    // ===== Service Worker (PWA) =====
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("SW registration failed:", err);
+        });
+      });
+    }
   })();
   </script>
 </body>
