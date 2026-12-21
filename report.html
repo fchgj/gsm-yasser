@@ -474,6 +474,7 @@
       "use strict";
 
       const WA_NUMBER = "213657241710";
+      const API_BASE = "https://gsm-yasser-api.yasserkhelifi125.workers.dev";
       let selectedPlanId = "gsx_full";
 
       const TAC_DB = {
@@ -560,6 +561,7 @@
           luhnOk: "صالح (Luhn OK)", luhnFail: "غير مؤكد / صيغة غير مكتملة",
           emptyQuery: "لم يتم إدخال رقم IMEI أو طراز بعد",
           unknownModel: "غير مدرج في قاعدة TAC المحلية",
+          loadingModel: "⏳ جاري البحث...",
           copied: "تم نسخ ملخص التقرير بنجاح.",
           langAria: "اللغة", themeAria: "تبديل السمة"
         },
@@ -582,6 +584,7 @@
           luhnOk: "Valide (Luhn OK)", luhnFail: "Non vérifié / incomplet",
           emptyQuery: "Aucun IMEI ou modèle saisi",
           unknownModel: "Non répertorié dans la base TAC locale",
+          loadingModel: "⏳ Recherche en cours...",
           copied: "Résumé du rapport copié.",
           langAria: "Langue", themeAria: "Basculer le thème"
         },
@@ -604,6 +607,7 @@
           luhnOk: "Valid (Luhn OK)", luhnFail: "Unverified / incomplete",
           emptyQuery: "No IMEI or model entered yet",
           unknownModel: "Not listed in local TAC table",
+          loadingModel: "⏳ Searching...",
           copied: "Report summary copied.",
           langAria: "Language", themeAria: "Toggle theme"
         }
@@ -638,9 +642,7 @@
 
       function getLang() {
         let l = "";
-        try {
-          l = localStorage.getItem("gsm_lang") || "";
-        } catch (_) {}
+        try { l = localStorage.getItem("gsm_lang") || ""; } catch (_) {}
         if (!l) l = document.documentElement.getAttribute("lang") || "ar";
         l = String(l).toLowerCase().slice(0, 2);
         return (l === "ar" || l === "fr" || l === "en") ? l : "ar";
@@ -781,6 +783,38 @@
         return null;
       }
 
+      // ===== جلب بيانات التقرير من الـ API (مع fallback محلي) =====
+      async function fetchReportFromAPI(raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        if (!digits || digits.length < 8) return null;
+
+        try {
+          const res = await fetch(`${API_BASE}/check`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: raw, imei: digits, mode: "report" })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+
+          if (!data || (data.found === false && !data.model && !data.model_name)) {
+            return null;
+          }
+
+          return {
+            model: data.model || data.model_name || "",
+            mpn: data.mpn || data.specs?.mpn || "",
+            network: data.network || data.specs?.network || "",
+            sim: data.sim || data.specs?.sim || "",
+            brand: data.brand || data.specs?.brand || "",
+            report: data.report || ""
+          };
+        } catch (err) {
+          console.warn("[GSM report] API fallback to local:", err.message);
+          return null;
+        }
+      }
+
       function getReportState() {
         const lang = getLang();
         const t = I18N[lang];
@@ -792,12 +826,24 @@
         return { lang, t, raw, digits, tac, luhnOk, entry };
       }
 
-      function renderReport() {
+      let renderSeq = 0;
+      async function renderReport() {
+        const seq = ++renderSeq;
         const { lang, t, raw, digits, tac, luhnOk, entry } = getReportState();
-        const modelLabel = entry && entry.model ? entry.model : "";
+        let modelLabel = entry && entry.model ? entry.model : "";
 
         setText(DOM.valQuery, raw || t.emptyQuery);
         setText(DOM.valTac, tac);
+
+        if (raw && !modelLabel) {
+          setText(DOM.valModel, t.loadingModel);
+          const apiEntry = await fetchReportFromAPI(raw);
+          if (seq !== renderSeq) return;
+          if (apiEntry && apiEntry.model) {
+            modelLabel = apiEntry.model;
+          }
+        }
+
         setText(DOM.valModel, modelLabel || (raw ? t.unknownModel : "—"));
         setText(DOM.valFormat, raw ? (luhnOk ? t.luhnOk : t.luhnFail) : "—");
         setText(DOM.valDate, new Date().toISOString().slice(0, 10));
