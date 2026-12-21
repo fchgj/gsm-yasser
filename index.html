@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GSM Yasser Server · Downloads</title>
+  <title>GSM Yasser Server</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -32,50 +32,43 @@
       --ok-soft: rgba(5, 150, 105, 0.12);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
+      margin: 0;
       background: var(--bg);
       color: var(--text-main);
-      padding: 14px 14px 82px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       line-height: 1.5;
+      padding-bottom: 88px;
     }
 
-    .wrapper {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    .top-bar {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 10px;
-      padding-bottom: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
     }
 
-    .brand h1 {
-      font-size: 1.15rem;
+    .site-brand {
+      text-decoration: none;
+      color: inherit;
       font-weight: 700;
+      font-size: 0.98rem;
     }
 
-    .brand p {
-      font-size: 0.78rem;
-      color: var(--text-sub);
-    }
-
-    .actions {
+    .site-controls {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .lang-group {
@@ -86,103 +79,132 @@
       background: var(--surface);
     }
 
-    .lang-btn, .theme-btn {
+    .hdr-lang, .hdr-theme {
+      border: 0;
       background: transparent;
-      color: var(--text-main);
-      border: none;
+      color: inherit;
       padding: 6px 10px;
       font-size: 0.78rem;
       cursor: pointer;
     }
 
-    .lang-btn.active {
+    .hdr-lang.active {
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
     }
 
-    .theme-btn {
+    .hdr-theme {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
     }
 
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
+    .home-shell, .dlv-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
     }
 
-    .search-input {
+    .home-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .home-card h1 { margin: 0 0 6px; font-size: 1.2rem; }
+    .home-card p { margin: 0 0 14px; color: var(--text-sub); font-size: 0.9rem; }
+
+    .home-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #0b0f17;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .dlv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .dlv-head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .dlv-head p { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-sub); }
+
+    .dlv-search {
       width: 100%;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-main);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
       outline: none;
     }
 
-    .search-input:focus {
-      border-color: var(--accent);
-    }
+    .dlv-search:focus { border-color: var(--accent); }
 
-    .filter-chips {
+    .dlv-chips {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
     }
 
-    .chip {
+    .dlv-chip {
       background: var(--surface);
       color: var(--text-sub);
       border: 1px solid var(--border);
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       white-space: nowrap;
       cursor: pointer;
     }
 
-    .chip.active {
+    .dlv-chip.active {
       background: var(--accent-soft);
       color: var(--accent);
       border-color: var(--accent);
       font-weight: 700;
     }
 
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+    .dlv-title {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 14px 0 8px;
     }
 
-    .section-title span {
-      font-size: 0.75rem;
-      color: var(--text-sub);
-      font-weight: 400;
-    }
+    .dlv-title span:last-child { color: var(--text-sub); font-weight: 400; font-size: 0.78rem; }
 
-    .folders-grid {
+    .dlv-folders {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 22px;
     }
 
-    @media (min-width: 700px) {
-      .folders-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
+    @media (min-width: 720px) {
+      .dlv-folders { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    .folder-item {
+    .dlv-folder {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -193,52 +215,25 @@
       color: inherit;
       text-align: start;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
 
-    .folder-item:hover, .folder-item.active {
-      background: var(--surface-hover);
+    .dlv-folder.active, .dlv-folder:hover {
       border-color: var(--accent);
+      background: var(--surface-hover);
     }
 
-    .folder-icon {
-      color: var(--folder);
-      flex-shrink: 0;
-    }
+    .dlv-folder-icon { color: var(--folder); font-size: 1.15rem; flex-shrink: 0; }
+    .dlv-folder-name { font-size: 0.86rem; font-weight: 700; direction: ltr; text-align: start; }
+    .dlv-folder-meta { font-size: 0.75rem; color: var(--text-sub); }
 
-    .folder-icon svg {
-      width: 24px;
-      height: 24px;
-      fill: currentColor;
-    }
-
-    .folder-info {
-      min-width: 0;
-    }
-
-    .folder-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-      direction: ltr;
-      text-align: start;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .folder-meta {
-      font-size: 0.72rem;
-      color: var(--text-sub);
-    }
-
-    .files-box {
+    .dlv-files {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
     }
 
-    .file-row {
+    .dlv-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -247,127 +242,75 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .file-row:last-child {
-      border-bottom: none;
-    }
+    .dlv-row:last-child { border-bottom: none; }
+    .dlv-row:hover { background: var(--surface-hover); }
 
-    .file-row:hover {
-      background: var(--surface-hover);
-    }
+    .dlv-file-title { font-size: 0.9rem; font-weight: 600; direction: ltr; text-align: start; }
+    .dlv-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 0.74rem; }
+    .dlv-tag { padding: 2px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .dlv-tag.ok { background: var(--ok-soft); color: var(--ok); }
 
-    .file-main {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .file-title {
-      font-size: 0.86rem;
-      font-weight: 600;
-      direction: ltr;
-      text-align: start;
-      word-break: break-word;
-    }
-
-    .file-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-      align-items: center;
-    }
-
-    .tag {
-      font-size: 0.68rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .tag.ok {
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
-
-    .meta-text {
-      font-size: 0.72rem;
-      color: var(--text-sub);
-    }
-
-    .dl-btn {
+    .dlv-btn {
       background: var(--accent);
       color: #0b0f17;
       text-decoration: none;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .empty-state {
-      padding: 24px;
+    .dlv-footer {
       text-align: center;
-      color: var(--text-sub);
-      font-size: 0.86rem;
-    }
-
-    .footer-note {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 0.76rem;
+      margin-top: 14px;
+      font-size: 0.82rem;
       color: var(--text-sub);
     }
 
-    .footer-note a {
-      color: var(--accent);
-      text-decoration: none;
-    }
+    .dlv-footer a { color: var(--accent); text-decoration: none; }
 
     .bottom-nav {
       position: fixed;
       bottom: 0;
       inset-inline: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+      z-index: 45;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      z-index: 20;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     .bottom-nav a {
-      padding: 10px 6px;
+      padding: 11px 6px;
       text-align: center;
       text-decoration: none;
       color: var(--text-sub);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
     }
 
-    .bottom-nav a.active {
+    .bottom-nav [data-site-nav].active {
       color: var(--accent);
       background: var(--accent-soft);
     }
 
-    /* نافذة الدعم السفلية */
-    .support-sheet {
+    .dlv-sheet {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 50;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 60;
       align-items: flex-end;
       justify-content: center;
       padding: 12px;
     }
 
-    .support-sheet.open {
-      display: flex;
-    }
+    .dlv-sheet.open { display: flex; }
 
-    .sheet-card {
+    .dlv-sheet-card {
       width: 100%;
       max-width: 480px;
       background: var(--surface);
@@ -376,34 +319,25 @@
       padding: 16px;
     }
 
-    .sheet-head {
+    .dlv-sheet-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
     }
 
-    .sheet-close {
+    .dlv-sheet-close {
       background: none;
-      border: none;
+      border: 0;
       color: var(--text-sub);
       font-size: 1.15rem;
       cursor: pointer;
     }
 
-    .sheet-desc {
-      font-size: 0.84rem;
-      color: var(--text-sub);
-      margin-bottom: 14px;
-    }
+    .dlv-sheet-desc { font-size: 0.84rem; color: var(--text-sub); margin: 0 0 14px; }
+    .dlv-sheet-actions { display: flex; flex-direction: column; gap: 8px; }
 
-    .sheet-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sheet-btn {
+    .dlv-sheet-btn {
       text-align: center;
       text-decoration: none;
       padding: 10px;
@@ -412,79 +346,75 @@
       font-weight: 700;
     }
 
-    .sheet-btn.primary {
-      background: var(--accent);
-      color: #0b0f17;
-    }
-
-    .sheet-btn.secondary {
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      background: transparent;
-    }
+    .dlv-sheet-btn.primary { background: var(--accent); color: #0b0f17; }
+    .dlv-sheet-btn.secondary { border: 1px solid var(--border); color: var(--text-main); }
   </style>
 </head>
 <body>
-  <main class="wrapper">
-    <header class="top-bar">
-      <div class="brand">
-        <h1 id="pageTitle">GSM Yasser Server · Downloads</h1>
-        <p id="pageSub">منصة استعلام مستقلة — مركز الملفات والتعريفات والأدوات</p>
+  <header class="site-header">
+    <a href="#home" class="site-brand" onclick="switchSiteView('home'); return false;">GSM Yasser Server</a>
+    <div class="site-controls">
+      <div class="lang-group" role="group" aria-label="Language">
+        <button type="button" class="hdr-lang active" data-lang="ar">AR</button>
+        <button type="button" class="hdr-lang" data-lang="fr">FR</button>
+        <button type="button" class="hdr-lang" data-lang="en">EN</button>
       </div>
-      <div class="actions">
-        <div class="lang-group" aria-label="Language switcher">
-          <button type="button" class="lang-btn active" data-lang="ar">AR</button>
-          <button type="button" class="lang-btn" data-lang="fr">FR</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-        </div>
-        <button type="button" class="theme-btn" id="themeBtn">الوضع</button>
+      <button type="button" id="hdrThemeBtn" class="hdr-theme">الوضع</button>
+    </div>
+  </header>
+
+  <div id="home-view" class="home-shell">
+    <div class="home-card">
+      <h1 id="homeTitle">GSM Yasser Server</h1>
+      <p id="homeSub">منصة استعلام مستقلة — فحص معلومات أجهزة iPhone ومركز الملفات والأدوات.</p>
+      <button type="button" class="home-cta" id="homeOpenDownloads">الانتقال إلى الملفات</button>
+    </div>
+  </div>
+
+  <section id="downloads-view" class="dlv-shell" hidden aria-label="Downloads">
+    <div class="dlv-head">
+      <div>
+        <h2 id="dlvTitle">GSM Yasser Server · Downloads</h2>
+        <p id="dlvSub">منصة استعلام مستقلة — مركز الملفات والتعريفات والأدوات</p>
       </div>
-    </header>
-
-    <div class="controls">
-      <input type="search" id="searchInput" class="search-input" />
-      <div class="filter-chips" id="filterChips"></div>
+      <button type="button" id="dlvBackHome" class="dlv-chip">الرئيسية</button>
     </div>
 
-    <div class="section-title">
-      <span id="foldersTitle">المجلدات الرئيسية</span>
-      <span id="foldersCount">6</span>
-    </div>
-    <section class="folders-grid" id="foldersGrid"></section>
+    <input type="search" id="dlvSearch" class="dlv-search" />
+    <div class="dlv-chips" id="dlvChips"></div>
 
-    <div class="section-title">
-      <span id="filesTitle">أحدث الملفات المضافة</span>
-      <span id="filesCount">0</span>
-    </div>
-    <section class="files-box" id="filesList"></section>
+    <div class="dlv-title"><span id="dlvFoldersLbl">المجلدات الرئيسية</span><span id="dlvFoldersCnt">6</span></div>
+    <div class="dlv-folders" id="dlvFolders"></div>
 
-    <p class="footer-note">
-      <span id="supportLabel">الدعم الفني:</span>
+    <div class="dlv-title"><span id="dlvFilesLbl">أحدث الملفات المضافة</span><span id="dlvFilesCnt">0</span></div>
+    <div class="dlv-files" id="dlvFiles"></div>
+
+    <p class="dlv-footer">
+      <span id="dlvSupportLbl">الدعم الفني:</span>
       <a href="mailto:support@gsm-yasser.com">support@gsm-yasser.com</a>
     </p>
-  </main>
+  </section>
 
-  <nav class="bottom-nav">
-    <a href="index.html" id="navHome">الرئيسية</a>
-    <a href="downloads.html" class="active" id="navFiles">الملفات</a>
-    <a href="#support" id="navSupport">الدعم</a>
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a href="#home" data-site-nav="home" class="active">الرئيسية</a>
+    <a href="#downloads" data-site-nav="downloads">الملفات</a>
+    <a href="#support" data-open-support>الدعم</a>
   </nav>
 
-  <!-- نافذة الدعم السفلية -->
-  <div id="supportSheet" class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="sheet-card">
-      <div class="sheet-head">
-        <strong id="sheetTitle">GSM Yasser Server · Support</strong>
-        <button type="button" id="closeSupport" class="sheet-close" aria-label="Close">✕</button>
+  <div id="dlvSupportSheet" class="dlv-sheet" role="dialog" aria-modal="true" aria-labelledby="dlvSheetTitle">
+    <div class="dlv-sheet-card">
+      <div class="dlv-sheet-head">
+        <strong id="dlvSheetTitle">GSM Yasser Server · Support</strong>
+        <button type="button" id="dlvCloseSupport" class="dlv-sheet-close" aria-label="Close">✕</button>
       </div>
-      <p id="sheetDesc" class="sheet-desc">
+      <p id="dlvSheetDesc" class="dlv-sheet-desc">
         منصة استعلام مستقلة — للإبلاغ عن رابط مكسور أو الاستفسار عن توافق ملف:
       </p>
-      <div class="sheet-actions">
-        <a id="emailSupportLink" href="mailto:support@gsm-yasser.com?subject=Downloads%20Support%20-%20GSM%20Yasser%20Server" class="sheet-btn primary">
+      <div class="dlv-sheet-actions">
+        <a id="dlvEmailLink" href="mailto:support@gsm-yasser.com?subject=Downloads%20Support%20-%20GSM%20Yasser%20Server" class="dlv-sheet-btn primary">
           support@gsm-yasser.com
         </a>
-        <a id="waSupportLink" href="https://wsend.co/213657241710" target="_blank" rel="noopener" class="sheet-btn secondary">
+        <a id="dlvWaLink" href="https://wsend.co/213657241710" target="_blank" rel="noopener" class="dlv-sheet-btn secondary">
           WhatsApp Business
         </a>
       </div>
@@ -492,242 +422,195 @@
   </div>
 
   <script>
-    // إعدادات الدعم
-    const SUPPORT_EMAIL = 'support@gsm-yasser.com';
-    const WHATSAPP_SUPPORT_URL = 'https://wsend.co/213657241710';
+    (() => {
+      const SUPPORT_EMAIL = 'support@gsm-yasser.com';
+      const WHATSAPP_SUPPORT_URL = 'https://wsend.co/213657241710';
 
-    // عدّل هذا القسم فقط لإضافة أو تحديث الملفات من الهاتف
-    const FOLDERS_DATA = [
-      { id: 'ipsw',    name: 'iOS Firmware / IPSW', meta: { ar: 'ملفات النظام الرسمية', fr: 'Firmwares officiels', en: 'Official firmwares' } },
-      { id: 'models',  name: 'iPhone Models',       meta: { ar: 'الموديلات وأرقام A', fr: 'Modèles & codes A', en: 'Models & A-numbers' } },
-      { id: 'drivers', name: 'Drivers & PC Tools',  meta: { ar: 'تعريفات الحاسوب', fr: 'Pilotes PC', en: 'PC drivers' } },
-      { id: 'tools',   name: 'Apple Tools',         meta: { ar: 'أدوات مساعدة', fr: 'Outils utiles', en: 'Helper tools' } },
-      { id: 'info',    name: 'Device Information',  meta: { ar: 'معلومات وإصدارات iOS', fr: 'Infos & versions iOS', en: 'Info & iOS versions' } },
-      { id: 'guides',  name: 'Guides & Manuals',    meta: { ar: 'شروحات وملفات PDF', fr: 'Guides & PDF', en: 'Guides & PDFs' } }
-    ];
+      const DLV_FOLDERS = [
+        { id: 'ipsw', name: 'iOS Firmware / IPSW', meta: { ar: 'ملفات النظام الرسمية', fr: 'Firmwares officiels', en: 'Official firmwares' } },
+        { id: 'models', name: 'iPhone Models', meta: { ar: 'الموديلات وأرقام A', fr: 'Modèles & codes A', en: 'Models & A-numbers' } },
+        { id: 'drivers', name: 'Drivers & PC Tools', meta: { ar: 'تعريفات الحاسوب', fr: 'Pilotes PC', en: 'PC drivers' } },
+        { id: 'tools', name: 'Apple Tools', meta: { ar: 'أدوات مساعدة', fr: 'Outils utiles', en: 'Helper tools' } },
+        { id: 'info', name: 'Device Information', meta: { ar: 'معلومات وإصدارات iOS', fr: 'Infos & versions iOS', en: 'Info & iOS versions' } },
+        { id: 'guides', name: 'Guides & Manuals', meta: { ar: 'شروحات وملفات PDF', fr: 'Guides & PDF', en: 'Guides & PDFs' } }
+      ];
 
-    const FILES_DATA = [
-      {
-        cat: 'ipsw',
-        title: 'iPhone 14 Pro (A2890) — Official IPSW',
-        badge: 'Verified',
-        badgeOk: true,
-        meta: { ar: 'ملف نظام • حدّث الرابط', fr: 'Firmware • lien à jour', en: 'Firmware • update link' },
-        url: '#'
-      },
-      {
-        cat: 'drivers',
-        title: 'USB Mobile Drivers (Windows x64)',
-        badge: 'Drivers',
-        badgeOk: false,
-        meta: { ar: 'تعريفات الاتصال بالحاسوب', fr: 'Pilotes connexion PC', en: 'PC connection drivers' },
-        url: '#'
-      },
-      {
-        cat: 'tools',
-        title: 'Desktop Sync & Management Suite',
-        badge: 'Tools',
-        badgeOk: false,
-        meta: { ar: 'أداة إدارة الأجهزة', fr: 'Utilitaire gestion', en: 'Device utility' },
-        url: '#'
-      },
-      {
-        cat: 'guides',
-        title: 'iPhone A-Numbers Quick Reference (PDF)',
-        badge: 'PDF',
-        badgeOk: false,
-        meta: { ar: 'مرجع سريع للموديلات', fr: 'Référence modèles', en: 'Model reference' },
-        url: '#'
-      }
-    ];
+      const DLV_FILES = [
+        { cat: 'ipsw', title: 'iPhone 14 Pro (A2890) — Official IPSW', badge: 'Verified', ok: true, meta: { ar: 'ملف نظام • حدّث الرابط', fr: 'Firmware • lien à jour', en: 'Firmware • update link' }, url: '#' },
+        { cat: 'drivers', title: 'USB Mobile Drivers (Windows x64)', badge: 'Drivers', ok: false, meta: { ar: 'تعريفات الاتصال بالحاسوب', fr: 'Pilotes connexion PC', en: 'PC connection drivers' }, url: '#' },
+        { cat: 'tools', title: 'Desktop Sync & Management Suite', badge: 'Tools', ok: false, meta: { ar: 'أداة إدارة الأجهزة', fr: 'Utilitaire gestion', en: 'Device utility' }, url: '#' },
+        { cat: 'guides', title: 'iPhone A-Numbers Quick Reference (PDF)', badge: 'PDF', ok: false, meta: { ar: 'مرجع سريع للموديلات', fr: 'Référence modèles', en: 'Model reference' }, url: '#' }
+      ];
 
-    const I18N = {
-      ar: {
-        dir: 'rtl',
-        title: 'GSM Yasser Server · Downloads',
-        sub: 'منصة استعلام مستقلة — مركز الملفات والتعريفات والأدوات',
-        theme: 'الوضع',
-        search: 'ابحث باسم الملف، رقم الموديل، أو القسم...',
-        folders: 'المجلدات الرئيسية',
-        files: 'أحدث الملفات المضافة',
-        download: 'تحميل',
-        empty: 'لا توجد ملفات مطابقة للبحث الحالي.',
-        support: 'الدعم الفني:',
-        home: 'الرئيسية',
-        navFiles: 'الملفات',
-        navSupport: 'الدعم',
-        sheetDesc: 'منصة استعلام مستقلة — للإبلاغ عن رابط مكسور أو الاستفسار عن توافق ملف:',
-        cats: { all: 'الكل', ipsw: 'IPSW', drivers: 'Drivers', tools: 'Tools', guides: 'Guides', models: 'Models', info: 'Info' }
-      },
-      fr: {
-        dir: 'ltr',
-        title: 'GSM Yasser Server · Downloads',
-        sub: 'Plateforme de consultation indépendante — Fichiers et outils',
-        theme: 'Thème',
-        search: 'Rechercher un fichier, modèle ou catégorie...',
-        folders: 'Dossiers principaux',
-        files: 'Fichiers récents',
-        download: 'Télécharger',
-        empty: 'Aucun fichier ne correspond à votre recherche.',
-        support: 'Support :',
-        home: 'Accueil',
-        navFiles: 'Fichiers',
-        navSupport: 'Support',
-        sheetDesc: 'Plateforme indépendante — Signaler un lien ou vérifier une compatibilité :',
-        cats: { all: 'Tout', ipsw: 'IPSW', drivers: 'Drivers', tools: 'Tools', guides: 'Guides', models: 'Models', info: 'Info' }
-      },
-      en: {
-        dir: 'ltr',
-        title: 'GSM Yasser Server · Downloads',
-        sub: 'Independent lookup platform — Files and utilities',
-        theme: 'Theme',
-        search: 'Search by file name, model code, or category...',
-        folders: 'Main Folders',
-        files: 'Latest Files',
-        download: 'Download',
-        empty: 'No files match your current search.',
-        support: 'Support:',
-        home: 'Home',
-        navFiles: 'Files',
-        navSupport: 'Support',
-        sheetDesc: 'Independent platform — Report a broken link or ask about file compatibility:',
-        cats: { all: 'All', ipsw: 'IPSW', drivers: 'Drivers', tools: 'Tools', guides: 'Guides', models: 'Models', info: 'Info' }
-      }
-    };
+      const UI_I18N = {
+        ar: {
+          theme: 'الوضع',
+          homeSub: 'منصة استعلام مستقلة — فحص معلومات أجهزة iPhone ومركز الملفات والأدوات.',
+          homeCta: 'الانتقال إلى الملفات',
+          sub: 'منصة استعلام مستقلة — مركز الملفات والتعريفات والأدوات',
+          back: 'الرئيسية',
+          search: 'ابحث باسم الملف، رقم الموديل، أو القسم...',
+          folders: 'المجلدات الرئيسية',
+          files: 'أحدث الملفات المضافة',
+          dl: 'تحميل',
+          empty: 'لا توجد ملفات مطابقة للبحث الحالي.',
+          support: 'الدعم الفني:',
+          sheetDesc: 'منصة استعلام مستقلة — للإبلاغ عن رابط مكسور أو الاستفسار عن توافق ملف:',
+          nav: { home: 'الرئيسية', downloads: 'الملفات', support: 'الدعم' },
+          cats: { all: 'الكل', ipsw: 'IPSW', drivers: 'Drivers', tools: 'Tools', guides: 'Guides' }
+        },
+        fr: {
+          theme: 'Thème',
+          homeSub: 'Plateforme de consultation indépendante — Infos iPhone, fichiers et outils.',
+          homeCta: 'Aller aux fichiers',
+          sub: 'Plateforme de consultation indépendante — Fichiers et outils',
+          back: 'Accueil',
+          search: 'Rechercher un fichier, modèle ou catégorie...',
+          folders: 'Dossiers principaux',
+          files: 'Fichiers récents',
+          dl: 'Télécharger',
+          empty: 'Aucun fichier ne correspond à votre recherche.',
+          support: 'Support :',
+          sheetDesc: 'Plateforme indépendante — Signaler un lien ou vérifier une compatibilité :',
+          nav: { home: 'Accueil', downloads: 'Fichiers', support: 'Support' },
+          cats: { all: 'Tout', ipsw: 'IPSW', drivers: 'Drivers', tools: 'Tools', guides: 'Guides' }
+        },
+        en: {
+          theme: 'Theme',
+          homeSub: 'Independent lookup platform — iPhone diagnostics info, files and utilities.',
+          homeCta: 'Open Downloads',
+          sub: 'Independent lookup platform — Files and utilities',
+          back: 'Home',
+          search: 'Search by file name, model code, or category...',
+          folders: 'Main Folders',
+          files: 'Latest Files',
+          dl: 'Download',
+          empty: 'No files match your current search.',
+          support: 'Support:',
+          sheetDesc: 'Independent platform — Report a broken link or ask about file compatibility:',
+          nav: { home: 'Home', downloads: 'Files', support: 'Support' },
+          cats: { all: 'All', ipsw: 'IPSW', drivers: 'Drivers', tools: 'Tools', guides: 'Guides' }
+        }
+      };
 
-    let currentLang = localStorage.getItem('gsm_lang') || 'ar';
-    let currentCat = 'all';
+      let dlvCat = 'all';
+      const homeView = document.getElementById('home-view');
+      const dlvView = document.getElementById('downloads-view');
+      const supportSheet = document.getElementById('dlvSupportSheet');
 
-    if (localStorage.getItem('gsm_theme') === 'light') {
-      document.body.classList.add('light-mode');
-    }
+      document.getElementById('dlvEmailLink').href = `mailto:${SUPPORT_EMAIL}?subject=Downloads%20Support%20-%20GSM%20Yasser%20Server`;
+      document.getElementById('dlvWaLink').href = WHATSAPP_SUPPORT_URL;
 
-    const folderSvg = '<svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>';
+      const getLang = () => {
+        const saved = localStorage.getItem('gsm_lang');
+        return ['ar', 'fr', 'en'].includes(saved) ? saved : 'ar';
+      };
 
-    function renderAll() {
-      const t = I18N[currentLang];
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = t.dir;
+      const applyTheme = (mode) => {
+        const isLight = mode === 'light';
+        document.body.classList.toggle('light-mode', isLight);
+        document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+        localStorage.setItem('gsm_theme', isLight ? 'light' : 'dark');
+      };
 
-      document.getElementById('pageTitle').textContent = t.title;
-      document.getElementById('pageSub').textContent = t.sub;
-      document.getElementById('themeBtn').textContent = t.theme;
-      document.getElementById('searchInput').placeholder = t.search;
-      document.getElementById('foldersTitle').textContent = t.folders;
-      document.getElementById('foldersCount').textContent = FOLDERS_DATA.length;
-      document.getElementById('filesTitle').textContent = t.files;
-      document.getElementById('supportLabel').textContent = t.support;
-      document.getElementById('navHome').textContent = t.home;
-      document.getElementById('navFiles').textContent = t.navFiles;
-      document.getElementById('navSupport').textContent = t.navSupport;
-      document.getElementById('sheetDesc').textContent = t.sheetDesc;
+      const applyLang = (lang) => {
+        const safe = ['ar', 'fr', 'en'].includes(lang) ? lang : 'ar';
+        document.documentElement.lang = safe;
+        document.documentElement.dir = safe === 'ar' ? 'rtl' : 'ltr';
+        localStorage.setItem('gsm_lang', safe);
+        document.querySelectorAll('.hdr-lang').forEach((b) => b.classList.toggle('active', b.dataset.lang === safe));
+        window.dispatchEvent(new Event('gsm-ui-change'));
+      };
 
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === currentLang);
-      });
+      window.openSiteSupport = (e) => {
+        if (e) e.preventDefault();
+        supportSheet.classList.add('open');
+      };
 
-      const chipKeys = ['all', 'ipsw', 'drivers', 'tools', 'guides'];
-      const chipsEl = document.getElementById('filterChips');
-      chipsEl.innerHTML = chipKeys.map(k =>
-        `<button type="button" class="chip ${currentCat === k ? 'active' : ''}" data-cat="${k}">${t.cats[k]}</button>`
-      ).join('');
+      window.switchSiteView = (view) => {
+        const showDlv = view === 'downloads';
+        homeView.hidden = showDlv;
+        dlvView.hidden = !showDlv;
+        const targetHash = showDlv ? '#downloads' : '#home';
+        if (location.hash !== targetHash) history.replaceState(null, '', targetHash);
+        syncUI();
+      };
 
-      chipsEl.querySelectorAll('.chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentCat = btn.dataset.cat;
-          renderAll();
-        });
-      });
+      function renderDownloads(lang, t) {
+        const q = (document.getElementById('dlvSearch').value || '').trim().toLowerCase();
 
-      const foldersEl = document.getElementById('foldersGrid');
-      foldersEl.innerHTML = FOLDERS_DATA.map(f => `
-        <button type="button" class="folder-item ${currentCat === f.id ? 'active' : ''}" data-folder="${f.id}">
-          <div class="folder-icon">${folderSvg}</div>
-          <div class="folder-info">
-            <div class="folder-name">${f.name}</div>
-            <div class="folder-meta">${f.meta[currentLang]}</div>
-          </div>
-        </button>
-      `).join('');
+        document.getElementById('dlvSub').textContent = t.sub;
+        document.getElementById('dlvBackHome').textContent = t.back;
+        document.getElementById('dlvSearch').placeholder = t.search;
+        document.getElementById('dlvFoldersLbl').textContent = t.folders;
+        document.getElementById('dlvFoldersCnt').textContent = DLV_FOLDERS.length;
+        document.getElementById('dlvFilesLbl').textContent = t.files;
+        document.getElementById('dlvSupportLbl').textContent = t.support;
+        document.getElementById('dlvSheetDesc').textContent = t.sheetDesc;
 
-      foldersEl.querySelectorAll('.folder-item').forEach(item => {
-        item.addEventListener('click', () => {
-          const id = item.dataset.folder;
-          currentCat = currentCat === id ? 'all' : id;
-          renderAll();
-        });
-      });
+        const chips = ['all', 'ipsw', 'drivers', 'tools', 'guides'];
+        const chipsEl = document.getElementById('dlvChips');
+        chipsEl.innerHTML = chips.map((k) => `<button type="button" class="dlv-chip ${dlvCat === k ? 'active' : ''}" data-cat="${k}">${t.cats[k]}</button>`).join('');
+        chipsEl.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { dlvCat = b.dataset.cat; syncUI(); }));
 
-      filterFiles();
-    }
+        const foldersEl = document.getElementById('dlvFolders');
+        foldersEl.innerHTML = DLV_FOLDERS.map((f) => `
+          <button type="button" class="dlv-folder ${dlvCat === f.id ? 'active' : ''}" data-id="${f.id}">
+            <span class="dlv-folder-icon">📁</span>
+            <span><div class="dlv-folder-name">${f.name}</div><div class="dlv-folder-meta">${f.meta[lang]}</div></span>
+          </button>
+        `).join('');
+        foldersEl.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { dlvCat = dlvCat === b.dataset.id ? 'all' : b.dataset.id; syncUI(); }));
 
-    function filterFiles() {
-      const t = I18N[currentLang];
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      const filtered = FILES_DATA.filter(f => {
-        const matchCat = currentCat === 'all' || f.cat === currentCat || (currentCat === 'models' && f.cat === 'guides');
-        const haystack = `${f.title} ${f.badge} ${f.meta[currentLang]} ${f.cat}`.toLowerCase();
-        return matchCat && (!q || haystack.includes(q));
-      });
-
-      document.getElementById('filesCount').textContent = filtered.length;
-      const listEl = document.getElementById('filesList');
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state">${t.empty}</div>`;
-        return;
+        const rows = DLV_FILES.filter((f) => (dlvCat === 'all' || f.cat === dlvCat || (dlvCat === 'models' && f.cat === 'guides')) && (!q || `${f.title} ${f.badge} ${f.meta[lang]}`.toLowerCase().includes(q)));
+        document.getElementById('dlvFilesCnt').textContent = rows.length;
+        document.getElementById('dlvFiles').innerHTML = rows.length
+          ? rows.map((f) => `<div class="dlv-row"><div><div class="dlv-file-title">${f.title}</div><div class="dlv-tags"><span class="dlv-tag ${f.ok ? 'ok' : ''}">${f.badge}</span><span style="color:var(--text-sub)">${f.meta[lang]}</span></div></div><a class="dlv-btn" href="${f.url}" rel="noopener">${t.dl}</a></div>`).join('')
+          : `<div class="dlv-row" style="justify-content:center;color:var(--text-sub)">${t.empty}</div>`;
       }
 
-      listEl.innerHTML = filtered.map(f => `
-        <div class="file-row">
-          <div class="file-main">
-            <div class="file-title">${f.title}</div>
-            <div class="file-tags">
-              <span class="tag ${f.badgeOk ? 'ok' : ''}">${f.badge}</span>
-              <span class="meta-text">${f.meta[currentLang]}</span>
-            </div>
-          </div>
-          <a href="${f.url}" class="dl-btn" rel="noopener">${t.download}</a>
-        </div>
-      `).join('');
-    }
+      function syncUI() {
+        const lang = getLang();
+        const t = UI_I18N[lang];
+        document.getElementById('hdrThemeBtn').textContent = t.theme;
+        document.getElementById('homeSub').textContent = t.homeSub;
+        document.getElementById('homeOpenDownloads').textContent = t.homeCta;
 
-    // ربط اللغة والوضع والبحث
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentLang = btn.dataset.lang;
-        localStorage.setItem('gsm_lang', currentLang);
-        renderAll();
+        const isDlv = !dlvView.hidden;
+        document.querySelector('.bottom-nav [data-site-nav="home"]').textContent = t.nav.home;
+        document.querySelector('.bottom-nav [data-site-nav="downloads"]').textContent = t.nav.downloads;
+        document.querySelector('.bottom-nav [data-open-support]').textContent = t.nav.support;
+        document.querySelector('.bottom-nav [data-site-nav="home"]').classList.toggle('active', !isDlv);
+        document.querySelector('.bottom-nav [data-site-nav="downloads"]').classList.toggle('active', isDlv);
+
+        renderDownloads(lang, t);
+      }
+
+      document.querySelectorAll('.hdr-lang').forEach((btn) => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+      document.getElementById('hdrThemeBtn').addEventListener('click', () => {
+        applyTheme(document.body.classList.contains('light-mode') ? 'dark' : 'light');
+        window.dispatchEvent(new Event('gsm-ui-change'));
       });
-    });
 
-    document.getElementById('themeBtn').addEventListener('click', () => {
-      const isLight = document.body.classList.toggle('light-mode');
-      localStorage.setItem('gsm_theme', isLight ? 'light' : 'dark');
-    });
+      document.getElementById('homeOpenDownloads').addEventListener('click', () => switchSiteView('downloads'));
+      document.getElementById('dlvBackHome').addEventListener('click', () => switchSiteView('home'));
+      document.getElementById('dlvSearch').addEventListener('input', syncUI);
 
-    document.getElementById('searchInput').addEventListener('input', filterFiles);
+      document.querySelector('.bottom-nav [data-site-nav="home"]').addEventListener('click', (e) => { e.preventDefault(); switchSiteView('home'); });
+      document.querySelector('.bottom-nav [data-site-nav="downloads"]').addEventListener('click', (e) => { e.preventDefault(); switchSiteView('downloads'); });
+      document.querySelectorAll('[data-open-support]').forEach((el) => el.addEventListener('click', window.openSiteSupport));
 
-    // نافذة الدعم السفلية
-    const supportSheet = document.getElementById('supportSheet');
-    document.getElementById('emailSupportLink').href = `mailto:${SUPPORT_EMAIL}?subject=Downloads%20Support%20-%20GSM%20Yasser%20Server`;
-    document.getElementById('waSupportLink').href = WHATSAPP_SUPPORT_URL;
+      document.getElementById('dlvCloseSupport').addEventListener('click', () => supportSheet.classList.remove('open'));
+      supportSheet.addEventListener('click', (e) => { if (e.target === supportSheet) supportSheet.classList.remove('open'); });
 
-    document.getElementById('navSupport').addEventListener('click', (e) => {
-      e.preventDefault();
-      supportSheet.classList.add('open');
-    });
+      window.addEventListener('gsm-ui-change', syncUI);
+      window.addEventListener('hashchange', () => switchSiteView(location.hash === '#downloads' ? 'downloads' : 'home'));
+      window.addEventListener('storage', syncUI);
 
-    document.getElementById('closeSupport').addEventListener('click', () => {
-      supportSheet.classList.remove('open');
-    });
-
-    supportSheet.addEventListener('click', (e) => {
-      if (e.target === supportSheet) supportSheet.classList.remove('open');
-    });
-
-    renderAll();
+      applyTheme(localStorage.getItem('gsm_theme') || 'dark');
+      applyLang(getLang());
+      switchSiteView(location.hash === '#downloads' ? 'downloads' : 'home');
+    })();
   </script>
 </body>
 </html>
