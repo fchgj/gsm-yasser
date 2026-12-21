@@ -7,46 +7,100 @@
   <title>طلب خدمة — GSM Yasser Server</title>
 
   <style>
-    :root {
-      --bg:#050d1d; --surface:#0a1936; --surface-2:#0f244c; --surface-3:#153166;
-      --text:#f1f5f9; --muted:#94a3b8; --border:rgba(148,163,184,0.22);
-      --accent:#00b8ff; --accent-soft:rgba(0,184,255,0.18);
-      --ok:#22c55e; --err:#ef4444; --warn:#fbbf24;
+    :root{
+      --bg:#010a1a;--surface:#061a3c;--surface-2:#0b2b5e;--surface-3:#123c7d;
+      --text:#f8fafc;--muted:#cbd5e1;--border:rgba(56,189,248,0.42);
+      --accent:#00b8ff;--accent-2:#0284c7;--accent-soft:rgba(0,184,255,0.18);
+      --ok:#22c55e;--err:#ef4444;--warn:#fbbf24;
+      --shadow:0 14px 36px rgba(0,0,0,0.55);
       --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
     }
-    [data-theme="light"] {
-      --bg:#f1f5f9; --surface:#fff; --surface-2:#e2e8f0; --surface-3:#cbd5e1;
-      --text:#0f172a; --muted:#475569; --border:rgba(15,23,42,0.14);
-      --accent:#0284c7; --accent-soft:rgba(2,132,199,0.14);
+    [data-theme="light"]{
+      --bg:#eef4fb;--surface:#ffffff;--surface-2:#e6eef8;--surface-3:#d5e3f3;
+      --text:#0f172a;--muted:#475569;--border:rgba(2,132,199,0.24);
+      --accent:#0284c7;--accent-2:#0369a1;--accent-soft:rgba(2,132,199,0.14);
+      --shadow:0 10px 24px rgba(15,23,42,0.08);
     }
     *,*::before,*::after{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+    body{
+      margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      background:radial-gradient(circle at 50% 0%,rgba(0,184,255,0.28),transparent 54%),
+        linear-gradient(180deg,#021029 0%,var(--bg) 55%,#010714 100%);
+      color:var(--text);line-height:1.6;min-height:100vh;
+    }
+    [data-theme="light"] body{background:var(--bg)}
     .wrap{max-width:780px;margin:0 auto;padding:18px 14px 64px}
     .ltr-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;margin-bottom:16px}
-    .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:900}
+
+    /* Topbar */
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      background:linear-gradient(90deg,#021029 0%,#08295c 50%,#021029 100%);
+      border:1px solid rgba(56,189,248,0.48);border-radius:14px;padding:10px 14px;margin-bottom:16px;
+      box-shadow:var(--shadow);
+    }
+    [data-theme="light"] .topbar{background:var(--surface);border-color:var(--border)}
+    .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:900;direction:ltr}
     .brand img{width:38px;height:38px;border-radius:8px;object-fit:contain}
     .brand span{color:#38bdf8}
     .nav-links{display:flex;gap:8px;flex-wrap:wrap}
-    .nav-links a,.btn-mini{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:6px 11px;text-decoration:none;font-size:0.88rem;font-weight:800;cursor:pointer}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px}
-    h1{margin:0 0 6px;font-size:1.35rem}
+    .nav-links a,.btn-mini{
+      background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+      border-radius:9px;padding:6px 11px;text-decoration:none;font-size:0.88rem;
+      font-weight:800;cursor:pointer;
+    }
+    .nav-links a:hover,.btn-mini:hover{border-color:var(--accent)}
+
+    /* Cards */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+    h1{margin:0 0 6px;font-size:1.35rem;font-weight:900}
     .sub{margin:0 0 16px;color:var(--muted);font-size:0.95rem}
+
+    /* Fields */
     .field-group{margin-bottom:12px}
     label{display:block;font-size:0.9rem;font-weight:800;margin-bottom:5px}
-    input,select,textarea{width:100%;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:0.95rem;outline:none}
+    input,select,textarea{
+      width:100%;background:var(--surface-2);color:var(--text);
+      border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;
+      font-family:inherit;font-size:0.95rem;outline:none;
+    }
     input:focus,select:focus,textarea:focus{border-color:var(--accent)}
     textarea{min-height:88px;resize:vertical}
-    .btn-wa{width:100%;border:none;border-radius:11px;padding:12px 16px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-size:1rem;font-weight:900;cursor:pointer}
-    .btn-info{border:none;border-radius:10px;padding:10px 16px;background:linear-gradient(90deg,#00b8ff,#0284c7);color:#fff;font-weight:900;cursor:pointer;white-space:nowrap}
+
+    /* Buttons */
+    .btn-wa{
+      width:100%;border:none;border-radius:11px;padding:12px 16px;
+      background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;
+      font-size:1rem;font-weight:900;cursor:pointer;
+    }
+    .btn-wa:hover{filter:brightness(1.08)}
+    .btn-info{
+      border:none;border-radius:10px;padding:10px 16px;
+      background:linear-gradient(90deg,#00b8ff,#0284c7);color:#fff;
+      font-weight:900;cursor:pointer;white-space:nowrap;
+    }
+    .btn-info:hover{filter:brightness(1.08)}
+
+    /* Status */
     .status-box{display:none;margin-top:14px;padding:14px;border-radius:12px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.45)}
     .status-box.open{display:block}
     .status-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+    /* Track */
     .track-row{display:flex;gap:8px;align-items:center}
     .track-row input{font-family:var(--mono);direction:ltr;text-align:left}
-    .track-result{margin-top:10px;font-size:0.92rem;color:var(--muted)}
+    .track-result{margin-top:10px;font-size:0.92rem;color:var(--muted);font-family:var(--mono);direction:ltr;text-align:left;white-space:pre-wrap}
+
+    /* Footer */
     .order-footer{text-align:center;color:var(--muted);font-size:0.86rem;line-height:1.6;margin-top:22px}
-    .toast{position:fixed;bottom:18px;inset-inline-end:18px;background:var(--surface-3);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-weight:800;z-index:999;opacity:0;transition:opacity 0.25s ease}
+    .order-footer .ltr-num{opacity:0.8}
+
+    /* Toast */
+    .toast{
+      position:fixed;bottom:18px;inset-inline-end:18px;background:var(--surface-3);color:var(--text);
+      border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-weight:800;
+      z-index:999;opacity:0;transition:opacity 0.25s ease;
+    }
     .toast.show{opacity:1}
   </style>
 </head>
@@ -59,6 +113,7 @@
       </a>
       <div class="nav-links">
         <a href="index.html">الرئيسية</a>
+        <a href="ipsw.html">الملفات</a>
         <button type="button" class="btn-mini" id="themeBtn">السمة</button>
       </div>
     </header>
@@ -124,7 +179,7 @@
       <p style="margin:0 0 6px;">
         منصة استعلام مستقلة — يُستخدم رقم IMEI أو Serial لإتمام طلبك ومعالجة التقرير فقط، ولا يُشارك مع أي طرف آخر.
       </p>
-      <div class="ltr-num" style="opacity:0.8;">order.html • v5 • 2026-12-18</div>
+      <div class="ltr-num">order.html • v6 • 2026-12-21</div>
     </footer>
   </div>
 
@@ -137,6 +192,7 @@
     const WA_PHONE = "213657241710";
     const STORAGE_KEY = "gsm_yasser_orders_v1";
     const THEME_KEY = "gsm_theme";
+    const LANG_KEY = "gsm_lang";
 
     const $ = (sel) => document.querySelector(sel);
 
@@ -148,53 +204,41 @@
       setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    // 1) Auto-replace legacy wording in DOM to enforce consistent independent-platform copy
+    // تنظيف النصوص غير المرغوبة (مرة واحدة)
     function runAutoReplace() {
       const cleanCopy = "منصة استعلام مستقلة — يُستخدم رقم IMEI أو Serial لإتمام طلبك ومعالجة التقرير فقط، ولا يُشارك مع أي طرف آخر.";
-      const forbiddenPatterns = [
-        /غير تابعة لشركة\s*Apple/gi,
-        /غير تابع لابل/gi,
-        /BaridiMob/gi,
-        /Binance/gi
-      ];
+      const forbidden = [/غير تابعة لشركة\s*Apple/gi, /غير تابع لابل/gi, /BaridiMob/gi, /Binance/gi];
       document.querySelectorAll("footer, p, span, div").forEach((el) => {
-        if (el.children.length === 0 && forbiddenPatterns.some((rx) => rx.test(el.textContent))) {
+        if (el.children.length === 0 && forbidden.some((rx) => rx.test(el.textContent))) {
           el.textContent = cleanCopy;
         }
       });
     }
 
-    // 2) Single cleanup of legacy Service Worker & caches
+    // تنظيف Service Worker قديم مرة واحدة
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((r) => r.unregister());
-      }).catch(() => {});
-      if (window.caches) {
-        caches.keys().then((keys) => {
-          keys.forEach((k) => caches.delete(k));
-        }).catch(() => {});
-      }
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+      if (window.caches) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
     }
 
-    // Theme
+    // السمة المشتركة
     const themeBtn = $("#themeBtn");
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
-    if (themeBtn) {
-      themeBtn.addEventListener("click", () => {
-        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem(THEME_KEY, next);
-      });
-    }
+    themeBtn?.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+    });
 
-    function loadOrders() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-      catch { return {}; }
-    }
-    function saveOrders(map) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch {}
-    }
+    // اللغة المشتركة
+    const savedLang = localStorage.getItem(LANG_KEY) || "ar";
+    document.documentElement.lang = savedLang;
+    document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
+
+    // التخزين
+    function loadOrders() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } }
+    function saveOrders(map) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch {} }
 
     function generateOrderCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -219,75 +263,61 @@
 
     let lastOrderCode = "";
     const form = $("#orderForm");
-    if (form) {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const code = generateOrderCode();
-        const order = {
-          code,
-          service: $("#serviceType").value,
-          device: $("#imeiOrSerial").value.trim(),
-          name: $("#fullName").value.trim(),
-          contact: $("#contactInfo").value.trim(),
-          notes: $("#notes").value.trim(),
-          status: "pending",
-          createdAt: new Date().toISOString()
-        };
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = generateOrderCode();
+      const order = {
+        code,
+        service: $("#serviceType").value,
+        device: $("#imeiOrSerial").value.trim(),
+        name: $("#fullName").value.trim(),
+        contact: $("#contactInfo").value.trim(),
+        notes: $("#notes").value.trim(),
+        status: "pending",
+        createdAt: new Date().toISOString()
+      };
 
-        const orders = loadOrders();
-        orders[code] = order;
-        saveOrders(orders);
+      const orders = loadOrders();
+      orders[code] = order;
+      saveOrders(orders);
 
-        lastOrderCode = code;
-        const waUrl = buildWaUrl(order);
-        $("#orderConfirmationText").innerHTML =
-          `تم تسجيل طلبك! جاري الانتقال إلى واتساب للتفاوض...<br>` +
-          `رمز الطلب: <strong class="ltr-num">${code}</strong> — الحالة: <strong class="ltr-num">pending</strong>`;
-        $("#openWaNowBtn").href = waUrl;
-        $("#orderConfirmation").classList.add("open");
-        $("#trackOrderInput").value = code;
+      lastOrderCode = code;
+      const waUrl = buildWaUrl(order);
+      $("#orderConfirmationText").innerHTML =
+        `تم تسجيل طلبك! جاري الانتقال إلى واتساب للتفاوض...<br>` +
+        `رمز الطلب: <strong class="ltr-num">${code}</strong> — الحالة: <strong class="ltr-num">pending</strong>`;
+      $("#openWaNowBtn").href = waUrl;
+      $("#orderConfirmation").classList.add("open");
+      $("#trackOrderInput").value = code;
 
-        setTimeout(() => {
-          window.open(waUrl, "_blank", "noopener,noreferrer");
-        }, 350);
-      });
-    }
+      setTimeout(() => window.open(waUrl, "_blank", "noopener,noreferrer"), 350);
+    });
 
-    const copyBtn = $("#copyOrderCodeBtn");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", async () => {
-        const code = lastOrderCode || ($("#trackOrderInput") && $("#trackOrderInput").value.trim());
-        if (!code) return;
-        try {
-          await navigator.clipboard.writeText(code);
-          showToast("تم نسخ رمز الطلب.");
-        } catch {
-          showToast("تعذّر النسخ.");
-        }
-      });
-    }
+    $("#copyOrderCodeBtn")?.addEventListener("click", async () => {
+      const code = lastOrderCode || ($("#trackOrderInput")?.value || "").trim();
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast("تم نسخ رمز الطلب.");
+      } catch {
+        showToast("تعذّر النسخ.");
+      }
+    });
 
-    const trackBtn = $("#trackOrderBtn");
-    if (trackBtn) {
-      trackBtn.addEventListener("click", () => {
-        const code = ($("#trackOrderInput").value || "").trim().toUpperCase();
-        const out = $("#trackResult");
-        if (!code) {
-          out.textContent = "يرجى إدخال رمز الطلب أولاً.";
-          return;
-        }
-        const orders = loadOrders();
-        const found = orders[code];
-        if (!found) {
-          out.textContent = `لم يتم العثور على سجل محلي للرمز ${code}. يمكنك تأكيد حالته مباشرة عبر واتساب.`;
-          return;
-        }
-        out.textContent = `الطلب ${found.code} (${found.service}) — الحالة الحالية: ${found.status} — الدفع بعد استلام التقرير.`;
-      });
-    }
+    $("#trackOrderBtn")?.addEventListener("click", () => {
+      const code = ($("#trackOrderInput").value || "").trim().toUpperCase();
+      const out = $("#trackResult");
+      if (!code) { out.textContent = "يرجى إدخال رمز الطلب أولاً."; return; }
+      const found = loadOrders()[code];
+      if (!found) {
+        out.textContent = `لم يتم العثور على سجل محلي للرمز ${code}. يمكنك تأكيد حالته مباشرة عبر واتساب.`;
+        return;
+      }
+      out.textContent = `الطلب ${found.code} (${found.service}) — الحالة: ${found.status} — الدفع بعد استلام التقرير.`;
+    });
 
     runAutoReplace();
   })();
   </script>
 </body>
-      </html>
+</html>
