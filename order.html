@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="GSM Yasser Server — منصة استعلام مستقلة لطلب تقارير آيفون PDF ومتابعة حالة الطلب." />
+  <meta name="theme-color" content="#070d1a" />
+  <meta name="description" content="GSM Yasser Server — طلب خدمة: اختر التقرير، أدخل بيانات جهازك، وأرسل الطلب عبر واتساب (الدفع بعد الاستلام)." />
   <title>طلب خدمة — GSM Yasser Server</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b18'/%3E%3Ctext x='32' y='40' font-size='18' font-weight='900' fill='%23facc15' text-anchor='middle' font-family='Arial'%3EGSM%3C/text%3E%3C/svg%3E">
 
   <style>
     :root{
       --bg:#010a1a;--surface:#061a3c;--surface-2:#0b2b5e;--surface-3:#123c7d;
       --text:#f8fafc;--muted:#cbd5e1;--border:rgba(56,189,248,0.42);
       --accent:#00b8ff;--accent-2:#0284c7;--accent-soft:rgba(0,184,255,0.18);
-      --ok:#22c55e;--err:#ef4444;--warn:#fbbf24;
+      --ok:#22c55e;--err:#ef4444;--warn:#fbbf24;--gold:#facc15;
       --shadow:0 14px 36px rgba(0,0,0,0.55);
       --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
     }
@@ -21,7 +23,8 @@
       --accent:#0284c7;--accent-2:#0369a1;--accent-soft:rgba(2,132,199,0.14);
       --shadow:0 10px 24px rgba(15,23,42,0.08);
     }
-    *,*::before,*::after{box-sizing:border-box}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
     body{
       margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
       background:radial-gradient(circle at 50% 0%,rgba(0,184,255,0.28),transparent 54%),
@@ -41,20 +44,31 @@
     }
     [data-theme="light"] .topbar{background:var(--surface);border-color:var(--border)}
     .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:900;direction:ltr}
-    .brand img{width:38px;height:38px;border-radius:8px;object-fit:contain}
     .brand span{color:#38bdf8}
-    .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+    .nav-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
     .nav-links a,.btn-mini{
       background:var(--surface-2);color:var(--text);border:1px solid var(--border);
-      border-radius:9px;padding:6px 11px;text-decoration:none;font-size:0.88rem;
+      border-radius:9px;padding:6px 11px;text-decoration:none;font-size:0.86rem;
       font-weight:800;cursor:pointer;
     }
     .nav-links a:hover,.btn-mini:hover{border-color:var(--accent)}
+    .lang-box{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:rgba(2,11,28,0.72);border:1px solid rgba(56,189,248,0.35)}
+    [data-theme="light"] .lang-box{background:var(--surface-2)}
+    .lang-btn{background:transparent;color:var(--muted);border:none;border-radius:7px;padding:4px 8px;font-size:0.78rem;font-weight:800;cursor:pointer}
+    .lang-btn.active{background:#0284c7;color:#fff}
+
+    /* Hero */
+    header.hero{text-align:center;padding:10px 4px 16px}
+    header.hero h1{
+      margin:0;font-size:1.5rem;font-weight:900;
+      background:linear-gradient(90deg,#38bdf8,#0284c7);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    header.hero p{margin-top:6px;color:var(--muted);font-size:0.9rem}
 
     /* Cards */
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
-    h1{margin:0 0 6px;font-size:1.35rem;font-weight:900}
-    .sub{margin:0 0 16px;color:var(--muted);font-size:0.95rem}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+    .card h2{margin:0 0 12px;font-size:1.05rem;font-weight:900}
 
     /* Fields */
     .field-group{margin-bottom:12px}
@@ -87,8 +101,8 @@
     .status-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
     /* Track */
-    .track-row{display:flex;gap:8px;align-items:center}
-    .track-row input{font-family:var(--mono);direction:ltr;text-align:left}
+    .track-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .track-row input{font-family:var(--mono);direction:ltr;text-align:left;flex:1;min-width:180px}
     .track-result{margin-top:10px;font-size:0.92rem;color:var(--muted);font-family:var(--mono);direction:ltr;text-align:left;white-space:pre-wrap}
 
     /* Footer */
@@ -102,59 +116,70 @@
       z-index:999;opacity:0;transition:opacity 0.25s ease;
     }
     .toast.show{opacity:1}
+
+    @media (max-width:560px){
+      header.hero h1{font-size:1.25rem}
+      .card{padding:14px}
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a href="index.html" class="brand">
-        <img src="logo.png" alt="GSM Yasser Server" />
-        <div>GSM <span>Yasser</span> Server</div>
-      </a>
-      <div class="nav-links">
-        <a href="index.html">الرئيسية</a>
-        <a href="ipsw.html">الملفات</a>
-        <button type="button" class="btn-mini" id="themeBtn">السمة</button>
-      </div>
+      <a href="index.html" class="brand">GSM <span>Yasser</span> Server</a>
+      <nav class="nav-links">
+        <a href="index.html" id="navHome">الرئيسية</a>
+        <a href="steps.html" id="navSteps">خطوات الطلب</a>
+        <a href="ipsw.html" id="navFiles">الملفات</a>
+        <div class="lang-box" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+          <button class="lang-btn active" data-lang="ar">AR</button>
+        </div>
+        <button class="btn-mini" id="themeBtn">🌓</button>
+      </nav>
+    </header>
+
+    <header class="hero">
+      <h1 id="pageTitle">🛒 طلب خدمة</h1>
+      <p id="pageSub">اختر التقرير، أدخل بيانات جهازك، وأرسل الطلب عبر واتساب</p>
     </header>
 
     <section class="card">
-      <h1>طلب تقرير استعلام PDF</h1>
-      <p class="sub">التفاوض المباشر على السعر عبر واتساب — الدفع بعد استلام التقرير.</p>
-
+      <h2 id="formTitle">بيانات الطلب</h2>
       <form id="orderForm">
         <div class="field-group">
-          <label for="serviceType">نوع التقرير</label>
+          <label for="serviceType" id="lblService">نوع التقرير</label>
           <select id="serviceType" name="serviceType">
-            <option value="iPhone Verdict Report">تقرير الحكم النهائي (Verdict)</option>
-            <option value="GSX Sold By Repairs Report">GSX · Sold By · Repairs (PDF)</option>
-            <option value="Blacklist & GSMA Check">Blacklist &amp; GSMA</option>
-            <option value="Carrier & SIMLock Check">Carrier &amp; SIMLock</option>
-            <option value="iCloud & FMI Status Check">iCloud &amp; FMI</option>
+            <option value="iPhone Verdict Report" id="opt1">تقرير الحكم النهائي (Verdict)</option>
+            <option value="GSX Sold By Repairs Report" id="opt2">GSX · Sold By · Repairs (PDF)</option>
+            <option value="Blacklist & GSMA Check" id="opt3">Blacklist &amp; GSMA</option>
+            <option value="Carrier & SIMLock Check" id="opt4">Carrier &amp; SIMLock</option>
+            <option value="iCloud & FMI Status Check" id="opt5">iCloud &amp; FMI</option>
           </select>
         </div>
 
         <div class="field-group">
-          <label for="imeiOrSerial">رقم IMEI أو Serial</label>
+          <label for="imeiOrSerial" id="lblImei">رقم IMEI أو Serial</label>
           <input id="imeiOrSerial" name="imeiOrSerial" type="text" dir="ltr" placeholder="356771081825578" required />
         </div>
 
         <div class="field-group">
-          <label for="fullName">الاسم الكامل</label>
+          <label for="fullName" id="lblName">الاسم الكامل</label>
           <input id="fullName" name="fullName" type="text" placeholder="الاسم الكامل" required />
         </div>
 
         <div class="field-group">
-          <label for="contactInfo">وسيلة التواصل (WhatsApp أو Telegram)</label>
+          <label for="contactInfo" id="lblContact">وسيلة التواصل (WhatsApp أو Telegram)</label>
           <input id="contactInfo" name="contactInfo" type="text" dir="ltr" placeholder="@username أو رقم الهاتف" required />
         </div>
 
         <div class="field-group">
-          <label for="notes">ملاحظات أو تفاصيل التفاوض</label>
+          <label for="notes" id="lblNotes">ملاحظات أو تفاصيل التفاوض</label>
           <textarea id="notes" name="notes" placeholder="اكتب ملاحظاتك أو أي تفاصيل للتفاوض على السعر..."></textarea>
         </div>
 
-        <button type="submit" class="btn-wa">إرسال الطلب والتفاوض عبر واتساب</button>
+        <button type="submit" class="btn-wa" id="submitBtn">إرسال الطلب والتفاوض عبر واتساب</button>
       </form>
 
       <div id="orderConfirmation" class="status-box" aria-live="polite">
@@ -167,19 +192,19 @@
     </section>
 
     <section class="card">
-      <h2>🔎 متابعة حالة الطلب</h2>
+      <h2 id="trackTitle">🔎 متابعة حالة الطلب</h2>
       <div class="track-row">
-        <button type="button" class="btn-info" id="trackOrderBtn">استعلام</button>
         <input type="text" id="trackOrderInput" placeholder="ORD-XXXXXXXX" aria-label="رمز الطلب" />
+        <button type="button" class="btn-info" id="trackOrderBtn">استعلام</button>
       </div>
       <div class="track-result" id="trackResult">أدخل رمز الطلب للتحقق من حالته الحالية.</div>
     </section>
 
     <footer class="order-footer">
-      <p style="margin:0 0 6px;">
+      <p style="margin:0 0 6px;" id="footerNote">
         منصة استعلام مستقلة — يُستخدم رقم IMEI أو Serial لإتمام طلبك ومعالجة التقرير فقط، ولا يُشارك مع أي طرف آخر.
       </p>
-      <div class="ltr-num">order.html • v6 • 2026-12-21</div>
+      <div class="ltr-num">order.html • v7 • 2026-12-21</div>
     </footer>
   </div>
 
@@ -192,36 +217,153 @@
     const WA_PHONE = "213657241710";
     const STORAGE_KEY = "gsm_yasser_orders_v1";
     const THEME_KEY = "gsm_theme";
-    const LANG_KEY = "gsm_lang";
+    const LANG_KEY  = "gsm_lang";
 
-    const $ = (sel) => document.querySelector(sel);
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        pageTitle: "🛒 طلب خدمة",
+        pageSub: "اختر التقرير، أدخل بيانات جهازك، وأرسل الطلب عبر واتساب",
+        formTitle: "بيانات الطلب",
+        lblService: "نوع التقرير",
+        lblImei: "رقم IMEI أو Serial",
+        lblName: "الاسم الكامل",
+        lblContact: "وسيلة التواصل (WhatsApp أو Telegram)",
+        lblNotes: "ملاحظات أو تفاصيل التفاوض",
+        submitBtn: "إرسال الطلب والتفاوض عبر واتساب",
+        copyCode: "نسخ الرمز",
+        openWa: "فتح واتساب الآن",
+        trackTitle: "🔎 متابعة حالة الطلب",
+        trackBtn: "استعلام",
+        trackPlaceholder: "ORD-XXXXXXXX",
+        trackResult: "أدخل رمز الطلب للتحقق من حالته الحالية.",
+        trackEmpty: "يرجى إدخال رمز الطلب أولاً.",
+        trackNotFound: "لم يتم العثور على سجل محلي للرمز {code}. يمكنك تأكيد حالته مباشرة عبر واتساب.",
+        trackFound: "الطلب {code} ({service}) — الحالة: {status} — الدفع بعد استلام التقرير.",
+        footerNote: "منصة استعلام مستقلة — يُستخدم رقم IMEI أو Serial لإتمام طلبك ومعالجة التقرير فقط، ولا يُشارك مع أي طرف آخر.",
+        navHome: "الرئيسية",
+        navSteps: "خطوات الطلب",
+        navFiles: "الملفات",
+        copied: "تم نسخ رمز الطلب.",
+        copyErr: "تعذّر النسخ.",
+        confirmText: "تم تسجيل طلبك! جاري الانتقال إلى واتساب للتفاوض...",
+        confirmCodeLabel: "رمز الطلب",
+        confirmStatusLabel: "الحالة",
+        options: {
+          opt1: "تقرير الحكم النهائي (Verdict)",
+          opt2: "GSX · Sold By · Repairs (PDF)",
+          opt3: "Blacklist & GSMA",
+          opt4: "Carrier & SIMLock",
+          opt5: "iCloud & FMI"
+        },
+        waIntro: "طلب تقرير جديد — GSM Yasser Server",
+        waCode: "رمز الطلب",
+        waService: "الخدمة",
+        waDevice: "IMEI/Serial",
+        waName: "الاسم",
+        waContact: "التواصل",
+        waNotes: "ملاحظات",
+        waPolicy: "ملاحظة: التفاوض على السعر والدفع بعد استلام التقرير."
+      },
+      en: {
+        dir: "ltr",
+        pageTitle: "🛒 Order Service",
+        pageSub: "Choose the report, enter your device data, and send via WhatsApp",
+        formTitle: "Order Details",
+        lblService: "Report Type",
+        lblImei: "IMEI or Serial",
+        lblName: "Full Name",
+        lblContact: "Contact (WhatsApp or Telegram)",
+        lblNotes: "Notes or negotiation details",
+        submitBtn: "Send order & negotiate via WhatsApp",
+        copyCode: "Copy code",
+        openWa: "Open WhatsApp now",
+        trackTitle: "🔎 Track Order Status",
+        trackBtn: "Check",
+        trackPlaceholder: "ORD-XXXXXXXX",
+        trackResult: "Enter the order code to check its status.",
+        trackEmpty: "Please enter the order code first.",
+        trackNotFound: "No local record found for code {code}. You can confirm status via WhatsApp.",
+        trackFound: "Order {code} ({service}) — Status: {status} — Pay after report.",
+        footerNote: "Independent lookup platform — IMEI or Serial is used only to process your order and is not shared with third parties.",
+        navHome: "Home",
+        navSteps: "Usage Steps",
+        navFiles: "Files",
+        copied: "Order code copied.",
+        copyErr: "Copy failed.",
+        confirmText: "Order registered! Redirecting to WhatsApp for negotiation...",
+        confirmCodeLabel: "Order code",
+        confirmStatusLabel: "Status",
+        options: {
+          opt1: "Final Verdict Report (Verdict)",
+          opt2: "GSX · Sold By · Repairs (PDF)",
+          opt3: "Blacklist & GSMA",
+          opt4: "Carrier & SIMLock",
+          opt5: "iCloud & FMI"
+        },
+        waIntro: "New report request — GSM Yasser Server",
+        waCode: "Order code",
+        waService: "Service",
+        waDevice: "IMEI/Serial",
+        waName: "Name",
+        waContact: "Contact",
+        waNotes: "Notes",
+        waPolicy: "Note: price negotiation and payment after report delivery."
+      },
+      fr: {
+        dir: "ltr",
+        pageTitle: "🛒 Commander un service",
+        pageSub: "Choisissez le rapport, saisissez les données de l'appareil, puis envoyez via WhatsApp",
+        formTitle: "Détails de la commande",
+        lblService: "Type de rapport",
+        lblImei: "IMEI ou Serial",
+        lblName: "Nom complet",
+        lblContact: "Contact (WhatsApp ou Telegram)",
+        lblNotes: "Notes ou détails de négociation",
+        submitBtn: "Envoyer la commande et négocier via WhatsApp",
+        copyCode: "Copier le code",
+        openWa: "Ouvrir WhatsApp",
+        trackTitle: "🔎 Suivre l'état de la commande",
+        trackBtn: "Vérifier",
+        trackPlaceholder: "ORD-XXXXXXXX",
+        trackResult: "Entrez le code de commande pour vérifier son statut.",
+        trackEmpty: "Veuillez saisir le code de commande d'abord.",
+        trackNotFound: "Aucun enregistrement local trouvé pour le code {code}. Vous pouvez confirmer le statut via WhatsApp.",
+        trackFound: "Commande {code} ({service}) — Statut : {status} — Paiement après réception.",
+        footerNote: "Plateforme de consultation indépendante — l'IMEI ou le Serial sert uniquement à traiter la commande et n'est pas partagé.",
+        navHome: "Accueil",
+        navSteps: "Étapes",
+        navFiles: "Fichiers",
+        copied: "Code de commande copié.",
+        copyErr: "Échec de la copie.",
+        confirmText: "Commande enregistrée ! Redirection vers WhatsApp pour négociation...",
+        confirmCodeLabel: "Code de commande",
+        confirmStatusLabel: "Statut",
+        options: {
+          opt1: "Rapport Verdict Final (Verdict)",
+          opt2: "GSX · Sold By · Repairs (PDF)",
+          opt3: "Blacklist & GSMA",
+          opt4: "Carrier & SIMLock",
+          opt5: "iCloud & FMI"
+        },
+        waIntro: "Nouvelle demande de rapport — GSM Yasser Server",
+        waCode: "Code de commande",
+        waService: "Service",
+        waDevice: "IMEI/Serial",
+        waName: "Nom",
+        waContact: "Contact",
+        waNotes: "Notes",
+        waPolicy: "Remarque : négociation du prix et paiement après réception du rapport."
+      }
+    };
 
-    function showToast(msg) {
-      const el = $("#toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
-    }
+    let lang = localStorage.getItem(LANG_KEY) || "ar";
+    if (!I18N[lang]) lang = "ar";
+    const t = (k) => I18N[lang][k];
 
-    // تنظيف النصوص غير المرغوبة (مرة واحدة)
-    function runAutoReplace() {
-      const cleanCopy = "منصة استعلام مستقلة — يُستخدم رقم IMEI أو Serial لإتمام طلبك ومعالجة التقرير فقط، ولا يُشارك مع أي طرف آخر.";
-      const forbidden = [/غير تابعة لشركة\s*Apple/gi, /غير تابع لابل/gi, /BaridiMob/gi, /Binance/gi];
-      document.querySelectorAll("footer, p, span, div").forEach((el) => {
-        if (el.children.length === 0 && forbidden.some((rx) => rx.test(el.textContent))) {
-          el.textContent = cleanCopy;
-        }
-      });
-    }
+    const $ = (s) => document.querySelector(s);
 
-    // تنظيف Service Worker قديم مرة واحدة
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
-      if (window.caches) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
-    }
-
-    // السمة المشتركة
+    // Theme
     const themeBtn = $("#themeBtn");
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
@@ -231,12 +373,49 @@
       localStorage.setItem(THEME_KEY, next);
     });
 
-    // اللغة المشتركة
-    const savedLang = localStorage.getItem(LANG_KEY) || "ar";
-    document.documentElement.lang = savedLang;
-    document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
+    // Language
+    function applyLang(newLang) {
+      if (!I18N[newLang]) newLang = "ar";
+      lang = newLang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t("dir");
 
-    // التخزين
+      $("#pageTitle").textContent = t("pageTitle");
+      $("#pageSub").textContent = t("pageSub");
+      $("#formTitle").textContent = t("formTitle");
+      $("#lblService").textContent = t("lblService");
+      $("#lblImei").textContent = t("lblImei");
+      $("#lblName").textContent = t("lblName");
+      $("#lblContact").textContent = t("lblContact");
+      $("#lblNotes").textContent = t("lblNotes");
+      $("#submitBtn").textContent = t("submitBtn");
+      $("#copyOrderCodeBtn").textContent = t("copyCode");
+      $("#openWaNowBtn").textContent = t("openWa");
+      $("#trackTitle").textContent = t("trackTitle");
+      $("#trackOrderBtn").textContent = t("trackBtn");
+      $("#trackOrderInput").placeholder = t("trackPlaceholder");
+      $("#trackResult").textContent = t("trackResult");
+      $("#footerNote").textContent = t("footerNote");
+      $("#navHome").textContent = t("navHome");
+      $("#navSteps").textContent = t("navSteps");
+      $("#navFiles").textContent = t("navFiles");
+
+      Object.entries(t("options")).forEach(([id, text]) => {
+        const opt = document.getElementById(id);
+        if (opt) opt.textContent = text;
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(b => {
+      b.addEventListener("click", () => applyLang(b.dataset.lang));
+    });
+
+    // Storage
     function loadOrders() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } }
     function saveOrders(map) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch {} }
 
@@ -249,14 +428,14 @@
 
     function buildWaUrl(order) {
       const lines = [
-        "طلب تقرير جديد — GSM Yasser Server",
-        `رمز الطلب: ${order.code}`,
-        `الخدمة: ${order.service}`,
-        `IMEI/Serial: ${order.device}`,
-        `الاسم: ${order.name}`,
-        `التواصل: ${order.contact}`,
-        order.notes ? `ملاحظات: ${order.notes}` : "",
-        "ملاحظة: التفاوض على السعر والدفع بعد استلام التقرير."
+        t("waIntro"),
+        `${t("waCode")}: ${order.code}`,
+        `${t("waService")}: ${order.service}`,
+        `${t("waDevice")}: ${order.device}`,
+        `${t("waName")}: ${order.name}`,
+        `${t("waContact")}: ${order.contact}`,
+        order.notes ? `${t("waNotes")}: ${order.notes}` : "",
+        t("waPolicy")
       ].filter(Boolean);
       return `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
@@ -284,8 +463,8 @@
       lastOrderCode = code;
       const waUrl = buildWaUrl(order);
       $("#orderConfirmationText").innerHTML =
-        `تم تسجيل طلبك! جاري الانتقال إلى واتساب للتفاوض...<br>` +
-        `رمز الطلب: <strong class="ltr-num">${code}</strong> — الحالة: <strong class="ltr-num">pending</strong>`;
+        `${t("confirmText")}<br>` +
+        `${t("confirmCodeLabel")}: <strong class="ltr-num">${code}</strong> — ${t("confirmStatusLabel")}: <strong class="ltr-num">pending</strong>`;
       $("#openWaNowBtn").href = waUrl;
       $("#orderConfirmation").classList.add("open");
       $("#trackOrderInput").value = code;
@@ -298,25 +477,37 @@
       if (!code) return;
       try {
         await navigator.clipboard.writeText(code);
-        showToast("تم نسخ رمز الطلب.");
+        showToast(t("copied"));
       } catch {
-        showToast("تعذّر النسخ.");
+        showToast(t("copyErr"));
       }
     });
 
     $("#trackOrderBtn")?.addEventListener("click", () => {
       const code = ($("#trackOrderInput").value || "").trim().toUpperCase();
       const out = $("#trackResult");
-      if (!code) { out.textContent = "يرجى إدخال رمز الطلب أولاً."; return; }
+      if (!code) { out.textContent = t("trackEmpty"); return; }
       const found = loadOrders()[code];
       if (!found) {
-        out.textContent = `لم يتم العثور على سجل محلي للرمز ${code}. يمكنك تأكيد حالته مباشرة عبر واتساب.`;
+        out.textContent = t("trackNotFound").replace("{code}", code);
         return;
       }
-      out.textContent = `الطلب ${found.code} (${found.service}) — الحالة: ${found.status} — الدفع بعد استلام التقرير.`;
+      out.textContent = t("trackFound")
+        .replace("{code}", found.code)
+        .replace("{service}", found.service)
+        .replace("{status}", found.status);
     });
 
-    runAutoReplace();
+    function showToast(msg) {
+      const el = $("#toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    // Init
+    applyLang(lang);
   })();
   </script>
 </body>
