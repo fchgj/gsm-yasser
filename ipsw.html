@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ملفات IPSW — GSM Yasser Server</title>
+  <title>مركز التحميلات — GSM Yasser Server</title>
   <style>
     :root{
       --bg:#010a1a;--surface:#061a3c;--surface-2:#0b2b5e;--surface-3:#123c7d;
@@ -18,9 +18,9 @@
       --accent:#0284c7;--accent-2:#0369a1;--accent-soft:rgba(2,132,199,0.14);
       --shadow:0 10px 24px rgba(15,23,42,0.08);
     }
-    *{box-sizing:border-box}
+    *{box-sizing:border-box;margin:0;padding:0}
     body{
-      margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
       background:
         radial-gradient(circle at 50% 0%,rgba(0,184,255,0.28),transparent 54%),
         linear-gradient(180deg,#021029 0%,var(--bg) 55%,#010714 100%);
@@ -28,7 +28,7 @@
     }
     [data-theme="light"] body{background:radial-gradient(circle at 50% 0%,rgba(2,132,199,0.12),transparent 52%),var(--bg)}
 
-    .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+    .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
     /* الهيدر */
     .topbar{
@@ -52,241 +52,252 @@
     }
 
     /* العنوان */
-    header.hero{
-      text-align:center;padding:10px 4px;
-    }
+    header.hero{text-align:center;padding:10px 4px}
     header.hero h1{
-      margin:0;font-size:1.6rem;font-weight:900;
+      font-size:1.5rem;font-weight:900;
       background:linear-gradient(90deg,#38bdf8,#0284c7);
       -webkit-background-clip:text;-webkit-text-fill-color:transparent;
     }
-    header.hero p{margin:6px 0 0;color:var(--muted);font-size:0.9rem}
+    header.hero p{margin-top:6px;color:var(--muted);font-size:0.9rem}
 
-    /* شريط البحث والفلترة */
-    .filter-bar{
-      display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
-      background:var(--surface);border:1px solid var(--border);border-radius:14px;
-      padding:12px;box-shadow:var(--shadow);
+    /* قائمة الأقسام */
+    .hub-list{
+      display:flex;flex-direction:column;
+      background:var(--surface);
+      border:1px solid var(--border);border-radius:16px;overflow:hidden;
+      box-shadow:var(--shadow);
     }
-    .search-input{
-      width:100%;min-height:44px;border-radius:10px;
-      border:1px solid var(--border);background:var(--surface-2);color:var(--text);
-      padding:8px 12px;font-size:0.92rem;font-weight:700;outline:none;
+    .hub-item{
+      display:flex;align-items:center;gap:14px;padding:16px 18px;
+      border-bottom:1px solid var(--border);
+      cursor:pointer;text-decoration:none;color:var(--text);
+      transition:background .18s ease;
     }
-    .search-input::placeholder{color:var(--muted)}
-    .filter-chips{display:flex;gap:6px;flex-wrap:wrap}
-    .chip-btn{
-      background:var(--surface-2);color:var(--text);border:1px solid var(--border);
-      border-radius:999px;padding:7px 14px;font-size:0.82rem;font-weight:800;cursor:pointer;
-      transition:.2s;
-    }
-    .chip-btn.active{background:linear-gradient(90deg,#00b8ff,#0284c7);color:#fff;border-color:transparent}
+    .hub-item:last-child{border-bottom:none}
+    .hub-item:hover{background:rgba(56,189,248,0.08)}
 
-    /* شبكة البطاقات */
-    .grid{
-      display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;
+    .hub-icon{
+      width:48px;height:48px;border-radius:12px;flex-shrink:0;
+      background:var(--surface-2);border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;
+      color:#7dd3fc;
     }
-    .ipsw-card{
-      position:relative;border-radius:16px;padding:18px;
-      background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
-      border:1.5px solid var(--border);box-shadow:var(--shadow);
-      display:flex;flex-direction:column;gap:10px;
-      transition:transform .2s ease,border-color .2s ease;
-    }
-    .ipsw-card:hover{transform:translateY(-4px);border-color:var(--accent)}
-    .ipsw-card::before{
-      content:"";position:absolute;inset:0 0 auto 0;height:3px;
-      background:linear-gradient(90deg,#00b8ff,#0284c7);
-    }
-    .badge-ver{
-      position:absolute;top:10px;inset-inline-start:10px;
-      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
-      font-family:var(--mono);font-size:0.74rem;font-weight:900;
-      padding:3px 10px;border-radius:999px;
-    }
-    .badge-new{
-      background:#facc15;color:#0f172a;
-    }
-    .ipsw-card h3{
-      margin:12px 0 0;font-size:1.1rem;font-weight:900;direction:ltr;
-    }
-    .ipsw-card .meta{font-size:0.82rem;color:var(--muted);font-weight:700}
-    .ipsw-card .size{
-      display:inline-block;background:var(--accent-soft);color:var(--accent);
-      font-size:0.78rem;font-weight:900;padding:4px 10px;border-radius:999px;
-    }
-    .ipsw-card .devices{
-      font-size:0.84rem;color:var(--muted);line-height:1.5;
-    }
-    .download-btn{
-      margin-top:auto;text-decoration:none;text-align:center;
-      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
-      border-radius:999px;padding:10px 14px;font-size:0.9rem;font-weight:900;
-      box-shadow:0 4px 14px rgba(0,184,255,0.35);
-    }
-    .download-btn:hover{filter:brightness(1.08)}
-    [data-theme="light"] .download-btn{background:linear-gradient(90deg,#0284c7,#0369a1)}
+    [data-theme="light"] .hub-icon{color:#0369a1}
+    .hub-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-    .empty-state{
-      text-align:center;padding:30px 16px;color:var(--muted);
-      background:var(--surface);border:1px dashed var(--border);border-radius:14px;
+    .hub-text{flex:1;min-width:0}
+    .hub-title{font-size:1.05rem;font-weight:900;direction:ltr;text-align:start}
+    .hub-sub{font-size:0.84rem;color:var(--muted);margin-top:2px}
+
+    .hub-arrow{
+      font-size:1.4rem;color:var(--accent);font-weight:900;flex-shrink:0;
     }
 
-    @media(max-width:640px){
-      .filter-bar{grid-template-columns:1fr}
-      .filter-chips{justify-content:center}
-      header.hero h1{font-size:1.35rem}
+    /* حالة النافذة المنبثقة */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(2,6,18,0.78);
+      display:none;align-items:center;justify-content:center;padding:16px;z-index:1500;
+    }
+    .modal-backdrop.open{display:flex}
+    .modal{
+      width:100%;max-width:600px;max-height:84vh;
+      background:var(--surface);border:1.5px solid var(--border);
+      border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+    }
+    .modal-head{
+      padding:14px 16px;background:var(--surface-2);
+      display:flex;justify-content:space-between;align-items:center;
+      border-bottom:1px solid var(--border);
+    }
+    .modal-head h3{margin:0;font-size:1rem}
+    .modal-close{
+      background:var(--surface);color:var(--text);border:1px solid var(--border);
+      border-radius:9px;width:32px;height:32px;cursor:pointer;
+    }
+    .modal-body{padding:16px;overflow-y:auto;color:var(--muted);line-height:1.7}
+
+    .item-row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px 10px;border-bottom:1px solid var(--border);
+    }
+    .item-row:last-child{border-bottom:none}
+    .item-name{font-weight:800;color:var(--text)}
+    .item-meta{font-size:0.82rem;color:var(--muted)}
+    .item-dl{
+      text-decoration:none;background:linear-gradient(90deg,#00b8ff,#0284c7);
+      color:#fff;border-radius:999px;padding:6px 14px;font-size:0.82rem;font-weight:900;
+    }
+
+    @media(max-width:560px){
+      header.hero h1{font-size:1.3rem}
+      .hub-item{padding:14px 14px}
+      .hub-icon{width:42px;height:42px}
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-
-    <!-- الهيدر -->
     <div class="topbar">
       <a href="index.html" class="back-btn">→ رجوع للرئيسية</a>
       <div class="brand-mini">GSM <span>Yasser</span> Server</div>
       <button class="theme-btn" id="themeToggle" type="button">🌓 تبديل السمة</button>
     </div>
 
-    <!-- العنوان -->
     <header class="hero">
-      <h1>📁 ملفات IPSW</h1>
-      <p>تحميل أنظمة iOS الرسمية مباشرة — تم التجهيز للربط مع الـ API قريباً</p>
+      <h1>📥 مركز التحميلات</h1>
+      <p>كل ما تحتاجه لصيانة وتحديث أجهزة iPhone في مكان واحد</p>
     </header>
 
-    <!-- البحث والفلترة -->
-    <div class="filter-bar">
-      <input
-        type="text"
-        id="searchInput"
-        class="search-input"
-        placeholder="🔍 ابحث عن إصدار أو جهاز (مثال: iOS 17 أو iPhone 15)..."
-      />
-      <div class="filter-chips">
-        <button class="chip-btn active" data-filter="all">الكل</button>
-        <button class="chip-btn" data-filter="latest">الأحدث</button>
-        <button class="chip-btn" data-filter="older">إصدارات سابقة</button>
+    <div class="hub-list" id="hubList">
+      <!-- سيتم توليد الأقسام تلقائياً -->
+    </div>
+  </div>
+
+  <!-- نافذة عرض محتوى القسم -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" id="modalClose" aria-label="إغلاق">✕</button>
       </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
-
-    <!-- شبكة البطاقات -->
-    <div class="grid" id="ipswGrid">
-      <!-- سيتم توليد البطاقات تلقائياً عبر JS -->
-    </div>
-
-    <div class="empty-state" id="emptyState" style="display:none;">
-      لا توجد نتائج مطابقة لبحثك.
-    </div>
-
   </div>
 
   <script>
-    // ====== بيانات IPSW (جاهزة للربط مع API لاحقاً) ======
-    const IPSW_DATA = [
+    // ====== بيانات الأقسام (جاهزة للربط بـ API لاحقاً) ======
+    const HUB_DATA = [
       {
-        version: "iOS 17.5",
-        build: "21F79",
-        size: "6.4 GB",
-        devices: "iPhone 15 / 14 / 13 / 12 / SE (3rd)",
-        category: "latest",
-        isNew: true,
-        url: "#"
+        id: "firmware",
+        title: "iOS Firmware / IPSW",
+        sub: "ملفات النظام الرسمية لأجهزة iPhone.",
+        icon: `<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>`,
+        items: [
+          { name: "iOS 17.5 (21F79)", meta: "6.4 GB • iPhone 15/14/13", url: "#" },
+          { name: "iOS 17.4 (21E219)", meta: "6.3 GB • iPhone 15/14/13", url: "#" },
+          { name: "iOS 16.7 (20H18)", meta: "5.9 GB • iPhone 8/X", url: "#" }
+        ]
       },
       {
-        version: "iOS 17.4",
-        build: "21E219",
-        size: "6.3 GB",
-        devices: "iPhone 15 / 14 / 13 / 12 / SE (3rd)",
-        category: "older",
-        url: "#"
+        id: "models",
+        title: "iPhone Models",
+        sub: "الموديلات وأرقام A وأسماء الأجهزة.",
+        icon: `<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></svg>`,
+        items: [
+          { name: "iPhone 15 Pro Max (A2849)", meta: "2023 • 6.7\"", url: "#" },
+          { name: "iPhone 14 Pro (A2890)", meta: "2022 • 6.1\"", url: "#" },
+          { name: "iPhone 8 Plus (A1897)", meta: "2017 • 5.5\"", url: "#" }
+        ]
       },
       {
-        version: "iOS 16.7",
-        build: "20H18",
-        size: "5.9 GB",
-        devices: "iPhone 8 / 8 Plus / X",
-        category: "older",
-        url: "#"
+        id: "drivers",
+        title: "Drivers & PC Tools",
+        sub: "التعريفات وأدوات الاتصال بالحاسوب.",
+        icon: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>`,
+        items: [
+          { name: "Apple Mobile Device Driver", meta: "Windows 10/11", url: "#" },
+          { name: "iTunes 64-bit", meta: "Windows", url: "#" }
+        ]
       },
       {
-        version: "iOS 15.8",
-        build: "19H360",
-        size: "4.9 GB",
-        devices: "iPhone 7 / 7 Plus / 6s",
-        category: "older",
-        url: "#"
+        id: "tools",
+        title: "Apple Tools",
+        sub: "أدوات Apple الرسمية والمساعدة.",
+        icon: `<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.2 2.2-2.8-2.8 2.2-2.2z"/></svg>`,
+        items: [
+          { name: "Apple Configurator", meta: "macOS", url: "#" },
+          { name: "Apple Devices (Win)", meta: "Windows", url: "#" }
+        ]
+      },
+      {
+        id: "device-info",
+        title: "Device Information",
+        sub: "معلومات الأجهزة وإصدارات iOS.",
+        icon: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>`,
+        items: [
+          { name: "GSX Device Info", meta: "قريباً", url: "#" },
+          { name: "TAC / IMEI Database", meta: "قريباً", url: "#" }
+        ]
+      },
+      {
+        id: "guides",
+        title: "Guides & Manuals",
+        sub: "شروحات وملفات إرشادية.",
+        icon: `<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/><path d="M8 12h8M8 16h6"/></svg>`,
+        items: [
+          { name: "DFU Mode Guide", meta: "PDF", url: "#" },
+          { name: "Recovery Mode Guide", meta: "PDF", url: "#" }
+        ]
       }
     ];
 
-    const grid = document.getElementById("ipswGrid");
-    const emptyState = document.getElementById("emptyState");
-    const searchInput = document.getElementById("searchInput");
-    const chips = document.querySelectorAll(".chip-btn");
+    const hubList = document.getElementById("hubList");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalClose = document.getElementById("modalClose");
 
-    let activeFilter = "all";
-
-    function renderCards() {
-      const query = (searchInput.value || "").trim().toLowerCase();
-
-      const filtered = IPSW_DATA.filter(item => {
-        const matchesFilter =
-          activeFilter === "all" ? true : item.category === activeFilter;
-        const matchesQuery =
-          !query ||
-          item.version.toLowerCase().includes(query) ||
-          item.devices.toLowerCase().includes(query) ||
-          item.build.toLowerCase().includes(query);
-
-        return matchesFilter && matchesQuery;
-      });
-
-      grid.innerHTML = "";
-
-      if (!filtered.length) {
-        emptyState.style.display = "block";
-        return;
-      }
-      emptyState.style.display = "none";
-
-      filtered.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "ipsw-card";
-
-        card.innerHTML = `
-          <span class="badge-ver ${item.isNew ? 'badge-new' : ''}">
-            ${item.build}
+    function renderHub() {
+      hubList.innerHTML = "";
+      HUB_DATA.forEach(sec => {
+        const a = document.createElement("a");
+        a.className = "hub-item";
+        a.href = "#";
+        a.innerHTML = `
+          <span class="hub-icon">${sec.icon}</span>
+          <span class="hub-text">
+            <span class="hub-title">${sec.title}</span>
+            <span class="hub-sub">${sec.sub}</span>
           </span>
-          <h3>${item.version}</h3>
-          <div class="meta">${item.isNew ? "✨ الإصدار الأحدث" : "إصدار سابق"}</div>
-          <span class="size">${item.size}</span>
-          <div class="devices">📱 ${item.devices}</div>
-          <a href="${item.url}" class="download-btn" target="_blank" rel="noopener">
-            ⬇ تحميل
-          </a>
+          <span class="hub-arrow">›</span>
         `;
-        grid.appendChild(card);
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          openSection(sec);
+        });
+        hubList.appendChild(a);
       });
     }
 
-    // البحث الفوري
-    searchInput.addEventListener("input", renderCards);
+    function openSection(sec) {
+      modalTitle.textContent = sec.title;
+      modalBody.innerHTML = "";
 
-    // الفلترة
-    chips.forEach(chip => {
-      chip.addEventListener("click", () => {
-        chips.forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        activeFilter = chip.getAttribute("data-filter");
-        renderCards();
-      });
+      if (!sec.items || !sec.items.length) {
+        modalBody.innerHTML = `<p>لا توجد عناصر جاهزة بعد. سيتم الربط مع API قريباً.</p>`;
+      } else {
+        sec.items.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.innerHTML = `
+            <div>
+              <div class="item-name">${item.name}</div>
+              <div class="item-meta">${item.meta}</div>
+            </div>
+            <a class="item-dl" href="${item.url}" target="_blank" rel="noopener">تحميل</a>
+          `;
+          modalBody.appendChild(row);
+        });
+      }
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
     });
 
-    // تبديل السمة
+    // تبديل السمة (متزامن مع الصفحة الرئيسية)
     const themeBtn = document.getElementById("themeToggle");
     const savedTheme = localStorage.getItem("gsm_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
-
     themeBtn.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");
       const next = current === "dark" ? "light" : "dark";
@@ -294,8 +305,7 @@
       localStorage.setItem("gsm_theme", next);
     });
 
-    // تشغيل أولي
-    renderCards();
+    renderHub();
   </script>
 </body>
 </html>
