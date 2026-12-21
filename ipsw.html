@@ -9,7 +9,8 @@
       --bg:#010a1a;--surface:#061a3c;--surface-2:#0b2b5e;--surface-3:#123c7d;
       --text:#f8fafc;--muted:#cbd5e1;--border:rgba(56,189,248,0.42);
       --accent:#00b8ff;--accent-2:#0284c7;--accent-soft:rgba(0,184,255,0.18);
-      --ok:#22c55e;--shadow:0 14px 36px rgba(0,0,0,0.55);
+      --ok:#22c55e;--err:#ef4444;--warn:#fbbf24;
+      --shadow:0 14px 36px rgba(0,0,0,0.55);
       --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
     }
     [data-theme="light"]{
@@ -109,7 +110,7 @@
     }
     .modal-backdrop.open{display:flex}
     .modal{
-      width:100%;max-width:620px;max-height:86vh;
+      width:100%;max-width:640px;max-height:86vh;
       background:var(--surface);border:1.5px solid var(--border);
       border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
     }
@@ -166,6 +167,37 @@
       text-align:center;padding:20px 10px;color:var(--muted);font-weight:700;
     }
 
+    /* أدوات مساعدة */
+    .tool-card{
+      background:var(--surface-2);border:1px solid var(--border);
+      border-radius:12px;padding:14px;margin-bottom:12px;
+    }
+    .tool-title{
+      font-size:0.95rem;font-weight:900;color:var(--text);
+      margin-bottom:10px;display:flex;align-items:center;gap:6px;
+    }
+    .tool-input{
+      width:100%;min-height:42px;border-radius:10px;
+      border:1px solid var(--border);background:var(--surface);color:var(--text);
+      padding:8px 12px;font-size:0.92rem;font-weight:700;outline:none;
+      font-family:var(--mono);direction:ltr;text-align:left;margin-bottom:8px;
+    }
+    .tool-input:focus{border-color:var(--accent)}
+    .tool-btn{
+      background:linear-gradient(90deg,#00b8ff,#0284c7);color:#fff;
+      border:none;border-radius:10px;padding:9px 16px;font-size:0.86rem;
+      font-weight:900;cursor:pointer;
+    }
+    .tool-btn:hover{filter:brightness(1.08)}
+    .tool-result{
+      margin-top:10px;background:var(--surface);border:1px solid var(--border);
+      border-radius:10px;padding:10px 12px;font-size:0.86rem;
+      font-family:var(--mono);direction:ltr;text-align:left;
+      color:var(--text);white-space:pre-wrap;
+    }
+    .tool-result.ok{border-color:var(--ok);color:var(--ok)}
+    .tool-result.err{border-color:var(--err);color:var(--err)}
+
     /* تنبيهات */
     .toast-container{
       position:fixed;bottom:16px;inset-inline-end:16px;
@@ -177,7 +209,7 @@
       padding:10px 14px;font-size:0.85rem;font-weight:800;
       transition:opacity .3s ease;
     }
-    .toast.err{border-inline-start-color:#ef4444}
+    .toast.err{border-inline-start-color:var(--err)}
 
     @media(max-width:560px){
       header.hero h1{font-size:1.28rem}
@@ -244,8 +276,18 @@
           drivers:  { title: "Drivers & PC Tools", sub: "التعريفات وأدوات الاتصال بالحاسوب." },
           tools:    { title: "Apple Tools", sub: "أدوات Apple الرسمية والمساعدة." },
           device:   { title: "Device Information", sub: "معلومات الأجهزة وإصدارات iOS." },
-          guides:   { title: "Guides & Manuals", sub: "شروحات وملفات إرشادية." }
-        }
+          guides:   { title: "Guides & Manuals", sub: "شروحات وملفات إرشادية." },
+          helpers:  { title: "Helper Tools", sub: "أدوات مساعدة: فحص IMEI ومولّد TAC." }
+        },
+        toolImeiTitle: "🔢 حاسبة فحص IMEI (Luhn)",
+        toolImeiPlaceholder: "أدخل 15 رقماً...",
+        toolImeiBtn: "فحص",
+        toolImeiValid: "✓ IMEI صالح (اجتاز فحص Luhn)",
+        toolImeiInvalid: "✗ IMEI غير صالح (فشل فحص Luhn)",
+        toolImeiFormat: "أدخل 15 رقماً بالضبط.",
+        toolTacTitle: "🎲 مولّد TAC عشوائي (8 أرقام)",
+        toolTacBtn: "توليد",
+        toolTacResult: "TAC: "
       },
       en: {
         title: "Downloads Hub — GSM Yasser Server",
@@ -266,8 +308,18 @@
           drivers:  { title: "Drivers & PC Tools", sub: "Drivers and PC connection tools." },
           tools:    { title: "Apple Tools", sub: "Official Apple tools and utilities." },
           device:   { title: "Device Information", sub: "Device info and iOS versions." },
-          guides:   { title: "Guides & Manuals", sub: "Guides and reference manuals." }
-        }
+          guides:   { title: "Guides & Manuals", sub: "Guides and reference manuals." },
+          helpers:  { title: "Helper Tools", sub: "Helper tools: IMEI check & TAC generator." }
+        },
+        toolImeiTitle: "🔢 IMEI Check (Luhn)",
+        toolImeiPlaceholder: "Enter 15 digits...",
+        toolImeiBtn: "Check",
+        toolImeiValid: "✓ Valid IMEI (Luhn passed)",
+        toolImeiInvalid: "✗ Invalid IMEI (Luhn failed)",
+        toolImeiFormat: "Enter exactly 15 digits.",
+        toolTacTitle: "🎲 Random TAC Generator (8 digits)",
+        toolTacBtn: "Generate",
+        toolTacResult: "TAC: "
       },
       fr: {
         title: "Centre de téléchargement — GSM Yasser Server",
@@ -288,8 +340,18 @@
           drivers:  { title: "Drivers & PC Tools", sub: "Pilotes et outils de connexion PC." },
           tools:    { title: "Apple Tools", sub: "Outils officiels Apple." },
           device:   { title: "Device Information", sub: "Informations appareil et versions iOS." },
-          guides:   { title: "Guides & Manuals", sub: "Guides et manuels de référence." }
-        }
+          guides:   { title: "Guides & Manuals", sub: "Guides et manuels de référence." },
+          helpers:  { title: "Helper Tools", sub: "Outils : vérification IMEI & générateur TAC." }
+        },
+        toolImeiTitle: "🔢 Vérification IMEI (Luhn)",
+        toolImeiPlaceholder: "Entrez 15 chiffres...",
+        toolImeiBtn: "Vérifier",
+        toolImeiValid: "✓ IMEI valide (Luhn réussi)",
+        toolImeiInvalid: "✗ IMEI invalide (Luhn échoué)",
+        toolImeiFormat: "Entrez exactement 15 chiffres.",
+        toolTacTitle: "🎲 Générateur TAC aléatoire (8 chiffres)",
+        toolTacBtn: "Générer",
+        toolTacResult: "TAC : "
       }
     };
 
@@ -302,7 +364,7 @@
       return obj || I18N.ar[key] || key;
     };
 
-    // ====== الأقسام والعناصر (عدّل الروابط الحقيقية هنا) ======
+    // ====== الأقسام والعناصر ======
     const HUB_DATA = [
       {
         id: "firmware",
@@ -353,6 +415,11 @@
           { name: "DFU Mode Guide", meta: "PDF", url: "https://example.com/guides/dfu" },
           { name: "Recovery Mode Guide", meta: "PDF", url: "https://example.com/guides/recovery" }
         ]
+      },
+      {
+        id: "helpers",
+        type: "tools",
+        icon: `<svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6l2.8-2.8"/></svg>`
       }
     ];
 
@@ -367,7 +434,6 @@
     const backBtn = document.getElementById("backBtn");
     const toastContainer = document.getElementById("toastContainer");
 
-    // ====== Toast ======
     function toast(msg, isErr) {
       const el = document.createElement("div");
       el.className = "toast" + (isErr ? " err" : "");
@@ -377,7 +443,6 @@
       setTimeout(() => el.remove(), 2600);
     }
 
-    // ====== تطبيق اللغة ======
     function applyLang(lang) {
       if (!I18N[lang]) lang = "ar";
       currentLang = lang;
@@ -394,7 +459,6 @@
       renderHub();
     }
 
-    // ====== رسم الأقسام ======
     function renderHub() {
       hubList.innerHTML = "";
       HUB_DATA.forEach(sec => {
@@ -412,13 +476,13 @@
         `;
         a.addEventListener("click", (e) => {
           e.preventDefault();
-          openSection(sec);
+          if (sec.type === "tools") openToolsSection(sec);
+          else openSection(sec);
         });
         hubList.appendChild(a);
       });
     }
 
-    // ====== رسم العناصر ======
     function renderItems(container, items, query = "") {
       const q = query.trim().toLowerCase();
       const filtered = items.filter(it =>
@@ -448,7 +512,6 @@
         const actions = document.createElement("div");
         actions.className = "item-actions";
 
-        // نسخ الرابط
         const copyBtn = document.createElement("button");
         copyBtn.className = "icon-btn";
         copyBtn.type = "button";
@@ -463,7 +526,6 @@
           }
         });
 
-        // مشاركة
         const shareBtn = document.createElement("button");
         shareBtn.className = "icon-btn";
         shareBtn.type = "button";
@@ -476,18 +538,14 @@
             url: item.url
           };
           try {
-            if (navigator.share) {
-              await navigator.share(shareData);
-            } else {
+            if (navigator.share) await navigator.share(shareData);
+            else {
               await navigator.clipboard.writeText(item.url);
               toast(t("copied"));
             }
-          } catch {
-            // المستخدم ألغى المشاركة - لا شيء
-          }
+          } catch {}
         });
 
-        // زر التحميل
         const dl = document.createElement("a");
         dl.className = "item-dl";
         dl.href = item.url;
@@ -505,7 +563,6 @@
       });
     }
 
-    // ====== فتح قسم ======
     function openSection(sec) {
       const secT = I18N[currentLang].sections[sec.id] || I18N.ar.sections[sec.id];
       modalTitle.textContent = secT.title;
@@ -541,6 +598,84 @@
       modalBackdrop.classList.add("open");
     }
 
+    // ====== أدوات مساعدة (IMEI + TAC) ======
+    function luhnCheck(num) {
+      let sum = 0, alt = false;
+      for (let i = num.length - 1; i >= 0; i--) {
+        let n = parseInt(num[i], 10);
+        if (alt) { n *= 2; if (n > 9) n -= 9; }
+        sum += n; alt = !alt;
+      }
+      return sum % 10 === 0;
+    }
+
+    function openToolsSection(sec) {
+      const secT = I18N[currentLang].sections[sec.id] || I18N.ar.sections[sec.id];
+      modalTitle.textContent = secT.title;
+      modalBody.innerHTML = "";
+
+      // أداة فحص IMEI
+      const imeiCard = document.createElement("div");
+      imeiCard.className = "tool-card";
+      imeiCard.innerHTML = `
+        <div class="tool-title">${t("toolImeiTitle")}</div>
+        <input type="text" class="tool-input" id="imeiToolInput" maxlength="15" placeholder="${t("toolImeiPlaceholder")}" />
+        <button type="button" class="tool-btn" id="imeiToolBtn">${t("toolImeiBtn")}</button>
+        <div class="tool-result" id="imeiToolResult" style="display:none;"></div>
+      `;
+
+      // أداة مولّد TAC
+      const tacCard = document.createElement("div");
+      tacCard.className = "tool-card";
+      tacCard.innerHTML = `
+        <div class="tool-title">${t("toolTacTitle")}</div>
+        <button type="button" class="tool-btn" id="tacToolBtn">${t("toolTacBtn")}</button>
+        <div class="tool-result" id="tacToolResult" style="display:none;"></div>
+      `;
+
+      modalBody.appendChild(imeiCard);
+      modalBody.appendChild(tacCard);
+
+      // ربط أحداث IMEI
+      const imeiInput = imeiCard.querySelector("#imeiToolInput");
+      const imeiBtn = imeiCard.querySelector("#imeiToolBtn");
+      const imeiResult = imeiCard.querySelector("#imeiToolResult");
+
+      imeiInput.addEventListener("input", () => {
+        imeiInput.value = imeiInput.value.replace(/\D/g, "");
+      });
+
+      imeiBtn.addEventListener("click", () => {
+        const v = imeiInput.value.trim();
+        imeiResult.style.display = "block";
+        if (!/^\d{15}$/.test(v)) {
+          imeiResult.className = "tool-result err";
+          imeiResult.textContent = t("toolImeiFormat");
+          return;
+        }
+        if (luhnCheck(v)) {
+          imeiResult.className = "tool-result ok";
+          imeiResult.textContent = t("toolImeiValid");
+        } else {
+          imeiResult.className = "tool-result err";
+          imeiResult.textContent = t("toolImeiInvalid");
+        }
+      });
+
+      // ربط أحداث TAC
+      const tacBtn = tacCard.querySelector("#tacToolBtn");
+      const tacResult = tacCard.querySelector("#tacToolResult");
+      tacBtn.addEventListener("click", () => {
+        let tac = "";
+        for (let i = 0; i < 8; i++) tac += Math.floor(Math.random() * 10);
+        tacResult.style.display = "block";
+        tacResult.className = "tool-result ok";
+        tacResult.textContent = t("toolTacResult") + tac;
+      });
+
+      modalBackdrop.classList.add("open");
+    }
+
     function closeModal() {
       modalBackdrop.classList.remove("open");
     }
@@ -568,7 +703,6 @@
       btn.addEventListener("click", () => applyLang(btn.dataset.lang));
     });
 
-    // ====== التشغيل ======
     applyLang(currentLang);
   </script>
 </body>
