@@ -76,13 +76,17 @@ button{font:inherit}
   <main id="content" tabindex="-1"></main>
   <footer class="footer-note">© <span id="year"></span> GSM Yasser Server — <span id="footerText">جميع الحقوق محفوظة</span></footer>
 </div>
-<script src="./gsm-bridge.js"></script>
 <script>
 (function(){
 "use strict";
+var LANG_KEY="gsm_lang";
+var LANG_LEGACY_KEY="gsm_yasser_lang";
+var THEME_KEY="gsm_theme";
+var THEME_LEGACY_KEY="gsm_yasser_theme";
 var TEL_TEXT="+213657241710";
 var MAIL_ADDR="yasserkhelifi125@gmail.com";
 var WA_URL="https://wa.me/213657241710?text=" + encodeURIComponent("مرحباً، أرغب بطلب تقرير PDF عبر واتساب (+213657241710 — الدفع بعد الاستلام).");
+
 var D={
 ar:{dir:'rtl',tag:'منصة استعلام مستقلة',dark:'🌙 داكن',light:'☀️ نهاري',home:'← الرئيسية',steps:'خطوات الاستخدام',upd:'آخر تحديث: ديسمبر 2026',
 S:[
@@ -139,13 +143,20 @@ S:[
  ['Liability',['We are not liable for buying or selling decisions based on reports, nor for indirect damages.','Users are responsible for lawful use of the information.']]]}
 ],cT:'Contact',cP:'For questions or deletion requests: ',waLabel:'WhatsApp'}
 };
+
 function rs(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ws(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var lang=rs('gsm_yasser_lang');if(!D[lang])lang='ar';
+
+var lang=rs(LANG_KEY)||rs(LANG_LEGACY_KEY)||'ar';
+if(!D[lang])lang='ar';
+
 var root=document.documentElement;
-var th=rs('gsm_yasser_theme');if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
+var th=rs(THEME_KEY)||rs(THEME_LEGACY_KEY);
+if(th==='light'||th==='dark')root.setAttribute('data-theme',th);
+
 function el(id){return document.getElementById(id)}
 function makeEl(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=String(text);return n}
+
 function buildContactBox(t){
  var box=makeEl('div','contact');
  box.appendChild(document.createTextNode(t.cP));
@@ -165,10 +176,13 @@ function buildContactBox(t){
  box.appendChild(telSpan);
  return box;
 }
+
 function render(){
  var t=D[lang];root.lang=lang;root.dir=t.dir;
  document.title=(lang==='ar'?'المعلومات القانونية':lang==='fr'?'Informations légales':'Legal')+' — GSM Yasser Server';
- el('brandTag').textContent=t.tag;el('homeBtn').textContent=t.home;el('stepsBtn').textContent=t.steps;
+ el('brandTag').textContent=t.tag;
+ el('homeBtn').textContent=t.home;
+ el('stepsBtn').textContent=t.steps;
  el('themeBtn').textContent=root.getAttribute('data-theme')==='dark'?t.dark:t.light;
  document.querySelectorAll('[data-lang]').forEach(function(b){b.classList.toggle('active',b.dataset.lang===lang)});
 
@@ -211,37 +225,49 @@ function render(){
  el('footerText').textContent=lang==='ar'?'جميع الحقوق محفوظة':lang==='fr'?'Tous droits réservés':'All rights reserved';
  sync();
 }
-function sync(){var id=(location.hash||'#privacy').slice(1);document.querySelectorAll('[data-tab]').forEach(function(a){a.classList.toggle('active',a.dataset.tab===id)})}
+
+function sync(){
+ var id=(location.hash||'#privacy').slice(1);
+ document.querySelectorAll('[data-tab]').forEach(function(a){
+  a.classList.toggle('active',a.dataset.tab===id)
+ });
+}
+
 document.querySelectorAll('[data-lang]').forEach(function(b){
  b.addEventListener('click',function(){
   lang=b.dataset.lang;
-  if(window.GSMBridge&&typeof window.GSMBridge.setLanguage==='function'){window.GSMBridge.setLanguage(lang)}
-  else{ws('gsm_yasser_lang',lang)}
+  ws(LANG_KEY,lang);
+  ws(LANG_LEGACY_KEY,lang);
   render();
  });
 });
+
 el('themeBtn').addEventListener('click',function(){
  var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
- if(window.GSMBridge&&typeof window.GSMBridge.setTheme==='function'){window.GSMBridge.setTheme(n)}
- else{root.setAttribute('data-theme',n);ws('gsm_yasser_theme',n)}
+ root.setAttribute('data-theme',n);
+ ws(THEME_KEY,n);
+ ws(THEME_LEGACY_KEY,n);
  render();
 });
-window.addEventListener('gsm:langchange',function(ev){
- var nextLang=ev&&ev.detail&&ev.detail.lang;
- if(nextLang&&D[nextLang]&&nextLang!==lang){lang=nextLang;render()}
-});
-window.addEventListener('gsm:themechange',function(){render()});
+
 window.addEventListener('storage',function(ev){
- if(!ev||!ev.key||ev.key==='gsm_yasser_lang'||ev.key==='gsm_yasser_theme'){
-  var sl=rs('gsm_yasser_lang');if(D[sl])lang=sl;
-  var st=rs('gsm_yasser_theme');if(st==='light'||st==='dark')root.setAttribute('data-theme',st);
+ if(!ev||!ev.key||ev.key===LANG_KEY||ev.key===LANG_LEGACY_KEY||ev.key===THEME_KEY||ev.key===THEME_LEGACY_KEY){
+  var sl=rs(LANG_KEY)||rs(LANG_LEGACY_KEY);
+  if(D[sl])lang=sl;
+  var st=rs(THEME_KEY)||rs(THEME_LEGACY_KEY);
+  if(st==='light'||st==='dark')root.setAttribute('data-theme',st);
   render();
  }
 });
+
 window.addEventListener('hashchange',sync);
+
 render();
-if(location.hash){var target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target)target.scrollIntoView({behavior:'smooth',block:'start'})}
+if(location.hash){
+ var target=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+ if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+}
 })();
 </script>
 </body>
- </html>
+</html>
