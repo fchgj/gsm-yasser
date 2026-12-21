@@ -94,6 +94,10 @@
   .loading{
     text-align:center;color:var(--muted);padding:30px 10px;font-size:.9rem;
   }
+  .translating{
+    display:inline-block;font-size:.75rem;color:var(--muted);
+    margin-top:6px;
+  }
   @media (max-width:520px){
     header.page h1{font-size:1.3rem}
     article.news{padding:16px}
@@ -114,7 +118,7 @@
 
 <script>
 /* =========================================================
-   1) الأخبار المحلية (تبقى دائماً)
+   1) الأخبار المحلية
    ========================================================= */
 const LOCAL_NEWS = [
   {
@@ -138,7 +142,7 @@ const LOCAL_NEWS = [
 ];
 
 /* =========================================================
-   2) مصادر RSS لأخبار الآيفون
+   2) مصادر RSS
    ========================================================= */
 const FEEDS = [
   "https://9to5mac.com/feed/",
@@ -175,7 +179,6 @@ function cleanText(html){
     .trim();
 }
 
-/* تطبيع العنوان للمقارنة (يمنع التكرار حتى مع اختلاف الحروف/المسافات) */
 function titleKey(title){
   return cleanText(title)
     .toLowerCase()
@@ -190,38 +193,72 @@ function isNew(iso){
 }
 
 /* =========================================================
-   4) إزالة التكرار + الترتيب
+   4) الترجمة (Google Translate العام) + Cache
    ========================================================= */
-function dedupeAndSort(list){
-  const seenTitles = new Set();
-  const seenLinks  = new Set();
-  const now = Date.now();
+const TRANSLATE_CACHE_KEY = "news_translate_cache_v1";
+const translateCache = (() => {
+  try{
+    return JSON.parse(localStorage.getItem(TRANSLATE_CACHE_KEY) || "{}");
+  }catch{ return {}; }
+})();
 
-  const clean = list
-    .filter(item => {
-      if(!item || !item.title || !item.date) return false;
-      const t = new Date(item.date).getTime();
-      if(isNaN(t) || t > now) return false;   // تجاهل التواريخ المستقبلية/غير الصالحة
-      return true;
-    })
-    .sort((a,b) => new Date(b.date) - new Date(a.date))
-    .filter(item => {
-      const tk = titleKey(item.title);
-      const lk = (item.link || "").toLowerCase();
+function saveTranslateCache(){
+  try{
+    localStorage.setItem(TRANSLATE_CACHE_KEY, JSON.stringify(translateCache));
+  }catch{}
+}
 
-      if(tk && seenTitles.has(tk)) return false;
-      if(lk && seenLinks.has(lk))  return false;
+/* ترجمة نص واحد (مع استخدام الكاش) */
+async function translateText(text){
+  if(!text) return "";
+  const key = "en|" + text;
+  if(translateCache[key]) return translateCache[key];
 
-      if(tk) seenTitles.add(tk);
-      if(lk) seenLinks.add(lk);
-      return true;
-    });
+  try{
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    // data[0] = مصفوفة أجزاء، كل جزء [نص مترجم, نص أصلي, ...]
+    const translated = (data[0] || []).map(part => part[0]).join("").trim();
+    if(translated){
+      translateCache[key] = translated;
+      saveTranslateCache();
+      return translated;
+    }
+  }catch(err){
+    console.warn("فشل الترجمة:", err.message);
+  }
+  return text; // رجوع للنص الأصلي عند الفشل
+}
 
-  return clean;
+/* ترجمة قائمة أخبار (العناوين + الأوصاف) مع تحديد التوازي */
+async function translateNewsList(list){
+  const CONCURRENCY = 4;
+  const queue = [...list];
+  const result = [];
+
+  async function worker(){
+    while(queue.length){
+      const item = queue.shift();
+      try{
+        const [titleAr, textAr] = await Promise.all([
+          translateText(item.title),
+          translateText(item.text)
+        ]);
+        result.push({ ...item, title: titleAr, text: textAr });
+      }catch{
+        result.push(item);
+      }
+    }
+  }
+
+  await Promise.all(Array.from({length: CONCURRENCY}, worker));
+  return result;
 }
 
 /* =========================================================
-   5) جلب RSS عبر rss2json
+   5) جلب RSS
    ========================================================= */
 async function fetchFeed(feedUrl){
   const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}&count=15`;
@@ -238,12 +275,42 @@ async function fetchFeed(feedUrl){
     title: cleanText(it.title),
     text:  cleanText(it.description || it.content || "").slice(0, 240),
     image: it.thumbnail || (it.enclosure && it.enclosure.link) || "",
-    link:  it.link || ""
+    link:  it.link || "",
+    needsTranslation: true
   }));
 }
 
 /* =========================================================
-   6) الرسم
+   6) إزالة التكرار + الترتيب
+   ========================================================= */
+function dedupeAndSort(list){
+  const seenTitles = new Set();
+  const seenLinks  = new Set();
+  const now = Date.now();
+
+  return list
+    .filter(item => {
+      if(!item || !item.title || !item.date) return false;
+      const t = new Date(item.date).getTime();
+      if(isNaN(t) || t > now) return false;
+      return true;
+    })
+    .sort((a,b) => new Date(b.date) - new Date(a.date))
+    .filter(item => {
+      const tk = titleKey(item.title);
+      const lk = (item.link || "").toLowerCase();
+
+      if(tk && seenTitles.has(tk)) return false;
+      if(lk && seenLinks.has(lk))  return false;
+
+      if(tk) seenTitles.add(tk);
+      if(lk) seenLinks.add(lk);
+      return true;
+    });
+}
+
+/* =========================================================
+   7) الرسم
    ========================================================= */
 function render(list){
   const container = document.getElementById("newsList");
@@ -282,7 +349,7 @@ function render(list){
 }
 
 /* =========================================================
-   7) التحميل الرئيسي
+   8) التحميل الرئيسي
    ========================================================= */
 let isLoading = false;
 
@@ -291,25 +358,32 @@ async function loadNews(){
   isLoading = true;
 
   try{
-    // جلب كل المصادر على التوازي، مع تجاهل أي مصدر يفشل
     const results = await Promise.allSettled(FEEDS.map(fetchFeed));
-
     const remote = [];
     results.forEach((r, i) => {
-      if(r.status === "fulfilled"){
-        remote.push(...r.value);
-      }else{
-        console.warn("تخطي مصدر:", FEEDS[i], r.reason?.message);
-      }
+      if(r.status === "fulfilled") remote.push(...r.value);
+      else console.warn("تخطي مصدر:", FEEDS[i], r.reason?.message);
     });
 
-    // دمج المحلي + البعيد ثم إزالة التكرار والترتيب
+    // دمج + إزالة التكرار (قبل الترجمة، لأن المفاتيح إنجليزية)
     const merged = dedupeAndSort([...LOCAL_NEWS, ...remote]);
 
+    // عرض فوري بدون ترجمة
     render(merged);
+
+    // ترجمة الأخبار التي تحتاج ترجمة ثم إعادة الرسم
+    const toTranslate = merged.filter(x => x.needsTranslation);
+    if(toTranslate.length){
+      const translated = await translateNewsList(toTranslate);
+      const map = new Map(translated.map(x => [x.link || x.title, x]));
+      const final = merged.map(x => {
+        if(!x.needsTranslation) return x;
+        return map.get(x.link || x.title) || x;
+      });
+      render(final);
+    }
   }catch(err){
     console.error("خطأ عام:", err);
-    // في حال فشل كل شيء، اعرض الأخبار المحلية على الأقل
     render(dedupeAndSort(LOCAL_NEWS));
   }finally{
     isLoading = false;
