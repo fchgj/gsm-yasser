@@ -60,7 +60,7 @@
     }
     header.hero p{margin-top:6px;color:var(--muted);font-size:0.9rem}
 
-    /* قائمة الأقسام */
+    /* قائمة الأقسام (Hub) */
     .hub-list{
       display:flex;flex-direction:column;
       background:var(--surface);
@@ -93,7 +93,7 @@
       font-size:1.4rem;color:var(--accent);font-weight:900;flex-shrink:0;
     }
 
-    /* حالة النافذة المنبثقة */
+    /* نافذة عرض محتوى القسم */
     .modal-backdrop{
       position:fixed;inset:0;background:rgba(2,6,18,0.78);
       display:none;align-items:center;justify-content:center;padding:16px;z-index:1500;
@@ -109,7 +109,7 @@
       display:flex;justify-content:space-between;align-items:center;
       border-bottom:1px solid var(--border);
     }
-    .modal-head h3{margin:0;font-size:1rem}
+    .modal-head h3{margin:0;font-size:1rem;direction:ltr}
     .modal-close{
       background:var(--surface);color:var(--text);border:1px solid var(--border);
       border-radius:9px;width:32px;height:32px;cursor:pointer;
@@ -117,15 +117,16 @@
     .modal-body{padding:16px;overflow-y:auto;color:var(--muted);line-height:1.7}
 
     .item-row{
-      display:flex;justify-content:space-between;align-items:center;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
       padding:12px 10px;border-bottom:1px solid var(--border);
     }
     .item-row:last-child{border-bottom:none}
-    .item-name{font-weight:800;color:var(--text)}
-    .item-meta{font-size:0.82rem;color:var(--muted)}
+    .item-name{font-weight:800;color:var(--text);direction:ltr;text-align:start}
+    .item-meta{font-size:0.82rem;color:var(--muted);margin-top:2px}
     .item-dl{
       text-decoration:none;background:linear-gradient(90deg,#00b8ff,#0284c7);
       color:#fff;border-radius:999px;padding:6px 14px;font-size:0.82rem;font-weight:900;
+      flex-shrink:0;
     }
 
     @media(max-width:560px){
@@ -149,7 +150,7 @@
     </header>
 
     <div class="hub-list" id="hubList">
-      <!-- سيتم توليد الأقسام تلقائياً -->
+      <!-- سيتم توليد الأقسام تلقائياً عبر JS -->
     </div>
   </div>
 
@@ -249,7 +250,7 @@
             <span class="hub-title">${sec.title}</span>
             <span class="hub-sub">${sec.sub}</span>
           </span>
-          <span class="hub-arrow">›</span>
+          <span class="hub-arrow">‹</span>
         `;
         a.addEventListener("click", (e) => {
           e.preventDefault();
