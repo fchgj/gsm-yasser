@@ -2,36 +2,32 @@
 (function () {
   "use strict";
 
-  var CACHE_VERSION = "gsm-yasser-v2026-12-08";
+  var CACHE_VERSION = "gsm-yasser-v2026-12-22";
   var STATIC_CACHE = CACHE_VERSION + "-static";
 
   var CORE_ASSETS = [
     "./",
     "./index.html",
-    "./report.html",
+    "./order.html",
     "./steps.html",
-    "./ads.html",
-    "./legal.html",
+    "./ipsw.html",
     "./news.html",
+    "./report.html",
+    "./legal.html",
     "./manifest.json",
-    "./header-controls.js",
-    "./generator.js",
-    "./catalog-sync.js",
-    "./manual-model-tool.js",
-    "./model-resolver.js",
-    "./gsm-bridge.js",
-    "./api.js",
-    "./app.js",
-    "./auto-free-check.js",
-    "./sample-report-sync.js",
-    "./assistant.js"
+    "./logo.png",
+    "./1000129125.jpg",
+    "./1000129124.jpg"
   ];
 
   var BYPASS_HOSTS = [
     "gsm-yasser-api.yasserkhelifi125.workers.dev",
     "gsm-yasser-ai.yasserkhelifi125.workers.dev",
     "challenges.cloudflare.com",
-    "api.rss2json.com"
+    "api.rss2json.com",
+    "translate.googleapis.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com"
   ];
 
   function shouldBypassCache(urlObj) {
