@@ -372,6 +372,27 @@
     .future-services-table tbody tr td:last-child::after{
       content:" ›";color:var(--accent);font-weight:900;
     }
+    .future-row-result{
+      margin-top:8px;
+      padding:10px 12px;
+      border-radius:10px;
+      background:rgba(0,184,255,0.1);
+      border:1px solid rgba(56,189,248,0.45);
+      font-size:0.85rem;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .future-row-result a{
+      display:inline-block;
+      margin-top:6px;
+      background:linear-gradient(90deg,#00c4ff,#0284c7);
+      color:#fff;
+      border-radius:999px;
+      padding:5px 12px;
+      font-size:0.8rem;
+      font-weight:900;
+      text-decoration:none;
+    }
 
     /* شريط الثقة والتقرير الشامل */
     .verdict-card{
@@ -823,7 +844,6 @@
     </div>
   </div>
 
-  <!-- نافذة الخدمات المستقبلية + شريط البحث الفوري -->
   <div class="info-modal-backdrop" id="futureModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="futureModalTitle">
     <div class="info-modal">
       <div class="info-modal-head">
@@ -962,6 +982,13 @@
         future7: "حالة القائمة السوداء",
         future8: "تشخيص معلومات الجهاز",
         futureNoResults: "لا توجد خدمات مطابقة لبحثك.",
+        futureChecking: "⏳ جاري الفحص...",
+        futureNotFound: "❌ لا توجد بيانات متاحة لهذا الرقم في {label}. يمكنك طلب التقرير الكامل عبر واتساب.",
+        futureFound: "✅ نتيجة",
+        futureBrand: "العلامة",
+        futureModel: "الطراز",
+        futureOrderFull: "💬 اطلب التقرير الكامل",
+        futureApiError: "⚠️ تعذّر الاتصال بالخدمة. يمكنك طلب {label} عبر واتساب.",
         menuAbout: "ℹ️ من نحن", menuRefund: "📜 سياسة الاسترجاع",
         menuAlertsHistory: "🔔 سجل الفحوصات", menuClearHistory: "🗑️ مسح سجل الفحوصات",
         drawerLang: "🌐 اللغة (AR / FR / EN)", drawerTheme: "🌓 تبديل السمة",
@@ -1019,6 +1046,13 @@
         future7: "Blacklist Status",
         future8: "Device Diagnostics Info",
         futureNoResults: "No matching services found.",
+        futureChecking: "⏳ Checking...",
+        futureNotFound: "❌ No data available for this number in {label}. You can request the full report via WhatsApp.",
+        futureFound: "✅ Result",
+        futureBrand: "Brand",
+        futureModel: "Model",
+        futureOrderFull: "💬 Order full report",
+        futureApiError: "⚠️ Service unreachable. You can request {label} via WhatsApp.",
         menuAbout: "ℹ️ About Us", menuRefund: "📜 Refund Policy",
         menuAlertsHistory: "🔔 Check History", menuClearHistory: "🗑️ Clear Check History",
         drawerLang: "🌐 Language (AR / FR / EN)", drawerTheme: "🌓 Toggle Theme",
@@ -1074,6 +1108,13 @@
         future7: "Statut Blacklist",
         future8: "Diagnostic de l'appareil",
         futureNoResults: "Aucun service correspondant trouvé.",
+        futureChecking: "⏳ Vérification...",
+        futureNotFound: "❌ Aucune donnée disponible pour ce numéro dans {label}. Vous pouvez demander le rapport complet via WhatsApp.",
+        futureFound: "✅ Résultat",
+        futureBrand: "Marque",
+        futureModel: "Modèle",
+        futureOrderFull: "💬 Commander le rapport complet",
+        futureApiError: "⚠️ Service indisponible. Vous pouvez demander {label} via WhatsApp.",
         menuAbout: "ℹ️ À propos", menuRefund: "📜 Remboursement",
         menuAlertsHistory: "🔔 Historique", menuClearHistory: "🗑️ Effacer",
         drawerLang: "🌐 Langue (AR / FR / EN)", drawerTheme: "🌓 Changer le thème",
@@ -1611,6 +1652,64 @@
       if (futureNoResults) futureNoResults.style.display = visible ? "none" : "block";
     }
 
+    async function runFutureRowCheck(row) {
+      const key = row.getAttribute("data-service-key");
+      const label = row.getAttribute("data-service-query") || CONFIG.serviceKeys[key] || key;
+      const imei = ($("#imeiInput")?.value || "").replace(/\D/g, "");
+
+      if (!imei || imei.length !== 15) {
+        window.open(autoAdapter.buildWhatsAppOrderUrl(key, label), "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      let resultBox = row.querySelector(".future-row-result");
+      if (!resultBox) {
+        resultBox = document.createElement("div");
+        resultBox.className = "future-row-result";
+        const td = document.createElement("td");
+        td.colSpan = 2;
+        td.appendChild(resultBox);
+        row.appendChild(td);
+      }
+      resultBox.textContent = t("futureChecking");
+      resultBox.style.borderColor = "rgba(56,189,248,0.45)";
+      resultBox.style.color = "var(--muted)";
+
+      try {
+        const res = await fetch(`${CONFIG.apiBase}/check`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: imei, imei, service: key })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        const found = data?.found ?? data?.ok ?? Boolean(data?.model || data?.model_name);
+        if (!found) {
+          resultBox.textContent = t("futureNotFound").replace("{label}", label);
+          resultBox.style.borderColor = "rgba(251,191,36,0.55)";
+          resultBox.style.color = "var(--warn)";
+          return;
+        }
+
+        const model = data.model || data.model_name || "—";
+        const brand = data.brand || "—";
+
+        resultBox.innerHTML =
+          `${t("futureFound")} ${label}:<br>` +
+          `• ${t("futureBrand")}: ${brand}<br>` +
+          `• ${t("futureModel")}: ${model}<br>` +
+          `<a href="${autoAdapter.buildWhatsAppOrderUrl(key, label)}" target="_blank" rel="noopener">${t("futureOrderFull")}</a>`;
+        resultBox.style.borderColor = "rgba(34,197,94,0.55)";
+        resultBox.style.color = "var(--text)";
+      } catch (err) {
+        console.warn("[GSM future] API error:", err);
+        resultBox.textContent = t("futureApiError").replace("{label}", label);
+        resultBox.style.borderColor = "rgba(251,191,36,0.55)";
+        resultBox.style.color = "var(--warn)";
+      }
+    }
+
     function openFutureModal() {
       resetFutureSearch();
       futureBackdrop?.classList.add("open");
@@ -1630,11 +1729,9 @@
         return;
       }
       const futureRow = e.target.closest("#futureModalBackdrop .future-services-table tbody tr[data-service-key]");
-      if (futureRow) {
+      if (futureRow && !e.target.closest(".future-row-result")) {
         e.preventDefault();
-        const key = futureRow.getAttribute("data-service-key");
-        const label = futureRow.getAttribute("data-service-query") || CONFIG.serviceKeys[key] || key;
-        window.open(autoAdapter.buildWhatsAppOrderUrl(key, label), "_blank", "noopener,noreferrer");
+        runFutureRowCheck(futureRow);
         return;
       }
       const trg = e.target.closest("[data-modal]");
