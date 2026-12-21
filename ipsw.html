@@ -1,142 +1,301 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ملفات IPSW - GSM Yasser Server</title>
-<style>
-  :root{
-    --bg:#0a1a2f;
-    --card:#10263f;
-    --border:#1c3a5c;
-    --blue:#19a7ff;
-    --blue-2:#4f8cff;
-    --text:#e6f0fa;
-    --muted:#8fa9c4;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:'Segoe UI',Tahoma,sans-serif;
-    background:radial-gradient(circle at top,#0f2540,var(--bg));
-    color:var(--text);
-    min-height:100vh;
-    padding:24px 16px;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملفات IPSW — GSM Yasser Server</title>
+  <style>
+    :root{
+      --bg:#010a1a;--surface:#061a3c;--surface-2:#0b2b5e;--surface-3:#123c7d;
+      --text:#f8fafc;--muted:#cbd5e1;--border:rgba(56,189,248,0.42);
+      --accent:#00b8ff;--accent-2:#0284c7;--accent-soft:rgba(0,184,255,0.18);
+      --ok:#22c55e;--shadow:0 14px 36px rgba(0,0,0,0.55);
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    }
+    [data-theme="light"]{
+      --bg:#eef4fb;--surface:#ffffff;--surface-2:#e6eef8;--surface-3:#d5e3f3;
+      --text:#0f172a;--muted:#475569;--border:rgba(2,132,199,0.24);
+      --accent:#0284c7;--accent-2:#0369a1;--accent-soft:rgba(2,132,199,0.14);
+      --shadow:0 10px 24px rgba(15,23,42,0.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%,rgba(0,184,255,0.28),transparent 54%),
+        linear-gradient(180deg,#021029 0%,var(--bg) 55%,#010714 100%);
+      color:var(--text);min-height:100vh;padding:16px 14px 40px;
+    }
+    [data-theme="light"] body{background:radial-gradient(circle at 50% 0%,rgba(2,132,199,0.12),transparent 52%),var(--bg)}
 
-  .topbar{
-    max-width:900px;
-    margin:0 auto 20px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-  }
-  .back-btn{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    color:var(--blue);
-    text-decoration:none;
-    font-size:.9rem;
-    font-weight:600;
-    padding:8px 14px;
-    border:1px solid var(--border);
-    border-radius:10px;
-    background:var(--card);
-  }
-  .back-btn:hover{border-color:var(--blue)}
+    .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
-  header{max-width:900px;margin:0 auto 24px;text-align:center}
-  header h1{
-    font-size:1.7rem;
-    background:linear-gradient(90deg,var(--blue),var(--blue-2));
-    -webkit-background-clip:text;
-    -webkit-text-fill-color:transparent;
-  }
-  header p{color:var(--muted);margin-top:6px;font-size:.9rem}
+    /* الهيدر */
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      background:linear-gradient(90deg,#021029 0%,#08295c 50%,#021029 100%);
+      border:1px solid rgba(56,189,248,0.48);border-radius:14px;padding:10px 16px;
+      box-shadow:var(--shadow);
+    }
+    [data-theme="light"] .topbar{background:var(--surface);border-color:var(--border)}
+    .back-btn{
+      display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+      color:#fff;background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.45);
+      border-radius:10px;padding:7px 14px;font-size:0.86rem;font-weight:800;
+    }
+    .back-btn:hover{border-color:var(--accent)}
+    .brand-mini{display:flex;align-items:center;gap:8px;font-weight:900;font-size:0.95rem;direction:ltr}
+    .brand-mini span{color:#38bdf8}
+    .theme-btn{
+      background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+      border-radius:999px;padding:6px 12px;font-size:0.8rem;font-weight:800;cursor:pointer;
+    }
 
-  .grid{
-    max-width:900px;
-    margin:0 auto;
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
-    gap:16px;
-  }
-  .card{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:16px;
-    padding:18px;
-    position:relative;
-    overflow:hidden;
-    transition:.2s;
-  }
-  .card::before{
-    content:"";
-    position:absolute;
-    inset:0 0 auto 0;
-    height:3px;
-    background:linear-gradient(90deg,var(--blue),var(--blue-2));
-  }
-  .card:hover{transform:translateY(-4px);border-color:var(--blue)}
-  .card h3{font-size:1.05rem;margin-bottom:4px}
-  .card .ver{font-size:.82rem;color:var(--muted);margin-bottom:12px}
-  .size{
-    display:inline-block;
-    background:rgba(25,167,255,.14);
-    color:var(--blue);
-    font-size:.78rem;
-    padding:3px 10px;
-    border-radius:999px;
-    margin-bottom:14px;
-  }
-  .download{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    padding:9px 16px;
-    background:linear-gradient(135deg,var(--blue),var(--blue-2));
-    color:#fff;
-    text-decoration:none;
-    font-weight:600;
-    font-size:.88rem;
-    border-radius:10px;
-  }
-  .download:hover{filter:brightness(1.1)}
-</style>
+    /* العنوان */
+    header.hero{
+      text-align:center;padding:10px 4px;
+    }
+    header.hero h1{
+      margin:0;font-size:1.6rem;font-weight:900;
+      background:linear-gradient(90deg,#38bdf8,#0284c7);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    header.hero p{margin:6px 0 0;color:var(--muted);font-size:0.9rem}
+
+    /* شريط البحث والفلترة */
+    .filter-bar{
+      display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+      background:var(--surface);border:1px solid var(--border);border-radius:14px;
+      padding:12px;box-shadow:var(--shadow);
+    }
+    .search-input{
+      width:100%;min-height:44px;border-radius:10px;
+      border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+      padding:8px 12px;font-size:0.92rem;font-weight:700;outline:none;
+    }
+    .search-input::placeholder{color:var(--muted)}
+    .filter-chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip-btn{
+      background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+      border-radius:999px;padding:7px 14px;font-size:0.82rem;font-weight:800;cursor:pointer;
+      transition:.2s;
+    }
+    .chip-btn.active{background:linear-gradient(90deg,#00b8ff,#0284c7);color:#fff;border-color:transparent}
+
+    /* شبكة البطاقات */
+    .grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;
+    }
+    .ipsw-card{
+      position:relative;border-radius:16px;padding:18px;
+      background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+      border:1.5px solid var(--border);box-shadow:var(--shadow);
+      display:flex;flex-direction:column;gap:10px;
+      transition:transform .2s ease,border-color .2s ease;
+    }
+    .ipsw-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+    .ipsw-card::before{
+      content:"";position:absolute;inset:0 0 auto 0;height:3px;
+      background:linear-gradient(90deg,#00b8ff,#0284c7);
+    }
+    .badge-ver{
+      position:absolute;top:10px;inset-inline-start:10px;
+      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
+      font-family:var(--mono);font-size:0.74rem;font-weight:900;
+      padding:3px 10px;border-radius:999px;
+    }
+    .badge-new{
+      background:#facc15;color:#0f172a;
+    }
+    .ipsw-card h3{
+      margin:12px 0 0;font-size:1.1rem;font-weight:900;direction:ltr;
+    }
+    .ipsw-card .meta{font-size:0.82rem;color:var(--muted);font-weight:700}
+    .ipsw-card .size{
+      display:inline-block;background:var(--accent-soft);color:var(--accent);
+      font-size:0.78rem;font-weight:900;padding:4px 10px;border-radius:999px;
+    }
+    .ipsw-card .devices{
+      font-size:0.84rem;color:var(--muted);line-height:1.5;
+    }
+    .download-btn{
+      margin-top:auto;text-decoration:none;text-align:center;
+      background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
+      border-radius:999px;padding:10px 14px;font-size:0.9rem;font-weight:900;
+      box-shadow:0 4px 14px rgba(0,184,255,0.35);
+    }
+    .download-btn:hover{filter:brightness(1.08)}
+    [data-theme="light"] .download-btn{background:linear-gradient(90deg,#0284c7,#0369a1)}
+
+    .empty-state{
+      text-align:center;padding:30px 16px;color:var(--muted);
+      background:var(--surface);border:1px dashed var(--border);border-radius:14px;
+    }
+
+    @media(max-width:640px){
+      .filter-bar{grid-template-columns:1fr}
+      .filter-chips{justify-content:center}
+      header.hero h1{font-size:1.35rem}
+    }
+  </style>
 </head>
 <body>
+  <div class="wrap">
 
-  <div class="topbar">
-    <a href="index.html" class="back-btn">→ رجوع للرئيسية</a>
+    <!-- الهيدر -->
+    <div class="topbar">
+      <a href="index.html" class="back-btn">→ رجوع للرئيسية</a>
+      <div class="brand-mini">GSM <span>Yasser</span> Server</div>
+      <button class="theme-btn" id="themeToggle" type="button">🌓 تبديل السمة</button>
+    </div>
+
+    <!-- العنوان -->
+    <header class="hero">
+      <h1>📁 ملفات IPSW</h1>
+      <p>تحميل أنظمة iOS الرسمية مباشرة — تم التجهيز للربط مع الـ API قريباً</p>
+    </header>
+
+    <!-- البحث والفلترة -->
+    <div class="filter-bar">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="🔍 ابحث عن إصدار أو جهاز (مثال: iOS 17 أو iPhone 15)..."
+      />
+      <div class="filter-chips">
+        <button class="chip-btn active" data-filter="all">الكل</button>
+        <button class="chip-btn" data-filter="latest">الأحدث</button>
+        <button class="chip-btn" data-filter="older">إصدارات سابقة</button>
+      </div>
+    </div>
+
+    <!-- شبكة البطاقات -->
+    <div class="grid" id="ipswGrid">
+      <!-- سيتم توليد البطاقات تلقائياً عبر JS -->
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+      لا توجد نتائج مطابقة لبحثك.
+    </div>
+
   </div>
 
-  <header>
-    <h1>📁 ملفات IPSW</h1>
-    <p>تحميل أنظمة iOS الرسمية مباشرة</p>
-  </header>
+  <script>
+    // ====== بيانات IPSW (جاهزة للربط مع API لاحقاً) ======
+    const IPSW_DATA = [
+      {
+        version: "iOS 17.5",
+        build: "21F79",
+        size: "6.4 GB",
+        devices: "iPhone 15 / 14 / 13 / 12 / SE (3rd)",
+        category: "latest",
+        isNew: true,
+        url: "#"
+      },
+      {
+        version: "iOS 17.4",
+        build: "21E219",
+        size: "6.3 GB",
+        devices: "iPhone 15 / 14 / 13 / 12 / SE (3rd)",
+        category: "older",
+        url: "#"
+      },
+      {
+        version: "iOS 16.7",
+        build: "20H18",
+        size: "5.9 GB",
+        devices: "iPhone 8 / 8 Plus / X",
+        category: "older",
+        url: "#"
+      },
+      {
+        version: "iOS 15.8",
+        build: "19H360",
+        size: "4.9 GB",
+        devices: "iPhone 7 / 7 Plus / 6s",
+        category: "older",
+        url: "#"
+      }
+    ];
 
-  <div class="grid">
-    <div class="card">
-      <h3>iOS 17.5</h3>
-      <div class="ver">الإصدار الأحدث</div>
-      <span class="size">6.4 GB</span><br>
-      <a href="#" class="download">⬇ تحميل</a>
-    </div>
+    const grid = document.getElementById("ipswGrid");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const chips = document.querySelectorAll(".chip-btn");
 
-    <div class="card">
-      <h3>iOS 17.4</h3>
-      <div class="ver">إصدار سابق</div>
-      <span class="size">6.3 GB</span><br>
-      <a href="#" class="download">⬇ تحميل</a>
-    </div>
+    let activeFilter = "all";
 
-    <div class="card">
-      <h3>iOS 16.7</h3>
-      <div class="ver">لأجهزة iPhone 8-X</div>
-      <span class="size">5.9 GB</span><br>
-      <a href="#" class="download">⬇ تحميل</a>
-    </div>
-  </div>
+    function renderCards() {
+      const query = (searchInput.value || "").trim().toLowerCase();
 
+      const filtered = IPSW_DATA.filter(item => {
+        const matchesFilter =
+          activeFilter === "all" ? true : item.category === activeFilter;
+        const matchesQuery =
+          !query ||
+          item.version.toLowerCase().includes(query) ||
+          item.devices.toLowerCase().includes(query) ||
+          item.build.toLowerCase().includes(query);
+
+        return matchesFilter && matchesQuery;
+      });
+
+      grid.innerHTML = "";
+
+      if (!filtered.length) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "ipsw-card";
+
+        card.innerHTML = `
+          <span class="badge-ver ${item.isNew ? 'badge-new' : ''}">
+            ${item.build}
+          </span>
+          <h3>${item.version}</h3>
+          <div class="meta">${item.isNew ? "✨ الإصدار الأحدث" : "إصدار سابق"}</div>
+          <span class="size">${item.size}</span>
+          <div class="devices">📱 ${item.devices}</div>
+          <a href="${item.url}" class="download-btn" target="_blank" rel="noopener">
+            ⬇ تحميل
+          </a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // البحث الفوري
+    searchInput.addEventListener("input", renderCards);
+
+    // الفلترة
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        chips.forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.getAttribute("data-filter");
+        renderCards();
+      });
+    });
+
+    // تبديل السمة
+    const themeBtn = document.getElementById("themeToggle");
+    const savedTheme = localStorage.getItem("gsm_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+
+    themeBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("gsm_theme", next);
+    });
+
+    // تشغيل أولي
+    renderCards();
+  </script>
 </body>
 </html>
