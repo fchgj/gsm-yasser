@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -79,6 +80,20 @@
     text-align:center;color:var(--muted);padding:40px 10px;
     border:1px dashed var(--line);border-radius:16px;
   }
+  .badge-new{
+    font-size:.68rem;font-weight:700;color:#0f1220;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-radius:999px;padding:2px 9px;margin-inline-start:8px;vertical-align:middle;
+  }
+  .source-link{
+    display:inline-block;margin-top:10px;font-size:.82rem;
+    color:var(--accent2);text-decoration:none;border-bottom:1px dashed transparent;
+    transition:border-color .15s ease;
+  }
+  .source-link:hover{border-bottom-color:var(--accent2)}
+  .loading{
+    text-align:center;color:var(--muted);padding:30px 10px;font-size:.9rem;
+  }
   @media (max-width:520px){
     header.page h1{font-size:1.3rem}
     article.news{padding:16px}
@@ -89,15 +104,19 @@
 <div class="wrap">
   <header class="page">
     <h1>نافذة الأخبار</h1>
-    <span class="count" id="count">0 خبر</span>
+    <span class="count" id="count">...</span>
   </header>
 
-  <main class="news-list" id="newsList" aria-live="polite"></main>
+  <main class="news-list" id="newsList" aria-live="polite">
+    <div class="loading">جاري تحميل الأخبار...</div>
+  </main>
 </div>
 
 <script>
-/* ====== بيانات الأخبار ====== */
-const NEWS = [
+/* =========================================================
+   1) الأخبار المحلية (تبقى دائماً)
+   ========================================================= */
+const LOCAL_NEWS = [
   {
     "date": "2026-12-21T09:00:00",
     "title": "إطلاق نافذة الأخبار",
@@ -118,7 +137,17 @@ const NEWS = [
   }
 ];
 
-/* ====== أدوات مساعدة ====== */
+/* =========================================================
+   2) مصادر RSS لأخبار الآيفون
+   ========================================================= */
+const FEEDS = [
+  "https://9to5mac.com/feed/",
+  "https://feeds.macrumors.com/MacRumors-All"
+];
+
+/* =========================================================
+   3) أدوات مساعدة
+   ========================================================= */
 const dateFmt = new Intl.DateTimeFormat("ar", {
   year: "numeric", month: "long", day: "numeric",
   hour: "2-digit", minute: "2-digit"
@@ -130,12 +159,92 @@ function formatDate(iso){
 }
 
 function escapeHTML(str){
-  return String(str).replace(/[&<>"']/g, s => ({
+  return String(str ?? "").replace(/[&<>"']/g, s => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[s]));
 }
 
-/* ====== الرسم ====== */
+function cleanText(html){
+  return String(html || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* تطبيع العنوان للمقارنة (يمنع التكرار حتى مع اختلاف الحروف/المسافات) */
+function titleKey(title){
+  return cleanText(title)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function isNew(iso){
+  const t = new Date(iso).getTime();
+  const now = Date.now();
+  return !isNaN(t) && t <= now && (now - t) < 48 * 3600 * 1000;
+}
+
+/* =========================================================
+   4) إزالة التكرار + الترتيب
+   ========================================================= */
+function dedupeAndSort(list){
+  const seenTitles = new Set();
+  const seenLinks  = new Set();
+  const now = Date.now();
+
+  const clean = list
+    .filter(item => {
+      if(!item || !item.title || !item.date) return false;
+      const t = new Date(item.date).getTime();
+      if(isNaN(t) || t > now) return false;   // تجاهل التواريخ المستقبلية/غير الصالحة
+      return true;
+    })
+    .sort((a,b) => new Date(b.date) - new Date(a.date))
+    .filter(item => {
+      const tk = titleKey(item.title);
+      const lk = (item.link || "").toLowerCase();
+
+      if(tk && seenTitles.has(tk)) return false;
+      if(lk && seenLinks.has(lk))  return false;
+
+      if(tk) seenTitles.add(tk);
+      if(lk) seenLinks.add(lk);
+      return true;
+    });
+
+  return clean;
+}
+
+/* =========================================================
+   5) جلب RSS عبر rss2json
+   ========================================================= */
+async function fetchFeed(feedUrl){
+  const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}&count=15`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+
+  if(data.status !== "ok" || !Array.isArray(data.items)) {
+    throw new Error("صيغة استجابة غير صالحة");
+  }
+
+  return data.items.map(it => ({
+    date:  it.pubDate,
+    title: cleanText(it.title),
+    text:  cleanText(it.description || it.content || "").slice(0, 240),
+    image: it.thumbnail || (it.enclosure && it.enclosure.link) || "",
+    link:  it.link || ""
+  }));
+}
+
+/* =========================================================
+   6) الرسم
+   ========================================================= */
 function render(list){
   const container = document.getElementById("newsList");
   const countEl = document.getElementById("count");
@@ -146,32 +255,70 @@ function render(list){
     return;
   }
 
-  // ترتيب من الأحدث للأقدم
-  const sorted = [...list].sort(
-    (a,b) => new Date(b.date) - new Date(a.date)
-  );
-
-  container.innerHTML = sorted.map(item => {
-    const date = formatDate(item.date);
+  container.innerHTML = list.map(item => {
+    const date  = formatDate(item.date);
     const image = item.image
       ? `<div class="news-image"><img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.title)}" loading="lazy"></div>`
       : "";
+    const badge = isNew(item.date) ? '<span class="badge-new">جديد</span>' : "";
+    const link  = item.link
+      ? `<a class="source-link" href="${escapeHTML(item.link)}" target="_blank" rel="noopener">اقرأ الخبر الأصلي ↗</a>`
+      : "";
+
     return `
       <article class="news">
         <div class="news-head">
-          <h2 class="news-title">${escapeHTML(item.title)}</h2>
+          <h2 class="news-title">${escapeHTML(item.title)}${badge}</h2>
           <time class="news-date" datetime="${escapeHTML(item.date)}">${escapeHTML(date)}</time>
         </div>
         <p class="news-text">${escapeHTML(item.text)}</p>
         ${image}
+        ${link}
       </article>
     `;
   }).join("");
 
-  countEl.textContent = `${sorted.length} ${sorted.length === 1 ? "خبر" : "أخبار"}`;
+  countEl.textContent = `${list.length} ${list.length === 1 ? "خبر" : "أخبار"}`;
 }
 
-render(NEWS);
+/* =========================================================
+   7) التحميل الرئيسي
+   ========================================================= */
+let isLoading = false;
+
+async function loadNews(){
+  if(isLoading) return;
+  isLoading = true;
+
+  try{
+    // جلب كل المصادر على التوازي، مع تجاهل أي مصدر يفشل
+    const results = await Promise.allSettled(FEEDS.map(fetchFeed));
+
+    const remote = [];
+    results.forEach((r, i) => {
+      if(r.status === "fulfilled"){
+        remote.push(...r.value);
+      }else{
+        console.warn("تخطي مصدر:", FEEDS[i], r.reason?.message);
+      }
+    });
+
+    // دمج المحلي + البعيد ثم إزالة التكرار والترتيب
+    const merged = dedupeAndSort([...LOCAL_NEWS, ...remote]);
+
+    render(merged);
+  }catch(err){
+    console.error("خطأ عام:", err);
+    // في حال فشل كل شيء، اعرض الأخبار المحلية على الأقل
+    render(dedupeAndSort(LOCAL_NEWS));
+  }finally{
+    isLoading = false;
+  }
+}
+
+/* التحميل الأول + تحديث كل 10 دقائق */
+loadNews();
+setInterval(loadNews, 10 * 60 * 1000);
 </script>
 
 </body>
