@@ -196,24 +196,18 @@
     }
 
     /* شريط الفحص */
-    .lookup-dock{display:grid;grid-template-columns:152px minmax(0,1fr) 152px;align-items:center;gap:12px}
+    .lookup-dock{display:grid;grid-template-columns:168px minmax(0,1fr) 168px;align-items:center;gap:12px}
     .side-stat{
       display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;
       background:rgba(3,16,42,0.88);border:1px solid rgba(56,189,248,0.45);color:#fff;font-size:0.84rem;font-weight:800;
     }
+    [data-theme="light"] .side-stat{background:var(--surface);color:var(--text)}
     .dot-ok{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex-shrink:0;transition:opacity 0.25s ease}
-    /* تعديلات المربع المزدوج والزر */
-    .side-stat-stack{
-      display:flex;flex-direction:column;gap:6px;padding:10px 12px;
-    }
-    .side-stat-row{
-      display:flex;align-items:center;gap:8px;font-size:0.8rem;font-weight:800;
-    }
+    .side-stat-stack{display:flex;flex-direction:column;gap:6px;padding:10px 12px}
+    .side-stat-row{display:flex;align-items:center;gap:8px;font-size:0.8rem;font-weight:800}
     .side-stat-row strong{font-size:0.82rem}
     .side-stat-row small{font-size:0.72rem;color:var(--muted)}
-    .side-stat-divider{
-      height:1px;background:rgba(56,189,248,0.35);margin:2px 0;
-    }
+    .side-stat-divider{height:1px;background:rgba(56,189,248,0.35);margin:2px 0}
     .side-stat-btn{
       cursor:pointer;width:100%;font-family:inherit;text-align:start;justify-content:center;
       background:linear-gradient(135deg,#07234d,#0b3a75);
@@ -304,7 +298,7 @@
     .mini-srv-sub em{font-style:normal;font-size:0.8rem;font-weight:800;color:#0284c7;display:inline-block;margin-top:4px}
     .mini-srv-btn{width:100%;text-decoration:none;background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;border-radius:999px;padding:9px 14px;font-size:0.9rem;font-weight:900}
 
-    /* ====== زر ملفات IPSW ====== */
+    /* زر IPSW */
     .ipsw-promo-banner{
       position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;
       padding:16px 18px;border-radius:18px;
@@ -342,7 +336,16 @@
     }
     [data-theme="light"] .ipsw-promo-cta{background:linear-gradient(90deg,#0284c7,#0369a1)}
 
-    /* ====== جدول الخدمات المستقبلية (داخل المودال) ====== */
+    /* جدول الخدمات المستقبلية + البحث الفوري */
+    .future-search-wrap{margin-bottom:12px;position:sticky;top:-16px;background:var(--surface);padding:8px 0;z-index:2}
+    .future-search-input{
+      width:100%;min-height:42px;border-radius:10px;
+      border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+      padding:8px 12px;font-size:0.9rem;font-weight:700;outline:none;
+    }
+    .future-search-input::placeholder{color:var(--muted)}
+    .future-search-input:focus{border-color:var(--accent)}
+    .future-no-results{text-align:center;padding:18px 10px;color:var(--muted);font-weight:700}
     .future-services-table{
       width:100%;border-collapse:collapse;overflow:hidden;
       border-radius:12px;background:var(--surface-2);
@@ -580,7 +583,6 @@
       </div>
 
       <div class="lookup-dock" id="imeiCheckSection">
-        <!-- مربع مزدوج: آمن وموثوق + الموقع يعمل -->
         <div class="side-stat side-stat-stack">
           <div class="side-stat-row">
             <span>🛡️</span>
@@ -640,7 +642,6 @@
           </div>
         </div>
 
-        <!-- زر الخدمات المستقبلية -->
         <button type="button" class="side-stat side-stat-btn" data-modal="futureServices">
           <span>📋</span>
           <div><strong data-i18n="futureNav">الخدمات المستقبلية</strong></div>
@@ -800,7 +801,6 @@
     </footer>
   </div>
 
-  <!-- نافذة عامة للمودالات -->
   <div class="info-modal-backdrop" id="infoModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
     <div class="info-modal">
       <div class="info-modal-head">
@@ -814,7 +814,7 @@
     </div>
   </div>
 
-  <!-- نافذة الخدمات المستقبلية -->
+  <!-- نافذة الخدمات المستقبلية + شريط البحث الفوري -->
   <div class="info-modal-backdrop" id="futureModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="futureModalTitle">
     <div class="info-modal">
       <div class="info-modal-head">
@@ -822,7 +822,16 @@
         <button type="button" class="info-modal-close" id="futureModalClose" aria-label="إغلاق">✕</button>
       </div>
       <div class="info-modal-body">
-        <table class="future-services-table">
+        <div class="future-search-wrap">
+          <input
+            type="text"
+            id="futureSearchInput"
+            class="future-search-input"
+            placeholder="🔍 ابحث عن خدمة..."
+            autocomplete="off"
+          />
+        </div>
+        <table class="future-services-table" id="futureServicesTable">
           <thead>
             <tr>
               <th data-i18n="futureColSection">القسم</th>
@@ -856,6 +865,9 @@
             </tr>
           </tbody>
         </table>
+        <div id="futureNoResults" class="future-no-results" style="display:none;" data-i18n="futureNoResults">
+          لا توجد خدمات مطابقة لبحثك.
+        </div>
       </div>
       <div class="info-modal-foot">
         <button type="button" class="chip-btn active" id="futureModalOkBtn" data-i18n="modalClose">إغلاق</button>
@@ -938,6 +950,7 @@
         future6: "معلومات الجهاز والموديل",
         future7: "حالة القائمة السوداء",
         future8: "تشخيص معلومات الجهاز",
+        futureNoResults: "لا توجد خدمات مطابقة لبحثك.",
         menuAbout: "ℹ️ من نحن", menuRefund: "📜 سياسة الاسترجاع",
         menuAlertsHistory: "🔔 سجل الفحوصات", menuClearHistory: "🗑️ مسح سجل الفحوصات",
         drawerLang: "🌐 اللغة (AR / FR / EN)", drawerTheme: "🌓 تبديل السمة",
@@ -992,6 +1005,7 @@
         future6: "Device & Model Info",
         future7: "Blacklist Status",
         future8: "Device Diagnostics Info",
+        futureNoResults: "No matching services found.",
         menuAbout: "ℹ️ About Us", menuRefund: "📜 Refund Policy",
         menuAlertsHistory: "🔔 Check History", menuClearHistory: "🗑️ Clear Check History",
         drawerLang: "🌐 Language (AR / FR / EN)", drawerTheme: "🌓 Toggle Theme",
@@ -1044,6 +1058,7 @@
         future6: "Infos appareil & modèle",
         future7: "Statut Blacklist",
         future8: "Diagnostic de l'appareil",
+        futureNoResults: "Aucun service correspondant trouvé.",
         menuAbout: "ℹ️ À propos", menuRefund: "📜 Remboursement",
         menuAlertsHistory: "🔔 Historique", menuClearHistory: "🗑️ Effacer",
         drawerLang: "🌐 Langue (AR / FR / EN)", drawerTheme: "🌓 Changer le thème",
@@ -1558,10 +1573,38 @@
     }
     function closeModal() { backdrop && backdrop.classList.remove("open"); }
 
-    // نافذة الخدمات المستقبلية
+    // ===== نافذة الخدمات المستقبلية + البحث الفوري =====
     const futureBackdrop = $("#futureModalBackdrop");
-    function openFutureModal(){ futureBackdrop?.classList.add("open"); }
-    function closeFutureModal(){ futureBackdrop?.classList.remove("open"); }
+    const futureSearchInput = $("#futureSearchInput");
+    const futureTable = $("#futureServicesTable");
+    const futureNoResults = $("#futureNoResults");
+    const futureRows = futureTable ? Array.from(futureTable.querySelectorAll("tbody tr")) : [];
+
+    function resetFutureSearch() {
+      if (futureSearchInput) futureSearchInput.value = "";
+      futureRows.forEach(r => { r.style.display = ""; });
+      if (futureNoResults) futureNoResults.style.display = "none";
+    }
+
+    function filterFutureServices() {
+      const q = (futureSearchInput?.value || "").trim().toLowerCase();
+      let visible = 0;
+      futureRows.forEach(row => {
+        const match = !q || row.textContent.toLowerCase().includes(q);
+        row.style.display = match ? "" : "none";
+        if (match) visible++;
+      });
+      if (futureNoResults) futureNoResults.style.display = visible ? "none" : "block";
+    }
+
+    function openFutureModal() {
+      resetFutureSearch();
+      futureBackdrop?.classList.add("open");
+      setTimeout(() => futureSearchInput?.focus(), 150);
+    }
+    function closeFutureModal() { futureBackdrop?.classList.remove("open"); }
+
+    futureSearchInput?.addEventListener("input", filterFutureServices);
 
     document.addEventListener("click", (e) => {
       const srvBtn = e.target.closest("a[data-service-key]");
