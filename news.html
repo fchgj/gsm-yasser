@@ -212,7 +212,6 @@
 
     const $ = (s) => document.querySelector(s);
 
-    // ===== سمة + لغة =====
     const themeBtn = $("#themeBtn");
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
@@ -243,7 +242,6 @@
       b.addEventListener("click", () => applyLang(b.dataset.lang));
     });
 
-    // ===== أدوات =====
     function escapeHTML(str) {
       return String(str ?? "").replace(/[&<>"']/g, s => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -275,7 +273,6 @@
       return cleanText(title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     }
 
-    // ===== ترجمة =====
     const translateCache = (() => {
       try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch { return {}; }
     })();
@@ -303,7 +300,7 @@
       return text;
     }
     async function translateList(list) {
-      if (lang === "ar") return list; // الأخبار الأساسية إنجليزية/عربية
+      if (lang === "ar") return list;
       const target = lang;
       const CONC = 3;
       const queue = [...list];
@@ -324,24 +321,36 @@
       return out;
     }
 
-    // ===== جلب RSS =====
-    async function fetchFeed(feedUrl) {
+    function fetchFeed(feedUrl) {
       const url = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}&count=15`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      if (data.status !== "ok" || !Array.isArray(data.items)) throw new Error("Bad response");
-      return data.items.map(it => ({
-        date: it.pubDate,
-        title: cleanText(it.title),
-        text: cleanText(it.description || it.content || "").slice(0, 260),
-        image: it.thumbnail || (it.enclosure && it.enclosure.link) || "",
-        link: it.link || "",
-        needsTranslation: true
-      }));
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("timeout")), 6000);
+        fetch(url)
+          .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(data => {
+            clearTimeout(timer);
+            if (data.status !== "ok" || !Array.isArray(data.items)) {
+              throw new Error("Bad response");
+            }
+            resolve(data.items.map(it => ({
+              date: it.pubDate,
+              title: cleanText(it.title),
+              text: cleanText(it.description || it.content || "").slice(0, 260),
+              image: it.thumbnail || (it.enclosure && it.enclosure.link) || "",
+              link: it.link || "",
+              needsTranslation: true
+            })));
+          })
+          .catch(err => {
+            clearTimeout(timer);
+            reject(err);
+          });
+      });
     }
 
-    // ===== دمج + تنظيف =====
     function dedupeAndSort(list) {
       const seenT = new Set(), seenL = new Set();
       const now = Date.now();
@@ -363,7 +372,6 @@
         });
     }
 
-    // ===== الرسم =====
     let currentList = [];
 
     function render(list) {
@@ -402,14 +410,17 @@
       countEl.textContent = t("countLabel")(list.length);
     }
 
-    // ===== التحميل الرئيسي =====
     let loading = false;
 
     async function loadNews() {
       if (loading) return;
       loading = true;
-      $("#loadingMsg").textContent = t("loading");
 
+      // 1) عرض الأخبار المحلية فوراً (بدون انتظار)
+      const localSorted = dedupeAndSort(LOCAL_NEWS);
+      render(localSorted);
+
+      // 2) محاولة جلب RSS مع مهلة
       try {
         const results = await Promise.allSettled(FEEDS.map(fetchFeed));
         const remote = [];
@@ -418,30 +429,28 @@
           else console.warn("Skip feed:", FEEDS[i], r.reason?.message);
         });
 
-        const merged = dedupeAndSort([...LOCAL_NEWS, ...remote]);
+        if (remote.length) {
+          const merged = dedupeAndSort([...LOCAL_NEWS, ...remote]);
+          render(merged);
 
-        // عرض فوري
-        render(merged);
-
-        // ترجمة إذا كانت اللغة ليست العربية
-        if (lang !== "ar") {
-          const translated = await translateList(merged.filter(x => x.needsTranslation));
-          const map = new Map(translated.map(x => [x.link || x.title, x]));
-          const final = merged.map(x => {
-            if (!x.needsTranslation) return x;
-            return map.get(x.link || x.title) || x;
-          });
-          render(final);
+          // ترجمة إن كانت اللغة ليست العربية
+          if (lang !== "ar") {
+            const translated = await translateList(merged.filter(x => x.needsTranslation));
+            const map = new Map(translated.map(x => [x.link || x.title, x]));
+            const final = merged.map(x => {
+              if (!x.needsTranslation) return x;
+              return map.get(x.link || x.title) || x;
+            });
+            render(final);
+          }
         }
       } catch (err) {
-        console.error("News load failed:", err);
-        render(dedupeAndSort(LOCAL_NEWS));
+        console.warn("News fetch failed:", err);
       } finally {
         loading = false;
       }
     }
 
-    // ===== تشغيل =====
     applyLang(lang);
     loadNews();
     setInterval(loadNews, 10 * 60 * 1000);
