@@ -116,6 +116,19 @@
     }
     .modal-body{padding:16px;overflow-y:auto;color:var(--muted);line-height:1.7}
 
+    /* شريط البحث داخل النافذة */
+    .modal-search-wrap{
+      margin-bottom:12px;position:sticky;top:-16px;
+      background:var(--surface);padding:8px 0;z-index:2;
+    }
+    .modal-search{
+      width:100%;min-height:42px;border-radius:10px;
+      border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+      padding:8px 12px;font-size:0.9rem;font-weight:700;outline:none;
+    }
+    .modal-search::placeholder{color:var(--muted)}
+    .modal-search:focus{border-color:var(--accent)}
+
     .item-row{
       display:flex;justify-content:space-between;align-items:center;gap:10px;
       padding:12px 10px;border-bottom:1px solid var(--border);
@@ -127,6 +140,10 @@
       text-decoration:none;background:linear-gradient(90deg,#00b8ff,#0284c7);
       color:#fff;border-radius:999px;padding:6px 14px;font-size:0.82rem;font-weight:900;
       flex-shrink:0;
+    }
+
+    .no-results{
+      text-align:center;padding:20px 10px;color:var(--muted);font-weight:700;
     }
 
     @media(max-width:560px){
@@ -149,9 +166,7 @@
       <p>كل ما تحتاجه لصيانة وتحديث أجهزة iPhone في مكان واحد</p>
     </header>
 
-    <div class="hub-list" id="hubList">
-      <!-- سيتم توليد الأقسام تلقائياً عبر JS -->
-    </div>
+    <div class="hub-list" id="hubList"></div>
   </div>
 
   <!-- نافذة عرض محتوى القسم -->
@@ -166,7 +181,7 @@
   </div>
 
   <script>
-    // ====== بيانات الأقسام (جاهزة للربط بـ API لاحقاً) ======
+    // ====== بيانات الأقسام ======
     const HUB_DATA = [
       {
         id: "firmware",
@@ -260,26 +275,70 @@
       });
     }
 
+    function renderItems(container, items, query = "") {
+      const q = query.trim().toLowerCase();
+      const filtered = items.filter(it =>
+        !q ||
+        it.name.toLowerCase().includes(q) ||
+        (it.meta || "").toLowerCase().includes(q)
+      );
+
+      container.innerHTML = "";
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "no-results";
+        empty.textContent = "لا توجد نتائج مطابقة لبحثك.";
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-meta">${item.meta || ""}</div>
+          </div>
+          <a class="item-dl" href="${item.url}" target="_blank" rel="noopener">تحميل</a>
+        `;
+        container.appendChild(row);
+      });
+    }
+
     function openSection(sec) {
       modalTitle.textContent = sec.title;
       modalBody.innerHTML = "";
 
       if (!sec.items || !sec.items.length) {
         modalBody.innerHTML = `<p>لا توجد عناصر جاهزة بعد. سيتم الربط مع API قريباً.</p>`;
-      } else {
-        sec.items.forEach(item => {
-          const row = document.createElement("div");
-          row.className = "item-row";
-          row.innerHTML = `
-            <div>
-              <div class="item-name">${item.name}</div>
-              <div class="item-meta">${item.meta}</div>
-            </div>
-            <a class="item-dl" href="${item.url}" target="_blank" rel="noopener">تحميل</a>
-          `;
-          modalBody.appendChild(row);
-        });
+        modalBackdrop.classList.add("open");
+        return;
       }
+
+      const searchWrap = document.createElement("div");
+      searchWrap.className = "modal-search-wrap";
+      const searchInput = document.createElement("input");
+      searchInput.type = "text";
+      searchInput.className = "modal-search";
+      searchInput.placeholder = "🔍 ابحث داخل هذا القسم...";
+      searchWrap.appendChild(searchInput);
+
+      const listWrap = document.createElement("div");
+      listWrap.className = "modal-list";
+
+      modalBody.appendChild(searchWrap);
+      modalBody.appendChild(listWrap);
+
+      renderItems(listWrap, sec.items);
+
+      searchInput.addEventListener("input", () => {
+        renderItems(listWrap, sec.items, searchInput.value);
+      });
+
+      searchInput.focus();
+
       modalBackdrop.classList.add("open");
     }
 
@@ -295,7 +354,7 @@
       if (e.key === "Escape") closeModal();
     });
 
-    // تبديل السمة (متزامن مع الصفحة الرئيسية)
+    // تبديل السمة (متزامن مع الرئيسية)
     const themeBtn = document.getElementById("themeToggle");
     const savedTheme = localStorage.getItem("gsm_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
