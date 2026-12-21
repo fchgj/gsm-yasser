@@ -1,5 +1,103 @@
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نافذة الأخبار</title>
+<style>
+  :root{
+    --bg:#0f1220;
+    --card:#181c2f;
+    --muted:#9aa3c0;
+    --text:#e8ecff;
+    --accent:#4f7cff;
+    --accent2:#22c7a9;
+    --line:#262b45;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #1b2340 0%, var(--bg) 60%);
+    color:var(--text);
+    min-height:100vh;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:860px;margin:0 auto}
+  header.page{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin-bottom:22px;flex-wrap:wrap;
+  }
+  header.page h1{
+    font-size:1.6rem;margin:0;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .count{
+    font-size:.85rem;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:6px 14px;
+  }
+  .news-list{display:flex;flex-direction:column;gap:16px}
+  article.news{
+    background:linear-gradient(180deg,var(--card),#141827);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px 20px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  article.news::before{
+    content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));
+    opacity:.85;
+  }
+  article.news:hover{
+    transform:translateY(-2px);
+    border-color:#3a4270;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .news-head{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;flex-wrap:wrap;margin-bottom:8px;
+  }
+  .news-title{
+    font-size:1.15rem;margin:0;font-weight:700;color:var(--text);
+  }
+  .news-date{
+    font-size:.78rem;color:var(--muted);
+    background:#12162a;border:1px solid var(--line);
+    border-radius:999px;padding:4px 12px;white-space:nowrap;
+  }
+  .news-text{
+    margin:0;line-height:1.85;color:#c7cdeb;font-size:.98rem;
+  }
+  .news-image{
+    margin-top:14px;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+  }
+  .news-image img{display:block;width:100%;height:auto}
+  .empty{
+    text-align:center;color:var(--muted);padding:40px 10px;
+    border:1px dashed var(--line);border-radius:16px;
+  }
+  @media (max-width:520px){
+    header.page h1{font-size:1.3rem}
+    article.news{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>نافذة الأخبار</h1>
+    <span class="count" id="count">0 خبر</span>
+  </header>
 
-[
+  <main class="news-list" id="newsList" aria-live="polite"></main>
+</div>
+
+<script>
+/* ====== بيانات الأخبار ====== */
+const NEWS = [
   {
     "date": "2026-12-21T09:00:00",
     "title": "إطلاق نافذة الأخبار",
@@ -18,4 +116,63 @@
     "text": "افحص جهازك مجاناً من الصفحة الرئيسية، والدفع بعد استلام التقرير للخدمات المتقدمة.",
     "image": ""
   }
-]
+];
+
+/* ====== أدوات مساعدة ====== */
+const dateFmt = new Intl.DateTimeFormat("ar", {
+  year: "numeric", month: "long", day: "numeric",
+  hour: "2-digit", minute: "2-digit"
+});
+
+function formatDate(iso){
+  const d = new Date(iso);
+  return isNaN(d) ? "" : dateFmt.format(d);
+}
+
+function escapeHTML(str){
+  return String(str).replace(/[&<>"']/g, s => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[s]));
+}
+
+/* ====== الرسم ====== */
+function render(list){
+  const container = document.getElementById("newsList");
+  const countEl = document.getElementById("count");
+
+  if(!list.length){
+    container.innerHTML = '<div class="empty">لا توجد أخبار حالياً</div>';
+    countEl.textContent = "0 خبر";
+    return;
+  }
+
+  // ترتيب من الأحدث للأقدم
+  const sorted = [...list].sort(
+    (a,b) => new Date(b.date) - new Date(a.date)
+  );
+
+  container.innerHTML = sorted.map(item => {
+    const date = formatDate(item.date);
+    const image = item.image
+      ? `<div class="news-image"><img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.title)}" loading="lazy"></div>`
+      : "";
+    return `
+      <article class="news">
+        <div class="news-head">
+          <h2 class="news-title">${escapeHTML(item.title)}</h2>
+          <time class="news-date" datetime="${escapeHTML(item.date)}">${escapeHTML(date)}</time>
+        </div>
+        <p class="news-text">${escapeHTML(item.text)}</p>
+        ${image}
+      </article>
+    `;
+  }).join("");
+
+  countEl.textContent = `${sorted.length} ${sorted.length === 1 ? "خبر" : "أخبار"}`;
+}
+
+render(NEWS);
+</script>
+
+</body>
+</html>
