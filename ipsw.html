@@ -423,7 +423,7 @@
       }
     ];
 
-    // ====== عناصر DOM ======
+    // ====== DOM ======
     const hubList = document.getElementById("hubList");
     const modalBackdrop = document.getElementById("modalBackdrop");
     const modalTitle = document.getElementById("modalTitle");
@@ -532,11 +532,7 @@
         shareBtn.title = t("share");
         shareBtn.innerHTML = "📤";
         shareBtn.addEventListener("click", async () => {
-          const shareData = {
-            title: item.name,
-            text: item.meta || item.name,
-            url: item.url
-          };
+          const shareData = { title: item.name, text: item.meta || item.name, url: item.url };
           try {
             if (navigator.share) await navigator.share(shareData);
             else {
@@ -598,7 +594,6 @@
       modalBackdrop.classList.add("open");
     }
 
-    // ====== أدوات مساعدة (IMEI + TAC) ======
     function luhnCheck(num) {
       let sum = 0, alt = false;
       for (let i = num.length - 1; i >= 0; i--) {
@@ -614,7 +609,6 @@
       modalTitle.textContent = secT.title;
       modalBody.innerHTML = "";
 
-      // أداة فحص IMEI
       const imeiCard = document.createElement("div");
       imeiCard.className = "tool-card";
       imeiCard.innerHTML = `
@@ -624,7 +618,6 @@
         <div class="tool-result" id="imeiToolResult" style="display:none;"></div>
       `;
 
-      // أداة مولّد TAC
       const tacCard = document.createElement("div");
       tacCard.className = "tool-card";
       tacCard.innerHTML = `
@@ -636,7 +629,6 @@
       modalBody.appendChild(imeiCard);
       modalBody.appendChild(tacCard);
 
-      // ربط أحداث IMEI
       const imeiInput = imeiCard.querySelector("#imeiToolInput");
       const imeiBtn = imeiCard.querySelector("#imeiToolBtn");
       const imeiResult = imeiCard.querySelector("#imeiToolResult");
@@ -662,7 +654,6 @@
         }
       });
 
-      // ربط أحداث TAC
       const tacBtn = tacCard.querySelector("#tacToolBtn");
       const tacResult = tacCard.querySelector("#tacToolResult");
       tacBtn.addEventListener("click", () => {
@@ -688,7 +679,7 @@
       if (e.key === "Escape") closeModal();
     });
 
-    // ====== السمة ======
+    // السمة
     const themeBtn = document.getElementById("themeToggle");
     let savedTheme = localStorage.getItem("gsm_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
@@ -698,7 +689,7 @@
       localStorage.setItem("gsm_theme", next);
     });
 
-    // ====== اللغة ======
+    // اللغة
     document.querySelectorAll(".lang-btn").forEach(btn => {
       btn.addEventListener("click", () => applyLang(btn.dataset.lang));
     });
