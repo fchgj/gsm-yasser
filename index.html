@@ -208,6 +208,7 @@
     .side-stat-row strong{font-size:0.82rem}
     .side-stat-row small{font-size:0.72rem;color:var(--muted)}
     .side-stat-divider{height:1px;background:rgba(56,189,248,0.35);margin:2px 0}
+    .side-stack-buttons{display:flex;flex-direction:column;gap:8px}
     .side-stat-btn{
       cursor:pointer;width:100%;font-family:inherit;text-align:start;justify-content:center;
       background:linear-gradient(135deg,#07234d,#0b3a75);
@@ -215,6 +216,7 @@
       transition:transform .2s ease,border-color .2s ease;
     }
     .side-stat-btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+    .side-stat-link{text-decoration:none}
     [data-theme="light"] .side-stat-btn{
       background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0f172a;
     }
@@ -522,6 +524,7 @@
         <a href="news.html"><span class="ys-nav-label" data-i18n="navNews">الأخبار</span><span class="ys-nav-meta">›</span></a>
         <a href="report.html"><span class="ys-nav-label" data-i18n="navReport">التقارير</span><span class="ys-nav-meta">›</span></a>
         <a href="ipsw.html"><span class="ys-nav-label" data-i18n="ipswNav">📁 ملفات IPSW</span><span class="ys-nav-meta">›</span></a>
+        <a href="legal.html"><span class="ys-nav-label" data-i18n="legalNav">⚖️ السياسات القانونية</span><span class="ys-nav-meta">›</span></a>
         <div class="ys-nav-sep" role="separator"></div>
         <button type="button" class="ys-nav-action" data-modal="about"><span class="ys-nav-label" data-i18n="menuAbout">ℹ️ من نحن</span><span class="ys-nav-meta">→</span></button>
         <button type="button" class="ys-nav-action" data-modal="refund"><span class="ys-nav-label" data-i18n="menuRefund">📜 سياسة الاسترجاع</span><span class="ys-nav-meta">→</span></button>
@@ -642,10 +645,16 @@
           </div>
         </div>
 
-        <button type="button" class="side-stat side-stat-btn" data-modal="futureServices">
-          <span>📋</span>
-          <div><strong data-i18n="futureNav">الخدمات المستقبلية</strong></div>
-        </button>
+        <div class="side-stack-buttons">
+          <button type="button" class="side-stat side-stat-btn" data-modal="futureServices">
+            <span>📋</span>
+            <div><strong data-i18n="futureNav">الخدمات المستقبلية</strong></div>
+          </button>
+          <a href="ipsw.html#helpers" class="side-stat side-stat-btn side-stat-link">
+            <span>🧰</span>
+            <div><strong data-i18n="helpersNav">أدوات مساعدة</strong></div>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -794,7 +803,7 @@
         <div class="legal-links">
           <a role="button" tabindex="0" data-modal="refund" data-i18n="legal1">سياسة الاسترجاع</a><span>|</span>
           <a role="button" tabindex="0" data-modal="about" data-i18n="legal2">من نحن</a><span>|</span>
-          <a role="button" tabindex="0" data-modal="privacy" data-i18n="legal3">سياسة الخصوصية</a>
+          <a href="legal.html#privacy" data-i18n="legal3">سياسة الخصوصية</a>
         </div>
         <div class="copyright-line">© <span id="footerYear"></span> <span data-i18n="copy">GSM Yasser Server — منصة استعلام مستقلة.</span></div>
       </div>
@@ -938,7 +947,9 @@
         ipswTitle: "ملفات IPSW",
         ipswSub: "تحميل أنظمة iOS الرسمية مباشرة",
         ipswBtn: "فتح الملفات",
+        legalNav: "⚖️ السياسات القانونية",
         futureNav: "الخدمات المستقبلية",
+        helpersNav: "أدوات مساعدة",
         futureTitle: "الخدمات التي يمكن أن يدعمها الموقع مستقبلاً",
         futureColSection: "القسم",
         futureColServices: "الخدمات",
@@ -993,7 +1004,9 @@
         ipswTitle: "IPSW Files",
         ipswSub: "Download official iOS firmware directly",
         ipswBtn: "Open Files",
+        legalNav: "⚖️ Legal Policies",
         futureNav: "Future Services",
+        helpersNav: "Helper Tools",
         futureTitle: "Services that may be supported in the future",
         futureColSection: "Section",
         futureColServices: "Services",
@@ -1046,7 +1059,9 @@
         ipswTitle: "Fichiers IPSW",
         ipswSub: "Téléchargez les firmwares iOS officiels",
         ipswBtn: "Ouvrir les fichiers",
+        legalNav: "⚖️ Politiques légales",
         futureNav: "Services futurs",
+        helpersNav: "Outils",
         futureTitle: "Services qui pourraient être supportés à l'avenir",
         futureColSection: "Section",
         futureColServices: "Services",
@@ -1573,7 +1588,6 @@
     }
     function closeModal() { backdrop && backdrop.classList.remove("open"); }
 
-    // ===== نافذة الخدمات المستقبلية + البحث الفوري =====
     const futureBackdrop = $("#futureModalBackdrop");
     const futureSearchInput = $("#futureSearchInput");
     const futureTable = $("#futureServicesTable");
