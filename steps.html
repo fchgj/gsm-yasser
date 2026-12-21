@@ -146,6 +146,7 @@
       <nav class="toolbar" aria-label="روابط الصفحة">
         <button type="button" class="chip" id="themeBtn"></button>
         <a class="chip" href="index.html" id="homeBtn"></a>
+        <a class="chip" href="order.html" id="orderBtn"></a>
         <a class="chip" href="report.html" id="reportBtn"></a>
       </nav>
       <div class="languages" role="group" aria-label="Language">
@@ -167,26 +168,28 @@
       <div class="cta">
         <a class="btn primary" href="index.html#imeiCheckSection" id="c1"></a>
         <a class="btn whatsapp" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" id="c2"></a>
-        <a class="btn secondary" href="legal.html#disclaimer" id="c3"></a>
+        <a class="btn secondary" href="index.html" id="c3"></a>
       </div>
     </main>
     <footer class="footer" id="footer"></footer>
   </div>
 
-  <script src="./gsm-bridge.js"></script>
   <script>
     (function () {
       "use strict";
 
-      var LANG_KEY = "gsm_yasser_lang";
-      var THEME_KEY = "gsm_yasser_theme";
-      var IMEI_KEY = "gsm_yasser_last_imei";
+      var LANG_KEY = "gsm_lang";
+      var THEME_KEY = "gsm_theme";
+      var IMEI_KEY = "gsm_last_imei";
       var WA_NUMBER = "213657241710";
+
       var translations = {
         ar: {
           dir:"rtl", tag:"دليل الاستخدام", dark:"🌙 الوضع الداكن", light:"☀️ الوضع النهاري",
-          home:"الرئيسية", report:"عرض التقرير", eyebrow:"منصة استعلام مستقلة — GSM YASSER",
-          title:"خطوات الاستخدام", sub:"منصة استعلام مستقلة — دليل سريع لاستخراج رقم IMEI وإجراء الفحص الأولي وطلب تقارير PDF عبر واتساب (الدفع بعد الاستلام).",
+          home:"الرئيسية", order:"طلب خدمة", report:"عرض التقرير",
+          eyebrow:"منصة استعلام مستقلة — GSM YASSER",
+          title:"خطوات الاستخدام",
+          sub:"منصة استعلام مستقلة — دليل سريع لاستخراج رقم IMEI وإجراء الفحص الأولي وطلب تقارير PDF عبر واتساب (الدفع بعد الاستلام).",
           c1:"ابدأ الفحص المجاني", c2:"طلب تقرير PDF عبر واتساب (الدفع بعد الاستلام)", c3:"إخلاء المسؤولية",
           waMsg:"مرحباً، أرغب بطلب تقرير PDF عبر واتساب (+213657241710 — الدفع بعد الاستلام).",
           steps:[
@@ -200,8 +203,10 @@
         },
         fr: {
           dir:"ltr", tag:"Guide d’utilisation", dark:"🌙 Mode sombre", light:"☀️ Mode clair",
-          home:"Accueil", report:"Voir le rapport", eyebrow:"PLATEFORME INDÉPENDANTE — GSM YASSER",
-          title:"Étapes d’utilisation", sub:"Plateforme de requête indépendante — guide rapide pour trouver l’IMEI, lancer la vérification initiale et demander un rapport PDF sur WhatsApp (paiement après réception).",
+          home:"Accueil", order:"Commander", report:"Voir le rapport",
+          eyebrow:"PLATEFORME INDÉPENDANTE — GSM YASSER",
+          title:"Étapes d’utilisation",
+          sub:"Plateforme de requête indépendante — guide rapide pour trouver l’IMEI, lancer la vérification initiale et demander un rapport PDF sur WhatsApp (paiement après réception).",
           c1:"Lancer la vérification gratuite", c2:"Commander un rapport PDF sur WhatsApp (paiement après réception)", c3:"Avis de non-responsabilité",
           waMsg:"Bonjour, je souhaite commander un rapport PDF sur WhatsApp (+213657241710 — paiement après réception).",
           steps:[
@@ -215,8 +220,10 @@
         },
         en: {
           dir:"ltr", tag:"Usage guide", dark:"🌙 Dark mode", light:"☀️ Light mode",
-          home:"Home", report:"View report", eyebrow:"INDEPENDENT PLATFORM — GSM YASSER",
-          title:"How to Use", sub:"Independent query platform — a quick guide to finding your IMEI, running an initial check and requesting PDF reports on WhatsApp (pay after receipt).",
+          home:"Home", order:"Order", report:"View report",
+          eyebrow:"INDEPENDENT PLATFORM — GSM YASSER",
+          title:"How to Use",
+          sub:"Independent query platform — a quick guide to finding your IMEI, running an initial check and requesting PDF reports on WhatsApp (pay after receipt).",
           c1:"Start Free Check", c2:"Request PDF Report on WhatsApp (pay after receipt)", c3:"Disclaimer",
           waMsg:"Hello, I would like to request a PDF report on WhatsApp (+213657241710 — pay after receipt).",
           steps:[
@@ -230,12 +237,8 @@
         }
       };
 
-      function readStorage(key) {
-        try { return window.localStorage.getItem(key); } catch (error) { return null; }
-      }
-      function writeStorage(key, value) {
-        try { window.localStorage.setItem(key, value); } catch (error) { /* Storage may be unavailable. */ }
-      }
+      function readStorage(key) { try { return window.localStorage.getItem(key); } catch { return null; } }
+      function writeStorage(key, value) { try { window.localStorage.setItem(key, value); } catch {} }
       function byId(id) { return document.getElementById(id); }
 
       var root = document.documentElement;
@@ -288,6 +291,7 @@
 
         byId("tag").textContent = copy.tag;
         byId("homeBtn").textContent = copy.home;
+        byId("orderBtn").textContent = copy.order;
         byId("reportBtn").textContent = copy.report;
         byId("eyebrow").textContent = copy.eyebrow;
         byId("title").textContent = copy.title;
@@ -316,8 +320,8 @@
         });
 
         var lastImei = readStorage(IMEI_KEY) || "";
-        if (window.GSMBridge && typeof window.GSMBridge.buildReportUrl === "function") {
-          byId("reportBtn").href = window.GSMBridge.buildReportUrl(lastImei);
+        if (lastImei) {
+          byId("reportBtn").href = "report.html?imei=" + encodeURIComponent(lastImei);
         } else {
           byId("reportBtn").href = "report.html";
         }
@@ -328,35 +332,15 @@
           var selected = button.getAttribute("data-lang");
           if (!translations[selected]) return;
           language = selected;
-          if (window.GSMBridge && typeof window.GSMBridge.setLanguage === "function") {
-            window.GSMBridge.setLanguage(language);
-          } else {
-            writeStorage(LANG_KEY, language);
-          }
+          writeStorage(LANG_KEY, language);
           render();
         });
       });
 
       byId("themeBtn").addEventListener("click", function () {
         var nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        if (window.GSMBridge && typeof window.GSMBridge.setTheme === "function") {
-          window.GSMBridge.setTheme(nextTheme);
-        } else {
-          root.setAttribute("data-theme", nextTheme);
-          writeStorage(THEME_KEY, nextTheme);
-        }
-        render();
-      });
-
-      window.addEventListener("gsm:langchange", function (event) {
-        var nextLang = event && event.detail && event.detail.lang;
-        if (nextLang && translations[nextLang] && nextLang !== language) {
-          language = nextLang;
-          render();
-        }
-      });
-
-      window.addEventListener("gsm:themechange", function () {
+        root.setAttribute("data-theme", nextTheme);
+        writeStorage(THEME_KEY, nextTheme);
         render();
       });
 
@@ -376,4 +360,4 @@
     }());
   </script>
 </body>
-  </html>
+</html>
