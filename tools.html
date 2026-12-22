@@ -600,16 +600,22 @@ function openCreditToolsSection(){
       const msg=encodeURIComponent(t("creditsMsgPrefix")+name+" ("+type+")");
       const card=document.createElement("div");
       card.className="tool-card"; card.style.cssText="text-align:center;margin:0;padding:14px";
-      card.innerHTML=`
-        <div style="font-weight:900;font-size:.98rem;color:var(--text);direction:ltr">${name}</div>
-        <div style="font-size:.82rem;color:var(--muted);margin:4px 0 8px">${type}</div>
-        <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">${t("creditsPrice")}</div>
-        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${msg}"
-           target="_blank" rel="noopener noreferrer"
-           class="tool-btn" style="display:inline-block;text-decoration:none;padding:8px 16px;font-size:.82rem">
-           ${t("creditsOrder")}
-        </a>
-      `;
+      const title=document.createElement("div");
+      title.style.cssText="font-weight:900;font-size:.98rem;color:var(--text);direction:ltr";
+      title.textContent=name;
+      const typeEl=document.createElement("div");
+      typeEl.style.cssText="font-size:.82rem;color:var(--muted);margin:4px 0 8px";
+      typeEl.textContent=type;
+      const priceEl=document.createElement("div");
+      priceEl.style.cssText="font-size:.78rem;color:var(--muted);margin-bottom:10px";
+      priceEl.textContent=t("creditsPrice");
+      const wa=document.createElement("a");
+      wa.href=`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+      wa.target="_blank"; wa.rel="noopener noreferrer";
+      wa.className="tool-btn";
+      wa.style.cssText="display:inline-block;text-decoration:none;padding:8px 16px;font-size:.82rem";
+      wa.textContent=t("creditsOrder");
+      card.append(title,typeEl,priceEl,wa);
       grid.appendChild(card);
     });
   }
