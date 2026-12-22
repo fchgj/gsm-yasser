@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<title>مركز الأدوات والموارد — GSM Yasser Server</title>
+<style>
+:root{
+  --bg:#010a1a;--surface:#061a3c;--surface-2:#0b2b5e;--surface-3:#123c7d;
+  --text:#f8fafc;--muted:#cbd5e1;--border:rgba(56,189,248,.42);
+  --accent:#00b8ff;--accent-2:#0284c7;--accent-soft:rgba(0,184,255,.18);
+  --ok:#22c55e;--err:#ef4444;--warn:#fbbf24;
+  --shadow:0 14px 36px rgba(0,0,0,.55);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --radius:14px;
+}
+[data-theme="light"]{
+  --bg:#eef4fb;--surface:#fff;--surface-2:#e6eef8;--surface-3:#d5e3f3;
+  --text:#0f172a;--muted:#475569;--border:rgba(2,132,199,.24);
+  --accent:#0284c7;--accent-2:#0369a1;--accent-soft:rgba(2,132,199,.14);
+  --shadow:0 10px 24px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;
+  background:radial-gradient(circle at 50% 0%,rgba(0,184,255,.28),transparent 54%),
+             linear-gradient(180deg,#021029 0%,var(--bg) 55%,#010714 100%);
+  color:var(--text);min-height:100vh;padding:16px 14px 40px;
+  -webkit-tap-highlight-color:transparent;
+}
+[data-theme="light"] body{
+  background:radial-gradient(circle at 50% 0%,rgba(2,132,199,.12),transparent 52%),var(--bg);
+}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(90deg,#021029,#08295c,#021029);
+  border:1px solid rgba(56,189,248,.48);border-radius:var(--radius);padding:10px 14px;
+  box-shadow:var(--shadow);
+}
+[data-theme="light"] .topbar{background:var(--surface);border-color:var(--border)}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+  color:#fff;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.45);
+  border-radius:10px;padding:7px 12px;font-size:.84rem;font-weight:800;
+}
+.back-btn:hover{border-color:var(--accent)}
+.brand-mini{display:flex;align-items:center;gap:8px;font-weight:900;font-size:.92rem;direction:ltr}
+.brand-mini span{color:#38bdf8}
+.top-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lang-box{
+  display:inline-flex;gap:2px;padding:2px;border-radius:9px;
+  background:rgba(2,11,28,.72);border:1px solid rgba(56,189,248,.35);
+}
+[data-theme="light"] .lang-box{background:var(--surface-2)}
+.lang-btn{
+  background:transparent;color:var(--muted);border:none;border-radius:7px;
+  padding:4px 8px;font-size:.76rem;font-weight:800;cursor:pointer;
+}
+.lang-btn.active{background:#0284c7;color:#fff}
+.theme-btn{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+  border-radius:999px;padding:5px 11px;font-size:.78rem;font-weight:800;cursor:pointer;
+}
+
+header.hero{text-align:center;padding:8px 4px}
+header.hero h1{
+  font-size:1.5rem;font-weight:900;
+  background:linear-gradient(90deg,#38bdf8,#0284c7);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+header.hero p{margin-top:6px;color:var(--muted);font-size:.88rem}
+
+.hub-list{
+  display:flex;flex-direction:column;background:var(--surface);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.hub-item{
+  display:flex;align-items:center;gap:14px;padding:15px 16px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;text-decoration:none;color:var(--text);
+  transition:background .18s ease;
+}
+.hub-item:last-child{border-bottom:none}
+.hub-item:hover{background:rgba(56,189,248,.08)}
+.hub-icon{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:var(--surface-2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:#7dd3fc;
+}
+[data-theme="light"] .hub-icon{color:#0369a1}
+.hub-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hub-text{flex:1;min-width:0}
+.hub-title{font-size:1.02rem;font-weight:900;direction:ltr;text-align:start;display:block}
+.hub-sub{font-size:.83rem;color:var(--muted);margin-top:2px;display:block}
+.hub-arrow{font-size:1.4rem;color:var(--accent);font-weight:900;flex-shrink:0}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(2,6,18,.78);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:1500;
+  backdrop-filter:blur(4px);
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:100%;max-width:640px;max-height:86vh;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:16px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.modal-head{
+  padding:13px 16px;background:var(--surface-2);
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border);
+}
+.modal-head h3{margin:0;font-size:1rem;direction:ltr}
+.modal-close{
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:9px;width:32px;height:32px;cursor:pointer;font-size:.9rem;
+}
+.modal-body{padding:14px 16px 16px;overflow-y:auto;color:var(--muted);line-height:1.7}
+
+.modal-search-wrap{
+  margin-bottom:12px;position:sticky;top:-14px;
+  background:var(--surface);padding:8px 0;z-index:2;
+}
+.modal-search{
+  width:100%;min-height:42px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text);padding:8px 12px;
+  font-size:.9rem;font-weight:700;outline:none;
+}
+.modal-search::placeholder{color:var(--muted)}
+.modal-search:focus{border-color:var(--accent)}
+
+.item-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 10px;border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.item-row:last-child{border-bottom:none}
+.item-main{flex:1;min-width:180px}
+.item-name{font-weight:800;color:var(--text);direction:ltr;text-align:start}
+.item-meta{font-size:.82rem;color:var(--muted);margin-top:2px;direction:ltr;text-align:start}
+.item-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.icon-btn{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+  border-radius:999px;width:34px;height:34px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.9rem;transition:.2s;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.item-dl{
+  text-decoration:none;background:linear-gradient(90deg,#00b8ff,#0284c7);
+  color:#fff;border-radius:999px;padding:7px 15px;font-size:.82rem;
+  font-weight:900;white-space:nowrap;
+}
+.item-dl:hover{filter:brightness(1.08)}
+.no-results{text-align:center;padding:20px 10px;color:var(--muted);font-weight:700}
+
+.tool-card{
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin-bottom:12px;
+}
+.tool-title{
+  font-size:.95rem;font-weight:900;color:var(--text);
+  margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+.tool-input{
+  width:100%;min-height:42px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);padding:8px 12px;
+  font-size:.92rem;font-weight:700;outline:none;
+  font-family:var(--mono);direction:ltr;text-align:left;margin-bottom:8px;
+}
+.tool-input:focus{border-color:var(--accent)}
+.tool-btn{
+  background:linear-gradient(90deg,#00b8ff,#0284c7);color:#fff;border:none;
+  border-radius:10px;padding:9px 16px;font-size:.86rem;font-weight:900;cursor:pointer;
+}
+.tool-btn:hover{filter:brightness(1.08)}
+.tool-btn:disabled{opacity:.6;cursor:wait}
+.tool-result{
+  margin-top:10px;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;font-size:.86rem;
+  font-family:var(--mono);direction:ltr;text-align:left;
+  color:var(--text);white-space:pre-wrap;display:none;
+}
+.tool-result.ok{border-color:var(--ok);color:var(--ok)}
+.tool-result.err{border-color:var(--err);color:var(--err)}
+.tool-result.warn{border-color:var(--warn);color:var(--warn)}
+
+.toast-container{
+  position:fixed;bottom:16px;inset-inline-end:16px;
+  display:flex;flex-direction:column;gap:8px;z-index:2000;
+}
+.toast{
+  background:var(--surface-3);color:var(--text);border:1px solid var(--border);
+  border-inline-start:4px solid var(--ok);border-radius:10px;
+  padding:10px 14px;font-size:.85rem;font-weight:800;
+  transition:opacity .3s ease;max-width:280px;
+}
+.toast.err{border-inline-start-color:var(--err)}
+
+@media(max-width:560px){
+  header.hero h1{font-size:1.28rem}
+  .hub-item{padding:13px 12px}
+  .hub-icon{width:42px;height:42px}
+  .item-actions{width:100%;justify-content:flex-end}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="index.html" class="back-btn" id="backBtn">→ رجوع للرئيسية</a>
+    <div class="brand-mini">GSM <span>Yasser</span> Server</div>
+    <div class="top-controls">
+      <div class="lang-box" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+        <button class="lang-btn" data-lang="fr" type="button">FR</button>
+        <button class="lang-btn active" data-lang="ar" type="button">AR</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="تبديل السمة">🌓</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 id="heroTitle">🧰 مركز الأدوات والموارد</h1>
+    <p id="heroSub">دليل شامل لأدوات صيانة واستعادة iPhone — موارد رسمية ومجتمعية موثوقة</p>
+  </header>
+
+  <div class="hub-list" id="hubList" role="list"></div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-close" id="modalClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+const safeStore = {
+  get(k,d){ try{ return localStorage.getItem(k) ?? d; }catch{ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch{} }
+};
+
+const I18N = {
+  ar:{
+    title:"مركز الأدوات والموارد — GSM Yasser Server",
+    heroTitle:"🧰 مركز الأدوات والموارد",
+    heroSub:"دليل شامل لأدوات صيانة واستعادة iPhone — موارد رسمية ومجتمعية موثوقة",
+    back:"→ رجوع للرئيسية",
+    searchPlaceholder:"🔍 ابحث داخل هذا القسم...",
+    visit:"زيارة", copy:"نسخ الرابط", share:"مشاركة",
+    copied:"تم نسخ الرابط", copyErr:"تعذّر النسخ",
+    noResults:"لا توجد نتائج مطابقة.",
+    sections:{
+      credits:{title:"الأدوات والكريديت", sub:"UnlockTool • Chimera • Samkey • Z3X ..."},
+      tools:{title:"أدوات صيانة واستعادة iPhone", sub:"3uTools • iMazing • Apple Support"},
+      firmware:{title:"Firmware وقواعد بيانات الأجهزة", sub:"IPSW Downloads • The Apple Wiki • iPhone Wiki"},
+      pc:{title:"ملفات وبرامج الكمبيوتر", sub:"Windows Downloads • Apple Software Downloads"},
+      models:{title:"معلومات موديلات وأرقام الأجهزة", sub:"EveryMac • iFixit"},
+      guides:{title:"Guides & Manuals", sub:"أدلة Apple الرسمية"},
+      helpers:{title:"Helper Tools", sub:"IMEI • TAC • Model Finder • Signing Checker"}
+    },
+    toolImeiTitle:"🔢 IMEI Validator (Luhn)",
+    toolImeiPlaceholder:"أدخل 15 رقماً...",
+    toolImeiBtn:"فحص",
+    toolImeiValid:"✓ IMEI صالح (اجتاز Luhn)",
+    toolImeiInvalid:"✗ IMEI غير صالح (فشل Luhn)",
+    toolImeiFormat:"أدخل 15 رقماً بالضبط.",
+    toolTacTitle:"🔎 TAC Lookup",
+    toolTacPlaceholder:"أدخل 8 أرقام (TAC) أو 15 رقماً...",
+    toolTacBtn:"استعلام",
+    toolTacFormat:"أدخل 8 أو 15 رقماً.",
+    toolTacResult:"TAC: ",
+    toolTacNote:"سيتم فتح صفحة TAC Lookup الخارجية للاستعلام التفصيلي.",
+    toolSignTitle:"✅ Firmware Signing Checker",
+    toolSignPlaceholder:"اختر جهاز iPhone...",
+    toolSignBtn:"فحص التوقيع",
+    toolSignLoading:"جارٍ الفحص...",
+    toolSignErr:"تعذّر الاتصال بالخدمة.",
+    toolSignSigned:"الإصدارات الموقّعة حاليًا:",
+    toolSignNone:"لا توجد إصدارات موقّعة حاليًا.",
+    toolModelTitle:"📱 iPhone Model Finder",
+    toolModelPlaceholder:"مثال: A2849 أو iPhone15,2",
+    toolModelBtn:"بحث",
+    toolModelNotFound:"لم يتم العثور على الموديل.",
+    toolModelErr:"تعذّر جلب البيانات.",
+    creditsPrice:"السعر عند الطلب",
+    creditsOrder:"📱 اطلب عبر واتساب",
+    creditsMsgPrefix:"أريد "
+  },
+  en:{
+    title:"Tools & Resources Hub — GSM Yasser Server",
+    heroTitle:"🧰 Tools & Resources Hub",
+    heroSub:"Comprehensive directory for iPhone repair & restore tools — trusted official and community resources",
+    back:"→ Back to Home",
+    searchPlaceholder:"🔍 Search inside this section...",
+    visit:"Visit", copy:"Copy link", share:"Share",
+    copied:"Link copied", copyErr:"Copy failed",
+    noResults:"No matching results.",
+    sections:{
+      credits:{title:"Tools & Credits", sub:"UnlockTool • Chimera • Samkey • Z3X ..."},
+      tools:{title:"iPhone Repair & Restore Tools", sub:"3uTools • iMazing • Apple Support"},
+      firmware:{title:"Firmware & Device Databases", sub:"IPSW Downloads • The Apple Wiki • iPhone Wiki"},
+      pc:{title:"PC Files & Software", sub:"Windows Downloads • Apple Software Downloads"},
+      models:{title:"Device Models & Numbers", sub:"EveryMac • iFixit"},
+      guides:{title:"Guides & Manuals", sub:"Official Apple Manuals"},
+      helpers:{title:"Helper Tools", sub:"IMEI • TAC • Model Finder • Signing Checker"}
+    },
+    toolImeiTitle:"🔢 IMEI Validator (Luhn)",
+    toolImeiPlaceholder:"Enter 15 digits...",
+    toolImeiBtn:"Check",
+    toolImeiValid:"✓ Valid IMEI (Luhn passed)",
+    toolImeiInvalid:"✗ Invalid IMEI (Luhn failed)",
+    toolImeiFormat:"Enter exactly 15 digits.",
+    toolTacTitle:"🔎 TAC Lookup",
+    toolTacPlaceholder:"Enter 8 digits (TAC) or 15 digits...",
+    toolTacBtn:"Lookup",
+    toolTacFormat:"Enter 8 or 15 digits.",
+    toolTacResult:"TAC: ",
+    toolTacNote:"External TAC Lookup page will open for detailed info.",
+    toolSignTitle:"✅ Firmware Signing Checker",
+    toolSignPlaceholder:"Select iPhone device...",
+    toolSignBtn:"Check Signing",
+    toolSignLoading:"Checking...",
+    toolSignErr:"Failed to reach service.",
+    toolSignSigned:"Currently signed versions:",
+    toolSignNone:"No signed versions right now.",
+    toolModelTitle:"📱 iPhone Model Finder",
+    toolModelPlaceholder:"e.g. A2849 or iPhone15,2",
+    toolModelBtn:"Search",
+    toolModelNotFound:"Model not found.",
+    toolModelErr:"Failed to fetch data.",
+    creditsPrice:"Price on request",
+    creditsOrder:"📱 Order via WhatsApp",
+    creditsMsgPrefix:"I want "
+  },
+  fr:{
+    title:"Centre d'outils et ressources — GSM Yasser Server",
+    heroTitle:"🧰 Centre d'outils et ressources",
+    heroSub:"Annuaire complet des outils de réparation et restauration iPhone",
+    back:"→ Retour à l'accueil",
+    searchPlaceholder:"🔍 Rechercher dans cette section...",
+    visit:"Visiter", copy:"Copier le lien", share:"Partager",
+    copied:"Lien copié", copyErr:"Échec de la copie",
+    noResults:"Aucun résultat correspondant.",
+    sections:{
+      credits:{title:"Outils & Crédits", sub:"UnlockTool • Chimera • Samkey • Z3X ..."},
+      tools:{title:"Outils de réparation et restauration iPhone", sub:"3uTools • iMazing • Apple Support"},
+      firmware:{title:"Firmware et bases de données", sub:"IPSW Downloads • The Apple Wiki • iPhone Wiki"},
+      pc:{title:"Fichiers et logiciels PC", sub:"Windows Downloads • Apple Software Downloads"},
+      models:{title:"Modèles et numéros d'appareils", sub:"EveryMac • iFixit"},
+      guides:{title:"Guides et manuels", sub:"Manuels officiels Apple"},
+      helpers:{title:"Outils d'aide", sub:"IMEI • TAC • Model Finder • Signing Checker"}
+    },
+    toolImeiTitle:"🔢 Validateur IMEI (Luhn)",
+    toolImeiPlaceholder:"Entrez 15 chiffres...",
+    toolImeiBtn:"Vérifier",
+    toolImeiValid:"✓ IMEI valide (Luhn réussi)",
+    toolImeiInvalid:"✗ IMEI invalide (Luhn échoué)",
+    toolImeiFormat:"Entrez exactement 15 chiffres.",
+    toolTacTitle:"🔎 Recherche TAC",
+    toolTacPlaceholder:"Entrez 8 chiffres (TAC) ou 15 chiffres...",
+    toolTacBtn:"Rechercher",
+    toolTacFormat:"Entrez 8 ou 15 chiffres.",
+    toolTacResult:"TAC : ",
+    toolTacNote:"La page TAC Lookup externe s'ouvrira pour plus de détails.",
+    toolSignTitle:"✅ Vérificateur de signature firmware",
+    toolSignPlaceholder:"Sélectionnez un iPhone...",
+    toolSignBtn:"Vérifier",
+    toolSignLoading:"Vérification...",
+    toolSignErr:"Échec de connexion au service.",
+    toolSignSigned:"Versions signées actuellement :",
+    toolSignNone:"Aucune version signée actuellement.",
+    toolModelTitle:"📱 iPhone Model Finder",
+    toolModelPlaceholder:"ex. A2849 ou iPhone15,2",
+    toolModelBtn:"Rechercher",
+    toolModelNotFound:"Modèle introuvable.",
+    toolModelErr:"Échec du chargement.",
+    creditsPrice:"Prix sur demande",
+    creditsOrder:"📱 Commander via WhatsApp",
+    creditsMsgPrefix:"Je veux "
+  }
+};
+
+let currentLang = safeStore.get("gsm_lang","ar");
+if (!I18N[currentLang]) currentLang = "ar";
+function t(path, fb="ar"){
+  const get = (lang) => path.split(".").reduce((o,k)=> (o && o[k] != null ? o[k] : undefined), I18N[lang]);
+  return get(currentLang) ?? get(fb) ?? path;
+}
+
+/* ===== الأدوات والكريديت ===== */
+const CREDIT_TOOLS = [
+  ["UnlockTool","تفعيل"],["Chimera Tool","تفعيل"],["Halabtech","تفعيل"],
+  ["Samkey","كريديت"],["CF-Tools","تفعيل / كريديت"],["Z3X","كريديت"],
+  ["Pandora","تفعيل"],["Hydra Tool","تفعيل"],["EFT Pro","تفعيل"],
+  ["MH Unlocker","كريديت"],["E-GSM","تفعيل / كريديت"],["KEY-Tool","كريديت"]
+];
+const WHATSAPP_NUMBER = "213657241710";
+
+/* ===== بيانات الموارد ===== */
+const HUB_DATA = [
+  {
+    id:"credits", mode:"credits",
+    icon:`<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>`
+  },
+  {
+    id:"tools", mode:"list",
+    icon:`<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5l-2.2 2.2-2.8-2.8 2.2-2.2z"/></svg>`,
+    items:[
+      { name:"3uTools", meta:"Windows • إدارة/تفليش/فحص (طرف ثالث مجاني)", url:"https://www.3u.com/" },
+      { name:"iMazing", meta:"Windows/macOS • نسخ احتياطي وإدارة متقدمة", url:"https://imazing.com/" },
+      { name:"Apple Support", meta:"دعم رسمي من Apple", url:"https://support.apple.com/" }
+    ]
+  },
+  {
+    id:"firmware", mode:"list",
+    icon:`<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>`,
+    items:[
+      { name:"IPSW Downloads", meta:"روابط مباشرة لخوادم Apple", url:"https://ipsw.me/" },
+      { name:"The Apple Wiki", meta:"ويكي مجتمعي عن أجهزة Apple", url:"https://theapplewiki.com/" },
+      { name:"iPhone Wiki", meta:"تفاصيل داخلية وثغرات", url:"https://www.theiphonewiki.com/" }
+    ]
+  },
+  {
+    id:"pc", mode:"list",
+    icon:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>`,
+    items:[
+      { name:"Windows Downloads", meta:"تحميلات Microsoft الرسمية", url:"https://www.microsoft.com/software-download" },
+      { name:"Apple Software Downloads", meta:"iTunes وأدوات Apple لـ Windows", url:"https://support.apple.com/downloads" }
+    ]
+  },
+  {
+    id:"models", mode:"list",
+    icon:`<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></svg>`,
+    items:[
+      { name:"EveryMac", meta:"قاعدة مواصفات أجهزة Apple", url:"https://everymac.com/" },
+      { name:"iFixit", meta:"أدلة إصلاح وقطع غيار", url:"https://www.ifixit.com/" }
+    ]
+  },
+  {
+    id:"guides", mode:"list",
+    icon:`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/><path d="M8 12h8M8 16h6"/></svg>`,
+    items:[
+      { name:"Apple Manuals", meta:"أدلة المستخدم الرسمية", url:"https://support.apple.com/manuals" }
+    ]
+  },
+  {
+    id:"helpers", mode:"tools",
+    icon:`<svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6l2.8-2.8"/></svg>`
+  }
+];
+
+const $ = (id)=> document.getElementById(id);
+const hubList=$("hubList"), modalBackdrop=$("modalBackdrop"), modalTitle=$("modalTitle"),
+      modalBody=$("modalBody"), modalClose=$("modalClose"), heroTitle=$("heroTitle"),
+      heroSub=$("heroSub"), backBtn=$("backBtn"), toastContainer=$("toastContainer");
+
+function toast(msg, err){
+  const el=document.createElement("div");
+  el.className="toast"+(err?" err":"");
+  el.textContent=msg;
+  toastContainer.appendChild(el);
+  setTimeout(()=>{ el.style.opacity="0"; }, 2200);
+  setTimeout(()=>{ el.remove(); }, 2600);
+}
+async function copyText(text){
+  try{
+    if (navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text); return true;
+    }
+    throw new Error();
+  }catch{
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      const ok=document.execCommand("copy");
+      ta.remove(); return ok;
+    }catch{ return false; }
+  }
+}
+
+function makeItemRow(item){
+  const row=document.createElement("div"); row.className="item-row";
+  const main=document.createElement("div"); main.className="item-main";
+  const n=document.createElement("div"); n.className="item-name"; n.textContent=item.name;
+  const m=document.createElement("div"); m.className="item-meta"; m.textContent=item.meta||"";
+  main.append(n,m);
+
+  const actions=document.createElement("div"); actions.className="item-actions";
+
+  const copyBtn=document.createElement("button");
+  copyBtn.className="icon-btn"; copyBtn.type="button"; copyBtn.title=t("copy"); copyBtn.textContent="📋";
+  copyBtn.addEventListener("click", async ()=>{
+    const ok=await copyText(item.url);
+    toast(ok?t("copied"):t("copyErr"), !ok);
+  });
+
+  const shareBtn=document.createElement("button");
+  shareBtn.className="icon-btn"; shareBtn.type="button"; shareBtn.title=t("share"); shareBtn.textContent="📤";
+  shareBtn.addEventListener("click", async ()=>{
+    try{
+      if (navigator.share) await navigator.share({ title:item.name, text:item.meta||item.name, url:item.url });
+      else { const ok=await copyText(item.url); toast(ok?t("copied"):t("copyErr"), !ok); }
+    }catch{}
+  });
+
+  const go=document.createElement("a");
+  go.className="item-dl"; go.href=item.url; go.target="_blank"; go.rel="noopener noreferrer";
+  go.textContent=t("visit");
+
+  actions.append(copyBtn, shareBtn, go);
+  row.append(main, actions);
+  return row;
+}
+
+function renderItems(container, items, q=""){
+  q=q.trim().toLowerCase();
+  const f=items.filter(it=> !q || it.name.toLowerCase().includes(q) || (it.meta||"").toLowerCase().includes(q));
+  container.innerHTML="";
+  if (!f.length){
+    const e=document.createElement("div"); e.className="no-results"; e.textContent=t("noResults");
+    container.appendChild(e); return;
+  }
+  f.forEach(it=> container.appendChild(makeItemRow(it)));
+}
+
+function addSearchAndList(items){
+  const sw=document.createElement("div"); sw.className="modal-search-wrap";
+  const si=document.createElement("input"); si.type="text"; si.className="modal-search"; si.placeholder=t("searchPlaceholder");
+  sw.appendChild(si);
+  const lw=document.createElement("div"); lw.className="modal-list";
+  modalBody.append(sw, lw);
+  renderItems(lw, items);
+  si.addEventListener("input", ()=> renderItems(lw, items, si.value));
+  si.focus();
+}
+
+function renderHub(){
+  hubList.innerHTML="";
+  HUB_DATA.forEach(sec=>{
+    const secT=I18N[currentLang].sections[sec.id] || I18N.ar.sections[sec.id];
+    const a=document.createElement("a");
+    a.className="hub-item"; a.href="#"; a.setAttribute("role","listitem");
+    a.innerHTML=`
+      <span class="hub-icon">${sec.icon}</span>
+      <span class="hub-text">
+        <span class="hub-title"></span>
+        <span class="hub-sub"></span>
+      </span>
+      <span class="hub-arrow">${currentLang==="ar"?"‹":"›"}</span>
+    `;
+    a.querySelector(".hub-title").textContent=secT.title;
+    a.querySelector(".hub-sub").textContent=secT.sub;
+    a.addEventListener("click", (e)=>{ e.preventDefault(); openSection(sec); });
+    hubList.appendChild(a);
+  });
+}
+
+function openSection(sec){
+  const secT=I18N[currentLang].sections[sec.id] || I18N.ar.sections[sec.id];
+  modalTitle.textContent=secT.title;
+  modalBody.innerHTML="";
+  modalBackdrop.classList.add("open");
+  if (sec.mode==="tools"){ openToolsSection(); return; }
+  if (sec.mode==="credits"){ openCreditToolsSection(); return; }
+  addSearchAndList(sec.items || []);
+}
+
+/* ===== قسم الأدوات والكريديت ===== */
+function openCreditToolsSection(){
+  const sw=document.createElement("div"); sw.className="modal-search-wrap";
+  const si=document.createElement("input"); si.type="text"; si.className="modal-search"; si.placeholder=t("searchPlaceholder");
+  sw.appendChild(si);
+
+  const grid=document.createElement("div");
+  grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px";
+
+  function render(q=""){
+    grid.innerHTML="";
+    const f=CREDIT_TOOLS.filter(([n,ty])=> !q || n.toLowerCase().includes(q.toLowerCase()) || ty.includes(q));
+    if (!f.length){
+      const e=document.createElement("div");
+      e.className="no-results"; e.textContent=t("noResults");
+      e.style.gridColumn="1/-1"; grid.appendChild(e); return;
+    }
+    f.forEach(([name,type])=>{
+      const msg=encodeURIComponent(t("creditsMsgPrefix")+name+" ("+type+")");
+      const card=document.createElement("div");
+      card.className="tool-card"; card.style.cssText="text-align:center;margin:0;padding:14px";
+      card.innerHTML=`
+        <div style="font-weight:900;font-size:.98rem;color:var(--text);direction:ltr">${name}</div>
+        <div style="font-size:.82rem;color:var(--muted);margin:4px 0 8px">${type}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">${t("creditsPrice")}</div>
+        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${msg}"
+           target="_blank" rel="noopener noreferrer"
+           class="tool-btn" style="display:inline-block;text-decoration:none;padding:8px 16px;font-size:.82rem">
+           ${t("creditsOrder")}
+        </a>
+      `;
+      grid.appendChild(card);
+    });
+  }
+  render();
+  si.addEventListener("input", ()=> render(si.value));
+
+  modalBody.append(sw, grid);
+  si.focus();
+}
+
+/* ===== أدوات مساعدة ===== */
+function luhnCheck(num){
+  let sum=0, alt=false;
+  for (let i=num.length-1;i>=0;i--){
+    let n=parseInt(num[i],10);
+    if (alt){ n*=2; if (n>9) n-=9; }
+    sum+=n; alt=!alt;
+  }
+  return sum%10===0;
+}
+
+const API="https://api.ipsw.me/v4";
+const cache=new Map();
+async function apiGet(path){
+  if (cache.has(path)) return cache.get(path);
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(), 15000);
+  try{
+    const r=await fetch(API+path, {signal:ctrl.signal});
+    if (!r.ok) throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    cache.set(path,d);
+    return d;
+  } finally { clearTimeout(timer); }
+}
+
+function openToolsSection(){
+  modalBody.innerHTML="";
+
+  const imeiCard=document.createElement("div"); imeiCard.className="tool-card";
+  imeiCard.innerHTML=`
+    <div class="tool-title">${t("toolImeiTitle")}</div>
+    <input type="text" class="tool-input" id="imeiInput" maxlength="15" inputmode="numeric" placeholder="${t("toolImeiPlaceholder")}" />
+    <button type="button" class="tool-btn" id="imeiBtn">${t("toolImeiBtn")}</button>
+    <div class="tool-result" id="imeiResult"></div>
+  `;
+  modalBody.appendChild(imeiCard);
+  const imeiInput=imeiCard.querySelector("#imeiInput");
+  const imeiBtn=imeiCard.querySelector("#imeiBtn");
+  const imeiResult=imeiCard.querySelector("#imeiResult");
+  imeiInput.addEventListener("input", ()=>{ imeiInput.value=imeiInput.value.replace(/\D/g,"").slice(0,15); });
+  imeiBtn.addEventListener("click", ()=>{
+    const v=imeiInput.value.trim();
+    imeiResult.style.display="block";
+    if (!/^\d{15}$/.test(v)){ imeiResult.className="tool-result err"; imeiResult.textContent=t("toolImeiFormat"); return; }
+    if (luhnCheck(v)){ imeiResult.className="tool-result ok"; imeiResult.textContent=t("toolImeiValid"); }
+    else { imeiResult.className="tool-result err"; imeiResult.textContent=t("toolImeiInvalid"); }
+  });
+
+  const tacCard=document.createElement("div"); tacCard.className="tool-card";
+  tacCard.innerHTML=`
+    <div class="tool-title">${t("toolTacTitle")}</div>
+    <input type="text" class="tool-input" id="tacInput" maxlength="15" inputmode="numeric" placeholder="${t("toolTacPlaceholder")}" />
+    <button type="button" class="tool-btn" id="tacBtn">${t("toolTacBtn")}</button>
+    <div class="tool-result" id="tacResult"></div>
+  `;
+  modalBody.appendChild(tacCard);
+  const tacInput=tacCard.querySelector("#tacInput");
+  const tacBtn=tacCard.querySelector("#tacBtn");
+  const tacResult=tacCard.querySelector("#tacResult");
+  tacInput.addEventListener("input", ()=>{ tacInput.value=tacInput.value.replace(/\D/g,"").slice(0,15); });
+  tacBtn.addEventListener("click", ()=>{
+    const v=tacInput.value.trim();
+    tacResult.style.display="block";
+    if (!/^(\d{8}|\d{15})$/.test(v)){ tacResult.className="tool-result err"; tacResult.textContent=t("toolTacFormat"); return; }
+    const tac=v.slice(0,8);
+    tacResult.className="tool-result ok";
+    tacResult.textContent=t("toolTacResult")+tac+"\n"+t("toolTacNote");
+    setTimeout(()=>{ window.open("https://www.imei.info/","_blank","noopener"); }, 300);
+  });
+
+  const signCard=document.createElement("div"); signCard.className="tool-card";
+  signCard.innerHTML=`
+    <div class="tool-title">${t("toolSignTitle")}</div>
+    <select class="tool-input" id="signSelect" style="font-family:inherit;text-align:start;direction:ltr"></select>
+    <button type="button" class="tool-btn" id="signBtn">${t("toolSignBtn")}</button>
+    <div class="tool-result" id="signResult"></div>
+  `;
+  modalBody.appendChild(signCard);
+  const signSelect=signCard.querySelector("#signSelect");
+  const signBtn=signCard.querySelector("#signBtn");
+  const signResult=signCard.querySelector("#signResult");
+
+  apiGet("/devices").then(devices=>{
+    const iphones=devices
+      .filter(d=>d.identifier && d.identifier.includes("iPhone"))
+      .sort((a,b)=> b.identifier.localeCompare(a.identifier,"en",{numeric:true}));
+    iphones.forEach(d=> signSelect.add(new Option(`${d.name} (${d.identifier})`, d.identifier)));
+  }).catch(()=>{ signResult.style.display="block"; signResult.className="tool-result err"; signResult.textContent=t("toolSignErr"); });
+
+  signBtn.addEventListener("click", async ()=>{
+    if (!signSelect.value) return;
+    signResult.style.display="block";
+    signResult.className="tool-result";
+    signResult.textContent=t("toolSignLoading");
+    try{
+      const data=await apiGet("/device/"+encodeURIComponent(signSelect.value)+"?type=ipsw");
+      const signed=(data.firmwares||[]).filter(f=>f.signed);
+      if (!signed.length){
+        signResult.className="tool-result warn";
+        signResult.textContent=t("toolSignNone");
+        return;
+      }
+      signed.sort((a,b)=> (b.version||"").localeCompare(a.version||"","en",{numeric:true}));
+      const lines=signed.map(f=>`• iOS ${f.version} (${f.buildid})`);
+      signResult.className="tool-result ok";
+      signResult.textContent=t("toolSignSigned")+"\n"+lines.join("\n");
+    }catch{
+      signResult.className="tool-result err";
+      signResult.textContent=t("toolSignErr");
+    }
+  });
+
+  const modelCard=document.createElement("div"); modelCard.className="tool-card";
+  modelCard.innerHTML=`
+    <div class="tool-title">${t("toolModelTitle")}</div>
+    <input type="text" class="tool-input" id="modelInput" placeholder="${t("toolModelPlaceholder")}" />
+    <button type="button" class="tool-btn" id="modelBtn">${t("toolModelBtn")}</button>
+    <div class="tool-result" id="modelResult"></div>
+  `;
+  modalBody.appendChild(modelCard);
+  const modelInput=modelCard.querySelector("#modelInput");
+  const modelBtn=modelCard.querySelector("#modelBtn");
+  const modelResult=modelCard.querySelector("#modelResult");
+
+  modelBtn.addEventListener("click", async ()=>{
+    const q=modelInput.value.trim().toLowerCase();
+    if (!q) return;
+    modelResult.style.display="block";
+    modelResult.className="tool-result";
+    modelResult.textContent=t("toolSignLoading");
+    try{
+      const devices=await apiGet("/devices");
+      const match=devices.find(d=>
+        (d.identifier||"").toLowerCase()===q ||
+        (d.name||"").toLowerCase().includes(q) ||
+        (d.identifier||"").toLowerCase().includes(q)
+      );
+      if (!match){
+        modelResult.className="tool-result err";
+        modelResult.textContent=t("toolModelNotFound");
+        return;
+      }
+      modelResult.className="tool-result ok";
+      modelResult.textContent=
+        `Name: ${match.name}\nIdentifier: ${match.identifier}\nPlatform: ${match.platform||"iOS"}`;
+    }catch{
+      modelResult.className="tool-result err";
+      modelResult.textContent=t("toolModelErr");
+    }
+  });
+}
+
+function closeModal(){ modalBackdrop.classList.remove("open"); }
+modalClose.addEventListener("click", closeModal);
+modalBackdrop.addEventListener("click", e=>{ if (e.target===modalBackdrop) closeModal(); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeModal(); });
+
+const themeBtn=$("themeToggle");
+const prefersLight=window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+let savedTheme=safeStore.get("gsm_theme", prefersLight?"light":"dark");
+document.documentElement.setAttribute("data-theme", savedTheme);
+themeBtn.addEventListener("click", ()=>{
+  const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme", next);
+  safeStore.set("gsm_theme", next);
+});
+
+function applyLang(lang){
+  if (!I18N[lang]) lang="ar";
+  currentLang=lang;
+  safeStore.set("gsm_lang", lang);
+  document.documentElement.lang=lang;
+  document.documentElement.dir = lang==="ar"?"rtl":"ltr";
+  document.title=t("title");
+  heroTitle.textContent=t("heroTitle");
+  heroSub.textContent=t("heroSub");
+  backBtn.textContent=t("back");
+  document.querySelectorAll(".lang-btn").forEach(b=> b.classList.toggle("active", b.dataset.lang===lang));
+  renderHub();
+}
+document.querySelectorAll(".lang-btn").forEach(btn=> btn.addEventListener("click", ()=> applyLang(btn.dataset.lang)));
+
+backBtn.addEventListener("click", e=>{
+  if (window.history.length>1){ e.preventDefault(); window.history.back(); }
+});
+
+applyLang(currentLang);
+})();
+</script>
+</body>
+</html>
