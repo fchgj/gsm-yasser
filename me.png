@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1c2e">
+<title>GSM Yasser</title>
+<link rel="manifest" href="./app.webmanifest">
+<style>
+:root{--bg:#0f1c2e;--card:#1b2d44;--line:#35506e;--text:#f4f7fb;--mute:#a9bbd0;--gold:#e8bd55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+main,header{max-width:520px;margin:auto;padding:12px 14px}
+header{display:flex;align-items:center;justify-content:space-between}
+header b{color:var(--gold);font-size:1.3rem;direction:ltr}
+header img{width:40px;height:40px;object-fit:contain}
+main{padding-bottom:110px}
+section{display:none}section.on{display:block}
+h2{font-size:1.05rem;margin:20px 0 10px}
+h1{margin:0;font-size:1.25rem}
+p{margin:4px 0;color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.hero{display:flex;align-items:center;gap:12px;border-color:var(--gold)}
+.hero img{border-radius:50%;object-fit:cover;flex-shrink:0}
+input{width:100%;padding:12px;margin:10px 0 8px;border-radius:10px;border:1px solid var(--line);background:#0b1524;color:var(--text);direction:ltr}
+.btn{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--gold);color:#17202c;font-weight:800;font-family:inherit;text-align:center;text-decoration:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 8px;color:var(--text);font-family:inherit;text-align:center;text-decoration:none}
+.tile i{display:block;font-style:normal;font-size:2rem}
+.tile strong{display:block}
+#result{white-space:pre-wrap;color:var(--text)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#16263b;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;border-top:3px solid transparent;color:var(--mute);padding:8px 0;font:700 .75rem system-ui}
+nav span{display:block;font-size:1.3rem}
+nav button.on{color:var(--gold);border-top-color:var(--gold)}
+</style>
+</head>
+<body>
+<header><b>GSM YASSER</b><img src="./logo.png" alt="" onerror="this.remove()"></header>
+<main>
+<section id="home" class="on">
+  <div class="box hero">
+    <img src="./me.png" alt="صورة صاحب الخدمة" width="64" height="64" onerror="this.onerror=null;this.src='./icon-192.png'">
+    <div><h1>أهلاً بك</h1><p>افحص IMEI لهاتف آيفون، وادفع بعد استلام التقرير.</p></div>
+  </div>
+  <form class="box" id="form">
+    <label for="imei">رقم IMEI (اطلب *#06#)</label>
+    <input id="imei" inputmode="numeric" maxlength="15" placeholder="35XXXXXXXXXXXXX">
+    <button class="btn" id="go">فحص مجاني</button>
+    <p id="result" role="status"></p>
+  </form>
+  <h2>الخدمات</h2>
+  <div class="grid" id="grid"></div>
+</section>
+<section id="downloads"><h2>التحميلات</h2>
+  <div class="box"><p>أنظمة iOS الرسمية.</p><a class="btn" href="ipsw.html">فتح ملفات IPSW</a></div>
+</section>
+<section id="orders"><h2>فحوصاتك السابقة</h2><div id="history"></div><a class="btn" href="order.html">طلب خدمة جديدة</a></section>
+<section id="me"><h2>حسابك والدعم</h2>
+  <a class="box btn" href="https://wa.me/213657241710">تواصل عبر واتساب</a>
+  <div class="grid">
+    <a class="tile" href="news.html">الأخبار</a><a class="tile" href="steps.html">خطوات الطلب</a>
+    <a class="tile" href="legal.html">السياسات القانونية</a><a class="tile" href="index.html">الموقع الكامل</a>
+  </div>
+</section>
+</main>
+<nav>
+  <button class="on" data-tab="home"><span>🏠</span>الرئيسية</button>
+  <button data-tab="downloads"><span>⬇️</span>التحميلات</button>
+  <button data-tab="orders"><span>🛒</span>الطلبات</button>
+  <button data-tab="me"><span>👤</span>الملف الشخصي</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s), API="https://gsm-yasser-api.yasserkhelifi125.workers.dev";
+[["🚫","القائمة السوداء","Blacklist & GSMA Check"],
+ ["🍎","تقرير GSX","GSX Sold By Repairs Report"],
+ ["📶","قفل الشبكة","Carrier & SIMLock Check"],
+ ["☁️","حالة iCloud","iCloud & FMI Status Check"],
+ ["🛡️","الضمان","Warranty & AppleCare Check"],
+ ["📋","تقرير قبل الشراء","iPhone Verdict Report"]].forEach(([icon,ar,en])=>{
+  const b=document.createElement("button");b.type="button";b.className="tile";
+  b.innerHTML=`<i>${icon}</i><strong>${ar}</strong>`;
+  b.onclick=()=>window.open("https://wa.me/213657241710?text="+encodeURIComponent(`أرغب في طلب: ${en}\nIMEI: ${$("#imei").value||"سيتم إرساله"}`),"_blank");
+  $("#grid").append(b);
+});
+function read(){try{return JSON.parse(localStorage.getItem("gsm_history"))||[]}catch{return[]}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button,section").forEach(e=>e.classList.remove("on"));
+  b.classList.add("on");$("#"+b.dataset.tab).classList.add("on");
+  $("#history").textContent="";
+  read().slice(0,15).forEach(x=>{const d=document.createElement("div");d.className="box";d.textContent=x.q;$("#history").append(d)});
+});
+function luhn(n){return [...n].reverse().reduce((s,c,i)=>{let d=+c*(i%2?2:1);return s+(d>9?d-9:d)},0)%10===0}
+$("#imei").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");
+$("#form").onsubmit=async e=>{
+  e.preventDefault();
+  const q=$("#imei").value,out=$("#result"),go=$("#go");
+  if(q.length!==15||!luhn(q)){out.textContent="رقم IMEI غير صحيح.";return}
+  go.disabled=true;out.textContent="جاري الفحص...";
+  try{
+    const r=await fetch(API+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q,imei:q})});
+    if(!r.ok)throw 0;
+    const d=await r.json(),brand=d.brand||d.specs?.brand,model=d.model_name||d.model||d.specs?.model_name;
+    out.textContent=brand||model?`العلامة: ${brand||"-"}\nالطراز: ${model||"-"}`:"لا توجد بيانات لهذا الرقم.";
+    try{localStorage.setItem("gsm_history",JSON.stringify([{q},...read()].slice(0,30)))}catch{}
+  }catch{out.textContent="تعذّر الاتصال بالخدمة. أعد المحاولة."}
+  go.disabled=false;
+};
+</script>
+</body>
+</html>
