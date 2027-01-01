@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برامج وكريديت مدفوعة</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #06152d;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        .header-box {
+            background-color: #0b2246;
+            padding: 18px 15px;
+            text-align: center;
+            border-bottom: 2px solid #153a6e;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #7ab8ff;
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: bold;
+        }
+
+        .header-box h1 {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .header-box p {
+            margin-top: 6px;
+            font-size: 0.9rem;
+            color: #a0c4e8;
+        }
+
+        .search-container {
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            width: 100%;
+            background-color: #0b2246;
+            border: 2px solid #0088ff;
+            border-radius: 25px;
+            padding: 12px 20px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            text-align: right;
+        }
+
+        .table-container {
+            background-color: #0c2448;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #163a6b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #10315e;
+        }
+
+        th {
+            padding: 14px 12px;
+            color: #7ab8ff;
+            font-size: 1rem;
+            text-align: center;
+            border-bottom: 2px solid #1c497f;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #14345e;
+            font-size: 0.95rem;
+        }
+
+        td:first-child {
+            text-align: right;
+            width: 65%;
+            color: #d6e6ff;
+            padding-right: 15px;
+        }
+
+        td:last-child {
+            text-align: center;
+            width: 35%;
+            color: #f0f6ff;
+            font-weight: bold;
+            direction: ltr;
+        }
+
+        tbody tr {
+            cursor: pointer;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #0e2952;
+        }
+
+        tbody tr:hover {
+            background-color: #163f78;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        dialog#ct {
+            margin: auto;
+            width: 90vw;
+            max-width: 460px;
+            padding: 16px;
+            border: 1px solid #16a6ef;
+            border-radius: 14px;
+            background: #071a3a;
+            color: #fff;
+        }
+
+        #ct-selected {
+            margin: 8px 0 12px;
+            color: #7ab8ff;
+            font-size: 0.95rem;
+        }
+
+        #ct-note {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #1d5f9e;
+            background: #0b2a5c;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        #ct-error {
+            min-height: 20px;
+            margin-top: 8px;
+            color: #ff7b7b;
+            font-size: 0.88rem;
+        }
+
+        .ct-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .ct-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #1d5f9e;
+            background: #0b2a5c;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.98rem;
+        }
+
+        .ct-btn-primary {
+            background: #0e63a8;
+            border-color: #16a6ef;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-box">
+        <a href="./" class="back-link">← العودة إلى الرئيسية</a>
+        <h1>برامج وكريديت مدفوعة</h1>
+        <p>اختر البرنامج أو الكريديت للطلب عبر واتساب — ادفع بعد استلام التقرير</p>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث عن برنامج أو كريديت..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-container">
+        <table id="creditsTable">
+            <thead>
+                <tr>
+                    <th>الخدمة</th>
+                    <th>النوع</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-item="تفعيل / كريديت أدوات الصيانة">
+                    <td>تفعيل / كريديت أدوات الصيانة</td>
+                    <td>Credits</td>
+                </tr>
+                <tr data-item="تراخيص برامج الفحص والتشخيص">
+                    <td>تراخيص برامج الفحص والتشخيص</td>
+                    <td>Licenses</td>
+                </tr>
+                <tr data-item="كريديت قراءة وكتابة البيانات">
+                    <td>كريديت قراءة وكتابة البيانات</td>
+                    <td>Tokens</td>
+                </tr>
+                <tr data-item="تجديد اشتراكات البوكسات والدونغل">
+                    <td>تجديد اشتراكات البوكسات والدونغل</td>
+                    <td>Renewals</td>
+                </tr>
+                <tr data-item="حسابات سيرفر احترافية (استعلام)">
+                    <td>حسابات سيرفر احترافية (استعلام)</td>
+                    <td>Accounts</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <dialog id="ct" dir="rtl">
+        <h3>طلب برامج وكريديت</h3>
+        <div id="ct-selected"></div>
+        <input id="ct-note" type="text" placeholder="أدخل اسم المستخدم / البريد أو ملاحظة الطلب" aria-label="بيانات الطلب">
+        <div id="ct-error"></div>
+        <div class="ct-actions">
+            <button type="button" id="ct-send" class="ct-btn ct-btn-primary">إرسال الطلب عبر واتساب</button>
+            <button type="button" id="ct-close" class="ct-btn">إغلاق</button>
+        </div>
+    </dialog>
+
+    <script>
+        function filterTable() {
+            const filter = document.getElementById("searchInput").value.trim().toLowerCase();
+            document.querySelectorAll("#creditsTable tbody tr").forEach(function (row) {
+                row.classList.toggle("hidden", filter !== "" && row.textContent.toLowerCase().indexOf(filter) === -1);
+            });
+        }
+
+        (function () {
+            const box = document.getElementById("ct");
+            const selectedEl = document.getElementById("ct-selected");
+            const noteInput = document.getElementById("ct-note");
+            const errorEl = document.getElementById("ct-error");
+            const sendBtn = document.getElementById("ct-send");
+            const closeBtn = document.getElementById("ct-close");
+            let currentItem = "";
+
+            document.querySelectorAll("#creditsTable tbody tr").forEach(function (row) {
+                row.addEventListener("click", function () {
+                    currentItem = row.dataset.item || row.cells[0].textContent.trim();
+                    selectedEl.textContent = "الطلب المختار: " + currentItem;
+                    errorEl.textContent = "";
+                    box.showModal();
+                    noteInput.focus();
+                });
+            });
+
+            sendBtn.addEventListener("click", function () {
+                const note = noteInput.value.trim();
+                if (!note) {
+                    errorEl.textContent = "أدخل اسم المستخدم أو ملاحظة مختصرة للطلب.";
+                    noteInput.focus();
+                    return;
+                }
+                const msg = "أريد طلب: " + currentItem + "\nالبيانات: " + note;
+                location.href = "https://wa.me/213657241710?text=" + encodeURIComponent(msg);
+            });
+
+            closeBtn.addEventListener("click", function () {
+                box.close();
+            });
+        })();
+    </script>
+</body>
+</html>
