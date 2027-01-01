@@ -1824,5 +1824,16 @@
     }
   })();
   </script>
-</body>
+<script>
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("button, a");
+  if (!el) return;
+  var txt = el.textContent.trim();
+  if (txt.includes("الخدمات المستقبلية") || txt.includes("خدمات آيفون المدفوعة")) {
+    e.preventDefault();
+    e.stopPropagation();
+    location.href = "paid-services.html";
+  }
+}, true);
+</script></body>
 </html>
