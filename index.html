@@ -1892,26 +1892,80 @@
       setTimeout(syncButtons, 60);
   <script>
 (function () {
-  function addCreditsBtn() {
-    if (document.getElementById("ys-credits-btn")) return;
-    var all = Array.from(document.querySelectorAll("button, a, div, span, li"));
-    var helper = all.find(function (el) {
-      return el.children.length <= 2 && el.textContent.trim() === "أدوات مساعدة";
-    });
-    var btn = document.createElement("a");
-    btn.id = "ys-credits-btn";
-    btn.href = "credits-tools.html";
-    btn.textContent = "برامج وكريديت مدفوعة";
-    btn.style.cssText = "display:inline-block;margin:8px 6px;padding:10px 14px;border-radius:8px;background:#0e63a8;color:#fff;text-decoration:none;font-weight:bold;";
-    if (helper && helper.parentElement) {
-      btn.className = helper.className || "";
-      helper.insertAdjacentElement("afterend", btn);
-    } else {
-      document.body.appendChild(btn);
+  var LABELS = {
+    ar: {
+      paid: "خدمات آيفون المدفوعة",
+      credits: "برامج وكريديت مدفوعة",
+      future: "الخدمات المستقبلية"
+    },
+    fr: {
+      paid: "Services iPhone payants",
+      credits: "Logiciels et crédits payants",
+      future: "Services futurs"
+    },
+    en: {
+      paid: "Paid iPhone Services",
+      credits: "Paid Software & Credits",
+      future: "Future Services"
     }
+  };
+
+  function getLang() {
+    var saved = (localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("lang") || "").toLowerCase();
+    if (saved.indexOf("fr") === 0) return "fr";
+    if (saved.indexOf("en") === 0) return "en";
+    if (saved.indexOf("ar") === 0) return "ar";
+    var txt = document.body ? document.body.innerText : "";
+    if (txt.indexOf("Accueil") !== -1) return "fr";
+    if (txt.indexOf("Home") !== -1) return "en";
+    return "ar";
   }
-  addCreditsBtn();
-  new MutationObserver(addCreditsBtn).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-</html>
+
+  function syncUI() {
+    if (!document.body) return;
+    var lang = getLang();
+    var t = LABELS[lang] || LABELS.ar;
+
+    document.querySelectorAll("button, a, span, div, li").forEach(function (el) {
+      if (el.id === "ys-credits-btn" || el.id === "ys-credits-box") return;
+      if (el.children.length === 0) {
+        var v = el.textContent.trim();
+        if (
+          v === LABELS.ar.future ||
+          v === LABELS.fr.future ||
+          v === LABELS.en.future ||
+          v === LABELS.ar.paid ||
+          v === LABELS.fr.paid ||
+          v === LABELS.en.paid
+        ) {
+          el.textContent = t.paid;
+        }
+      }
+    });
+
+    var box = document.getElementById("ys-credits-box");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "ys-credits-box";
+      box.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:99999;";
+
+      var link = document.createElement("a");
+      link.id = "ys-credits-btn";
+      link.href = "credits-tools.html";
+      link.style.cssText =
+        "display:inline-block;padding:10px 16px;border-radius:10px;background:#0e63a8;border:1px solid #16a6ef;color:#fff;text-decoration:none;font-weight:bold;box-shadow:0 6px 18px rgba(0,0,0,.35);";
+      box.appendChild(link);
+      document.body.appendChild(box);
+    }
+
+    var btn = document.getElementById("ys-credits-btn");
+    if (btn) btn.textContent = t.credits;
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest("button, a");
+    if (!target) return;
+    var low = target.textContent.trim().toLowerCase();
+    if (low === "fr" || low.indexOf("français") !== -1) {
+      localStorage.setItem("gsm_yasser_lang", "fr");
+      setTimeout(syncUI, 80);
