@@ -1893,47 +1893,5 @@
   }
 }, true);
 </script>
-<script>
-(function () {
-  var LABELS = {
-    ar: { paid: "خدمات آيفون المدفوعة", credits: "برامج وكريديت مدفوعة", future: "الخدمات المستقبلية" },
-    fr: { paid: "Services iPhone payants", credits: "Logiciels et crédits payants", future: "Services futurs" },
-    en: { paid: "Paid iPhone Services", credits: "Paid Software & Credits", future: "Future Services" }
-  };
-
-  function getLang() {
-    var s = (localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("lang") || "").toLowerCase();
-    if (s.indexOf("fr") === 0) return "fr";
-    if (s.indexOf("en") === 0) return "en";
-    if (s.indexOf("ar") === 0) return "ar";
-    return "ar";
-  }
-
-  function syncUI() {
-    if (!document.body) return;
-    var t = LABELS[getLang()] || LABELS.ar;
-    var bar = document.getElementById("ys-quick-bar");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = "ys-quick-bar";
-      bar.style.cssText = "position:fixed;bottom:16px;left:16px;z-index:99999;display:flex;gap:8px;flex-wrap:wrap;";
-      bar.innerHTML =
-        '<a id="ys-paid-btn" href="paid-services.html" style="padding:10px 14px;border-radius:10px;background:#0b3b68;border:1px solid #4da3ff;color:#fff;text-decoration:none;font-weight:bold;"></a>' +
-        '<a id="ys-credits-btn" href="credits-tools.html" style="padding:10px 14px;border-radius:10px;background:#0e63a8;border:1px solid #16a6ef;color:#fff;text-decoration:none;font-weight:bold;"></a>';
-      document.body.appendChild(bar);
-    }
-    var pBtn = document.getElementById("ys-paid-btn");
-    var cBtn = document.getElementById("ys-credits-btn");
-    if (pBtn) pBtn.textContent = t.paid;
-    if (cBtn) cBtn.textContent = t.credits;
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncUI);
-  } else {
-    syncUI();
-  }
-  window.addEventListener("load", syncUI);
-})();
-</script>
+<script src="lang-sync.js" defer></script>
 </html>
