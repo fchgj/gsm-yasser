@@ -65,7 +65,7 @@
             color: #fff;
             font-size: 1rem;
             outline: none;
-            text-align: right;
+            text-align: start;
             box-shadow: 0 0 8px rgba(0, 136, 255, 0.3);
         }
 
@@ -105,17 +105,16 @@
             color: #ffffff;
         }
 
-        /* العمود الأول: الخدمات (يمين) */
+        /* العمود الأول: الخدمات */
         td:first-child {
-            text-align: right;
+            text-align: start;
             width: 65%;
             color: #d6e6ff;
-            padding-right: 15px;
+            padding-inline-start: 15px;
             line-height: 1.4;
-            direction: rtl;
         }
 
-        /* العمود الثاني: القسم (يسار) */
+        /* العمود الثاني: القسم */
         td:last-child {
             font-weight: bold;
             text-align: center;
@@ -218,7 +217,7 @@
 <body>
 
     <div class="header-box">
-        <a href="./" class="back-link">← العودة إلى الرئيسية</a>
+        <a href="index.html" class="back-link">← العودة إلى الرئيسية</a>
         <h1>خدمات آيفون المدفوعة</h1>
         <p>اختر الخدمة من الجدول للطلب عبر واتساب — ادفع بعد استلام التقرير</p>
     </div>
@@ -231,8 +230,8 @@
         <table id="servicesTable">
             <thead>
                 <tr>
-                    <th>الخدمات</th>
-                    <th>القسم</th>
+                    <th id="th-service">الخدمات</th>
+                    <th id="th-cat">القسم</th>
                 </tr>
             </thead>
             <tbody>
@@ -280,8 +279,8 @@
         </table>
     </div>
 
-    <dialog id="ys" dir="rtl">
-        <h3>طلب خدمة آيفون</h3>
+    <dialog id="ys">
+        <h3 id="ys-title">طلب خدمة آيفون</h3>
         <div id="ys-selected"></div>
         <input id="ys-imei" type="text" inputmode="numeric" maxlength="15" placeholder="رقم IMEI (15 رقماً)" aria-label="رقم IMEI">
         <div id="ys-error"></div>
@@ -292,6 +291,80 @@
     </dialog>
 
     <script>
+        function getPageLang() {
+            var q = new URLSearchParams(location.search).get("lang");
+            var raw = (q || localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("lang") || document.documentElement.lang || "ar").toLowerCase();
+            if (raw.indexOf("fr") === 0) return "fr";
+            if (raw.indexOf("en") === 0) return "en";
+            return "ar";
+        }
+
+        var YS_I18N = {
+            ar: {
+                docTitle: "خدمات آيفون المدفوعة",
+                thService: "الخدمات",
+                thCat: "القسم",
+                dialogTitle: "طلب خدمة آيفون",
+                selectedPrefix: "الخدمة المختارة: ",
+                imeiPlaceholder: "رقم IMEI (15 رقماً)",
+                errorInvalid: "أدخل رقم IMEI صحيحاً مكوّناً من 15 رقماً.",
+                send: "إرسال الطلب عبر واتساب",
+                close: "إغلاق",
+                waPrefix: "أريد خدمة: ",
+                waImei: "\nIMEI: "
+            },
+            fr: {
+                docTitle: "Services iPhone payants",
+                thService: "Services",
+                thCat: "Catégorie",
+                dialogTitle: "Commande service iPhone",
+                selectedPrefix: "Service sélectionné : ",
+                imeiPlaceholder: "Numéro IMEI (15 chiffres)",
+                errorInvalid: "Veuillez saisir un IMEI valide de 15 chiffres.",
+                send: "Envoyer la commande sur WhatsApp",
+                close: "Fermer",
+                waPrefix: "Je souhaite le service : ",
+                waImei: "\nIMEI : "
+            },
+            en: {
+                docTitle: "Paid iPhone Services",
+                thService: "Services",
+                thCat: "Category",
+                dialogTitle: "iPhone Service Order",
+                selectedPrefix: "Selected service: ",
+                imeiPlaceholder: "IMEI number (15 digits)",
+                errorInvalid: "Enter a valid 15-digit IMEI number.",
+                send: "Send order via WhatsApp",
+                close: "Close",
+                waPrefix: "I want service: ",
+                waImei: "\nIMEI: "
+            }
+        };
+
+        function applyDialogLang() {
+            var lang = getPageLang();
+            var t = YS_I18N[lang] || YS_I18N.ar;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+            document.title = t.docTitle;
+
+            var dlg = document.getElementById("ys");
+            if (dlg) dlg.dir = lang === "ar" ? "rtl" : "ltr";
+
+            var thS = document.getElementById("th-service");
+            var thC = document.getElementById("th-cat");
+            var titleEl = document.getElementById("ys-title");
+            var imeiEl = document.getElementById("ys-imei");
+            var sendEl = document.getElementById("ys-send");
+            var closeEl = document.getElementById("ys-close");
+            if (thS) thS.textContent = t.thService;
+            if (thC) thC.textContent = t.thCat;
+            if (titleEl) titleEl.textContent = t.dialogTitle;
+            if (imeiEl) imeiEl.placeholder = t.imeiPlaceholder;
+            if (sendEl) sendEl.textContent = t.send;
+            if (closeEl) closeEl.textContent = t.close;
+        }
+
         function filterTable() {
             const filter = document.getElementById("searchInput").value.trim().toLowerCase();
             const rows = document.querySelectorAll("#servicesTable tbody tr");
@@ -303,6 +376,8 @@
         }
 
         (function () {
+            applyDialogLang();
+
             const box = document.getElementById("ys");
             const selectedEl = document.getElementById("ys-selected");
             const imeiInput = document.getElementById("ys-imei");
@@ -313,8 +388,10 @@
 
             document.querySelectorAll("#servicesTable tbody tr").forEach(function (row) {
                 row.addEventListener("click", function () {
+                    applyDialogLang();
+                    var t = YS_I18N[getPageLang()] || YS_I18N.ar;
                     currentService = row.dataset.service || row.cells[0].textContent.trim();
-                    selectedEl.textContent = "الخدمة المختارة: " + currentService;
+                    selectedEl.textContent = t.selectedPrefix + currentService;
                     errorEl.textContent = "";
                     box.showModal();
                     imeiInput.focus();
@@ -322,22 +399,29 @@
             });
 
             sendBtn.addEventListener("click", function () {
+                var t = YS_I18N[getPageLang()] || YS_I18N.ar;
                 const imei = imeiInput.value.trim();
                 if (!/^\d{15}$/.test(imei)) {
-                    errorEl.textContent = "أدخل رقم IMEI صحيحاً مكوّناً من 15 رقماً.";
+                    errorEl.textContent = t.errorInvalid;
                     imeiInput.focus();
                     return;
                 }
                 errorEl.textContent = "";
-                const msg = "أريد خدمة: " + currentService + "\nIMEI: " + imei;
+                const msg = t.waPrefix + currentService + t.waImei + imei;
                 location.href = "https://wa.me/213657241710?text=" + encodeURIComponent(msg);
             });
 
             closeBtn.addEventListener("click", function () {
                 box.close();
             });
+
+            new MutationObserver(applyDialogLang).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ["lang", "dir"]
+            });
         })();
     </script>
+    <script src="lang-sync.js" defer></script>
 
 </body>
 </html>
