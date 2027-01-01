@@ -27,6 +27,19 @@
             border-radius: 8px;
         }
 
+        .back-link {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #7ab8ff;
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
         .header-box h1 {
             font-size: 1.3rem;
             font-weight: bold;
@@ -92,20 +105,23 @@
             color: #ffffff;
         }
 
+        /* العمود الأول: الخدمات (يمين) */
         td:first-child {
-            font-weight: bold;
-            text-align: center;
-            width: 35%;
-            color: #f0f6ff;
-            direction: ltr;
-        }
-
-        td:last-child {
             text-align: right;
             width: 65%;
             color: #d6e6ff;
             padding-right: 15px;
             line-height: 1.4;
+            direction: rtl;
+        }
+
+        /* العمود الثاني: القسم (يسار) */
+        td:last-child {
+            font-weight: bold;
+            text-align: center;
+            width: 35%;
+            color: #f0f6ff;
+            direction: ltr;
         }
 
         tbody tr {
@@ -202,6 +218,7 @@
 <body>
 
     <div class="header-box">
+        <a href="./" class="back-link">← العودة إلى الرئيسية</a>
         <h1>خدمات آيفون المدفوعة</h1>
         <p>اختر الخدمة من الجدول للطلب عبر واتساب — ادفع بعد استلام التقرير</p>
     </div>
@@ -214,50 +231,50 @@
         <table id="servicesTable">
             <thead>
                 <tr>
-                    <th>القسم</th>
                     <th>الخدمات</th>
+                    <th>القسم</th>
                 </tr>
             </thead>
             <tbody>
                 <tr data-service="فحص IMEI و TAC">
-                    <td>IMEI</td>
                     <td>فحص IMEI و TAC</td>
+                    <td>IMEI</td>
                 </tr>
                 <tr data-service="معلومات التفعيل و iCloud">
-                    <td>iCloud</td>
                     <td>معلومات التفعيل و iCloud</td>
+                    <td>iCloud</td>
                 </tr>
                 <tr data-service="معلومات الشبكة و Carrier">
-                    <td>Carrier</td>
                     <td>معلومات الشبكة و Carrier</td>
+                    <td>Carrier</td>
                 </tr>
                 <tr data-service="تقارير Apple GSX">
-                    <td>GSX</td>
                     <td>تقارير Apple GSX</td>
+                    <td>GSX</td>
                 </tr>
                 <tr data-service="الضمان و AppleCare">
-                    <td>Warranty</td>
                     <td>الضمان و AppleCare</td>
+                    <td>Warranty</td>
                 </tr>
                 <tr data-service="معلومات الجهاز والمواصفات">
-                    <td>Device Info</td>
                     <td>معلومات الجهاز والمواصفات</td>
+                    <td>Device Info</td>
                 </tr>
                 <tr data-service="حالة القائمة السوداء">
-                    <td>Blacklist</td>
                     <td>حالة القائمة السوداء</td>
+                    <td>Blacklist</td>
                 </tr>
                 <tr data-service="تشخيص معلومات الجهاز">
-                    <td>Diagnostics</td>
                     <td>تشخيص معلومات الجهاز</td>
+                    <td>Diagnostics</td>
                 </tr>
                 <tr data-service="فحص قفل التفعيل FMI">
-                    <td>FMI Check</td>
                     <td>فحص قفل التفعيل FMI</td>
+                    <td>FMI Check</td>
                 </tr>
                 <tr data-service="فحص القطع الأصلية للجهاز">
-                    <td>Part Check</td>
                     <td>فحص القطع الأصلية للجهاز</td>
+                    <td>Part Check</td>
                 </tr>
             </tbody>
         </table>
@@ -296,7 +313,7 @@
 
             document.querySelectorAll("#servicesTable tbody tr").forEach(function (row) {
                 row.addEventListener("click", function () {
-                    currentService = row.dataset.service || row.cells[1].textContent.trim();
+                    currentService = row.dataset.service || row.cells[0].textContent.trim();
                     selectedEl.textContent = "الخدمة المختارة: " + currentService;
                     errorEl.textContent = "";
                     box.showModal();
