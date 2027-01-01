@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدمات آيفون المدفوعة</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #06152d;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        .header-box {
+            background-color: #0b2246;
+            padding: 18px 15px;
+            text-align: center;
+            border-bottom: 2px solid #153a6e;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .header-box h1 {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .header-box p {
+            margin-top: 6px;
+            font-size: 0.9rem;
+            color: #a0c4e8;
+        }
+
+        .search-container {
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            width: 100%;
+            background-color: #0b2246;
+            border: 2px solid #0088ff;
+            border-radius: 25px;
+            padding: 12px 20px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            text-align: right;
+            box-shadow: 0 0 8px rgba(0, 136, 255, 0.3);
+        }
+
+        .search-box::placeholder {
+            color: #a0b8d8;
+        }
+
+        .table-container {
+            background-color: #0c2448;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #163a6b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #10315e;
+        }
+
+        th {
+            padding: 15px 12px;
+            color: #7ab8ff;
+            font-size: 1rem;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid #1c497f;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #14345e;
+            font-size: 0.95rem;
+            color: #ffffff;
+        }
+
+        td:first-child {
+            font-weight: bold;
+            text-align: center;
+            width: 35%;
+            color: #f0f6ff;
+            direction: ltr;
+        }
+
+        td:last-child {
+            text-align: right;
+            width: 65%;
+            color: #d6e6ff;
+            padding-right: 15px;
+            line-height: 1.4;
+        }
+
+        tbody tr {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #0e2952;
+        }
+
+        tbody tr:hover {
+            background-color: #163f78;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        dialog#ys {
+            margin: auto;
+            width: 90vw;
+            max-width: 460px;
+            padding: 16px;
+            border: 1px solid #16a6ef;
+            border-radius: 14px;
+            background: #071a3a;
+            color: #fff;
+        }
+
+        dialog#ys::backdrop {
+            background: rgba(2, 9, 22, 0.75);
+        }
+
+        dialog#ys h3 {
+            margin-bottom: 6px;
+            font-size: 1.15rem;
+        }
+
+        #ys-selected {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: #7ab8ff;
+        }
+
+        #ys-imei {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #1d5f9e;
+            background: #0b2a5c;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        #ys-error {
+            min-height: 20px;
+            margin-top: 8px;
+            font-size: 0.88rem;
+            color: #ff7b7b;
+        }
+
+        .ys-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .ys-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #1d5f9e;
+            border-radius: 10px;
+            background: #0b2a5c;
+            color: #fff;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+
+        .ys-btn-primary {
+            background: #0e63a8;
+            border-color: #16a6ef;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-box">
+        <h1>خدمات آيفون المدفوعة</h1>
+        <p>اختر الخدمة من الجدول للطلب عبر واتساب — ادفع بعد استلام التقرير</p>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث عن خدمة..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-container">
+        <table id="servicesTable">
+            <thead>
+                <tr>
+                    <th>القسم</th>
+                    <th>الخدمات</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-service="فحص IMEI و TAC">
+                    <td>IMEI</td>
+                    <td>فحص IMEI و TAC</td>
+                </tr>
+                <tr data-service="معلومات التفعيل و iCloud">
+                    <td>iCloud</td>
+                    <td>معلومات التفعيل و iCloud</td>
+                </tr>
+                <tr data-service="معلومات الشبكة و Carrier">
+                    <td>Carrier</td>
+                    <td>معلومات الشبكة و Carrier</td>
+                </tr>
+                <tr data-service="تقارير Apple GSX">
+                    <td>GSX</td>
+                    <td>تقارير Apple GSX</td>
+                </tr>
+                <tr data-service="الضمان و AppleCare">
+                    <td>Warranty</td>
+                    <td>الضمان و AppleCare</td>
+                </tr>
+                <tr data-service="معلومات الجهاز والمواصفات">
+                    <td>Device Info</td>
+                    <td>معلومات الجهاز والمواصفات</td>
+                </tr>
+                <tr data-service="حالة القائمة السوداء">
+                    <td>Blacklist</td>
+                    <td>حالة القائمة السوداء</td>
+                </tr>
+                <tr data-service="تشخيص معلومات الجهاز">
+                    <td>Diagnostics</td>
+                    <td>تشخيص معلومات الجهاز</td>
+                </tr>
+                <tr data-service="فحص قفل التفعيل FMI">
+                    <td>FMI Check</td>
+                    <td>فحص قفل التفعيل FMI</td>
+                </tr>
+                <tr data-service="فحص القطع الأصلية للجهاز">
+                    <td>Part Check</td>
+                    <td>فحص القطع الأصلية للجهاز</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <dialog id="ys" dir="rtl">
+        <h3>طلب خدمة آيفون</h3>
+        <div id="ys-selected"></div>
+        <input id="ys-imei" type="text" inputmode="numeric" maxlength="15" placeholder="رقم IMEI (15 رقماً)" aria-label="رقم IMEI">
+        <div id="ys-error"></div>
+        <div class="ys-actions">
+            <button type="button" id="ys-send" class="ys-btn ys-btn-primary">إرسال الطلب عبر واتساب</button>
+            <button type="button" id="ys-close" class="ys-btn">إغلاق</button>
+        </div>
+    </dialog>
+
+    <script>
+        function filterTable() {
+            const filter = document.getElementById("searchInput").value.trim().toLowerCase();
+            const rows = document.querySelectorAll("#servicesTable tbody tr");
+
+            rows.forEach(function (row) {
+                const textValue = row.textContent.toLowerCase();
+                row.classList.toggle("hidden", filter !== "" && textValue.indexOf(filter) === -1);
+            });
+        }
+
+        (function () {
+            const box = document.getElementById("ys");
+            const selectedEl = document.getElementById("ys-selected");
+            const imeiInput = document.getElementById("ys-imei");
+            const errorEl = document.getElementById("ys-error");
+            const sendBtn = document.getElementById("ys-send");
+            const closeBtn = document.getElementById("ys-close");
+            let currentService = "";
+
+            document.querySelectorAll("#servicesTable tbody tr").forEach(function (row) {
+                row.addEventListener("click", function () {
+                    currentService = row.dataset.service || row.cells[1].textContent.trim();
+                    selectedEl.textContent = "الخدمة المختارة: " + currentService;
+                    errorEl.textContent = "";
+                    box.showModal();
+                    imeiInput.focus();
+                });
+            });
+
+            sendBtn.addEventListener("click", function () {
+                const imei = imeiInput.value.trim();
+                if (!/^\d{15}$/.test(imei)) {
+                    errorEl.textContent = "أدخل رقم IMEI صحيحاً مكوّناً من 15 رقماً.";
+                    imeiInput.focus();
+                    return;
+                }
+                errorEl.textContent = "";
+                const msg = "أريد خدمة: " + currentService + "\nIMEI: " + imei;
+                location.href = "https://wa.me/213657241710?text=" + encodeURIComponent(msg);
+            });
+
+            closeBtn.addEventListener("click", function () {
+                box.close();
+            });
+        })();
+    </script>
+
+</body>
+</html>
