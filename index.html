@@ -1848,4 +1848,28 @@
   }, true);
 })();
 </script>
+  <script>
+(function () {
+  function addCreditsBtn() {
+    if (document.getElementById("ys-credits-btn")) return;
+    var all = Array.from(document.querySelectorAll("button, a, div, span, li"));
+    var helper = all.find(function (el) {
+      return el.children.length <= 2 && el.textContent.trim() === "أدوات مساعدة";
+    });
+    var btn = document.createElement("a");
+    btn.id = "ys-credits-btn";
+    btn.href = "credits-tools.html";
+    btn.textContent = "برامج وكريديت مدفوعة";
+    btn.style.cssText = "display:inline-block;margin:8px 6px;padding:10px 14px;border-radius:8px;background:#0e63a8;color:#fff;text-decoration:none;font-weight:bold;";
+    if (helper && helper.parentElement) {
+      btn.className = helper.className || "";
+      helper.insertAdjacentElement("afterend", btn);
+    } else {
+      document.body.appendChild(btn);
+    }
+  }
+  addCreditsBtn();
+  new MutationObserver(addCreditsBtn).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </html>
