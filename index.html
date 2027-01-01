@@ -1941,7 +1941,7 @@
           el.textContent = t.paid;
         }
       }
-  <script>
+ <script>
 (function () {
   var LABELS = {
     ar: { paid: "خدمات آيفون المدفوعة", credits: "برامج وكريديت مدفوعة", future: "الخدمات المستقبلية" },
@@ -1976,35 +1976,16 @@
     var cBtn = document.getElementById("ys-credits-btn");
     if (pBtn) pBtn.textContent = t.paid;
     if (cBtn) cBtn.textContent = t.credits;
-
-    document.querySelectorAll("button, a, span, div, li").forEach(function (el) {
-      if (el.closest && el.closest("#ys-quick-bar")) return;
-      if (el.children.length === 0) {
-        var v = el.textContent.trim();
-        if (
-          v === LABELS.ar.future || v === LABELS.fr.future || v === LABELS.en.future ||
-          v === LABELS.ar.paid || v === LABELS.fr.paid || v === LABELS.en.paid
-        ) {
-          el.textContent = t.paid;
-        }
-      }
-    });
   }
 
   document.addEventListener("click", function (e) {
     var target = e.target.closest("button, a");
     if (!target) return;
     var low = target.textContent.trim().toLowerCase();
-    if (low === "fr" || low.indexOf("français") !== -1) {
-      localStorage.setItem("gsm_yasser_lang", "fr");
-      setTimeout(syncUI, 80);
-    } else if (low === "en" || low.indexOf("english") !== -1) {
-      localStorage.setItem("gsm_yasser_lang", "en");
-      setTimeout(syncUI, 80);
-    } else if (low.indexOf("العربية") !== -1 || low === "ar") {
-      localStorage.setItem("gsm_yasser_lang", "ar");
-      setTimeout(syncUI, 80);
-    }
+    if (low === "fr" || low.indexOf("français") !== -1) localStorage.setItem("gsm_yasser_lang", "fr");
+    else if (low === "en" || low.indexOf("english") !== -1) localStorage.setItem("gsm_yasser_lang", "en");
+    else if (low.indexOf("العربية") !== -1 || low === "ar") localStorage.setItem("gsm_yasser_lang", "ar");
+    setTimeout(syncUI, 80);
   }, true);
 
   if (document.readyState === "loading") {
@@ -2014,5 +1995,4 @@
   }
   window.addEventListener("load", syncUI);
 })();
-</script>
-</html>
+</script></html>
