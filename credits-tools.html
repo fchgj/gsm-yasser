@@ -60,14 +60,14 @@
             color: #fff;
             font-size: 1rem;
             outline: none;
-            text-align: right;
+            text-align: start;
         }
 
         .section-title {
             margin: 18px 0 8px;
             padding: 10px 14px;
             background-color: #0b2246;
-            border-right: 4px solid #16a6ef;
+            border-inline-start: 4px solid #16a6ef;
             border-radius: 8px;
             color: #cfe6ff;
             font-size: 1.02rem;
@@ -114,10 +114,10 @@
         }
 
         td:first-child {
-            text-align: right;
+            text-align: start;
             width: 72%;
             color: #d6e6ff;
-            padding-right: 15px;
+            padding-inline-start: 15px;
         }
 
         td:last-child {
@@ -205,7 +205,7 @@
 </head>
 <body>
     <div class="header-box">
-        <a href="./" class="back-link">← العودة إلى الرئيسية</a>
+        <a href="index.html" class="back-link">← العودة إلى الرئيسية</a>
         <h1>برامج وكريديت مدفوعة</h1>
         <p>اختر الأداة أو التفعيل أو الدونغل للطلب عبر واتساب — ادفع بعد استلام التقرير</p>
     </div>
@@ -291,8 +291,8 @@
         </table>
     </div>
 
-    <dialog id="ct" dir="rtl">
-        <h3>طلب برامج وكريديت</h3>
+    <dialog id="ct">
+        <h3 id="ct-title">طلب برامج وكريديت</h3>
         <div id="ct-selected"></div>
         <input id="ct-note" type="text" placeholder="أدخل اسم المستخدم / البريد أو ملاحظة الطلب" aria-label="بيانات الطلب">
         <div id="ct-error"></div>
@@ -303,6 +303,70 @@
     </dialog>
 
     <script>
+        function getPageLang() {
+            var q = new URLSearchParams(location.search).get("lang");
+            var raw = (q || localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("lang") || document.documentElement.lang || "ar").toLowerCase();
+            if (raw.indexOf("fr") === 0) return "fr";
+            if (raw.indexOf("en") === 0) return "en";
+            return "ar";
+        }
+
+        var CT_I18N = {
+            ar: {
+                docTitle: "برامج وكريديت مدفوعة",
+                dialogTitle: "طلب برامج وكريديت",
+                selectedPrefix: "الطلب المختار: ",
+                notePlaceholder: "أدخل اسم المستخدم / البريد أو ملاحظة الطلب",
+                errorEmpty: "أدخل اسم المستخدم أو ملاحظة مختصرة للطلب.",
+                send: "إرسال الطلب عبر واتساب",
+                close: "إغلاق",
+                waPrefix: "أريد طلب: ",
+                waData: "\nالبيانات: "
+            },
+            fr: {
+                docTitle: "Logiciels et crédits payants",
+                dialogTitle: "Commande logiciels et crédits",
+                selectedPrefix: "Élément sélectionné : ",
+                notePlaceholder: "Entrez le nom d'utilisateur / e-mail ou une note",
+                errorEmpty: "Veuillez entrer un nom d'utilisateur ou une brève note.",
+                send: "Envoyer la commande sur WhatsApp",
+                close: "Fermer",
+                waPrefix: "Je souhaite commander : ",
+                waData: "\nInfos : "
+            },
+            en: {
+                docTitle: "Paid Software & Credits",
+                dialogTitle: "Software & Credits Order",
+                selectedPrefix: "Selected item: ",
+                notePlaceholder: "Enter username / email or order note",
+                errorEmpty: "Please enter a username or a short order note.",
+                send: "Send order via WhatsApp",
+                close: "Close",
+                waPrefix: "I would like to order: ",
+                waData: "\nDetails: "
+            }
+        };
+
+        function applyDialogLang() {
+            var lang = getPageLang();
+            var t = CT_I18N[lang] || CT_I18N.ar;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+            document.title = t.docTitle;
+
+            var dlg = document.getElementById("ct");
+            if (dlg) dlg.dir = lang === "ar" ? "rtl" : "ltr";
+
+            var titleEl = document.getElementById("ct-title");
+            var noteEl = document.getElementById("ct-note");
+            var sendEl = document.getElementById("ct-send");
+            var closeEl = document.getElementById("ct-close");
+            if (titleEl) titleEl.textContent = t.dialogTitle;
+            if (noteEl) noteEl.placeholder = t.notePlaceholder;
+            if (sendEl) sendEl.textContent = t.send;
+            if (closeEl) closeEl.textContent = t.close;
+        }
+
         function filterTable() {
             const filter = document.getElementById("searchInput").value.trim().toLowerCase();
             document.querySelectorAll(".ct-table tbody tr").forEach(function (row) {
@@ -311,6 +375,8 @@
         }
 
         (function () {
+            applyDialogLang();
+
             const box = document.getElementById("ct");
             const selectedEl = document.getElementById("ct-selected");
             const noteInput = document.getElementById("ct-note");
@@ -321,8 +387,10 @@
 
             document.querySelectorAll(".ct-table tbody tr").forEach(function (row) {
                 row.addEventListener("click", function () {
+                    applyDialogLang();
+                    var t = CT_I18N[getPageLang()] || CT_I18N.ar;
                     currentItem = row.dataset.item || row.cells[0].textContent.trim();
-                    selectedEl.textContent = "الطلب المختار: " + currentItem;
+                    selectedEl.textContent = t.selectedPrefix + currentItem;
                     errorEl.textContent = "";
                     box.showModal();
                     noteInput.focus();
@@ -330,20 +398,27 @@
             });
 
             sendBtn.addEventListener("click", function () {
+                var t = CT_I18N[getPageLang()] || CT_I18N.ar;
                 const note = noteInput.value.trim();
                 if (!note) {
-                    errorEl.textContent = "أدخل اسم المستخدم أو ملاحظة مختصرة للطلب.";
+                    errorEl.textContent = t.errorEmpty;
                     noteInput.focus();
                     return;
                 }
-                const msg = "أريد طلب: " + currentItem + "\nالبيانات: " + note;
+                const msg = t.waPrefix + currentItem + t.waData + note;
                 location.href = "https://wa.me/213657241710?text=" + encodeURIComponent(msg);
             });
 
             closeBtn.addEventListener("click", function () {
                 box.close();
             });
+
+            new MutationObserver(applyDialogLang).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ["lang", "dir"]
+            });
         })();
     </script>
+    <script src="lang-sync.js" defer></script>
 </body>
 </html>
