@@ -1895,6 +1895,7 @@
 </script>
 <script>
 (function () {
+  var LABELS = {
     ar: { paid: "خدمات آيفون المدفوعة", credits: "برامج وكريديت مدفوعة", future: "الخدمات المستقبلية" },
     fr: { paid: "Services iPhone payants", credits: "Logiciels et crédits payants", future: "Services futurs" },
     en: { paid: "Paid iPhone Services", credits: "Paid Software & Credits", future: "Future Services" }
@@ -1911,7 +1912,6 @@
   function syncUI() {
     if (!document.body) return;
     var t = LABELS[getLang()] || LABELS.ar;
-
     var bar = document.getElementById("ys-quick-bar");
     if (!bar) {
       bar = document.createElement("div");
@@ -1922,7 +1922,6 @@
         '<a id="ys-credits-btn" href="credits-tools.html" style="padding:10px 14px;border-radius:10px;background:#0e63a8;border:1px solid #16a6ef;color:#fff;text-decoration:none;font-weight:bold;"></a>';
       document.body.appendChild(bar);
     }
-
     var pBtn = document.getElementById("ys-paid-btn");
     var cBtn = document.getElementById("ys-credits-btn");
     if (pBtn) pBtn.textContent = t.paid;
@@ -1938,4 +1937,3 @@
 })();
 </script>
 </html>
-   
