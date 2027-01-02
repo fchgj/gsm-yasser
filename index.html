@@ -371,6 +371,25 @@
       text-decoration:none;
     }
 
+    .box-group-title{
+      margin:14px 0 8px;font-size:0.95rem;font-weight:900;color:#7dd3fc;
+      display:flex;align-items:center;gap:6px;
+    }
+    .box-group-title:first-child{margin-top:0}
+    [data-theme="light"] .box-group-title{color:#0369a1}
+    .box-activation-list{
+      list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;
+    }
+    .box-activation-item{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);
+    }
+    .box-activation-name{font-weight:800;color:var(--text);font-size:0.9rem;direction:ltr;text-align:start}
+    .box-activation-btn{
+      text-decoration:none;background:linear-gradient(90deg,#00c4ff,#0284c7);color:#fff;
+      border-radius:999px;padding:6px 14px;font-size:0.82rem;font-weight:900;white-space:nowrap;flex-shrink:0;
+    }
+
     .verdict-card{
       background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;
       box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
@@ -642,10 +661,10 @@
             <span>📋</span>
             <div><strong data-i18n="paidServicesNav">خدمات آيفون المدفوعة</strong></div>
           </button>
-          <a href="./ipsw.html#helpers" class="side-stat side-stat-btn side-stat-link">
-            <span>🧰</span>
-            <div><strong data-i18n="helpersNav">أدوات مساعدة</strong></div>
-          </a>
+          <button type="button" class="side-stat side-stat-btn" data-modal="boxActivation">
+            <span>🔑</span>
+            <div><strong data-i18n="boxActivationNav">تفعيل البوكسات</strong></div>
+          </button>
         </div>
       </div>
     </section>
@@ -849,6 +868,44 @@
     </div>
   </div>
 
+  <div class="info-modal-backdrop" id="boxModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="boxModalTitle">
+    <div class="info-modal">
+      <div class="info-modal-head">
+        <h3 id="boxModalTitle" style="margin:0" data-i18n="boxActivationTitle">تفعيل البوكسات</h3>
+        <button type="button" class="info-modal-close" id="boxModalClose" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="info-modal-body">
+        <div class="box-group-title" data-i18n="boxesGroupTitle">📦 بوكسات ودونغلات</div>
+        <ul class="box-activation-list">
+          <li class="box-activation-item"><span class="box-activation-name">1. Z3X (Samsung Tool Pro)</span><a class="box-activation-btn" data-service-key="box_z3x" data-service-query="Z3X (Samsung Tool Pro)" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">2. Octoplus (FRP / Samsung / LG)</span><a class="box-activation-btn" data-service-key="box_octoplus" data-service-query="Octoplus (FRP / Samsung / LG)" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">3. MRT / Miracle Box</span><a class="box-activation-btn" data-service-key="box_mrt" data-service-query="MRT / Miracle Box" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">4. Sigmakey / Sigma Plus</span><a class="box-activation-btn" data-service-key="box_sigma" data-service-query="Sigmakey / Sigma Plus" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">5. Easy-JTAG Plus</span><a class="box-activation-btn" data-service-key="box_easyjtag" data-service-query="Easy-JTAG Plus" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">6. Medusa Pro II</span><a class="box-activation-btn" data-service-key="box_medusa" data-service-query="Medusa Pro II" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">7. UFI Box</span><a class="box-activation-btn" data-service-key="box_ufi" data-service-query="UFI Box" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">8. Infinity CM2 Dongle</span><a class="box-activation-btn" data-service-key="box_cm2" data-service-query="Infinity CM2 Dongle" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">9. DFT Pro / Hydra Tool / Pandora Tool</span><a class="box-activation-btn" data-service-key="box_dft_hydra_pandora" data-service-query="DFT Pro / Hydra Tool / Pandora Tool" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">10. ChimeraTool</span><a class="box-activation-btn" data-service-key="box_chimera" data-service-query="ChimeraTool" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">11. UnlockTool</span><a class="box-activation-btn" data-service-key="box_unlocktool" data-service-query="UnlockTool" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+        </ul>
+
+        <div class="box-group-title" data-i18n="creditsGroupTitle">💳 كريديت</div>
+        <ul class="box-activation-list">
+          <li class="box-activation-item"><span class="box-activation-name">1. Z3X Server Credits</span><a class="box-activation-btn" data-service-key="cred_z3x" data-service-query="Z3X Server Credits" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">2. Octoplus Server Credits</span><a class="box-activation-btn" data-service-key="cred_octoplus" data-service-query="Octoplus Server Credits" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">3. Hydra Tool Credits</span><a class="box-activation-btn" data-service-key="cred_hydra" data-service-query="Hydra Tool Credits" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">4. KEY-Tool</span><a class="box-activation-btn" data-service-key="cred_keytool" data-service-query="KEY-Tool" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">5. Phoenix Service Tool</span><a class="box-activation-btn" data-service-key="cred_phoenix" data-service-query="Phoenix Service Tool" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+          <li class="box-activation-item"><span class="box-activation-name">6. Chimera Tool</span><a class="box-activation-btn" data-service-key="cred_chimera" data-service-query="Chimera Tool Credits" href="https://wa.me/213657241710" target="_blank" rel="noopener noreferrer" data-i18n="orderService">طلب الخدمة</a></li>
+        </ul>
+      </div>
+      <div class="info-modal-foot">
+        <button type="button" class="chip-btn active" id="boxModalOkBtn" data-i18n="modalClose">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <button type="button" class="ai-fab" id="aiToggleBtn" aria-label="فتح المساعد الذكي" aria-expanded="false" aria-controls="aiPanel">💬</button>
   <section class="ai-panel" id="aiPanel" aria-label="المساعد الذكي">
     <div class="ai-header">
@@ -907,7 +964,8 @@
         themeDark: "داكن", themeLight: "فاتح",
         navHome: "🏠 الرئيسية", navServices: "خدماتنا", navOrder: "طلب خدمة", navSteps: "خطوات الطلب", navNews: "الأخبار", navReport: "التقارير",
         ipswNav: "📁 ملفات IPSW", ipswTitle: "ملفات IPSW", ipswSub: "تحميل أنظمة iOS الرسمية مباشرة", ipswBtn: "فتح الملفات",
-        legalNav: "⚖️ السياسات القانونية", paidServicesNav: "خدمات آيفون المدفوعة", helpersNav: "أدوات مساعدة",
+        legalNav: "⚖️ السياسات القانونية", paidServicesNav: "خدمات آيفون المدفوعة", boxActivationNav: "تفعيل البوكسات",
+        boxActivationTitle: "تفعيل البوكسات", boxesGroupTitle: "📦 بوكسات ودونغلات", creditsGroupTitle: "💳 كريديت",
         paidServicesTitle: "خدمات آيفون المدفوعة", paidColSection: "القسم", paidColServices: "الخدمات",
         paidSrv1: "فحص القائمة السوداء وحالة GSMA (مسروق/مفقود)",
         paidSrv2: "تقرير بلد البيع وسجل الإصلاحات والضمان (PDF)",
@@ -954,7 +1012,8 @@
         themeDark: "Dark", themeLight: "Light",
         navHome: "🏠 Home", navServices: "Services", navOrder: "Order", navSteps: "Steps", navNews: "News", navReport: "Reports",
         ipswNav: "📁 IPSW Files", ipswTitle: "IPSW Files", ipswSub: "Download official iOS firmware directly", ipswBtn: "Open Files",
-        legalNav: "⚖️ Legal Policies", paidServicesNav: "Paid iPhone Services", helpersNav: "Helper Tools",
+        legalNav: "⚖️ Legal Policies", paidServicesNav: "Paid iPhone Services", boxActivationNav: "Box Activations",
+        boxActivationTitle: "Box Activations", boxesGroupTitle: "📦 Boxes & Dongles", creditsGroupTitle: "💳 Credits",
         paidServicesTitle: "Paid iPhone Services", paidColSection: "Section", paidColServices: "Services",
         paidSrv1: "Blacklist & GSMA status check (lost/stolen)",
         paidSrv2: "Sold By country, repair history & warranty report (PDF)",
@@ -1001,7 +1060,8 @@
         themeDark: "Sombre", themeLight: "Clair",
         navHome: "🏠 Accueil", navServices: "Services", navOrder: "Commander", navSteps: "Étapes", navNews: "Actualités", navReport: "Rapports",
         ipswNav: "📁 Fichiers IPSW", ipswTitle: "IPSW Files", ipswSub: "Téléchargez les firmwares iOS officiels", ipswBtn: "Ouvrir les fichiers",
-        legalNav: "⚖️ Politiques légales", paidServicesNav: "Services iPhone payants", helpersNav: "Outils",
+        legalNav: "⚖️ Politiques légales", paidServicesNav: "Services iPhone payants", boxActivationNav: "Activations Box",
+        boxActivationTitle: "Activations Box", boxesGroupTitle: "📦 Boxes & Dongles", creditsGroupTitle: "💳 Crédits",
         paidServicesTitle: "Services iPhone payants", paidColSection: "Section", paidColServices: "Services",
         paidSrv1: "Vérification Blacklist & GSMA (volé/perdu)",
         paidSrv2: "Rapport pays d'origine, réparations & garantie (PDF)",
@@ -1144,10 +1204,10 @@
         const imei = ($("#imeiInput")?.value || "").replace(/\D/g, "");
         const model = ($("#modelSelect")?.value || "").trim();
         const lines = [
-          "مرحباً GSM Yasser Server، أرغب في طلب تقرير:",
+          "مرحباً GSM Yasser Server، أرغب في طلب:",
           `• الخدمة: ${serviceLabel || serviceKey}`,
           model ? `• الجهاز: ${model}` : null,
-          imei ? `• IMEI: ${imei}` : "• IMEI: سيتم إرساله",
+          imei ? `• IMEI: ${imei}` : null,
           `• النظام: ${t("payPolicy")}`
         ].filter(Boolean);
         return `https://wa.me/${CONFIG.waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -1405,6 +1465,10 @@
     const futureBackdrop = $("#futureModalBackdrop"), futureSearchInput = $("#futureSearchInput"), futureTable = $("#futureServicesTable"), futureNoResults = $("#futureNoResults");
     const futureRows = futureTable ? Array.from(futureTable.querySelectorAll("tbody tr[data-service-key]")) : [];
 
+    const boxBackdrop = $("#boxModalBackdrop");
+    const openBoxModal = () => boxBackdrop?.classList.add("open");
+    const closeBoxModal = () => boxBackdrop?.classList.remove("open");
+
     function resetFutureSearch() {
       if (futureSearchInput) futureSearchInput.value = "";
       futureTable?.querySelectorAll("tbody tr.future-row-sub").forEach((r) => r.remove());
@@ -1478,13 +1542,21 @@
       const futureRow = e.target.closest("#futureModalBackdrop .future-services-table tbody tr[data-service-key]");
       if (futureRow && !e.target.closest(".future-row-result")) { e.preventDefault(); runFutureRowCheck(futureRow); return; }
       const trg = e.target.closest("[data-modal]");
-      if (trg) { e.preventDefault(); trg.getAttribute("data-modal") === "paidIphoneServices" ? openFutureModal() : openModal(trg.getAttribute("data-modal")); }
+      if (trg) {
+        e.preventDefault();
+        const modalType = trg.getAttribute("data-modal");
+        if (modalType === "paidIphoneServices") openFutureModal();
+        else if (modalType === "boxActivation") openBoxModal();
+        else openModal(modalType);
+      }
     }, true);
     $("#infoModalClose")?.addEventListener("click", closeModal); $("#infoModalOkBtn")?.addEventListener("click", closeModal);
     backdrop?.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
     $("#futureModalClose")?.addEventListener("click", closeFutureModal); $("#futureModalOkBtn")?.addEventListener("click", closeFutureModal);
     futureBackdrop?.addEventListener("click", (e) => { if (e.target === futureBackdrop) closeFutureModal(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeFutureModal(); } });
+    $("#boxModalClose")?.addEventListener("click", closeBoxModal); $("#boxModalOkBtn")?.addEventListener("click", closeBoxModal);
+    boxBackdrop?.addEventListener("click", (e) => { if (e.target === boxBackdrop) closeBoxModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeFutureModal(); closeBoxModal(); } });
 
     $("#themeToggle")?.addEventListener("click", toggleTheme); $("#drawerThemeBtn")?.addEventListener("click", toggleTheme);
     $("#drawerLangBtn")?.addEventListener("click", () => { const order = ["ar", "fr", "en"]; applyLang(order[(order.indexOf(currentLang) + 1) % order.length]); });
