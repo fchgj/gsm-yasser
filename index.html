@@ -1844,54 +1844,6 @@
     }
   };
 
-  function detectLang() {
-    const saved = (localStorage.getItem("gsm_yasser_lang") || localStorage.getItem("lang") || "").toLowerCase();
-    if (saved.startsWith("fr")) return "fr";
-    if (saved.startsWith("en")) return "en";
-    if (saved.startsWith("ar")) return "ar";
-    const bodyText = document.body ? document.body.innerText : "";
-    if (bodyText.includes("Accueil") || bodyText.includes("Services")) return "fr";
-    if (bodyText.includes("Home") || bodyText.includes("Unlock")) return "en";
-    return "ar";
-  }
-
-  function syncButtons() {
-    const lang = detectLang();
-    const t = LABELS[lang] || LABELS.ar;
-
-    document.querySelectorAll("button, a, span, div, li").forEach(function (el) {
-      if (el.id === "ys-credits-btn") return;
-      if (el.children.length === 0) {
-        const raw = el.textContent.trim();
-        if (
-          raw === LABELS.ar.future ||
-          raw === LABELS.ar.paid ||
-          raw === LABELS.fr.paid ||
-          raw === LABELS.en.paid
-        ) {
-          el.textContent = t.paid;
-        }
-      }
-    });
-
-    const creditsBtn = document.getElementById("ys-credits-btn");
-    if (creditsBtn) {
-      creditsBtn.textContent = t.credits;
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    const target = e.target.closest("button, a");
-    if (!target) return;
-    const txt = target.textContent.trim().toLowerCase();
-    if (txt === "fr" || txt.includes("français")) {
-      localStorage.setItem("gsm_yasser_lang", "fr");
-      setTimeout(syncButtons, 60);
-    } else if (txt === "en" || txt.includes("english")) {
-      localStorage.setItem("gsm_yasser_lang", "en");
-     setTimeout(syncButtons, 60);
-  }
-}, true);
-</script>
+  </script>
 <script src="lang-sync.js" defer></script>
 </html>
