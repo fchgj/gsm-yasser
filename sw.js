@@ -2,12 +2,13 @@
 (function () {
   "use strict";
 
-  var CACHE_VERSION = "gsm-yasser-v2026-12-22";
+  var CACHE_VERSION = "gsm-yasser-v2027-01-02-1";
   var STATIC_CACHE = CACHE_VERSION + "-static";
 
   var CORE_ASSETS = [
     "./",
     "./index.html",
+    "./lang-sync.js",
     "./order.html",
     "./steps.html",
     "./ipsw.html",
@@ -23,7 +24,6 @@
   var BYPASS_HOSTS = [
     "gsm-yasser-api.yasserkhelifi125.workers.dev",
     "gsm-yasser-ai.yasserkhelifi125.workers.dev",
-    "challenges.cloudflare.com",
     "api.rss2json.com",
     "translate.googleapis.com",
     "fonts.googleapis.com",
@@ -56,7 +56,11 @@
       caches.open(STATIC_CACHE).then(function (cache) {
         return Promise.all(
           CORE_ASSETS.map(function (asset) {
-            return cache.add(asset).catch(function () {
+            var req = new Request(asset, { cache: "reload" });
+            return fetch(req).then(function (res) {
+              if (res && res.ok) return cache.put(asset, res);
+              return Promise.resolve();
+            }).catch(function () {
               return Promise.resolve();
             });
           })
@@ -105,7 +109,7 @@
 
     if (req.mode === "navigate") {
       event.respondWith(
-        fetch(req).then(function (networkRes) {
+        fetch(new Request(req, { cache: "no-store" })).then(function (networkRes) {
           if (networkRes && networkRes.ok && urlObj.origin === self.location.origin) {
             var copy = networkRes.clone();
             caches.open(STATIC_CACHE).then(function (cache) {
