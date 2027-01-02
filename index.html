@@ -638,9 +638,9 @@
         </div>
 
         <div class="side-stack-buttons">
-          <button type="button" class="side-stat side-stat-btn" data-modal="futureServices">
+          <button type="button" class="side-stat side-stat-btn" data-modal="paidIphoneServices">
             <span>📋</span>
-            <div><strong data-i18n="futureNav">الخدمات المستقبلية</strong></div>
+            <div><strong data-i18n="paidServicesNav">خدمات آيفون المدفوعة</strong></div>
           </button>
           <a href="./ipsw.html#helpers" class="side-stat side-stat-btn side-stat-link">
             <span>🧰</span>
@@ -814,7 +814,7 @@
   <div class="info-modal-backdrop" id="futureModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="futureModalTitle">
     <div class="info-modal">
       <div class="info-modal-head">
-        <h3 id="futureModalTitle" style="margin:0" data-i18n="futureTitle">الخدمات التي يمكن أن يدعمها الموقع مستقبلاً</h3>
+        <h3 id="futureModalTitle" style="margin:0" data-i18n="paidServicesTitle">خدمات آيفون المدفوعة</h3>
         <button type="button" class="info-modal-close" id="futureModalClose" aria-label="إغلاق">✕</button>
       </div>
       <div class="info-modal-body">
@@ -824,19 +824,21 @@
         <table class="future-services-table" id="futureServicesTable">
           <thead>
             <tr>
-              <th data-i18n="futureColSection">القسم</th>
-              <th data-i18n="futureColServices">الخدمات</th>
+              <th data-i18n="paidColSection">القسم</th>
+              <th data-i18n="paidColServices">الخدمات</th>
             </tr>
           </thead>
           <tbody>
-            <tr data-service-key="imei_tac" data-service-query="IMEI & TAC Check"><td>IMEI</td><td data-i18n="future1">فحص IMEI وTAC</td></tr>
-            <tr data-service-key="icloud_fmi" data-service-query="iCloud Activation & FMI Check"><td>iCloud</td><td data-i18n="future2">معلومات التفعيل وFMI</td></tr>
-            <tr data-service-key="carrier_sim" data-service-query="Carrier & SIM Lock Info"><td>Carrier</td><td data-i18n="future3">معلومات الشبكة وSIM Lock</td></tr>
-            <tr data-service-key="gsx" data-service-query="Apple GSX Report"><td>GSX</td><td data-i18n="future4">تقارير Apple GSX</td></tr>
-            <tr data-service-key="warranty" data-service-query="Warranty & AppleCare Check"><td>Warranty</td><td data-i18n="future5">الضمان وAppleCare</td></tr>
-            <tr data-service-key="device_info" data-service-query="Device & Model Info"><td>Device Info</td><td data-i18n="future6">معلومات الجهاز والموديل</td></tr>
-            <tr data-service-key="blacklist" data-service-query="Blacklist Status Check"><td>Blacklist</td><td data-i18n="future7">حالة القائمة السوداء</td></tr>
-            <tr data-service-key="diagnostics" data-service-query="Device Diagnostics Report"><td>Diagnostics</td><td data-i18n="future8">تشخيص معلومات الجهاز</td></tr>
+            <tr data-service-key="blacklist" data-service-query="Blacklist & GSMA Check"><td>Blacklist</td><td data-i18n="paidSrv1">فحص القائمة السوداء وحالة GSMA (مسروق/مفقود)</td></tr>
+            <tr data-service-key="sold_by" data-service-query="GSX Sold By Repairs Report"><td>GSX Sold By</td><td data-i18n="paidSrv2">تقرير بلد البيع وسجل الإصلاحات والضمان (PDF)</td></tr>
+            <tr data-service-key="simlock" data-service-query="Carrier & SIMLock Check"><td>SIMLock</td><td data-i18n="paidSrv3">فحص قفل الشبكة والناقل الرسمي</td></tr>
+            <tr data-service-key="icloud" data-service-query="iCloud & FMI Status Check"><td>iCloud / FMI</td><td data-i18n="paidSrv4">فحص حالة تفعيل iCloud وFind My iPhone</td></tr>
+            <tr data-service-key="gsx_full" data-service-query="iPhone Verdict Report"><td>Verdict PDF</td><td data-i18n="paidSrv5">تقرير الحكم النهائي قبل الشراء (يستحق / لا تشترِ)</td></tr>
+            <tr data-service-key="imei_tac" data-service-query="IMEI & TAC Check"><td>IMEI &amp; TAC</td><td data-i18n="paidSrv6">تحقق رقم IMEI وقاعدة بيانات TAC</td></tr>
+            <tr data-service-key="warranty" data-service-query="Warranty & AppleCare Check"><td>Warranty</td><td data-i18n="paidSrv7">حالة الضمان الرسمي وتغطية AppleCare</td></tr>
+            <tr data-service-key="device_info" data-service-query="Device & Model Info"><td>Model Info</td><td data-i18n="paidSrv8">تفاصيل الطراز والسعة واللون والمنطقة</td></tr>
+            <tr data-service-key="mdm_check" data-service-query="MDM & Supervision Check"><td>MDM Check</td><td data-i18n="paidSrv9">فحص إدارة الأجهزة عن بُعد (MDM / Supervision)</td></tr>
+            <tr data-service-key="diagnostics" data-service-query="Device Diagnostics Report"><td>Diagnostics</td><td data-i18n="paidSrv10">تقرير تشخيص معلومات الجهاز والقطع</td></tr>
           </tbody>
         </table>
         <div id="futureNoResults" class="future-no-results" style="display:none;" data-i18n="futureNoResults">لا توجد خدمات مطابقة لبحثك.</div>
@@ -890,11 +892,9 @@
         icloud: "iCloud & FMI Status Check",
         gsx_full: "iPhone Verdict Report",
         imei_tac: "IMEI & TAC Check",
-        icloud_fmi: "iCloud Activation & FMI Check",
-        carrier_sim: "Carrier & SIM Lock Info",
-        gsx: "Apple GSX Report",
         warranty: "Warranty & AppleCare Check",
         device_info: "Device & Model Info",
+        mdm_check: "MDM & Supervision Check",
         diagnostics: "Device Diagnostics Report"
       }
     };
@@ -907,14 +907,22 @@
         themeDark: "داكن", themeLight: "فاتح",
         navHome: "🏠 الرئيسية", navServices: "خدماتنا", navOrder: "طلب خدمة", navSteps: "خطوات الطلب", navNews: "الأخبار", navReport: "التقارير",
         ipswNav: "📁 ملفات IPSW", ipswTitle: "ملفات IPSW", ipswSub: "تحميل أنظمة iOS الرسمية مباشرة", ipswBtn: "فتح الملفات",
-        legalNav: "⚖️ السياسات القانونية", futureNav: "الخدمات المستقبلية", helpersNav: "أدوات مساعدة",
-        futureTitle: "الخدمات التي يمكن أن يدعمها الموقع مستقبلاً", futureColSection: "القسم", futureColServices: "الخدمات",
-        future1: "فحص IMEI وTAC", future2: "معلومات التفعيل وFMI", future3: "معلومات الشبكة وSIM Lock", future4: "تقارير Apple GSX",
-        future5: "الضمان وAppleCare", future6: "معلومات الجهاز والموديل", future7: "حالة القائمة السوداء", future8: "تشخيص معلومات الجهاز",
+        legalNav: "⚖️ السياسات القانونية", paidServicesNav: "خدمات آيفون المدفوعة", helpersNav: "أدوات مساعدة",
+        paidServicesTitle: "خدمات آيفون المدفوعة", paidColSection: "القسم", paidColServices: "الخدمات",
+        paidSrv1: "فحص القائمة السوداء وحالة GSMA (مسروق/مفقود)",
+        paidSrv2: "تقرير بلد البيع وسجل الإصلاحات والضمان (PDF)",
+        paidSrv3: "فحص قفل الشبكة والناقل الرسمي",
+        paidSrv4: "فحص حالة تفعيل iCloud وFind My iPhone",
+        paidSrv5: "تقرير الحكم النهائي قبل الشراء (يستحق / لا تشترِ)",
+        paidSrv6: "تحقق رقم IMEI وقاعدة بيانات TAC",
+        paidSrv7: "حالة الضمان الرسمي وتغطية AppleCare",
+        paidSrv8: "تفاصيل الطراز والسعة واللون والمنطقة",
+        paidSrv9: "فحص إدارة الأجهزة عن بُعد (MDM / Supervision)",
+        paidSrv10: "تقرير تشخيص معلومات الجهاز والقطع",
         futureNoResults: "لا توجد خدمات مطابقة لبحثك.", futureChecking: "⏳ جاري الفحص...",
-        futureNotFound: "❌ لا توجد بيانات متاحة لهذا الرقم في {label}. يمكنك طلب التقرير الكامل عبر واتساب.",
-        futureFound: "✅ نتيجة", futureBrand: "العلامة", futureModel: "الطراز", futureOrderFull: "💬 اطلب التقرير الكامل",
-        futureApiError: "⚠️ تعذّر الاتصال بالخدمة. يمكنك طلب {label} عبر واتساب.",
+        futureNotFound: "❌ لا توجد بيانات متاحة لهذا الرقم في {label}. يمكنك طلب التقرير عبر واتساب — ادفع بعد استلام التقرير.",
+        futureFound: "✅ نتيجة", futureBrand: "العلامة", futureModel: "الطراز", futureOrderFull: "💬 اطلب التقرير عبر واتساب",
+        futureApiError: "⚠️ تعذّر الاتصال بالخدمة. يمكنك طلب {label} عبر واتساب — ادفع بعد استلام التقرير.",
         menuAbout: "ℹ️ من نحن", menuRefund: "📜 سياسة الاسترجاع", menuAlertsHistory: "🔔 سجل الفحوصات", menuClearHistory: "🗑️ مسح سجل الفحوصات",
         drawerLang: "🌐 اللغة (AR / FR / EN)", drawerTheme: "🌓 تبديل السمة", historyClearedToast: "تم مسح سجل الفحوصات.",
         safeBadge: "آمن وموثوق", serverOnline: "الموقع يعمل", selectModel: "📱 اختر الجهاز", featuredTitle: "جميع خدمات آيفون المتوفرة",
@@ -946,14 +954,22 @@
         themeDark: "Dark", themeLight: "Light",
         navHome: "🏠 Home", navServices: "Services", navOrder: "Order", navSteps: "Steps", navNews: "News", navReport: "Reports",
         ipswNav: "📁 IPSW Files", ipswTitle: "IPSW Files", ipswSub: "Download official iOS firmware directly", ipswBtn: "Open Files",
-        legalNav: "⚖️ Legal Policies", futureNav: "Future Services", helpersNav: "Helper Tools",
-        futureTitle: "Services that may be supported in the future", futureColSection: "Section", futureColServices: "Services",
-        future1: "IMEI & TAC Check", future2: "Activation & FMI Info", future3: "Carrier & SIM Lock Info", future4: "Apple GSX Reports",
-        future5: "Warranty & AppleCare", future6: "Device & Model Info", future7: "Blacklist Status", future8: "Device Diagnostics Info",
+        legalNav: "⚖️ Legal Policies", paidServicesNav: "Paid iPhone Services", helpersNav: "Helper Tools",
+        paidServicesTitle: "Paid iPhone Services", paidColSection: "Section", paidColServices: "Services",
+        paidSrv1: "Blacklist & GSMA status check (lost/stolen)",
+        paidSrv2: "Sold By country, repair history & warranty report (PDF)",
+        paidSrv3: "Carrier & SIMLock status check",
+        paidSrv4: "iCloud activation & Find My iPhone check",
+        paidSrv5: "Final verdict PDF report before buying",
+        paidSrv6: "IMEI & TAC database verification",
+        paidSrv7: "Official warranty & AppleCare coverage check",
+        paidSrv8: "Model, capacity, color & region details",
+        paidSrv9: "MDM & Supervision status check",
+        paidSrv10: "Device & parts diagnostics report",
         futureNoResults: "No matching services found.", futureChecking: "⏳ Checking...",
-        futureNotFound: "❌ No data available for this number in {label}. You can request the full report via WhatsApp.",
-        futureFound: "✅ Result", futureBrand: "Brand", futureModel: "Model", futureOrderFull: "💬 Order full report",
-        futureApiError: "⚠️ Service unreachable. You can request {label} via WhatsApp.",
+        futureNotFound: "❌ No data available for {label}. Order via WhatsApp — pay after receiving the report.",
+        futureFound: "✅ Result", futureBrand: "Brand", futureModel: "Model", futureOrderFull: "💬 Order via WhatsApp",
+        futureApiError: "⚠️ Service unreachable. Request {label} via WhatsApp — pay after receiving the report.",
         menuAbout: "ℹ️ About Us", menuRefund: "📜 Refund Policy", menuAlertsHistory: "🔔 Check History", menuClearHistory: "🗑️ Clear Check History",
         drawerLang: "🌐 Language (AR / FR / EN)", drawerTheme: "🌓 Toggle Theme", historyClearedToast: "Check history cleared.",
         safeBadge: "Safe & Trusted", serverOnline: "Site Online", selectModel: "📱 Model", featuredTitle: "Available iPhone Services",
@@ -985,14 +1001,22 @@
         themeDark: "Sombre", themeLight: "Clair",
         navHome: "🏠 Accueil", navServices: "Services", navOrder: "Commander", navSteps: "Étapes", navNews: "Actualités", navReport: "Rapports",
         ipswNav: "📁 Fichiers IPSW", ipswTitle: "IPSW Files", ipswSub: "Téléchargez les firmwares iOS officiels", ipswBtn: "Ouvrir les fichiers",
-        legalNav: "⚖️ Politiques légales", futureNav: "Services futurs", helpersNav: "Outils",
-        futureTitle: "Services qui pourraient être supportés à l'avenir", futureColSection: "Section", futureColServices: "Services",
-        future1: "Vérification IMEI & TAC", future2: "Infos d'activation & FMI", future3: "Infos réseau & SIM Lock", future4: "Rapports Apple GSX",
-        future5: "Garantie & AppleCare", future6: "Infos appareil & modèle", future7: "Statut Blacklist", future8: "Diagnostic de l'appareil",
+        legalNav: "⚖️ Politiques légales", paidServicesNav: "Services iPhone payants", helpersNav: "Outils",
+        paidServicesTitle: "Services iPhone payants", paidColSection: "Section", paidColServices: "Services",
+        paidSrv1: "Vérification Blacklist & GSMA (volé/perdu)",
+        paidSrv2: "Rapport pays d'origine, réparations & garantie (PDF)",
+        paidSrv3: "Vérification opérateur & SIMLock",
+        paidSrv4: "Activation iCloud & Find My iPhone",
+        paidSrv5: "Rapport verdict final avant achat (PDF)",
+        paidSrv6: "Vérification IMEI & base TAC",
+        paidSrv7: "Garantie officielle & couverture AppleCare",
+        paidSrv8: "Modèle, capacité, couleur & région",
+        paidSrv9: "Vérification MDM & Supervision",
+        paidSrv10: "Rapport diagnostic appareil & pièces",
         futureNoResults: "Aucun service correspondant trouvé.", futureChecking: "⏳ Vérification...",
-        futureNotFound: "❌ Aucune donnée disponible pour ce numéro dans {label}. Vous pouvez demander le rapport complet via WhatsApp.",
-        futureFound: "✅ Résultat", futureBrand: "Marque", futureModel: "Modèle", futureOrderFull: "💬 Commander le rapport complet",
-        futureApiError: "⚠️ Service indisponible. Vous pouvez demander {label} via WhatsApp.",
+        futureNotFound: "❌ Aucune donnée pour {label}. Commande via WhatsApp — paiement après réception.",
+        futureFound: "✅ Résultat", futureBrand: "Marque", futureModel: "Modèle", futureOrderFull: "💬 Commander via WhatsApp",
+        futureApiError: "⚠️ Service indisponible. Demandez {label} via WhatsApp — paiement après réception.",
         menuAbout: "ℹ️ À propos", menuRefund: "📜 Remboursement", menuAlertsHistory: "🔔 Historique", menuClearHistory: "🗑️ Effacer",
         drawerLang: "🌐 Langue (AR / FR / EN)", drawerTheme: "🌓 Changer le thème", historyClearedToast: "Historique effacé.",
         safeBadge: "Sûr & Fiable", serverOnline: "Site en ligne", selectModel: "📱 Modèle", featuredTitle: "Services iPhone disponibles",
@@ -1148,7 +1172,7 @@
       }
 
       function runAll() { sanitizeTexts(); syncWhatsAppLinks(); adaptSlider(); }
-      return { runAll, buildWhatsAppOrderUrl };
+      return { runAll, syncWhatsAppLinks, buildWhatsAppOrderUrl };
     })();
 
     (function initBannerSlider() {
@@ -1243,7 +1267,7 @@
       const raw = imeiInput.value.trim(), digits = raw.replace(/\D/g, "");
       if (digits !== raw) imeiInput.value = digits;
       imeiHint.className = "imei-hint"; imeiInput.classList.remove("valid", "invalid");
-      if (!digits) { imeiHint.textContent = ""; autoAdapter.syncWhatsAppLinks?.(); return; }
+      if (!digits) { imeiHint.textContent = ""; autoAdapter.syncWhatsAppLinks(); return; }
       const a = analyzeImei(digits);
       if (a.type === "imei") {
         imeiHint.textContent = t(a.valid ? "hintValid" : "hintInvalidLuhn");
@@ -1252,10 +1276,10 @@
       } else {
         imeiHint.textContent = t("hintFormat");
       }
-      autoAdapter.runAll();
+      autoAdapter.syncWhatsAppLinks();
     }
     imeiInput.addEventListener("input", updateHint);
-    modelSelect?.addEventListener("change", () => autoAdapter.runAll());
+    modelSelect?.addEventListener("change", () => autoAdapter.syncWhatsAppLinks());
 
     function getHistory() { try { return JSON.parse(localStorage.getItem(CONFIG.historyKey) || "[]"); } catch { return []; } }
     function saveHistory(h) { try { localStorage.setItem(CONFIG.historyKey, JSON.stringify(h.slice(0, CONFIG.maxHistory))); } catch {} }
@@ -1438,7 +1462,7 @@
         resultBox.append(document.createElement("br"), link);
         resultBox.style.borderColor = "rgba(34,197,94,0.55)"; resultBox.style.color = "var(--text)";
       } catch (err) {
-        console.warn("[GSM future] API error:", err);
+        console.warn("[GSM paid] API error:", err);
         resultBox.textContent = t("futureApiError").replace("{label}", label);
         resultBox.style.borderColor = "rgba(251,191,36,0.55)"; resultBox.style.color = "var(--warn)";
       }
@@ -1454,7 +1478,7 @@
       const futureRow = e.target.closest("#futureModalBackdrop .future-services-table tbody tr[data-service-key]");
       if (futureRow && !e.target.closest(".future-row-result")) { e.preventDefault(); runFutureRowCheck(futureRow); return; }
       const trg = e.target.closest("[data-modal]");
-      if (trg) { e.preventDefault(); trg.getAttribute("data-modal") === "futureServices" ? openFutureModal() : openModal(trg.getAttribute("data-modal")); }
+      if (trg) { e.preventDefault(); trg.getAttribute("data-modal") === "paidIphoneServices" ? openFutureModal() : openModal(trg.getAttribute("data-modal")); }
     }, true);
     $("#infoModalClose")?.addEventListener("click", closeModal); $("#infoModalOkBtn")?.addEventListener("click", closeModal);
     backdrop?.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
