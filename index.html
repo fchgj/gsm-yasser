@@ -1823,22 +1823,15 @@
       });
     }
   })();
-  </script>
-<script>
-(function () {
-  function hideLoader() {
-    var loader = document.getElementById("pageLoader");
-    if (!loader) return;
-    loader.classList.add("hidden");
-    loader.style.display = "none";
-    setTimeout(function () { loader.remove(); }, 200);
-  }
-  document.addEventListener("DOMContentLoaded", function () {
-    setTimeout(hideLoader, 800);
-  });
-  window.addEventListener("load", hideLoader);
-  setTimeout(hideLoader, 2500);
-})();
-</script>
-<script src="lang-sync.js" defer></script>
-</html>
+ if ("serviceWorker" in navigator) {
+          window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js").catch((err) => {
+              console.warn("SW registration failed:", err);
+            });
+          });
+        }
+      })();
+    </script>
+
+    <script src="lang-sync.js" defer></script>
+  </html>
