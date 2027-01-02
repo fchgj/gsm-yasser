@@ -369,13 +369,13 @@
       font-family:var(--mono);direction:ltr;
     }
     .future-services-table td:last-child{color:var(--muted);font-weight:700}
-    .future-services-table tbody tr{cursor:pointer;transition:background .18s ease}
-    .future-services-table tbody tr:hover td{background:rgba(56,189,248,0.12)}
-    .future-services-table tbody tr td:last-child::after{
+    .future-services-table tbody tr[data-service-key]{cursor:pointer;transition:background .18s ease}
+    .future-services-table tbody tr[data-service-key]:hover td{background:rgba(56,189,248,0.12)}
+    .future-services-table tbody tr[data-service-key] td:last-child::after{
       content:" ›";color:var(--accent);font-weight:900;
     }
     .future-row-result{
-      margin-top:8px;padding:10px 12px;border-radius:10px;
+      padding:10px 12px;border-radius:10px;
       background:rgba(0,184,255,0.1);border:1px solid rgba(56,189,248,0.45);
       font-size:0.85rem;color:var(--muted);line-height:1.6;
     }
@@ -1625,10 +1625,11 @@
     const futureSearchInput = $("#futureSearchInput");
     const futureTable = $("#futureServicesTable");
     const futureNoResults = $("#futureNoResults");
-    const futureRows = futureTable ? Array.from(futureTable.querySelectorAll("tbody tr")) : [];
+    const futureRows = futureTable ? Array.from(futureTable.querySelectorAll("tbody tr[data-service-key]")) : [];
 
     function resetFutureSearch() {
       if (futureSearchInput) futureSearchInput.value = "";
+      futureTable?.querySelectorAll("tbody tr.future-row-sub").forEach(r => r.remove());
       futureRows.forEach(r => { r.style.display = ""; });
       if (futureNoResults) futureNoResults.style.display = "none";
     }
@@ -1639,6 +1640,10 @@
       futureRows.forEach(row => {
         const match = !q || row.textContent.toLowerCase().includes(q);
         row.style.display = match ? "" : "none";
+        const next = row.nextElementSibling;
+        if (next && next.classList.contains("future-row-sub")) {
+          next.style.display = match ? "" : "none";
+        }
         if (match) visible++;
       });
       if (futureNoResults) futureNoResults.style.display = visible ? "none" : "block";
@@ -1654,14 +1659,18 @@
         return;
       }
 
-      let resultBox = row.querySelector(".future-row-result");
-      if (!resultBox) {
-        resultBox = document.createElement("div");
-        resultBox.className = "future-row-result";
+      let resultRow = row.nextElementSibling;
+      let resultBox = resultRow?.querySelector(".future-row-result");
+      if (!resultRow || !resultRow.classList.contains("future-row-sub")) {
+        resultRow = document.createElement("tr");
+        resultRow.className = "future-row-sub";
         const td = document.createElement("td");
         td.colSpan = 2;
+        resultBox = document.createElement("div");
+        resultBox.className = "future-row-result";
         td.appendChild(resultBox);
-        row.appendChild(td);
+        resultRow.appendChild(td);
+        row.insertAdjacentElement("afterend", resultRow);
       }
       resultBox.textContent = t("futureChecking");
       resultBox.style.borderColor = "rgba(56,189,248,0.45)";
@@ -1687,11 +1696,20 @@
         const model = data.model || data.model_name || "—";
         const brand = data.brand || "—";
 
-        resultBox.innerHTML =
-          `${t("futureFound")} ${label}:<br>` +
-          `• ${t("futureBrand")}: ${brand}<br>` +
-          `• ${t("futureModel")}: ${model}<br>` +
-          `<a href="${autoAdapter.buildWhatsAppOrderUrl(key, label)}" target="_blank" rel="noopener">${t("futureOrderFull")}</a>`;
+        resultBox.textContent = "";
+        const lines = [
+          `${t("futureFound")} ${label}:`,
+          `• ${t("futureBrand")}: ${brand}`,
+          `• ${t("futureModel")}: ${model}`
+        ];
+        resultBox.appendChild(document.createTextNode(lines.join("\n")));
+        const link = document.createElement("a");
+        link.href = autoAdapter.buildWhatsAppOrderUrl(key, label);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = t("futureOrderFull");
+        resultBox.appendChild(document.createElement("br"));
+        resultBox.appendChild(link);
         resultBox.style.borderColor = "rgba(34,197,94,0.55)";
         resultBox.style.color = "var(--text)";
       } catch (err) {
@@ -1823,15 +1841,8 @@
       });
     }
   })();
- if ("serviceWorker" in navigator) {
-          window.addEventListener("load", () => {
-            navigator.serviceWorker.register("./sw.js").catch((err) => {
-              console.warn("SW registration failed:", err);
-            });
-          });
-        }
-      })();
-    </script>
+  </script>
 
-    <script src="lang-sync.js" defer></script>
-  </html>
+  <script src="lang-sync.js" defer></script>
+</body>
+</html>
